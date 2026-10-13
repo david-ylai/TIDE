@@ -1,0 +1,233 @@
+.game-shell {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+#battleCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+#battleCanvas:active {
+  cursor: grabbing;
+}
+
+.arena-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(1, 5, 5, 0.42), transparent 24%, transparent 76%, rgba(1, 5, 5, 0.42)),
+    linear-gradient(180deg, rgba(2, 6, 7, 0.58), transparent 18%, transparent 72%, rgba(2, 6, 7, 0.6));
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.48);
+}
+
+.game-ui-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.screen-layer {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.screen-layer button,
+.screen-layer details,
+.screen-layer summary,
+.screen-layer nav,
+.screen-layer section,
+.screen-layer aside,
+.screen-layer footer,
+.screen-layer header,
+.screen-layer .dossier-panel,
+.screen-layer .title-lockup {
+  pointer-events: auto;
+}
+
+.toast-notice {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  top: 86px;
+  width: min(560px, calc(100% - 28px));
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border: 1px solid rgba(230, 117, 101, 0.62);
+  border-radius: 6px;
+  background: rgba(73, 24, 23, 0.92);
+  color: #ffe2d9;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.main-menu-screen {
+  padding: clamp(22px, 3vw, 42px);
+}
+
+.main-menu-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(2, 7, 8, 0.94) 0%, rgba(2, 7, 8, 0.72) 34%, rgba(2, 7, 8, 0.08) 68%, rgba(2, 7, 8, 0.28) 100%);
+  pointer-events: none;
+}
+
+.menu-topline {
+  position: absolute;
+  top: clamp(16px, 2.4vw, 30px);
+  left: clamp(22px, 4vw, 64px);
+  right: clamp(22px, 4vw, 64px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.main-menu-command {
+  position: absolute;
+  z-index: 1;
+  left: clamp(36px, 6vw, 96px);
+  top: 50%;
+  width: min(570px, 43vw);
+  display: grid;
+  gap: clamp(16px, 2.3vh, 24px);
+  transform: translateY(-46%);
+}
+
+.title-lockup {
+  align-self: center;
+  max-width: 560px;
+  text-shadow: 0 3px 24px rgba(0, 0, 0, 0.8);
+}
+
+.menu-actions {
+  width: min(360px, 100%);
+  display: grid;
+  gap: 10px;
+}
+
+.campaign-resume-strip {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(236, 221, 166, 0.28);
+  border-bottom: 1px solid rgba(236, 221, 166, 0.2);
+  background: rgba(5, 12, 12, 0.48);
+  backdrop-filter: blur(4px);
+}
+
+.campaign-resume-strip > span {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+}
+
+.campaign-resume-strip > span + span {
+  border-left: 1px solid rgba(236, 221, 166, 0.15);
+}
+
+.campaign-resume-strip small,
+.campaign-resume-strip em {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.campaign-resume-strip b {
+  overflow: hidden;
+  color: #fff0b5;
+  font-size: clamp(14px, 1.5vw, 19px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-battle-caption {
+  position: absolute;
+  right: clamp(28px, 4vw, 70px);
+  bottom: clamp(30px, 5vh, 64px);
+  width: 160px;
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+  text-align: right;
+  text-shadow: 0 2px 8px #000;
+}
+
+.menu-battle-caption span,
+.menu-battle-caption small {
+  color: rgba(225, 230, 207, 0.58);
+  font-size: 9px;
+}
+
+.menu-battle-caption b {
+  color: #f4e3a7;
+  font-size: 13px;
+}
+
+.menu-battle-caption i {
+  width: 100%;
+  height: 1px;
+  background: rgba(229, 203, 118, 0.4);
+}
+
+.version-stamp {
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  color: rgba(238, 235, 211, 0.58);
+  font-size: 11px;
+}
+
+.hero-select-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(12px, 2.2vh, 24px);
+  padding: clamp(20px, 3.5vw, 50px) clamp(24px, 5vw, 84px);
+  background: rgba(4, 9, 9, 0.38);
+}
+
+.stage-intel-screen {
+  display: grid;
+  align-items: center;
+  padding: clamp(24px, 5vw, 78px);
+}
+
+.preparation-screen,
+.battle-screen {
+  padding: 14px;
+}
+
+.result-screen-layer,
+.recruitment-screen-layer,
+.chapter-complete-screen {
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 34px);
+  background: rgba(3, 8, 8, 0.58);
+  backdrop-filter: blur(3px);
+}

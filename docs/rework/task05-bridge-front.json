@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "method": "Fixed 20Hz, no skill or upgrades; real rbush; observer excluded from AI/simulation timing; hero excluded from soldier ratios; all eight original populations",
+  "results": [
+    {
+      "id": 8,
+      "name": "400 vs 400 mixed narrow bridge",
+      "result": "wipe",
+      "seconds": 165.65000000000342,
+      "contactRatio": 0.85875,
+      "contacted": 687,
+      "soldiers": 800,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 10097,
+      "maxStuck": 18,
+      "maxInaction": 2,
+      "retargetDelay": {
+        "count": 12418,
+        "mean": 0.08929779352551585,
+        "p95": 0.05000000000001137,
+        "max": 37.099999999998325
+      },
+      "unresolvedRetargets": 40,
+      "fillDelay": {
+        "count": 233,
+        "mean": 1.8809012875536275,
+        "p95": 6.700000000000095,
+        "max": 43.899999999998705
+      },
+      "pendingVacancies": 0,
+      "pikeStrikeDistance": {
+        "count": 868,
+        "mean": 26.662051179076204,
+        "p95": 31.42093173597986,
+        "max": 33.07708326741439
+      },
+      "archerDangerMoves": 57,
+      "archerRapidReversals": 2835,
+      "maxArcherRapidReversals": 137,
+      "archersRetreated": 178,
+      "archersResumed": 178,
+      "cavalryBacklineRate": 0.08,
+      "cavalryBacklineHits": 16,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 165,
+      "simulationMs": {
+        "count": 3313,
+        "mean": 3.9973251131904526,
+        "p95": 9.953400000000329,
+        "max": 53.37440000000015
+      },
+      "aiMs": {
+        "count": 3313,
+        "mean": 1.8762870510111915,
+        "p95": 4.468600000000151,
+        "max": 31.786399999999958
+      },
+      "finite": true,
+      "populationRetained": true
+    }
+  ]
+}

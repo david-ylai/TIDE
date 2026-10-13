@@ -1,0 +1,148 @@
+@media (max-width: 1199px) {
+  .main-menu-command { left: 42px; width: min(520px, 49vw); }
+  .hero-select-screen { padding: 24px 32px; }
+  .deployment-dock { grid-template-columns: minmax(360px, 1.2fr) minmax(250px, 0.8fr) 170px; gap: 8px; }
+  .floating-intel-panel { width: 250px; }
+  .top-battle-hud { grid-template-columns: minmax(150px,0.68fr) minmax(360px,1.5fr) minmax(220px,0.78fr); }
+  .battle-summary { width: 184px; }
+}
+
+@media (max-width: 900px) {
+  .preparation-screen, .battle-screen { padding: 8px; }
+  .preparation-topbar, .top-battle-hud { top: 8px; left: 8px; right: 8px; }
+  .preparation-topbar { height: 56px; }
+  .floating-intel-panel { top: 76px; left: 8px; width: 220px; }
+  .deployment-dock { left: 8px; right: 8px; bottom: 8px; min-height: 172px; grid-template-columns: minmax(0, 1fr) 160px; }
+  .deployment-dock .roster-strip { grid-column: 1; grid-row: 2; }
+  .deployment-dock .battle-start { grid-column: 2; grid-row: 1 / 3; height: 100%; }
+  .deployment-label { bottom: 194px; }
+  .top-battle-hud { height: 68px; grid-template-columns: 140px minmax(330px,1fr) 214px; gap: 6px; padding: 0 7px; }
+  .battle-utility-controls button { min-width: 32px; padding: 0 5px; }
+  .battle-summary { top: 82px; width: 168px; }
+  .player-summary { left: 8px; }
+  .enemy-summary { right: 8px; }
+  .bottom-command-bar { bottom: 8px; width: calc(100% - 16px); }
+}
+
+@media (max-width: 767px) {
+  .arena-vignette { background: linear-gradient(180deg, rgba(2,6,7,0.58), transparent 17%, transparent 70%, rgba(2,6,7,0.68)); }
+  .main-menu-screen::before { background: linear-gradient(180deg, rgba(2,7,8,0.76), rgba(2,7,8,0.08) 45%, rgba(2,7,8,0.88) 78%); }
+  .menu-topline { top: 12px; left: 14px; right: 14px; }
+  .main-menu-command { top: 84px; right: 14px; bottom: 28px; left: 14px; width: auto; align-content: space-between; gap: 12px; transform: none; }
+  .title-lockup { padding-top: 2vh; }
+  .title-lockup p { max-width: 24em; font-size: 11px; }
+  .title-lockup h1 { font-size: clamp(46px, 14vw, 66px); }
+  .title-lockup > strong { font-size: 17px; }
+  .campaign-resume-strip { margin-top: auto; }
+  .campaign-resume-strip > span { padding: 8px 6px; }
+  .campaign-resume-strip b { font-size: 13px; }
+  .campaign-resume-strip em { display: none; }
+  .menu-actions { width: 100%; }
+  .menu-actions .game-button { min-height: 44px; }
+  .menu-battle-caption { display: none; }
+  .version-stamp { right: 12px; bottom: 8px; }
+
+  .hero-select-screen { gap: 10px; padding: 16px 12px; }
+  .screen-title h1 { font-size: 27px; }
+  .screen-title p { max-width: 32em; }
+  .hero-card-grid { grid-template-columns: 1fr; gap: 7px; overflow-y: auto; }
+  .hero-card { min-height: 108px; grid-template-columns: 86px minmax(0,1fr) auto; grid-template-rows: 1fr; align-items: center; padding: 9px; }
+  .hero-portrait { min-height: 82px; }
+  .hero-portrait::before { width: 66px; height: 66px; }
+  .hero-portrait i { top: calc(50% - 27px); width: 18px; height: 18px; }
+  .hero-portrait b { top: calc(50% - 7px); width: 30px; height: 40px; }
+  .hero-card-copy strong { font-size: 18px; }
+  .hero-card-copy small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .hero-skill-tag { font-size: 9px; }
+  .hero-confirm-bar { flex-direction: column; align-items: stretch; padding-top: 8px; }
+  .hero-confirm-bar div { display: none; }
+
+  .stage-intel-screen { align-items: end; padding: 12px; }
+  .dossier-panel { width: 100%; max-height: 74vh; padding: 16px; }
+  .stage-summary h2 { font-size: 27px; }
+  .route-marker { display: none; }
+
+  .preparation-screen, .battle-screen { padding: 6px; }
+  .preparation-topbar { top: 6px; left: 6px; right: 6px; height: 54px; padding: 0 9px; }
+  .preparation-topbar > div:first-child span { display: none; }
+  .preparation-topbar strong { font-size: 12px; }
+  .resource-chips span { padding: 4px 6px; font-size: 9px; }
+  .floating-intel-panel { top: 68px; left: 6px; width: calc(100% - 12px); padding: 8px 10px; }
+  .floating-intel-panel .stage-summary { display: flex; align-items: center; gap: 8px; }
+  .floating-intel-panel .stage-kicker { display: none; }
+  .floating-intel-panel .stage-summary h2 { margin: 0; font-size: 15px; }
+  .floating-intel-panel details { margin: 0 0 0 auto; }
+  .deployment-label { bottom: 228px; width: calc(100% - 24px); text-align: center; }
+  .deployment-dock { left: 6px; right: 6px; bottom: 6px; min-height: 210px; grid-template-columns: 1fr 112px; padding: 8px; }
+  .formation-options { gap: 4px; }
+  .formation-option { min-height: 62px; padding: 4px 2px; }
+  .formation-diagram { transform: scale(0.82); }
+  .roster-strip { gap: 2px; }
+  .roster-strip > span { padding: 4px 2px; }
+  .roster-strip b { font-size: 16px; }
+  .battle-start { padding: 0 8px; }
+
+  .top-battle-hud { top: 6px; left: 6px; right: 6px; height: 74px; grid-template-columns: 68px minmax(148px,1fr) 96px; gap: 3px; padding: 0 5px; }
+  .stage-hud-block { grid-template-columns: 1fr; gap: 2px; }
+  .stage-hud-block span, .stage-hud-block em { display: none; }
+  .stage-hud-block strong { font-size: 10px; }
+  .command-status-hud { grid-template-columns: 28px minmax(88px,1fr) 28px; gap: 2px; }
+  .force-counter span, .force-counter small { display: none; }
+  .force-counter strong { font-size: 11px; }
+  .fixed-army-morale { gap: 2px; padding: 3px 4px; }
+  .morale-heading { grid-template-columns: 1fr auto; gap: 3px; }
+  .morale-heading span { font-size: 7px; }
+  .morale-heading strong { display: none; }
+  .morale-heading b { font-size: 8px; }
+  .morale-track { height: 5px; }
+  .battle-phase-line { grid-template-columns: 1fr; }
+  .battle-phase-line > span { font-size: 7px; text-align: center; }
+  .battle-phase-line > i { display: none; }
+  .battle-utility-controls { display: grid; grid-template-columns: repeat(3, 30px); gap: 2px; }
+  .battle-utility-controls button { min-width: 30px; min-height: 24px; height: 24px; padding: 0 2px; font-size: 9px; }
+  .battle-summary { display: none; }
+  .bottom-command-bar { bottom: 6px; width: calc(100% - 12px); min-height: 106px; grid-template-columns: minmax(110px,1fr) 100px 54px; gap: 5px; padding: 6px; }
+  .battle-formation-switcher { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 76px minmax(0,1fr); align-items: center; }
+  .battle-formation-switcher > span { font-size: 8px; }
+  .battle-formation-switcher button { min-height: 25px; padding: 2px; }
+  .hero-command { grid-column: 1; grid-row: 1; }
+  .hero-skill-button { grid-column: 2; grid-row: 1; }
+  .icon-command { grid-column: 3; grid-row: 1; }
+  .hero-command { grid-template-columns: 38px minmax(0,1fr); gap: 5px; }
+  .hero-command .mini-hero-portrait { width: 34px; height: 34px; }
+  .hero-skill-button { min-height: 54px; }
+  .icon-command { min-height: 52px; }
+  .battle-event-banner { top: 90px; font-size: 14px; }
+  .battle-situation-banner { top: 132px; min-height: 42px; grid-template-columns: 24px minmax(0,1fr); padding: 6px 9px; }
+  .battle-situation-banner > span { font-size: 17px; }
+  .debug-overlay { left: 6px; bottom: 84px; width: calc(100% - 12px); }
+
+  .result-screen-layer, .recruitment-screen-layer, .chapter-complete-screen { padding: 8px; }
+  .result-modal { gap: 10px; padding: 15px; }
+  .result-key-stats strong { font-size: 18px; }
+  .hero-result-line { grid-template-columns: 38px minmax(0,1fr); }
+  .hero-result-line > strong { grid-column: 2; }
+  .result-details table { font-size: 9px; }
+  .result-modal footer { flex-direction: column; }
+  .recruitment-panel > header, .recruitment-panel > footer { padding: 12px; }
+  .recruitment-panel > header { align-items: flex-start; }
+  .recruitment-panel h1 { font-size: 25px; }
+  .recruit-card-grid { grid-template-columns: 1fr; padding: 10px; }
+  .recruit-card { grid-template-columns: 64px minmax(0,1fr); grid-template-rows: auto auto; }
+  .recruit-unit-visual { grid-row: 1 / 3; }
+  .recruit-actions { grid-column: 2; }
+  .recruitment-panel > footer div { display: none; }
+  .recruitment-panel > footer .game-button { width: 100%; }
+}
+
+@media (max-height: 720px) and (min-width: 768px) {
+  .hero-select-screen { padding-top: 16px; padding-bottom: 16px; }
+  .hero-card { grid-template-rows: minmax(70px, 1fr) auto auto; padding: 12px; }
+  .hero-portrait { min-height: 72px; }
+  .deployment-dock { min-height: 142px; }
+  .formation-option { min-height: 60px; }
+  .deployment-label { bottom: 168px; }
+  .bottom-command-bar { min-height: 70px; }
+  .top-battle-hud { height: 58px; }
+  .battle-summary { top: 84px; }
+}

@@ -1,0 +1,43 @@
+export const balance = {
+  saveVersion: 4,
+  initialGold: 120,
+  initialArmyRoster: { swordsman: 24, phalanx: 0, archer: 0 },
+  simulationHz: 20,
+  maxTechnicalSoldiers: 20000,
+  woundedRecoveryRate: 1,
+  permanentCasualtyRate: 0,
+  victoryGoldMultiplier: 1.3,
+  defeatSupplyMinimumGold: 30,
+  defeatSupplyRewardMultiplier: 0.35,
+  routResolutionSeconds: 0.8,
+  moraleRout: {
+    minimumBattleSeconds: 5,
+    standardRatio: 0.32,
+    standardOpponentRatio: 0.45,
+    collapseRatio: 0.18,
+    collapseAdvantage: 0.12
+  },
+  recruitmentCostGrowth: 0,
+  reinforcementRate: 1,
+  meleeContactDistance: 48,
+  rangedVolleyVisualCap: 180,
+  casualtyHealthScale: 2.4,
+  deathAnimationSeconds: 0.36,
+  heroIncomingDamageScale: 0.035,
+  formation: {
+    slotFollowRate: 7.2,
+    slotArrivalDistance: 20,
+    slotReturnDistance: 40,
+    groupCatchUpDistance: 56,
+    groupEngageLeash: 82,
+    anchorLateralLimit: 170,
+    anchorLateralFollowRate: 0.7,
+    regroupAdvanceMultiplier: 0.32,
+    rangedContactAdvanceMultiplier: 0.38,
+    formationSwitchSeconds: 0.75,
+    heroHardReturnDistance: 82,
+    heroMeleeEngageLeash: 78
+  },
+  battleWidth: 1200,
+  battleHeight: 1600
+} as const;

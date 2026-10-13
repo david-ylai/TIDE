@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Usage control</p>
+        <h1>Token Dashboard</h1>
+      </div>
+      <div class="header-actions">
+        <button id="exportCsvBtn" class="icon-button" type="button" aria-label="Export CSV" title="Export CSV">CSV</button>
+        <button id="resetDemoBtn" class="secondary" type="button">Reset Demo</button>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="Usage summary">
+      <article class="metric-card">
+        <span class="metric-label">Monthly total tokens</span>
+        <strong id="totalTokens">0</strong>
+        <small id="totalDelta">No records yet</small>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">GPT Business</span>
+        <strong id="businessTokens">0</strong>
+        <small id="businessQuota">0% of quota</small>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Codex</span>
+        <strong id="codexTokens">0</strong>
+        <small id="codexQuota">0% of quota</small>
+      </article>
+      <article class="metric-card alert-card">
+        <span class="metric-label">Forecast risk</span>
+        <strong id="riskLevel">Normal</strong>
+        <small id="riskNote">Based on current daily average</small>
+      </article>
+    </section>
+
+    <section class="workspace">
+      <aside class="control-panel" aria-label="Controls">
+        <div class="panel-section">
+          <label for="monthSelect">Month</label>
+          <input id="monthSelect" type="month">
+        </div>
+
+        <div class="panel-section">
+          <span class="field-label">Product</span>
+          <div class="segmented" role="group" aria-label="Product filter">
+            <button class="segment active" type="button" data-product="all">All</button>
+            <button class="segment" type="button" data-product="GPT Business">GPT Business</button>
+            <button class="segment" type="button" data-product="Codex">Codex</button>
+          </div>
+        </div>
+
+        <form id="usageForm" class="usage-form">
+          <h2>Add Usage</h2>
+          <label>
+            Product
+            <select id="productInput" required>
+              <option>GPT Business</option>
+              <option>Codex</option>
+            </select>
+          </label>
+          <label>
+            Date
+            <input id="dateInput" type="date" required>
+          </label>
+          <label>
+            Input tokens
+            <input id="inputTokens" type="number" min="0" step="1" required>
+          </label>
+          <label>
+            Output tokens
+            <input id="outputTokens" type="number" min="0" step="1" required>
+          </label>
+          <label>
+            Project / note
+            <input id="noteInput" type="text" maxlength="80" placeholder="Monthly report, code review">
+          </label>
+          <button class="primary" type="submit">Add Record</button>
+        </form>
+
+        <div class="quota-box">
+          <h2>Monthly Quota</h2>
+          <label>
+            GPT Business
+            <input id="businessLimit" type="number" min="0" step="1000">
+          </label>
+          <label>
+            Codex
+            <input id="codexLimit" type="number" min="0" step="1000">
+          </label>
+        </div>
+      </aside>
+
+      <section class="dashboard-panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Daily trend</p>
+            <h2>Daily Token Usage</h2>
+          </div>
+          <div id="chartLegend" class="legend"></div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="usageChart" width="980" height="360" aria-label="Daily token usage chart"></canvas>
+        </div>
+
+        <div class="split-panels">
+          <article class="mini-panel">
+            <div class="panel-head compact">
+              <h2>Product Share</h2>
+              <span id="shareLabel">0 / 0</span>
+            </div>
+            <div class="donut-wrap">
+              <canvas id="shareChart" width="260" height="260" aria-label="Product share chart"></canvas>
+            </div>
+          </article>
+          <article class="mini-panel">
+            <div class="panel-head compact">
+              <h2>Snapshot</h2>
+              <span id="projectionLabel">Month-end forecast</span>
+            </div>
+            <div class="snapshot-list">
+              <div><span>Average per day</span><strong id="dailyAverage">0</strong></div>
+              <div><span>Peak day</span><strong id="peakDay">0</strong></div>
+              <div><span>Input / Output</span><strong id="ioRatio">0 / 0</strong></div>
+              <div><span>Month-end forecast</span><strong id="projectedTotal">0</strong></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="table-panel">
+          <div class="panel-head compact">
+            <h2>Records</h2>
+            <span id="recordCount">0 records</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Product</th>
+                  <th>Input</th>
+                  <th>Output</th>
+                  <th>Total</th>
+                  <th>Note</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="usageRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="src/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+import "./ui/game.css";
+import { GameController } from "./app/game-controller";
+import type { StoragePort } from "./platform/storage";
+import "./ui/trials.css";
+import { GameController as TrialGameController } from "./trials/game-controller";
+import { parseTrialOptions } from "./trials/setup";
+
+const root = document.querySelector<HTMLElement>("#app")!;
+try {
+  const storage: StoragePort = {
+    getItem: (key) => window.localStorage.getItem(key),
+    setItem: (key, value) => window.localStorage.setItem(key, value),
+  };
+  const lab = import.meta.env.DEV
+    ? Number(new URLSearchParams(location.search).get("lab")) || 0
+    : 0;
+  const trial = parseTrialOptions(new URLSearchParams(location.search));
+  const controller = trial
+    ? new TrialGameController(root, trial)
+    : new GameController(root, storage, lab);
+  Object.defineProperty(window, "tidefrontDiagnostics", {
+    configurable: true,
+    get: () => controller.diagnostics,
+  });
+  controller.start();
+} catch (error) {
+  console.error(error);
+  root.innerHTML =
+    '<main class="tf-fatal"><h1>無法啟動戰場</h1><p>請重新整理。原有存檔未被刪除。</p><a href="?version=2">返回 V2</a></main>';
+}

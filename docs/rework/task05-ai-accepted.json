@@ -1,0 +1,1190 @@
+{
+  "format": 2,
+  "method": "Fixed 20Hz, no skill or upgrades; real rbush; observer excluded from AI/simulation timing; hero excluded from soldier ratios; all eight original populations",
+  "results": [
+    {
+      "id": 1,
+      "name": "50 infantry vs 50 infantry",
+      "result": "victory",
+      "seconds": 18.500000000000128,
+      "contactRatio": 1,
+      "participationByKind": [
+        {
+          "team": 0,
+          "kind": "infantry",
+          "total": 50,
+          "acted": 50,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "spearman",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "archer",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "cavalry",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "infantry",
+          "total": 50,
+          "acted": 50,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "spearman",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "archer",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "cavalry",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        }
+      ],
+      "secondsSinceDamage": 0,
+      "contacted": 100,
+      "soldiers": 100,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 600,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 48,
+        "mean": 0.050000000000000065,
+        "p95": 0.05000000000000071,
+        "max": 0.05000000000000071
+      },
+      "censoredContactRetargets": 0,
+      "assignmentDelay": {
+        "count": 40,
+        "mean": 0.7450000000000034,
+        "p95": 2.850000000000029,
+        "max": 5.150000000000058
+      },
+      "eligibleAssignmentDelay": {
+        "count": 40,
+        "mean": 0.36375000000000013,
+        "p95": 0.65,
+        "max": 0.65
+      },
+      "maxArcherDangerApproachSeconds": 0,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 254,
+        "mean": 0.08287401574803217,
+        "p95": 0.05000000000000071,
+        "max": 4.25000000000006
+      },
+      "unresolvedRetargets": 8,
+      "fillDelay": {
+        "count": 46,
+        "mean": 2.4956521739130584,
+        "p95": 8.250000000000059,
+        "max": 9.350000000000072
+      },
+      "pendingVacancies": 1,
+      "pikeStrikeDistance": {
+        "count": 0,
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "archerDangerMoves": 0,
+      "archerRapidReversals": 0,
+      "maxArcherRapidReversals": 0,
+      "archersRetreated": 0,
+      "archersResumed": 0,
+      "cavalryBacklineRate": null,
+      "cavalryBacklineHits": 0,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 18,
+      "simulationMs": {
+        "count": 370,
+        "mean": 0.6557802702702709,
+        "p95": 1.493600000000015,
+        "max": 7.45169999999996
+      },
+      "aiMs": {
+        "count": 370,
+        "mean": 0.35419810810812113,
+        "p95": 0.8480000000001837,
+        "max": 4.9804000000000315
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 2,
+      "name": "200 infantry vs 200 infantry",
+      "result": "victory",
+      "seconds": 25.550000000000228,
+      "contactRatio": 1,
+      "participationByKind": [
+        {
+          "team": 0,
+          "kind": "infantry",
+          "total": 200,
+          "acted": 200,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "spearman",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "archer",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "cavalry",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "infantry",
+          "total": 200,
+          "acted": 200,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "spearman",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "archer",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "cavalry",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        }
+      ],
+      "secondsSinceDamage": 0,
+      "contacted": 400,
+      "soldiers": 400,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 2571,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 257,
+        "mean": 0.049027237354086,
+        "p95": 0.05000000000000071,
+        "max": 0.05000000000000071
+      },
+      "censoredContactRetargets": 0,
+      "assignmentDelay": {
+        "count": 160,
+        "mean": 0.5978125000000041,
+        "p95": 2.3500000000000334,
+        "max": 5.40000000000002
+      },
+      "eligibleAssignmentDelay": {
+        "count": 160,
+        "mean": 0.35500000000000004,
+        "p95": 0.65,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 1384,
+        "mean": 0.06463150289017199,
+        "p95": 0.05000000000000071,
+        "max": 5.550000000000046
+      },
+      "unresolvedRetargets": 6,
+      "fillDelay": {
+        "count": 188,
+        "mean": 2.5832446808510876,
+        "p95": 9.650000000000107,
+        "max": 16.20000000000019
+      },
+      "pendingVacancies": 10,
+      "pikeStrikeDistance": {
+        "count": 0,
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "archerDangerMoves": 0,
+      "archerRapidReversals": 0,
+      "maxArcherRapidReversals": 0,
+      "archersRetreated": 0,
+      "archersResumed": 0,
+      "cavalryBacklineRate": null,
+      "cavalryBacklineHits": 0,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 25,
+      "simulationMs": {
+        "count": 511,
+        "mean": 2.1505923679060657,
+        "p95": 4.681400000000167,
+        "max": 6.097400000000107
+      },
+      "aiMs": {
+        "count": 511,
+        "mean": 0.9057518590998009,
+        "p95": 2.124499999999898,
+        "max": 3.7556999999999334
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 3,
+      "name": "100 pikes vs 100 infantry",
+      "result": "wipe",
+      "seconds": 14.250000000000068,
+      "contactRatio": 0.98,
+      "participationByKind": [
+        {
+          "team": 0,
+          "kind": "infantry",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "spearman",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "archer",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "cavalry",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "infantry",
+          "total": 100,
+          "acted": 96,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 4
+        },
+        {
+          "team": 1,
+          "kind": "spearman",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "archer",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "cavalry",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        }
+      ],
+      "secondsSinceDamage": 0,
+      "contacted": 196,
+      "soldiers": 200,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 887,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 147,
+        "mean": 0.04931972789115652,
+        "p95": 0.05000000000000071,
+        "max": 0.05000000000000071
+      },
+      "censoredContactRetargets": 0,
+      "assignmentDelay": {
+        "count": 60,
+        "mean": 0.7241666666666663,
+        "p95": 1.8999999999999932,
+        "max": 5.600000000000007
+      },
+      "eligibleAssignmentDelay": {
+        "count": 60,
+        "mean": 0.3933333333333334,
+        "p95": 0.65,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 601,
+        "mean": 0.061730449251248286,
+        "p95": 0.05000000000000071,
+        "max": 0.9000000000000057
+      },
+      "unresolvedRetargets": 27,
+      "fillDelay": {
+        "count": 82,
+        "mean": 2.0628048780487833,
+        "p95": 7.050000000000027,
+        "max": 10.05000000000007
+      },
+      "pendingVacancies": 4,
+      "pikeStrikeDistance": {
+        "count": 490,
+        "mean": 23.228954775606873,
+        "p95": 31.08800657980325,
+        "max": 31.590337126864302
+      },
+      "archerDangerMoves": 0,
+      "archerRapidReversals": 0,
+      "maxArcherRapidReversals": 0,
+      "archersRetreated": 0,
+      "archersResumed": 0,
+      "cavalryBacklineRate": null,
+      "cavalryBacklineHits": 0,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 14,
+      "simulationMs": {
+        "count": 285,
+        "mean": 1.1371743859649,
+        "p95": 2.1810999999997875,
+        "max": 2.989400000000387
+      },
+      "aiMs": {
+        "count": 285,
+        "mean": 0.5230340350877174,
+        "p95": 1.122599999999693,
+        "max": 1.5416999999997643
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 4,
+      "name": "100 archers and 100 infantry vs 200 infantry",
+      "result": "victory",
+      "seconds": 64.1499999999985,
+      "contactRatio": 0.995,
+      "participationByKind": [
+        {
+          "team": 0,
+          "kind": "infantry",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "spearman",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "archer",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "cavalry",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "infantry",
+          "total": 200,
+          "acted": 198,
+          "deadWithoutActing": 2,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "spearman",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "archer",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "cavalry",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        }
+      ],
+      "secondsSinceDamage": 0,
+      "contacted": 398,
+      "soldiers": 400,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 3371,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 1788,
+        "mean": 0.048266219239372056,
+        "p95": 0.05000000000000071,
+        "max": 0.20000000000000284
+      },
+      "censoredContactRetargets": 6,
+      "assignmentDelay": {
+        "count": 135,
+        "mean": 0.5018518518518538,
+        "p95": 0.7499999999999973,
+        "max": 6.150000000000087
+      },
+      "eligibleAssignmentDelay": {
+        "count": 135,
+        "mean": 0.41777777777777764,
+        "p95": 0.7000000000000001,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0.2,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 3196,
+        "mean": 0.17035356695869974,
+        "p95": 0.05000000000000071,
+        "max": 34.04999999999857
+      },
+      "unresolvedRetargets": 0,
+      "fillDelay": {
+        "count": 149,
+        "mean": 2.6848993288590774,
+        "p95": 9.500000000000071,
+        "max": 12.150000000000098
+      },
+      "pendingVacancies": 0,
+      "pikeStrikeDistance": {
+        "count": 0,
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "archerDangerMoves": 99,
+      "archerRapidReversals": 122,
+      "maxArcherRapidReversals": 10,
+      "archersRetreated": 91,
+      "archersResumed": 72,
+      "cavalryBacklineRate": null,
+      "cavalryBacklineHits": 0,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 64,
+      "simulationMs": {
+        "count": 1283,
+        "mean": 1.1787406858924503,
+        "p95": 3.523899999999685,
+        "max": 5.622200000000248
+      },
+      "aiMs": {
+        "count": 1283,
+        "mean": 0.5923033515198693,
+        "p95": 1.4835000000002765,
+        "max": 3.3458999999998014
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 5,
+      "name": "100 cavalry and 100 infantry vs line and archers",
+      "result": "wipe",
+      "seconds": 31.850000000000318,
+      "contactRatio": 0.985,
+      "participationByKind": [
+        {
+          "team": 0,
+          "kind": "infantry",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "spearman",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "archer",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "cavalry",
+          "total": 100,
+          "acted": 94,
+          "deadWithoutActing": 6,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "infantry",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "spearman",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "archer",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "cavalry",
+          "total": 0,
+          "acted": 0,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        }
+      ],
+      "secondsSinceDamage": 0,
+      "contacted": 394,
+      "soldiers": 400,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 2345,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 712,
+        "mean": 0.04978932584269679,
+        "p95": 0.05000000000000071,
+        "max": 0.20000000000000284
+      },
+      "censoredContactRetargets": 1,
+      "assignmentDelay": {
+        "count": 86,
+        "mean": 0.6627906976744222,
+        "p95": 2.2000000000000313,
+        "max": 7.100000000000101
+      },
+      "eligibleAssignmentDelay": {
+        "count": 86,
+        "mean": 0.4406976744186047,
+        "p95": 0.7500000000000001,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0.15000000000000002,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 2504,
+        "mean": 0.13670127795527517,
+        "p95": 0.05000000000000071,
+        "max": 9.450000000000134
+      },
+      "unresolvedRetargets": 0,
+      "fillDelay": {
+        "count": 87,
+        "mean": 2.72183908045979,
+        "p95": 9.100000000000055,
+        "max": 10.450000000000122
+      },
+      "pendingVacancies": 5,
+      "pikeStrikeDistance": {
+        "count": 0,
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "archerDangerMoves": 181,
+      "archerRapidReversals": 151,
+      "maxArcherRapidReversals": 10,
+      "archersRetreated": 98,
+      "archersResumed": 76,
+      "cavalryBacklineRate": 0.76,
+      "cavalryBacklineHits": 76,
+      "routeReplans": 2,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 31,
+      "simulationMs": {
+        "count": 637,
+        "mean": 1.8756913657770735,
+        "p95": 4.053799999999683,
+        "max": 5.98660000000018
+      },
+      "aiMs": {
+        "count": 637,
+        "mean": 0.9618053375195847,
+        "p95": 2.0973000000003594,
+        "max": 2.932499999999891
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 6,
+      "name": "400 vs 400 mixed",
+      "result": "victory",
+      "seconds": 42.099999999999746,
+      "contactRatio": 0.9925,
+      "participationByKind": [
+        {
+          "team": 0,
+          "kind": "infantry",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "spearman",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "archer",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "cavalry",
+          "total": 100,
+          "acted": 95,
+          "deadWithoutActing": 5,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "infantry",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "spearman",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "archer",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "cavalry",
+          "total": 100,
+          "acted": 99,
+          "deadWithoutActing": 1,
+          "survivingWithoutActing": 0
+        }
+      ],
+      "secondsSinceDamage": 0,
+      "contacted": 794,
+      "soldiers": 800,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 6653,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 5164,
+        "mean": 0.04897366382649556,
+        "p95": 0.05000000000000071,
+        "max": 0.2499999999999991
+      },
+      "censoredContactRetargets": 15,
+      "assignmentDelay": {
+        "count": 160,
+        "mean": 0.4675000000000029,
+        "p95": 1.1000000000000156,
+        "max": 3.450000000000049
+      },
+      "eligibleAssignmentDelay": {
+        "count": 160,
+        "mean": 0.3740624999999999,
+        "p95": 0.7500000000000001,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0.15000000000000002,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 7118,
+        "mean": 0.09316521494800951,
+        "p95": 0.05000000000000071,
+        "max": 10.600000000000062
+      },
+      "unresolvedRetargets": 3,
+      "fillDelay": {
+        "count": 195,
+        "mean": 1.4938461538461656,
+        "p95": 4.950000000000053,
+        "max": 7.3500000000001044
+      },
+      "pendingVacancies": 0,
+      "pikeStrikeDistance": {
+        "count": 1299,
+        "mean": 27.228538602735693,
+        "p95": 31.37188895021906,
+        "max": 33.19571592915233
+      },
+      "archerDangerMoves": 34,
+      "archerRapidReversals": 392,
+      "maxArcherRapidReversals": 19,
+      "archersRetreated": 97,
+      "archersResumed": 86,
+      "cavalryBacklineRate": 0.095,
+      "cavalryBacklineHits": 19,
+      "routeReplans": 6,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 42,
+      "simulationMs": {
+        "count": 842,
+        "mean": 2.973083491686461,
+        "p95": 8.076399999999921,
+        "max": 9.862699999999677
+      },
+      "aiMs": {
+        "count": 842,
+        "mean": 1.3750637767220983,
+        "p95": 3.499499999999898,
+        "max": 5.164700000000266
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 7,
+      "name": "800 vs 800 mixed",
+      "result": "wipe",
+      "seconds": 78.74999999999767,
+      "contactRatio": 0.91875,
+      "participationByKind": [
+        {
+          "team": 0,
+          "kind": "infantry",
+          "total": 200,
+          "acted": 200,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "spearman",
+          "total": 200,
+          "acted": 199,
+          "deadWithoutActing": 1,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "archer",
+          "total": 200,
+          "acted": 200,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "cavalry",
+          "total": 200,
+          "acted": 139,
+          "deadWithoutActing": 61,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "infantry",
+          "total": 200,
+          "acted": 200,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "spearman",
+          "total": 200,
+          "acted": 200,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "archer",
+          "total": 200,
+          "acted": 200,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "cavalry",
+          "total": 200,
+          "acted": 132,
+          "deadWithoutActing": 68,
+          "survivingWithoutActing": 0
+        }
+      ],
+      "secondsSinceDamage": 0,
+      "contacted": 1470,
+      "soldiers": 1600,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 16943,
+      "maxStuck": 1,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 16231,
+        "mean": 0.049211385620098684,
+        "p95": 0.05000000000000071,
+        "max": 0.29999999999998295
+      },
+      "censoredContactRetargets": 30,
+      "assignmentDelay": {
+        "count": 341,
+        "mean": 0.4846041055718507,
+        "p95": 1.050000000000015,
+        "max": 3.5000000000000497
+      },
+      "eligibleAssignmentDelay": {
+        "count": 341,
+        "mean": 0.3826979472140762,
+        "p95": 0.7000000000000001,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0.1,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 19907,
+        "mean": 0.06406791580848645,
+        "p95": 0.05000000000000071,
+        "max": 12.65000000000018
+      },
+      "unresolvedRetargets": 0,
+      "fillDelay": {
+        "count": 353,
+        "mean": 2.213314447592088,
+        "p95": 7.350000000000044,
+        "max": 20.200000000000287
+      },
+      "pendingVacancies": 0,
+      "pikeStrikeDistance": {
+        "count": 2667,
+        "mean": 26.45506338741287,
+        "p95": 31.541295465951027,
+        "max": 33.19784779347503
+      },
+      "archerDangerMoves": 11,
+      "archerRapidReversals": 1182,
+      "maxArcherRapidReversals": 31,
+      "archersRetreated": 49,
+      "archersResumed": 35,
+      "cavalryBacklineRate": 0.01,
+      "cavalryBacklineHits": 4,
+      "routeReplans": 43,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 78,
+      "simulationMs": {
+        "count": 1575,
+        "mean": 5.930061206349237,
+        "p95": 16.937200000000303,
+        "max": 51.56049999999959
+      },
+      "aiMs": {
+        "count": 1575,
+        "mean": 2.709057587301557,
+        "p95": 7.245899999999892,
+        "max": 20.047200000000885
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 8,
+      "name": "400 vs 400 mixed narrow bridge",
+      "result": "wipe",
+      "seconds": 146.99999999999918,
+      "contactRatio": 0.8,
+      "participationByKind": [
+        {
+          "team": 0,
+          "kind": "infantry",
+          "total": 100,
+          "acted": 95,
+          "deadWithoutActing": 5,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "spearman",
+          "total": 100,
+          "acted": 72,
+          "deadWithoutActing": 28,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "archer",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "cavalry",
+          "total": 100,
+          "acted": 56,
+          "deadWithoutActing": 44,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "infantry",
+          "total": 100,
+          "acted": 96,
+          "deadWithoutActing": 4,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "spearman",
+          "total": 100,
+          "acted": 73,
+          "deadWithoutActing": 24,
+          "survivingWithoutActing": 3
+        },
+        {
+          "team": 1,
+          "kind": "archer",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "cavalry",
+          "total": 100,
+          "acted": 48,
+          "deadWithoutActing": 50,
+          "survivingWithoutActing": 2
+        }
+      ],
+      "secondsSinceDamage": 0,
+      "contacted": 640,
+      "soldiers": 800,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 10013,
+      "maxStuck": 4,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 10002,
+        "mean": 0.04907018596281515,
+        "p95": 0.05000000000000071,
+        "max": 0.29999999999998295
+      },
+      "censoredContactRetargets": 49,
+      "assignmentDelay": {
+        "count": 218,
+        "mean": 0.42316513761467617,
+        "p95": 0.7499999999999574,
+        "max": 4.500000000000064
+      },
+      "eligibleAssignmentDelay": {
+        "count": 218,
+        "mean": 0.3752293577981652,
+        "p95": 0.7000000000000001,
+        "max": 0.9000000000000002
+      },
+      "maxArcherDangerApproachSeconds": 0.1,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 12520,
+        "mean": 0.09799520766771888,
+        "p95": 0.05000000000000071,
+        "max": 83.49999999999525
+      },
+      "unresolvedRetargets": 0,
+      "fillDelay": {
+        "count": 236,
+        "mean": 2.6824152542372373,
+        "p95": 11.8499999999996,
+        "max": 32.249999999998174
+      },
+      "pendingVacancies": 0,
+      "pikeStrikeDistance": {
+        "count": 969,
+        "mean": 25.220474431398955,
+        "p95": 31.596360329585966,
+        "max": 33.17243071217899
+      },
+      "archerDangerMoves": 6,
+      "archerRapidReversals": 2937,
+      "maxArcherRapidReversals": 182,
+      "archersRetreated": 30,
+      "archersResumed": 24,
+      "cavalryBacklineRate": 0.065,
+      "cavalryBacklineHits": 13,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 147,
+      "simulationMs": {
+        "count": 2940,
+        "mean": 4.281010476190501,
+        "p95": 10.045099999999366,
+        "max": 32.09599999999773
+      },
+      "aiMs": {
+        "count": 2940,
+        "mean": 1.9355799659863935,
+        "p95": 4.57220000000234,
+        "max": 13.648400000001857
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "format": 1,
+  "method": "Fixed 20Hz, no skill or upgrades; real rbush; observer excluded from AI/simulation timing; hero excluded from soldier ratios; all eight original populations",
+  "results": [
+    {
+      "id": 8,
+      "name": "400 vs 400 mixed narrow bridge",
+      "result": "timeout",
+      "seconds": 180.00000000000668,
+      "contactRatio": 0.695,
+      "contacted": 556,
+      "soldiers": 800,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 10261,
+      "maxStuck": 14,
+      "maxInaction": 4,
+      "stuckAtLastSample": 3,
+      "contactRetargetDelay": {
+        "count": 9547,
+        "mean": 0.058997590866244086,
+        "p95": 0.05000000000001137,
+        "max": 12.749999999999282
+      },
+      "assignmentDelay": {
+        "count": 236,
+        "mean": 0.43644067796609987,
+        "p95": 0.7499999999999973,
+        "max": 1.8000000000000256
+      },
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 11236,
+        "mean": 0.07515574937699188,
+        "p95": 0.05000000000001137,
+        "max": 23.75000000000016
+      },
+      "unresolvedRetargets": 55,
+      "fillDelay": {
+        "count": 241,
+        "mean": 1.9309128630705097,
+        "p95": 6.950000000000099,
+        "max": 30.04999999999858
+      },
+      "pendingVacancies": 0,
+      "pikeStrikeDistance": {
+        "count": 803,
+        "mean": 26.4084458621936,
+        "p95": 31.3855902021655,
+        "max": 33.15782796360332
+      },
+      "archerDangerMoves": 15,
+      "archerRapidReversals": 1977,
+      "maxArcherRapidReversals": 117,
+      "archersRetreated": 40,
+      "archersResumed": 33,
+      "cavalryBacklineRate": 0.03,
+      "cavalryBacklineHits": 6,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 180,
+      "simulationMs": {
+        "count": 3600,
+        "mean": 4.2213326666666635,
+        "p95": 9.943300000000363,
+        "max": 23.09349999999995
+      },
+      "aiMs": {
+        "count": 3600,
+        "mean": 1.9007165277777611,
+        "p95": 4.552700000000186,
+        "max": 11.240299999999479
+      },
+      "finite": true,
+      "populationRetained": true
+    }
+  ]
+}

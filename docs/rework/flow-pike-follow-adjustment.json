@@ -1,0 +1,279 @@
+{
+  "format": 1,
+  "method": "Actual rbush; fixed 20Hz; no skill actions or run effects; sample every 5s; hero excluded from soldier damage and contact; --n adds to 40 starters; idle means holding without contact",
+  "runs": [
+    {
+      "id": 0,
+      "input": {
+        "id": 0,
+        "n": 100,
+        "stage": 3,
+        "mix": "std",
+        "formation": "standard"
+      },
+      "opening": {
+        "soldiers": 140,
+        "geometry": {
+          "squadOverlaps": 0,
+          "width": 237.20000000000005,
+          "frontWidth": 237.20000000000005,
+          "squads": [
+            {
+              "squadId": 0,
+              "x": 388.5,
+              "y": 650,
+              "halfWidth": 27.1
+            },
+            {
+              "squadId": 1,
+              "x": 449.5,
+              "y": 650,
+              "halfWidth": 27.1
+            },
+            {
+              "squadId": 2,
+              "x": 510.5,
+              "y": 650,
+              "halfWidth": 27.1
+            },
+            {
+              "squadId": 3,
+              "x": 571.5,
+              "y": 650,
+              "halfWidth": 27.1
+            },
+            {
+              "squadId": 4,
+              "x": 449.5,
+              "y": 716,
+              "halfWidth": 26.9
+            },
+            {
+              "squadId": 5,
+              "x": 510.5,
+              "y": 716,
+              "halfWidth": 26.9
+            },
+            {
+              "squadId": 6,
+              "x": 244.70000000000002,
+              "y": 650,
+              "halfWidth": 28.7
+            },
+            {
+              "squadId": 7,
+              "x": 419,
+              "y": 857,
+              "halfWidth": 26.5
+            },
+            {
+              "squadId": 8,
+              "x": 480,
+              "y": 857,
+              "halfWidth": 26.5
+            },
+            {
+              "squadId": 9,
+              "x": 541,
+              "y": 857,
+              "halfWidth": 26.5
+            }
+          ]
+        }
+      },
+      "result": {
+        "seconds": 18.400000000000126,
+        "victory": true,
+        "reason": "victory",
+        "alive": [
+          104,
+          0
+        ],
+        "stallWindows": 0
+      },
+      "samples": [
+        {
+          "time": 4.99999999999999,
+          "sides": [
+            {
+              "total": 130,
+              "contact": 94,
+              "idle": 0,
+              "byKind": {
+                "infantry": {
+                  "total": 48,
+                  "contact": 36
+                },
+                "spearman": {
+                  "total": 28,
+                  "contact": 5
+                },
+                "cavalry": {
+                  "total": 6,
+                  "contact": 5
+                },
+                "archer": {
+                  "total": 48,
+                  "contact": 48
+                }
+              },
+              "contactRatio": 0.7230769230769231,
+              "idleRatio": 0,
+              "formationIntegrity": 0.7222222222222222,
+              "squadOverlaps": 2
+            },
+            {
+              "total": 56,
+              "contact": 41,
+              "idle": 0,
+              "byKind": {
+                "infantry": {
+                  "total": 25,
+                  "contact": 22
+                },
+                "cavalry": {
+                  "total": 16,
+                  "contact": 4
+                },
+                "archer": {
+                  "total": 15,
+                  "contact": 15
+                }
+              },
+              "contactRatio": 0.7321428571428571,
+              "idleRatio": 0,
+              "formationIntegrity": 0.3333333333333333,
+              "squadOverlaps": 0
+            }
+          ],
+          "deaths": 34
+        },
+        {
+          "time": 10.000000000000007,
+          "sides": [
+            {
+              "total": 110,
+              "contact": 51,
+              "idle": 0,
+              "byKind": {
+                "infantry": {
+                  "total": 37,
+                  "contact": 7
+                },
+                "spearman": {
+                  "total": 28,
+                  "contact": 2
+                },
+                "cavalry": {
+                  "total": 4,
+                  "contact": 1
+                },
+                "archer": {
+                  "total": 41,
+                  "contact": 41
+                }
+              },
+              "contactRatio": 0.4636363636363636,
+              "idleRatio": 0,
+              "formationIntegrity": 0.559322033898305,
+              "squadOverlaps": 4
+            },
+            {
+              "total": 16,
+              "contact": 16,
+              "idle": 0,
+              "byKind": {
+                "infantry": {
+                  "total": 1,
+                  "contact": 1
+                },
+                "cavalry": {
+                  "total": 1,
+                  "contact": 1
+                },
+                "archer": {
+                  "total": 14,
+                  "contact": 14
+                }
+              },
+              "contactRatio": 1,
+              "idleRatio": 0,
+              "formationIntegrity": 1,
+              "squadOverlaps": 0
+            }
+          ],
+          "deaths": 60
+        },
+        {
+          "time": 15.000000000000078,
+          "sides": [
+            {
+              "total": 106,
+              "contact": 16,
+              "idle": 3,
+              "byKind": {
+                "infantry": {
+                  "total": 37,
+                  "contact": 4
+                },
+                "spearman": {
+                  "total": 28,
+                  "contact": 0
+                },
+                "archer": {
+                  "total": 41,
+                  "contact": 12
+                }
+              },
+              "contactRatio": 0.1509433962264151,
+              "idleRatio": 0.02830188679245283,
+              "formationIntegrity": 0.7666666666666667,
+              "squadOverlaps": 3
+            },
+            {
+              "total": 8,
+              "contact": 8,
+              "idle": 0,
+              "byKind": {
+                "archer": {
+                  "total": 8,
+                  "contact": 8
+                }
+              },
+              "contactRatio": 1,
+              "idleRatio": 0,
+              "formationIntegrity": 1,
+              "squadOverlaps": 0
+            }
+          ],
+          "deaths": 12
+        }
+      ],
+      "damage": {
+        "0:cavalry": 449.85054277413343,
+        "1:cavalry": 573.828168899572,
+        "0:infantry": 1556.93945722587,
+        "1:infantry": 996.7824000000018,
+        "1:archer": 589.2437143951644,
+        "0:archer": 660.2100000000003,
+        "0:spearman": 195.59999999999997
+      },
+      "perSoldierDamage": {
+        "infantry": 28.832212170849445,
+        "spearman": 6.985714285714285,
+        "cavalry": 44.98505427741334,
+        "archer": 13.754375000000005
+      },
+      "realSeconds": 0.6056452
+    }
+  ],
+  "checks": [
+    {
+      "name": "scenario-0: opening squad overlaps",
+      "actual": 0,
+      "limit": 0,
+      "pass": true,
+      "round": 6
+    }
+  ]
+}

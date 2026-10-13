@@ -1,0 +1,2361 @@
+{
+  "generatedAt": "2026-10-05T07:30:37.199Z",
+  "baseURL": "http://127.0.0.1:4173/",
+  "hardware": {
+    "platform": "win32",
+    "release": "10.0.19045",
+    "cpu": "Intel(R) Core(TM) i7-10700 CPU @ 2.90GHz",
+    "logicalCpus": 16,
+    "memoryGiB": 15.8017578125,
+    "browser": "154.0.4258.53",
+    "node": "v24.18.0"
+  },
+  "conditions": {
+    "hero": "warrior",
+    "seed": 1,
+    "skillActions": [],
+    "speed": 4,
+    "fixedHz": 20,
+    "saveAccess": "forbidden in isolated viewport contexts"
+  },
+  "viewports": [
+    {
+      "bodyWidth": 390,
+      "bodyHeight": 844,
+      "width": 390,
+      "height": 844,
+      "objectFit": "contain",
+      "colors": 649,
+      "canvas": {
+        "top": 81,
+        "bottom": 602
+      },
+      "drawn": 200,
+      "live": 200
+    },
+    {
+      "bodyWidth": 430,
+      "bodyHeight": 932,
+      "width": 430,
+      "height": 932,
+      "objectFit": "contain",
+      "colors": 649,
+      "canvas": {
+        "top": 81,
+        "bottom": 690
+      },
+      "drawn": 200,
+      "live": 200
+    },
+    {
+      "bodyWidth": 768,
+      "bodyHeight": 1024,
+      "width": 768,
+      "height": 1024,
+      "objectFit": "contain",
+      "colors": 649,
+      "canvas": {
+        "top": 89,
+        "bottom": 939
+      },
+      "drawn": 200,
+      "live": 200
+    },
+    {
+      "bodyWidth": 1024,
+      "bodyHeight": 768,
+      "width": 1024,
+      "height": 768,
+      "objectFit": "contain",
+      "colors": 649,
+      "canvas": {
+        "top": 89,
+        "bottom": 683
+      },
+      "drawn": 200,
+      "live": 200
+    },
+    {
+      "bodyWidth": 1366,
+      "bodyHeight": 768,
+      "width": 1366,
+      "height": 768,
+      "objectFit": "contain",
+      "colors": 649,
+      "canvas": {
+        "top": 89,
+        "bottom": 683
+      },
+      "drawn": 200,
+      "live": 200
+    },
+    {
+      "bodyWidth": 1440,
+      "bodyHeight": 900,
+      "width": 1440,
+      "height": 900,
+      "objectFit": "contain",
+      "colors": 649,
+      "canvas": {
+        "top": 89,
+        "bottom": 815
+      },
+      "drawn": 200,
+      "live": 200
+    },
+    {
+      "bodyWidth": 1920,
+      "bodyHeight": 1080,
+      "width": 1920,
+      "height": 1080,
+      "objectFit": "contain",
+      "colors": 649,
+      "canvas": {
+        "top": 89,
+        "bottom": 995
+      },
+      "drawn": 200,
+      "live": 200
+    },
+    {
+      "bodyWidth": 740,
+      "bodyHeight": 390,
+      "width": 740,
+      "height": 390,
+      "objectFit": "contain",
+      "colors": 649,
+      "canvas": {
+        "top": 63,
+        "bottom": 325
+      },
+      "drawn": 200,
+      "live": 200
+    }
+  ],
+  "rows": [
+    {
+      "id": "A",
+      "options": {
+        "trialId": "A",
+        "hero": "warrior",
+        "seed": 1
+      },
+      "tick": 742,
+      "paused": false,
+      "speed": 4,
+      "result": {
+        "victory": false,
+        "reason": "wipe",
+        "deadRosterIds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87
+        ],
+        "kills": 84,
+        "casualties": 88,
+        "seconds": 37.10000000000003
+      },
+      "living": [
+        0,
+        4
+      ],
+      "hero": {
+        "name": "戰士",
+        "hp": 0,
+        "maxHp": 260
+      },
+      "actions": [],
+      "metrics": {
+        "firstHitSeconds": 1.2000000000000004,
+        "durationSeconds": 37.10000000000003,
+        "hitCount": 906,
+        "peakLiveSoldiers": 176,
+        "kinds": [
+          {
+            "team": 0,
+            "kind": "infantry",
+            "hero": false,
+            "kills": 28,
+            "damage": 1934.2800000000054,
+            "taken": 2591.9999999999973
+          },
+          {
+            "team": 0,
+            "kind": "spearman",
+            "hero": false,
+            "kills": 6,
+            "damage": 462.72000000000025,
+            "taken": 544
+          },
+          {
+            "team": 0,
+            "kind": "archer",
+            "hero": false,
+            "kills": 47,
+            "damage": 1463.2799999999988,
+            "taken": 576
+          },
+          {
+            "team": 0,
+            "kind": "cavalry",
+            "hero": false,
+            "kills": 0,
+            "damage": 0,
+            "taken": 0
+          },
+          {
+            "team": 1,
+            "kind": "infantry",
+            "hero": false,
+            "kills": 55,
+            "damage": 2674.6599999999958,
+            "taken": 3455.999999999985
+          },
+          {
+            "team": 1,
+            "kind": "spearman",
+            "hero": false,
+            "kills": 0,
+            "damage": 0,
+            "taken": 0
+          },
+          {
+            "team": 1,
+            "kind": "archer",
+            "hero": false,
+            "kills": 34,
+            "damage": 1297.3399999999995,
+            "taken": 515.28
+          },
+          {
+            "team": 1,
+            "kind": "cavalry",
+            "hero": false,
+            "kills": 0,
+            "damage": 0,
+            "taken": 0
+          },
+          {
+            "team": 0,
+            "kind": "warrior",
+            "hero": true,
+            "kills": 3,
+            "damage": 111,
+            "taken": 260
+          }
+        ],
+        "cavalryHittingArchers": 0,
+        "cavalryAttackerIds": [],
+        "movementReversals": 46,
+        "reversingUnits": 22,
+        "movingSamples": 2253,
+        "reversalRate": 0.020417221482467822,
+        "enemyArchers": {
+          "moved": 24,
+          "attackWindup": 24,
+          "retreated": 0
+        },
+        "pikes": {
+          "turned": 12,
+          "frontalContacts": 0,
+          "flankContacts": 0
+        },
+        "gaps": {
+          "frontDeaths": 62,
+          "opened": 10,
+          "filled": 2,
+          "censored": 8,
+          "unavailable": 52,
+          "watching": 0,
+          "medianSeconds": 0.9500000000000095,
+          "samples": [
+            {
+              "x": 608.3068215669867,
+              "y": 578.6193326047203,
+              "deathAt": 2.3499999999999996,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 48
+            },
+            {
+              "x": 651.7523596876412,
+              "y": 578.6635008055176,
+              "deathAt": 2.3499999999999996,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 51
+            },
+            {
+              "x": 547.6365919026464,
+              "y": 562.3889419783687,
+              "deathAt": 2.9499999999999975,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 19
+            },
+            {
+              "x": 447.6365919026465,
+              "y": 562.3889419783687,
+              "deathAt": 2.9499999999999975,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 3
+            },
+            {
+              "x": 407.3926256832427,
+              "y": 568.0025236361032,
+              "deathAt": 2.9999999999999973,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 0
+            },
+            {
+              "x": 422.5,
+              "y": 567.9999999999999,
+              "deathAt": 2.9999999999999973,
+              "openedAt": 2.9999999999999973,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 1
+            },
+            {
+              "x": 507.47512942476743,
+              "y": 567.9231587599194,
+              "deathAt": 2.9999999999999973,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 16
+            },
+            {
+              "x": 522.5,
+              "y": 567.9999999999999,
+              "deathAt": 2.9999999999999973,
+              "openedAt": 2.9999999999999973,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 17
+            },
+            {
+              "x": 622.5,
+              "y": 578.9000000000003,
+              "deathAt": 3.1999999999999966,
+              "openedAt": 3.1999999999999966,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 49
+            },
+            {
+              "x": 637.5,
+              "y": 578.9000000000003,
+              "deathAt": 3.1999999999999966,
+              "openedAt": 3.1999999999999966,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 50
+            },
+            {
+              "x": 398.96769048851644,
+              "y": 565.0633883044217,
+              "deathAt": 3.2499999999999964,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 4
+            },
+            {
+              "x": 295.5471497205209,
+              "y": 565.447272309289,
+              "deathAt": 3.2499999999999964,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 36
+            },
+            {
+              "x": 575.2390037122019,
+              "y": 567.8792234096297,
+              "deathAt": 3.349999999999996,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 27
+            },
+            {
+              "x": 457.9524447393825,
+              "y": 562.2378532863889,
+              "deathAt": 3.649999999999995,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 7
+            },
+            {
+              "x": 558.7635408807707,
+              "y": 563.1136841225565,
+              "deathAt": 3.649999999999995,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 23
+            },
+            {
+              "x": 350.5558450179094,
+              "y": 565.2100922671817,
+              "deathAt": 3.649999999999995,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 35
+            },
+            {
+              "x": 501.8211275466294,
+              "y": 566.6133350389433,
+              "deathAt": 3.8499999999999943,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 20
+            },
+            {
+              "x": 597.095390880156,
+              "y": 579.5821784760124,
+              "deathAt": 3.8499999999999943,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 52
+            },
+            {
+              "x": 661.750495053416,
+              "y": 582.1690146356924,
+              "deathAt": 4.049999999999994,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 55
+            },
+            {
+              "x": 478.9037175309713,
+              "y": 566.471355772923,
+              "deathAt": 4.099999999999993,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 11
+            },
+            {
+              "x": 668.7006942611924,
+              "y": 585.1639027758777,
+              "deathAt": 4.199999999999993,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 59
+            },
+            {
+              "x": 382.2235098924789,
+              "y": 566.134848544058,
+              "deathAt": 4.199999999999993,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 8
+            },
+            {
+              "x": 570.6283455760607,
+              "y": 577.2670929293386,
+              "deathAt": 4.3499999999999925,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 18
+            },
+            {
+              "x": 477.3671446298064,
+              "y": 579.8769420378745,
+              "deathAt": 4.3499999999999925,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 2
+            },
+            {
+              "x": 307.99691531664314,
+              "y": 563.3723981539345,
+              "deathAt": 4.699999999999991,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 32
+            },
+            {
+              "x": 493.9618358999883,
+              "y": 567.0251140468142,
+              "deathAt": 4.849999999999991,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 28
+            },
+            {
+              "x": 279.2841690851836,
+              "y": 566.125461532398,
+              "deathAt": 4.849999999999991,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 40
+            },
+            {
+              "x": 584.9456015708312,
+              "y": 573.994254718809,
+              "deathAt": 4.849999999999991,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 26
+            },
+            {
+              "x": 559.8593453068185,
+              "y": 571.2939663313247,
+              "deathAt": 5.349999999999989,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 22
+            },
+            {
+              "x": 358.7977112099378,
+              "y": 564.2433619499109,
+              "deathAt": 5.349999999999989,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 39
+            },
+            {
+              "x": 322.5,
+              "y": 563.4999999999999,
+              "deathAt": 5.549999999999988,
+              "openedAt": 5.549999999999988,
+              "filledAt": 5.999999999999987,
+              "status": "filled",
+              "sourceId": 33
+            },
+            {
+              "x": 662.2003061981574,
+              "y": 591.9753351717095,
+              "deathAt": 5.599999999999988,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 54
+            },
+            {
+              "x": 471.885326766178,
+              "y": 567.9018971273338,
+              "deathAt": 5.649999999999988,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 10
+            },
+            {
+              "x": 366.69776579102876,
+              "y": 564.6779670761855,
+              "deathAt": 5.799999999999987,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 43
+            },
+            {
+              "x": 675.7530964074018,
+              "y": 587.5970541846375,
+              "deathAt": 5.899999999999987,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 63
+            },
+            {
+              "x": 406.2122326487931,
+              "y": 566.9063959992654,
+              "deathAt": 6.0499999999999865,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 5
+            },
+            {
+              "x": 570.7543932251825,
+              "y": 569.1787925926548,
+              "deathAt": 6.199999999999986,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 31
+            },
+            {
+              "x": 503.74288320170757,
+              "y": 569.3799617242539,
+              "deathAt": 6.499999999999985,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 21
+            },
+            {
+              "x": 671.3350530268425,
+              "y": 594.8942191005781,
+              "deathAt": 6.699999999999984,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 58
+            },
+            {
+              "x": 590.0158640979149,
+              "y": 578.4344363448488,
+              "deathAt": 6.999999999999983,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 56
+            },
+            {
+              "x": 598.1885085819802,
+              "y": 588.4374678256629,
+              "deathAt": 7.249999999999982,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 53
+            },
+            {
+              "x": 487.9254299413581,
+              "y": 566.389757772826,
+              "deathAt": 7.399999999999982,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 25
+            },
+            {
+              "x": 679.3021431261358,
+              "y": 596.8956612633134,
+              "deathAt": 7.599999999999981,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 62
+            },
+            {
+              "x": 287.25081028867413,
+              "y": 571.7522813331032,
+              "deathAt": 7.699999999999981,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 41
+            },
+            {
+              "x": 371.5440544167424,
+              "y": 561.1756309576547,
+              "deathAt": 7.84999999999998,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 42
+            },
+            {
+              "x": 453.7246949381646,
+              "y": 566.944200385835,
+              "deathAt": 7.99999999999998,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 6
+            },
+            {
+              "x": 590.3711266617371,
+              "y": 585.2564261860799,
+              "deathAt": 8.199999999999982,
+              "openedAt": 8.199999999999982,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 60
+            },
+            {
+              "x": 582.3523901260015,
+              "y": 573.808948513069,
+              "deathAt": 8.199999999999982,
+              "openedAt": 8.199999999999982,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 30
+            },
+            {
+              "x": 337.9600857841222,
+              "y": 561.7576990820853,
+              "deathAt": 8.599999999999987,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 44
+            },
+            {
+              "x": 555.4047425748283,
+              "y": 585.2358635066639,
+              "deathAt": 8.84999999999999,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 61
+            },
+            {
+              "x": 497.8317498506022,
+              "y": 568.486786218716,
+              "deathAt": 8.899999999999991,
+              "openedAt": 10.400000000000013,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 24
+            },
+            {
+              "x": 299.66002763871546,
+              "y": 570.9978058146495,
+              "deathAt": 8.949999999999992,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 37
+            },
+            {
+              "x": 464.97518341901554,
+              "y": 562.1800853766018,
+              "deathAt": 9.299999999999997,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 15
+            },
+            {
+              "x": 382.29875874201275,
+              "y": 566.2266893227181,
+              "deathAt": 9.55,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 13
+            },
+            {
+              "x": 474.1881485377954,
+              "y": 565.9830815024472,
+              "deathAt": 9.55,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 14
+            },
+            {
+              "x": 559.058333655533,
+              "y": 589.8939251355829,
+              "deathAt": 9.700000000000003,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 57
+            },
+            {
+              "x": 362.0554229745792,
+              "y": 558.228505943563,
+              "deathAt": 10.400000000000013,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 38
+            },
+            {
+              "x": 484.6070775863308,
+              "y": 567.2352674227832,
+              "deathAt": 10.90000000000002,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 29
+            },
+            {
+              "x": 396.49621385562796,
+              "y": 564.1478023127153,
+              "deathAt": 10.90000000000002,
+              "openedAt": 11.250000000000025,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 12
+            },
+            {
+              "x": 342.96372833417496,
+              "y": 550.346483923155,
+              "deathAt": 11.150000000000023,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 34
+            },
+            {
+              "x": 327.6572719226385,
+              "y": 562.9680971197439,
+              "deathAt": 11.150000000000023,
+              "openedAt": 11.250000000000025,
+              "filledAt": 12.700000000000045,
+              "status": "filled",
+              "sourceId": 47
+            },
+            {
+              "x": 347.58943098627196,
+              "y": 556.3093142612516,
+              "deathAt": 12.250000000000039,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 9
+            }
+          ]
+        },
+        "damageTraceHash": "e72deee8"
+      },
+      "audit": {
+        "liveSoldiers": 4,
+        "drawnSoldiers": 4,
+        "drawnHero": 0,
+        "lod": 0
+      }
+    },
+    {
+      "id": "B",
+      "options": {
+        "trialId": "B",
+        "hero": "warrior",
+        "seed": 1
+      },
+      "tick": 640,
+      "paused": false,
+      "speed": 4,
+      "result": {
+        "victory": true,
+        "reason": "victory",
+        "deadRosterIds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          64,
+          65,
+          75,
+          82,
+          83,
+          86
+        ],
+        "kills": 96,
+        "casualties": 86,
+        "seconds": 32.00000000000032
+      },
+      "living": [
+        18,
+        0
+      ],
+      "hero": {
+        "name": "戰士",
+        "hp": 219.20000000000005,
+        "maxHp": 260
+      },
+      "actions": [],
+      "metrics": {
+        "firstHitSeconds": 1.2000000000000004,
+        "durationSeconds": 32.00000000000032,
+        "hitCount": 912,
+        "peakLiveSoldiers": 200,
+        "kinds": [
+          {
+            "team": 0,
+            "kind": "infantry",
+            "hero": false,
+            "kills": 35,
+            "damage": 2008.3200000000054,
+            "taken": 2591.999999999997
+          },
+          {
+            "team": 0,
+            "kind": "spearman",
+            "hero": false,
+            "kills": 4,
+            "damage": 460.80000000000024,
+            "taken": 544
+          },
+          {
+            "team": 0,
+            "kind": "archer",
+            "hero": false,
+            "kills": 34,
+            "damage": 1171.439999999999,
+            "taken": 214.55999999999992
+          },
+          {
+            "team": 0,
+            "kind": "cavalry",
+            "hero": false,
+            "kills": 21,
+            "damage": 503.99999999999994,
+            "taken": 736.0000000000007
+          },
+          {
+            "team": 1,
+            "kind": "infantry",
+            "hero": false,
+            "kills": 56,
+            "damage": 2861.0799999999917,
+            "taken": 3455.9999999999845
+          },
+          {
+            "team": 1,
+            "kind": "spearman",
+            "hero": false,
+            "kills": 0,
+            "damage": 0,
+            "taken": 0
+          },
+          {
+            "team": 1,
+            "kind": "archer",
+            "hero": false,
+            "kills": 30,
+            "damage": 1266.2800000000025,
+            "taken": 768
+          },
+          {
+            "team": 1,
+            "kind": "cavalry",
+            "hero": false,
+            "kills": 0,
+            "damage": 0,
+            "taken": 0
+          },
+          {
+            "team": 0,
+            "kind": "warrior",
+            "hero": true,
+            "kills": 2,
+            "damage": 79.44,
+            "taken": 40.799999999999955
+          }
+        ],
+        "cavalryHittingArchers": 14,
+        "cavalryAttackerIds": [
+          64,
+          65,
+          66,
+          68,
+          69,
+          70,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79
+        ],
+        "movementReversals": 38,
+        "reversingUnits": 22,
+        "movingSamples": 2825,
+        "reversalRate": 0.013451327433628318,
+        "enemyArchers": {
+          "moved": 32,
+          "attackWindup": 32,
+          "retreated": 29
+        },
+        "pikes": {
+          "turned": 12,
+          "frontalContacts": 0,
+          "flankContacts": 0
+        },
+        "gaps": {
+          "frontDeaths": 64,
+          "opened": 21,
+          "filled": 6,
+          "censored": 15,
+          "unavailable": 43,
+          "watching": 0,
+          "medianSeconds": 0.20000000000000107,
+          "samples": [
+            {
+              "x": 608.3068215669867,
+              "y": 578.6193326047203,
+              "deathAt": 2.3499999999999996,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 48
+            },
+            {
+              "x": 651.7523596876412,
+              "y": 578.6635008055176,
+              "deathAt": 2.3499999999999996,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 51
+            },
+            {
+              "x": 547.6365919026464,
+              "y": 562.3889419783687,
+              "deathAt": 2.9499999999999975,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 19
+            },
+            {
+              "x": 447.6365919026465,
+              "y": 562.3889419783687,
+              "deathAt": 2.9499999999999975,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 3
+            },
+            {
+              "x": 407.3926256832427,
+              "y": 568.0025236361032,
+              "deathAt": 2.9999999999999973,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 0
+            },
+            {
+              "x": 422.5,
+              "y": 567.9999999999999,
+              "deathAt": 2.9999999999999973,
+              "openedAt": 2.9999999999999973,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 1
+            },
+            {
+              "x": 507.48460248815525,
+              "y": 567.9173723767399,
+              "deathAt": 2.9999999999999973,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 16
+            },
+            {
+              "x": 522.5,
+              "y": 567.9999999999999,
+              "deathAt": 2.9999999999999973,
+              "openedAt": 2.9999999999999973,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 17
+            },
+            {
+              "x": 622.5,
+              "y": 578.9000000000003,
+              "deathAt": 3.1999999999999966,
+              "openedAt": 3.1999999999999966,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 49
+            },
+            {
+              "x": 637.5,
+              "y": 578.9000000000003,
+              "deathAt": 3.1999999999999966,
+              "openedAt": 3.1999999999999966,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 50
+            },
+            {
+              "x": 399.0011397380669,
+              "y": 564.9802364327201,
+              "deathAt": 3.2499999999999964,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 4
+            },
+            {
+              "x": 295.70395930920984,
+              "y": 565.5343369131108,
+              "deathAt": 3.2499999999999964,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 36
+            },
+            {
+              "x": 575.1335017984388,
+              "y": 568.3595314725019,
+              "deathAt": 3.349999999999996,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 27
+            },
+            {
+              "x": 458.253814016035,
+              "y": 562.286495517142,
+              "deathAt": 3.649999999999995,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 7
+            },
+            {
+              "x": 350.7402258874268,
+              "y": 567.4525219695557,
+              "deathAt": 3.649999999999995,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 35
+            },
+            {
+              "x": 501.67995857604734,
+              "y": 566.5233501372295,
+              "deathAt": 3.8499999999999943,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 20
+            },
+            {
+              "x": 597.097330239612,
+              "y": 579.585266131821,
+              "deathAt": 3.8499999999999943,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 52
+            },
+            {
+              "x": 661.7504774860168,
+              "y": 582.1690222497449,
+              "deathAt": 4.049999999999994,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 55
+            },
+            {
+              "x": 479.62028092635103,
+              "y": 565.8634103274203,
+              "deathAt": 4.099999999999993,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 11
+            },
+            {
+              "x": 557.413154372811,
+              "y": 562.2897110434535,
+              "deathAt": 4.099999999999993,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 23
+            },
+            {
+              "x": 668.7007226148799,
+              "y": 585.1638038191949,
+              "deathAt": 4.199999999999993,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 59
+            },
+            {
+              "x": 570.7728795679305,
+              "y": 577.2945745968223,
+              "deathAt": 4.3499999999999925,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 18
+            },
+            {
+              "x": 476.5209521899518,
+              "y": 579.9788065370634,
+              "deathAt": 4.3499999999999925,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 2
+            },
+            {
+              "x": 307.9924502288819,
+              "y": 563.3748088036442,
+              "deathAt": 4.699999999999991,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 32
+            },
+            {
+              "x": 382.18300579244743,
+              "y": 564.2581760399194,
+              "deathAt": 4.699999999999991,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 8
+            },
+            {
+              "x": 493.7347170301406,
+              "y": 567.692875609995,
+              "deathAt": 4.849999999999991,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 28
+            },
+            {
+              "x": 279.1795952747829,
+              "y": 565.7868642515343,
+              "deathAt": 4.849999999999991,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 40
+            },
+            {
+              "x": 584.7645380824646,
+              "y": 573.8847723683316,
+              "deathAt": 4.849999999999991,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 26
+            },
+            {
+              "x": 367.1802266717877,
+              "y": 564.533292609478,
+              "deathAt": 4.94999999999999,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 43
+            },
+            {
+              "x": 359.2740460759821,
+              "y": 564.2300067922441,
+              "deathAt": 5.349999999999989,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 39
+            },
+            {
+              "x": 322.5,
+              "y": 563.4999999999999,
+              "deathAt": 5.549999999999988,
+              "openedAt": 5.549999999999988,
+              "filledAt": 5.999999999999987,
+              "status": "filled",
+              "sourceId": 33
+            },
+            {
+              "x": 662.2003175385644,
+              "y": 591.9753306840341,
+              "deathAt": 5.599999999999988,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 54
+            },
+            {
+              "x": 472.1876090358355,
+              "y": 567.7401705449645,
+              "deathAt": 5.799999999999987,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 10
+            },
+            {
+              "x": 675.7530858687205,
+              "y": 587.5971003975949,
+              "deathAt": 5.899999999999987,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 63
+            },
+            {
+              "x": 561.1439715934282,
+              "y": 570.6872711303232,
+              "deathAt": 5.949999999999987,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 22
+            },
+            {
+              "x": 345.60760317504355,
+              "y": 559.6008400751035,
+              "deathAt": 6.149999999999986,
+              "openedAt": 6.149999999999986,
+              "filledAt": 6.249999999999986,
+              "status": "filled",
+              "sourceId": 34
+            },
+            {
+              "x": 591.0722344585477,
+              "y": 578.654051628564,
+              "deathAt": 6.549999999999985,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 56
+            },
+            {
+              "x": 506.0279878039884,
+              "y": 566.8669361652205,
+              "deathAt": 6.649999999999984,
+              "openedAt": 6.649999999999984,
+              "filledAt": 6.849999999999984,
+              "status": "filled",
+              "sourceId": 21
+            },
+            {
+              "x": 671.3351167666881,
+              "y": 594.8943263208698,
+              "deathAt": 6.699999999999984,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 58
+            },
+            {
+              "x": 598.3173597874393,
+              "y": 588.5670582244327,
+              "deathAt": 6.999999999999983,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 53
+            },
+            {
+              "x": 570.1824511527083,
+              "y": 575.6966027290848,
+              "deathAt": 6.999999999999983,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 31
+            },
+            {
+              "x": 459.1536167823925,
+              "y": 566.8349391234512,
+              "deathAt": 7.499999999999981,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 6
+            },
+            {
+              "x": 679.3022785749923,
+              "y": 596.8956813156595,
+              "deathAt": 7.599999999999981,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 62
+            },
+            {
+              "x": 580.5603116421621,
+              "y": 575.7828374861717,
+              "deathAt": 8.04999999999998,
+              "openedAt": 8.04999999999998,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 30
+            },
+            {
+              "x": 558.5691755977941,
+              "y": 584.6909947569371,
+              "deathAt": 8.09999999999998,
+              "openedAt": 8.09999999999998,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 61
+            },
+            {
+              "x": 299.50646083479177,
+              "y": 566.1100900626151,
+              "deathAt": 8.09999999999998,
+              "openedAt": 8.09999999999998,
+              "filledAt": 8.299999999999983,
+              "status": "filled",
+              "sourceId": 37
+            },
+            {
+              "x": 270.15100854087433,
+              "y": 563.371700095262,
+              "deathAt": 8.199999999999982,
+              "openedAt": 8.549999999999986,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 45
+            },
+            {
+              "x": 588.8371509366923,
+              "y": 585.2275024260449,
+              "deathAt": 8.299999999999983,
+              "openedAt": 8.299999999999983,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 60
+            },
+            {
+              "x": 390.5911153590116,
+              "y": 562.4422560819133,
+              "deathAt": 8.599999999999987,
+              "openedAt": 8.599999999999987,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 9
+            },
+            {
+              "x": 335.8306410880618,
+              "y": 562.7227011343433,
+              "deathAt": 8.699999999999989,
+              "openedAt": 8.699999999999989,
+              "filledAt": 8.899999999999991,
+              "status": "filled",
+              "sourceId": 44
+            },
+            {
+              "x": 577.425539497112,
+              "y": 590.3726538531772,
+              "deathAt": 8.899999999999991,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 57
+            },
+            {
+              "x": 402.0219329764958,
+              "y": 558.3431178357212,
+              "deathAt": 9.45,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 5
+            },
+            {
+              "x": 375.28236718458885,
+              "y": 562.9791940643739,
+              "deathAt": 9.750000000000004,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 42
+            },
+            {
+              "x": 287.03349313226204,
+              "y": 561.5190302316976,
+              "deathAt": 9.900000000000006,
+              "openedAt": 13.05000000000005,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 41
+            },
+            {
+              "x": 485.8370191541925,
+              "y": 558.9891772905365,
+              "deathAt": 10.25000000000001,
+              "openedAt": 10.25000000000001,
+              "filledAt": 10.350000000000012,
+              "status": "filled",
+              "sourceId": 25
+            },
+            {
+              "x": 328.31054847814846,
+              "y": 568.2986037303671,
+              "deathAt": 11.300000000000026,
+              "openedAt": 11.300000000000026,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 46
+            },
+            {
+              "x": 471.10251853157234,
+              "y": 560.1398999434929,
+              "deathAt": 11.950000000000035,
+              "openedAt": 11.950000000000035,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 15
+            },
+            {
+              "x": 501.5208634963973,
+              "y": 564.0460837506781,
+              "deathAt": 12.050000000000036,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 24
+            },
+            {
+              "x": 508.8576565304866,
+              "y": 569.0698368258583,
+              "deathAt": 12.200000000000038,
+              "openedAt": 12.800000000000047,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 29
+            },
+            {
+              "x": 490.76505606413394,
+              "y": 568.4310039096232,
+              "deathAt": 12.900000000000048,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 14
+            },
+            {
+              "x": 348.35793206953656,
+              "y": 561.0409674269541,
+              "deathAt": 13.05000000000005,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 38
+            },
+            {
+              "x": 354.0633199558118,
+              "y": 553.2562274899112,
+              "deathAt": 13.650000000000059,
+              "openedAt": 13.650000000000059,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 47
+            },
+            {
+              "x": 361.21138853721345,
+              "y": 573.4327592705159,
+              "deathAt": 16.400000000000098,
+              "openedAt": 16.400000000000098,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 13
+            },
+            {
+              "x": 341.9854504649198,
+              "y": 574.7379509939383,
+              "deathAt": 17.95000000000012,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 12
+            }
+          ]
+        },
+        "damageTraceHash": "ac16ee9c"
+      },
+      "audit": {
+        "liveSoldiers": 18,
+        "drawnSoldiers": 18,
+        "drawnHero": 1,
+        "lod": 0
+      }
+    },
+    {
+      "id": "C",
+      "options": {
+        "trialId": "C",
+        "hero": "warrior",
+        "seed": 1
+      },
+      "tick": 396,
+      "paused": false,
+      "speed": 4,
+      "result": {
+        "victory": true,
+        "reason": "victory",
+        "deadRosterIds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          10,
+          11,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          35,
+          36,
+          38,
+          39,
+          42,
+          43,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          58,
+          59,
+          60,
+          88,
+          90,
+          91,
+          92,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103
+        ],
+        "kills": 96,
+        "casualties": 58,
+        "seconds": 19.800000000000146
+      },
+      "living": [
+        46,
+        0
+      ],
+      "hero": {
+        "name": "戰士",
+        "hp": 260,
+        "maxHp": 260
+      },
+      "actions": [],
+      "metrics": {
+        "firstHitSeconds": 1.2000000000000004,
+        "durationSeconds": 19.800000000000146,
+        "hitCount": 721,
+        "peakLiveSoldiers": 200,
+        "kinds": [
+          {
+            "team": 0,
+            "kind": "infantry",
+            "hero": false,
+            "kills": 42,
+            "damage": 1847.3800000000028,
+            "taken": 1972.8000000000059
+          },
+          {
+            "team": 0,
+            "kind": "spearman",
+            "hero": false,
+            "kills": 18,
+            "damage": 680.1999999999999,
+            "taken": 439.68
+          },
+          {
+            "team": 0,
+            "kind": "archer",
+            "hero": false,
+            "kills": 12,
+            "damage": 439.44000000000045,
+            "taken": 0
+          },
+          {
+            "team": 0,
+            "kind": "cavalry",
+            "hero": false,
+            "kills": 24,
+            "damage": 596.5799999999999,
+            "taken": 684.8000000000004
+          },
+          {
+            "team": 1,
+            "kind": "infantry",
+            "hero": false,
+            "kills": 12,
+            "damage": 1051.920000000002,
+            "taken": 1728.000000000005
+          },
+          {
+            "team": 1,
+            "kind": "spearman",
+            "hero": false,
+            "kills": 23,
+            "damage": 1019.3999999999991,
+            "taken": 1088.0000000000002
+          },
+          {
+            "team": 1,
+            "kind": "archer",
+            "hero": false,
+            "kills": 23,
+            "damage": 1025.960000000002,
+            "taken": 768
+          },
+          {
+            "team": 1,
+            "kind": "cavalry",
+            "hero": false,
+            "kills": 0,
+            "damage": 0,
+            "taken": 0
+          },
+          {
+            "team": 0,
+            "kind": "warrior",
+            "hero": true,
+            "kills": 0,
+            "damage": 20.4,
+            "taken": 0
+          }
+        ],
+        "cavalryHittingArchers": 13,
+        "cavalryAttackerIds": [
+          64,
+          65,
+          68,
+          69,
+          70,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79
+        ],
+        "movementReversals": 37,
+        "reversingUnits": 23,
+        "movingSamples": 3590,
+        "reversalRate": 0.010306406685236769,
+        "enemyArchers": {
+          "moved": 32,
+          "attackWindup": 32,
+          "retreated": 32
+        },
+        "pikes": {
+          "turned": 38,
+          "frontalContacts": 0,
+          "flankContacts": 0
+        },
+        "gaps": {
+          "frontDeaths": 44,
+          "opened": 11,
+          "filled": 7,
+          "censored": 4,
+          "unavailable": 33,
+          "watching": 0,
+          "medianSeconds": 1.6500000000000057,
+          "samples": [
+            {
+              "x": 597.2275224019646,
+              "y": 569.098690801397,
+              "deathAt": 2.7499999999999982,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 52
+            },
+            {
+              "x": 547.6365919026464,
+              "y": 562.3889419783687,
+              "deathAt": 2.9499999999999975,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 19
+            },
+            {
+              "x": 447.6365919026465,
+              "y": 562.3889419783687,
+              "deathAt": 2.9499999999999975,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 3
+            },
+            {
+              "x": 407.3926256832427,
+              "y": 568.0025236361032,
+              "deathAt": 2.9999999999999973,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 0
+            },
+            {
+              "x": 422.5,
+              "y": 567.9999999999999,
+              "deathAt": 2.9999999999999973,
+              "openedAt": 2.9999999999999973,
+              "filledAt": 6.099999999999986,
+              "status": "filled",
+              "sourceId": 1
+            },
+            {
+              "x": 508.9606695863093,
+              "y": 566.3829590415344,
+              "deathAt": 2.9999999999999973,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 16
+            },
+            {
+              "x": 522.5,
+              "y": 567.9999999999999,
+              "deathAt": 2.9999999999999973,
+              "openedAt": 2.9999999999999973,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 17
+            },
+            {
+              "x": 397.73236725086366,
+              "y": 565.9672000953809,
+              "deathAt": 3.2499999999999964,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 4
+            },
+            {
+              "x": 499.2999672599321,
+              "y": 565.2982894471164,
+              "deathAt": 3.2499999999999964,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 20
+            },
+            {
+              "x": 608.4239910892217,
+              "y": 575.730089046849,
+              "deathAt": 3.2499999999999964,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 48
+            },
+            {
+              "x": 652.0683987556691,
+              "y": 571.5100204020109,
+              "deathAt": 3.2499999999999964,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 51
+            },
+            {
+              "x": 359.42479821597766,
+              "y": 547.873634519824,
+              "deathAt": 3.349999999999996,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 39
+            },
+            {
+              "x": 663.7376062080355,
+              "y": 570.3566478713489,
+              "deathAt": 3.599999999999995,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 55
+            },
+            {
+              "x": 458.5987818567212,
+              "y": 562.1187446877539,
+              "deathAt": 3.649999999999995,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 7
+            },
+            {
+              "x": 557.9904099645097,
+              "y": 562.3209177942626,
+              "deathAt": 3.649999999999995,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 23
+            },
+            {
+              "x": 310.8822351745205,
+              "y": 545.320933259966,
+              "deathAt": 3.649999999999995,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 32
+            },
+            {
+              "x": 580.9278968265317,
+              "y": 566.6886447088203,
+              "deathAt": 3.7499999999999947,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 27
+            },
+            {
+              "x": 298.93512712236543,
+              "y": 550.9741765303387,
+              "deathAt": 3.999999999999994,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 36
+            },
+            {
+              "x": 348.39512882469836,
+              "y": 545.9364292727098,
+              "deathAt": 3.999999999999994,
+              "openedAt": 3.999999999999994,
+              "filledAt": 5.599999999999988,
+              "status": "filled",
+              "sourceId": 35
+            },
+            {
+              "x": 622.5,
+              "y": 571.6000000000004,
+              "deathAt": 4.249999999999993,
+              "openedAt": 4.249999999999993,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 49
+            },
+            {
+              "x": 637.5,
+              "y": 571.6000000000004,
+              "deathAt": 4.249999999999993,
+              "openedAt": 4.249999999999993,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 50
+            },
+            {
+              "x": 573.839903759714,
+              "y": 574.44473259998,
+              "deathAt": 4.3499999999999925,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 18
+            },
+            {
+              "x": 475.4122917157879,
+              "y": 582.1960150075304,
+              "deathAt": 4.3499999999999925,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 2
+            },
+            {
+              "x": 493.69304692044517,
+              "y": 566.8490103088842,
+              "deathAt": 4.699999999999991,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 28
+            },
+            {
+              "x": 672.1535697122654,
+              "y": 571.5951787393552,
+              "deathAt": 4.849999999999991,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 59
+            },
+            {
+              "x": 388.44823150698164,
+              "y": 556.471692529278,
+              "deathAt": 4.99999999999999,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 8
+            },
+            {
+              "x": 588.3755806478102,
+              "y": 571.4902365265011,
+              "deathAt": 5.249999999999989,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 56
+            },
+            {
+              "x": 361.8887634416905,
+              "y": 551.6852507038544,
+              "deathAt": 5.349999999999989,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 38
+            },
+            {
+              "x": 574.4234122470983,
+              "y": 567.1810903048939,
+              "deathAt": 5.649999999999988,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 26
+            },
+            {
+              "x": 472.3137791763898,
+              "y": 570.1472148021543,
+              "deathAt": 5.949999999999987,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 10
+            },
+            {
+              "x": 505.41659662890504,
+              "y": 562.9262965258429,
+              "deathAt": 6.0499999999999865,
+              "openedAt": 6.0499999999999865,
+              "filledAt": 6.349999999999985,
+              "status": "filled",
+              "sourceId": 21
+            },
+            {
+              "x": 368.8207272988054,
+              "y": 550.7697827341159,
+              "deathAt": 6.249999999999986,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 43
+            },
+            {
+              "x": 556.9714719869515,
+              "y": 567.8839916131984,
+              "deathAt": 6.249999999999986,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 22
+            },
+            {
+              "x": 480.70422379184754,
+              "y": 565.7679544963563,
+              "deathAt": 6.799999999999984,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 11
+            },
+            {
+              "x": 371.9282339335893,
+              "y": 558.8329321664268,
+              "deathAt": 6.849999999999984,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 42
+            },
+            {
+              "x": 658.8098949348998,
+              "y": 572.0232234848808,
+              "deathAt": 6.849999999999984,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 54
+            },
+            {
+              "x": 583.4738800678966,
+              "y": 562.5853203345188,
+              "deathAt": 7.049999999999983,
+              "openedAt": 7.049999999999983,
+              "filledAt": 8.699999999999989,
+              "status": "filled",
+              "sourceId": 30
+            },
+            {
+              "x": 459.7854164615714,
+              "y": 564.8637674345905,
+              "deathAt": 7.649999999999981,
+              "openedAt": 7.649999999999981,
+              "filledAt": 7.7499999999999805,
+              "status": "filled",
+              "sourceId": 6
+            },
+            {
+              "x": 601.617907449922,
+              "y": 573.9066074406824,
+              "deathAt": 8.649999999999988,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 53
+            },
+            {
+              "x": 357.85300572495265,
+              "y": 540.4468825083748,
+              "deathAt": 9.249999999999996,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 47
+            },
+            {
+              "x": 679.914928263247,
+              "y": 571.9771014090377,
+              "deathAt": 9.55,
+              "openedAt": 9.950000000000006,
+              "filledAt": null,
+              "status": "censored",
+              "sourceId": 58
+            },
+            {
+              "x": 575.9721327115692,
+              "y": 553.4968774882582,
+              "deathAt": 9.600000000000001,
+              "openedAt": 9.600000000000001,
+              "filledAt": 11.700000000000031,
+              "status": "filled",
+              "sourceId": 31
+            },
+            {
+              "x": 592.4749106042169,
+              "y": 573.2675763983243,
+              "deathAt": 11.800000000000033,
+              "openedAt": 11.900000000000034,
+              "filledAt": 13.550000000000058,
+              "status": "filled",
+              "sourceId": 60
+            },
+            {
+              "x": 595.6717991423151,
+              "y": 391.2102695112231,
+              "deathAt": 18.65000000000013,
+              "openedAt": null,
+              "filledAt": null,
+              "status": "unavailable",
+              "sourceId": 29
+            }
+          ]
+        },
+        "damageTraceHash": "68ac5189"
+      },
+      "audit": {
+        "liveSoldiers": 46,
+        "drawnSoldiers": 46,
+        "drawnHero": 1,
+        "lod": 0
+      }
+    }
+  ],
+  "errors": []
+}

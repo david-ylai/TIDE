@@ -1,0 +1,88 @@
+{
+  "format": 2,
+  "method": "Fixed 20Hz, no skill or upgrades; real rbush; observer excluded from AI/simulation timing; hero excluded from soldier ratios; all eight original populations",
+  "results": [
+    {
+      "id": 8,
+      "name": "400 vs 400 mixed narrow bridge",
+      "result": "wipe",
+      "seconds": 124.39999999999507,
+      "contactRatio": 0.8775,
+      "secondsSinceDamage": 0,
+      "contacted": 702,
+      "soldiers": 800,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 11124,
+      "maxStuck": 1,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 11804,
+        "mean": 0.04932649949169931,
+        "p95": 0.05000000000000071,
+        "max": 0.29999999999998295
+      },
+      "censoredContactRetargets": 24,
+      "assignmentDelay": {
+        "count": 221,
+        "mean": 0.4122171945701327,
+        "p95": 0.70000000000001,
+        "max": 5.800000000000082
+      },
+      "eligibleAssignmentDelay": {
+        "count": 221,
+        "mean": 0.37104072398190047,
+        "p95": 0.7000000000000001,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0.05,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 14668,
+        "mean": 0.0626840741750611,
+        "p95": 0.05000000000000071,
+        "max": 19.79999999999888
+      },
+      "unresolvedRetargets": 0,
+      "fillDelay": {
+        "count": 243,
+        "mean": 2.7687242798353173,
+        "p95": 9.80000000000014,
+        "max": 48.49999999999725
+      },
+      "pendingVacancies": 0,
+      "pikeStrikeDistance": {
+        "count": 1152,
+        "mean": 25.388403714456377,
+        "p95": 31.86463997170918,
+        "max": 33.194671918207064
+      },
+      "archerDangerMoves": 1,
+      "archerRapidReversals": 2702,
+      "maxArcherRapidReversals": 285,
+      "archersRetreated": 28,
+      "archersResumed": 19,
+      "cavalryBacklineRate": 0.03,
+      "cavalryBacklineHits": 6,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 124,
+      "simulationMs": {
+        "count": 2488,
+        "mean": 5.447761012861743,
+        "p95": 12.741600000000062,
+        "max": 49.5925000000002
+      },
+      "aiMs": {
+        "count": 2488,
+        "mean": 2.4172911173633267,
+        "p95": 5.69419999999991,
+        "max": 26.558100000000195
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    }
+  ]
+}

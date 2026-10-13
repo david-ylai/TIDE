@@ -1,0 +1,188 @@
+{
+  "format": 1,
+  "presentationEnabled": true,
+  "method": "3 independent real-rAF 1000-vs-1000 samples; 10 simulation seconds at 1x followed by 12 simulation seconds requested at 4x; warmed five LODs; audio locked; no screenshots",
+  "aggregate": {
+    "simulationMean": 18.046999999284747,
+    "renderingMean": 6.323316549325397,
+    "renderingP95": 8.600000143051147,
+    "effectiveSpeed": 3.516446752956965
+  },
+  "samples": [
+    {
+      "simulationMs": {
+        "mean": 17.568000003099442,
+        "p95": 26.40000009536743,
+        "count": 200
+      },
+      "renderingMs": {
+        "mean": 6.13651315475765,
+        "p95": 8.600000143051147,
+        "count": 608
+      },
+      "audit": {
+        "liveSoldiers": 1741,
+        "drawnSoldiers": 1741,
+        "drawnHero": 1,
+        "lod": 2
+      },
+      "lods": [
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 0
+        },
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 1
+        },
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 2
+        },
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 3
+        },
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 4
+        }
+      ],
+      "secondsAt": 10.000000000000007,
+      "effectiveSpeed": 3.61996320693139,
+      "fastAudit": {
+        "liveSoldiers": 1351,
+        "drawnSoldiers": 1351,
+        "drawnHero": 1,
+        "lod": 2
+      }
+    },
+    {
+      "simulationMs": {
+        "mean": 18.115500000715254,
+        "p95": 26.299999952316284,
+        "count": 200
+      },
+      "renderingMs": {
+        "mean": 6.315094340113383,
+        "p95": 8.5,
+        "count": 583
+      },
+      "audit": {
+        "liveSoldiers": 1741,
+        "drawnSoldiers": 1741,
+        "drawnHero": 1,
+        "lod": 2
+      },
+      "lods": [
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 0
+        },
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 1
+        },
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 2
+        },
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 3
+        },
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 4
+        }
+      ],
+      "secondsAt": 10.000000000000007,
+      "effectiveSpeed": 3.4911786678926986,
+      "fastAudit": {
+        "liveSoldiers": 1352,
+        "drawnSoldiers": 1352,
+        "drawnHero": 1,
+        "lod": 2
+      }
+    },
+    {
+      "simulationMs": {
+        "mean": 18.457499994039537,
+        "p95": 25.200000047683716,
+        "count": 200
+      },
+      "renderingMs": {
+        "mean": 6.518342153105156,
+        "p95": 8.299999952316284,
+        "count": 567
+      },
+      "audit": {
+        "liveSoldiers": 1741,
+        "drawnSoldiers": 1741,
+        "drawnHero": 1,
+        "lod": 2
+      },
+      "lods": [
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 0
+        },
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 1
+        },
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 2
+        },
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 3
+        },
+        {
+          "liveSoldiers": 2000,
+          "drawnSoldiers": 2000,
+          "drawnHero": 1,
+          "lod": 4
+        }
+      ],
+      "secondsAt": 10.000000000000007,
+      "effectiveSpeed": 3.4381983840468076,
+      "fastAudit": {
+        "liveSoldiers": 1354,
+        "drawnSoldiers": 1354,
+        "drawnHero": 1,
+        "lod": 2
+      }
+    }
+  ],
+  "errors": []
+}

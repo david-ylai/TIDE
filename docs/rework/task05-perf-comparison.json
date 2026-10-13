@@ -1,0 +1,13 @@
+{
+  "baseline": "task05-browser-before.json",
+  "after": "task05-browser-after.json",
+  "simulationChangePercent": -3.2118630825589745,
+  "checks": {
+    "population": true,
+    "simulationWithinFivePercent": true,
+    "renderingOverhead": true,
+    "renderP95": true,
+    "effectiveFourX": true,
+    "noErrors": true
+  }
+}

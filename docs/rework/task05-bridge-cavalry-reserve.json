@@ -1,0 +1,156 @@
+{
+  "format": 2,
+  "method": "Fixed 20Hz, no skill or upgrades; real rbush; observer excluded from AI/simulation timing; hero excluded from soldier ratios; all eight original populations",
+  "results": [
+    {
+      "id": 8,
+      "name": "400 vs 400 mixed narrow bridge",
+      "result": "victory",
+      "seconds": 145.84999999999891,
+      "contactRatio": 0.7825,
+      "participationByKind": [
+        {
+          "team": 0,
+          "kind": "infantry",
+          "total": 100,
+          "acted": 95,
+          "deadWithoutActing": 5,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "spearman",
+          "total": 100,
+          "acted": 70,
+          "deadWithoutActing": 29,
+          "survivingWithoutActing": 1
+        },
+        {
+          "team": 0,
+          "kind": "archer",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 0,
+          "kind": "cavalry",
+          "total": 100,
+          "acted": 47,
+          "deadWithoutActing": 53,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "infantry",
+          "total": 100,
+          "acted": 95,
+          "deadWithoutActing": 5,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "spearman",
+          "total": 100,
+          "acted": 77,
+          "deadWithoutActing": 23,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "archer",
+          "total": 100,
+          "acted": 100,
+          "deadWithoutActing": 0,
+          "survivingWithoutActing": 0
+        },
+        {
+          "team": 1,
+          "kind": "cavalry",
+          "total": 100,
+          "acted": 42,
+          "deadWithoutActing": 58,
+          "survivingWithoutActing": 0
+        }
+      ],
+      "secondsSinceDamage": 0,
+      "contacted": 626,
+      "soldiers": 800,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 10511,
+      "maxStuck": 2,
+      "maxInaction": 1,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 10806,
+        "mean": 0.049222654081071994,
+        "p95": 0.05000000000000071,
+        "max": 0.29999999999998295
+      },
+      "censoredContactRetargets": 23,
+      "assignmentDelay": {
+        "count": 222,
+        "mean": 0.41554054054053685,
+        "p95": 0.70000000000001,
+        "max": 2.2000000000000313
+      },
+      "eligibleAssignmentDelay": {
+        "count": 222,
+        "mean": 0.3981981981981978,
+        "p95": 0.7000000000000001,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0.15000000000000002,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 13727,
+        "mean": 0.07799956290520896,
+        "p95": 0.05000000000000071,
+        "max": 28.949999999998884
+      },
+      "unresolvedRetargets": 0,
+      "fillDelay": {
+        "count": 231,
+        "mean": 3.6082251082250067,
+        "p95": 19.449999999999424,
+        "max": 52.849999999997
+      },
+      "pendingVacancies": 0,
+      "pikeStrikeDistance": {
+        "count": 945,
+        "mean": 25.659178253785708,
+        "p95": 31.561373352233726,
+        "max": 33.1597576128963
+      },
+      "archerDangerMoves": 22,
+      "archerRapidReversals": 1291,
+      "maxArcherRapidReversals": 80,
+      "archersRetreated": 25,
+      "archersResumed": 23,
+      "cavalryBacklineRate": 0.025,
+      "cavalryBacklineHits": 5,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 145,
+      "simulationMs": {
+        "count": 2917,
+        "mean": 4.586379362358578,
+        "p95": 12.094299999999748,
+        "max": 26.36379999999997
+      },
+      "aiMs": {
+        "count": 2917,
+        "mean": 2.1468367843675007,
+        "p95": 5.501800000000003,
+        "max": 13.757599999999911
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": [
+        "participation: 90% open field / 80% bottleneck"
+      ]
+    }
+  ]
+}

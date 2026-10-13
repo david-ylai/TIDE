@@ -1,0 +1,92 @@
+{
+  "format": 2,
+  "method": "Fixed 20Hz, no skill or upgrades; real rbush; observer excluded from AI/simulation timing; hero excluded from soldier ratios; all eight original populations",
+  "results": [
+    {
+      "id": 8,
+      "name": "400 vs 400 mixed narrow bridge",
+      "result": "timeout",
+      "seconds": 180.00000000000668,
+      "contactRatio": 0.7725,
+      "secondsSinceDamage": 67.70000000001092,
+      "contacted": 618,
+      "soldiers": 800,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 8336,
+      "maxStuck": 15,
+      "maxInaction": 2,
+      "stuckAtLastSample": 15,
+      "contactRetargetDelay": {
+        "count": 8790,
+        "mean": 0.049510807736071055,
+        "p95": 0.05000000000000071,
+        "max": 0.30000000000000426
+      },
+      "censoredContactRetargets": 25,
+      "assignmentDelay": {
+        "count": 234,
+        "mean": 0.4032051282051252,
+        "p95": 0.7499999999999574,
+        "max": 2.600000000000037
+      },
+      "eligibleAssignmentDelay": {
+        "count": 234,
+        "mean": 0.38141025641025655,
+        "p95": 0.7000000000000001,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 11142,
+        "mean": 0.08097738287559622,
+        "p95": 0.05000000000000071,
+        "max": 53.99999999999694
+      },
+      "unresolvedRetargets": 17,
+      "fillDelay": {
+        "count": 244,
+        "mean": 2.65491803278684,
+        "p95": 10.400000000000148,
+        "max": 20.149999999999647
+      },
+      "pendingVacancies": 1,
+      "pikeStrikeDistance": {
+        "count": 947,
+        "mean": 25.712725783620147,
+        "p95": 31.510320072292966,
+        "max": 33.049513513211465
+      },
+      "archerDangerMoves": 0,
+      "archerRapidReversals": 1057,
+      "maxArcherRapidReversals": 190,
+      "archersRetreated": 10,
+      "archersResumed": 10,
+      "cavalryBacklineRate": 0,
+      "cavalryBacklineHits": 0,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 180,
+      "simulationMs": {
+        "count": 3600,
+        "mean": 4.566328333333339,
+        "p95": 11.171800000000076,
+        "max": 24.274400000000014
+      },
+      "aiMs": {
+        "count": 3600,
+        "mean": 1.9849523611111095,
+        "p95": 4.973400000000311,
+        "max": 11.978200000000015
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": [
+        "battle resolves within existing time limit",
+        "participation: 90% open field / 80% bottleneck",
+        "no unresolved movement stall at final sample"
+      ]
+    }
+  ]
+}

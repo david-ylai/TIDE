@@ -1,0 +1,232 @@
+import { expeditionBalance as B } from "../data/balance";
+import { aiRules as A } from "../data/ai-rules";
+import type { FormationId, Point, Squad } from "../model";
+import type { SoldierStore } from "./soldier-store";
+import type { SpatialIndex } from "./spatial-index";
+import type { BattleTerrain } from "./terrain";
+import type { SquadPosition } from "./squad-tactics";
+import { squadMarchOrigin, squadClearance } from "./squad-tactics";
+import { formationHalfWidth, formationHomes } from "./formation-layout";
+import { isEngaged, planFrontlineReserves } from "./formation-slots";
+
+const leadingOrigin = (values: number[], direction: number) =>
+  values.sort((a, b) => (a - b) * direction)[
+    Math.floor(values.length * A.formationPaceQuantile)
+  ];
+
+export class FormationMarch {
+  private signature = "";
+  private reformAt = 0;
+  readonly anchors: [Point, Point] = [
+    { x: B.width / 2, y: B.formationFrontY },
+    { x: B.width / 2, y: B.height - B.formationFrontY },
+  ];
+  constructor(
+    private readonly squads: Squad[],
+    private readonly store: SoldierStore,
+  ) {}
+
+  change(id: FormationId): void {
+    const livingSquads = this.squads.filter((s) =>
+      s.members.some((uid) => this.store.require(uid).hp > 0),
+    );
+    const homes = formationHomes(livingSquads, 0, id);
+    for (const squad of livingSquads.filter((s) => s.team === 0)) {
+      squad.formation = id;
+      squad.pendingHome = homes.get(squad.id);
+    }
+  }
+
+  advance(
+    positions: readonly SquadPosition[],
+    index: SpatialIndex,
+    terrain: BattleTerrain,
+    dt: number,
+  ): void {
+    this.reformAt -= dt;
+    if (this.reformAt <= 0) {
+      const signature = positions.map((p) => p.squad.id).join(",");
+      if (this.signature && signature !== this.signature) {
+        for (const team of [0, 1] as const) {
+          const living = positions
+            .filter((p) => p.squad.team === team)
+            .map((p) => p.squad);
+          if (!living.length) continue;
+          const homes = formationHomes(
+            this.squads.filter((s) => living.includes(s)),
+            team,
+            living[0].formation,
+          );
+          for (const s of living) s.pendingHome = homes.get(s.id);
+        }
+      }
+      this.signature = signature;
+      planFrontlineReserves(
+        positions,
+        this.store,
+        terrain.definition.obstacles.length > 0,
+      );
+      this.reformAt = B.formationRefresh;
+    }
+    for (const team of [0, 1] as const) {
+      const main = positions.filter(
+        (p) =>
+          p.squad.team === team &&
+          (p.squad.kind !== "cavalry" ||
+            terrain.definition.obstacles.length > 0),
+      );
+      if (!main.length) continue;
+      const anchor = this.anchors[team],
+        direction = team === 0 ? 1 : -1;
+      const frontY = Math.min(...main.map((p) => p.squad.home!.y * direction));
+      const front = main.filter(
+        (p) => p.squad.home!.y * direction <= frontY + B.squadSpacingY / 2,
+      );
+      const units = front.flatMap((p) => p.living);
+      const rangedFront = units.every((u) => u.kind === "archer");
+      const opposing = positions.filter((p) => p.squad.team !== team);
+      const enemyMain = opposing.filter((p) => p.squad.kind !== "cavalry");
+      const enemies = enemyMain.length ? enemyMain : opposing;
+      const enemy = enemies.reduce<SquadPosition | undefined>(
+        (best, p) =>
+          !best ||
+          Math.hypot(p.x - anchor.x, p.y - anchor.y) <
+            Math.hypot(best.x - anchor.x, best.y - anchor.y)
+            ? p
+            : best,
+        undefined,
+      );
+      // An all-ranged remnant must reacquire an enemy behind it, not march off the map.
+      const travelDirection = enemy
+        ? Math.sign(
+            units.reduce((sum, u) => sum + u.y, 0) / units.length - enemy.y,
+          ) || direction
+        : direction;
+      const inRange = new Set<number>();
+      for (const u of units) {
+        const reach =
+          u.stats.range *
+          (u.kind === "archer" ? terrain.sample(u.x, u.y).range : 1);
+        const target = index.nearest(u, reach + B.steeringQueryPadding);
+        if (
+          target &&
+          Math.hypot(u.x - target.x, u.y - target.y) <=
+            reach + target.stats.radius
+        )
+          inRange.add(u.id);
+      }
+      const stopped = inRange.size;
+      // Only reachable leading lanes pace the shared anchor. Queued wings at the bridge
+      // must not hold open central lanes at the entrance forever.
+      const blockedFront = units.every(
+        (u) => (u.stuck?.attempts ?? 0) >= B.stuckMaxAttempts,
+      );
+      const depletedFront =
+        units.length <=
+        front.length * B.squadSize * (1 - A.reserveLossFraction);
+      const recoverQueue =
+        terrain.definition.obstacles.length > 0 &&
+        (blockedFront || depletedFront);
+      const origins = (recoverQueue ? main : front).flatMap((p) =>
+        p.living
+          .filter(
+            (u) =>
+              (!rangedFront || !inRange.has(u.id)) &&
+              terrain.isFree(
+                {
+                  x: anchor.x + p.squad.home!.x + u.slotX,
+                  y:
+                    anchor.y +
+                    p.squad.home!.y +
+                    u.slotY -
+                    direction * B.steeringLookahead,
+                },
+                u.stats.radius,
+              ),
+          )
+          .map((u) => u.y - u.slotY - p.squad.home!.y),
+      );
+      if (!origins.length && rangedFront) continue;
+      if (!origins.length) origins.push(anchor.y);
+      const actualY = leadingOrigin(origins, travelDirection);
+      const speed = Math.min(
+        B.squadAdvance,
+        ...units.filter((u) => u.stats.speed > 0).map((u) => u.stats.speed),
+      );
+      const step = speed * terrain.sample(anchor.x, anchor.y).speed * dt;
+      if (
+        stopped <
+        units.length *
+          (rangedFront
+            ? B.formationRangedContactFraction
+            : B.formationContactFraction)
+      ) {
+        const next = anchor.y - travelDirection * step;
+        if ((actualY - next) * travelDirection < B.anchorLead) anchor.y = next;
+      }
+      if ((anchor.y - actualY) * travelDirection > B.anchorLead)
+        anchor.y -=
+          travelDirection *
+          Math.min(step, (anchor.y - actualY) * travelDirection - B.anchorLead);
+      anchor.y = Math.max(
+        B.formationInset,
+        Math.min(B.height - B.formationInset, anchor.y),
+      );
+      if (
+        enemy &&
+        Math.abs(enemy.x - anchor.x) >
+          (rangedFront ? B.slotResume : B.width * 0.15)
+      )
+        anchor.x +=
+          Math.sign(enemy.x - anchor.x) *
+          Math.min(step, Math.abs(enemy.x - anchor.x));
+      const inset = formationHalfWidth(this.squads, team) + B.formationInset;
+      anchor.x = Math.max(inset, Math.min(B.width - inset, anchor.x));
+      for (const p of main) {
+        const squad = p.squad;
+        const engaged = p.living.some(
+          (u) => u.kind !== "archer" && isEngaged(u, this.store),
+        );
+        if (squad.pendingHome && !engaged) {
+          const factor = Math.min(1, dt / B.formationTransition);
+          squad.home!.x += (squad.pendingHome.x - squad.home!.x) * factor;
+          squad.home!.y += (squad.pendingHome.y - squad.home!.y) * factor;
+          if (
+            Math.hypot(
+              squad.pendingHome.x - squad.home!.x,
+              squad.pendingHome.y - squad.home!.y,
+            ) < B.slotArrival
+          ) {
+            squad.home = squad.pendingHome;
+            squad.pendingHome = undefined;
+          }
+        }
+        const goal = terrain.waypoint(
+          squad,
+          {
+            x: anchor.x + squad.home!.x,
+            y: anchor.y + squad.home!.y,
+          },
+          terrain.definition.obstacles.length ? squadClearance(p) : undefined,
+        );
+        const dx = goal.x - squad.x,
+          dy = goal.y - squad.y,
+          d = Math.hypot(dx, dy);
+        const travel = Math.min(d, speed * terrain.sample(p.x, p.y).speed * dt);
+        squad.advancing = travel > B.arrivalEpsilon;
+        if (d > B.arrivalEpsilon) {
+          squad.x += (dx / d) * travel;
+          squad.y += (dy / d) * travel;
+        }
+        const origin = terrain.definition.obstacles.length
+          ? squadMarchOrigin(p)
+          : p;
+        const drift = Math.hypot(squad.x - origin.x, squad.y - origin.y);
+        if (drift > B.anchorLead) {
+          squad.x = origin.x + ((squad.x - origin.x) / drift) * B.anchorLead;
+          squad.y = origin.y + ((squad.y - origin.y) / drift) * B.anchorLead;
+        }
+      }
+    }
+  }
+}

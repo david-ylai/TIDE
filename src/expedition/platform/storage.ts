@@ -1,0 +1,210 @@
+import { newProgress } from "../campaign/progress";
+import { metaUpgrades, stages } from "../data/campaign";
+import { heroes, expeditionBalance as B } from "../data/balance";
+import {
+  unitKinds,
+  type ExpeditionSave,
+  type MetaKey,
+  type RunState,
+} from "../model";
+import { formations } from "../data/formations";
+import { createRewardOffer } from "../campaign/rewards";
+import { validateRunRewards } from "./reward-validation";
+
+export interface StoragePort {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+export const expeditionSaveKey = "tidefront.expedition.v3";
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function integer(value: unknown, maximum: number): value is number {
+  return (
+    Number.isInteger(value) && Number(value) >= 0 && Number(value) <= maximum
+  );
+}
+
+// V2 stays in its original namespace. Unknown future V3 versions are never overwritten.
+export function migrateExpeditionSave(
+  input: unknown,
+  recoverBattle = true,
+): ExpeditionSave {
+  if (
+    !record(input) ||
+    ![1, 2, 3].includes(input.version as number) ||
+    !record(input.profile)
+  )
+    throw new Error("Unsupported expedition save");
+  const value = structuredClone(input);
+  if (value.version === 1) {
+    const profile = value.profile as Record<string, unknown>;
+    if (profile.completedRuns === undefined) profile.completedRuns = 0;
+    if (profile.upgrades === undefined) profile.upgrades = {};
+    if (record(profile.upgrades))
+      for (const key of Object.keys(metaUpgrades)) {
+        if (profile.upgrades[key] === undefined) profile.upgrades[key] = 0;
+      }
+    if (record(value.run)) {
+      const run = value.run;
+      if (run.selectedFormation === undefined)
+        run.selectedFormation = "standard";
+      if (run.bonuses === undefined) run.bonuses = {};
+      if (record(run.bonuses))
+        for (const key of ["health", "damage", "income"]) {
+          if (run.bonuses[key] === undefined) run.bonuses[key] = 0;
+        }
+      if (Array.isArray(run.roster)) {
+        for (const entry of run.roster)
+          if (record(entry) && entry.wounded === undefined)
+            entry.wounded = false;
+        if (run.nextSoldierId === undefined)
+          run.nextSoldierId =
+            Math.max(
+              -1,
+              ...run.roster.map((entry) =>
+                record(entry) ? Number(entry.id) : NaN,
+              ),
+            ) + 1;
+      }
+      if (run.result === undefined && run.phase !== "result") run.result = null;
+      if (run.banked === undefined)
+        run.banked =
+          run.phase === "result" &&
+          record(run.result) &&
+          (!run.result.victory || run.stage === stages.length - 1);
+    }
+    value.version = 2;
+  }
+  if (!record(value.profile)) throw new Error("Invalid profile");
+  const profile = value.profile;
+  if (
+    !integer(profile.points, 1e9) ||
+    !integer(profile.completedRuns, 1e7) ||
+    !record(profile.upgrades)
+  )
+    throw new Error("Invalid profile");
+  for (const key of Object.keys(metaUpgrades) as MetaKey[]) {
+    if (!integer(profile.upgrades[key], metaUpgrades[key].cap))
+      throw new Error("Invalid meta upgrade");
+  }
+  if (value.run !== null) {
+    const run = value.run;
+    if (
+      !record(run) ||
+      typeof run.id !== "string" ||
+      !run.id.length ||
+      typeof run.hero !== "string" ||
+      !Object.hasOwn(heroes, run.hero) ||
+      typeof run.selectedFormation !== "string" ||
+      !Object.hasOwn(formations, run.selectedFormation) ||
+      !integer(run.stage, stages.length - 1) ||
+      !integer(run.gold, 1e9) ||
+      !integer(run.nextSoldierId, 1e9) ||
+      !Array.isArray(run.roster) ||
+      run.roster.length < 1 ||
+      run.roster.length > B.armyCap ||
+      !["preparation", "battle", "result", "reward"].includes(
+        String(run.phase),
+      ) ||
+      typeof run.banked !== "boolean" ||
+      !record(run.bonuses)
+    )
+      throw new Error("Invalid expedition");
+    const ids = new Set<number>();
+    for (const entry of run.roster) {
+      if (
+        !record(entry) ||
+        !integer(entry.id, 1e9) ||
+        typeof entry.kind !== "string" ||
+        !unitKinds.includes(entry.kind as (typeof unitKinds)[number]) ||
+        typeof entry.wounded !== "boolean" ||
+        ids.has(entry.id) ||
+        entry.id >= run.nextSoldierId
+      )
+        throw new Error("Invalid roster");
+      ids.add(entry.id);
+    }
+    for (const key of ["health", "damage", "income"]) {
+      const bonus = run.bonuses[key];
+      if (
+        typeof bonus !== "number" ||
+        !Number.isFinite(bonus) ||
+        bonus < 0 ||
+        bonus > 1
+      )
+        throw new Error("Invalid bonuses");
+    }
+    if (run.phase === "result" || run.phase === "reward") {
+      const r = run.result;
+      if (
+        !record(r) ||
+        typeof r.victory !== "boolean" ||
+        !["victory", "wipe", "timeout", "retired"].includes(String(r.reason)) ||
+        !integer(r.kills, 2400) ||
+        !integer(r.casualties, 1200) ||
+        !integer(r.gold, 1e9) ||
+        !integer(r.points, 1e9) ||
+        !Array.isArray(r.deadRosterIds) ||
+        r.deadRosterIds.some((id) => !integer(id, 1e9)) ||
+        typeof r.seconds !== "number" ||
+        !Number.isFinite(r.seconds) ||
+        r.seconds < 0 ||
+        r.victory !== (r.reason === "victory") ||
+        r.deadRosterIds.some((id) => !ids.has(id as number)) ||
+        r.casualties !== r.deadRosterIds.length ||
+        new Set(r.deadRosterIds).size !== r.deadRosterIds.length ||
+        run.banked !== (!r.victory || run.stage === stages.length - 1)
+      )
+        throw new Error("Invalid result");
+    } else if (run.result !== null || run.banked)
+      throw new Error("Invalid run phase");
+    if (value.version === 2) {
+      if (run.phase === "reward") throw new Error("Invalid legacy phase");
+      run.runUpgrades = {};
+      run.rewardHistory = [];
+      run.rewardStartStage = run.stage;
+      run.pendingOffer =
+        run.phase === "result" &&
+        (run.result as { victory: boolean }).victory &&
+        !run.banked
+          ? createRewardOffer(run as unknown as RunState)
+          : null;
+    }
+    validateRunRewards(run as unknown as RunState);
+  }
+  value.version = 3;
+  const save = structuredClone(value) as unknown as ExpeditionSave;
+  // Reloading an interrupted battle retries the same deployment; no settlement or rewards occurred.
+  if (recoverBattle && save.run?.phase === "battle")
+    save.run.phase = "preparation";
+  return save;
+}
+export class SaveRepository {
+  warning = "";
+  private blocked = false;
+  constructor(private readonly storage: StoragePort) {}
+  load(): ExpeditionSave {
+    try {
+      const raw = this.storage.getItem(expeditionSaveKey);
+      return raw ? migrateExpeditionSave(JSON.parse(raw)) : newProgress();
+    } catch {
+      this.blocked = true;
+      this.warning = "存檔無法讀取。本次以暫存模式進行，原存檔未覆蓋。";
+      return newProgress();
+    }
+  }
+  save(progress: ExpeditionSave): boolean {
+    if (this.blocked) return false;
+    try {
+      migrateExpeditionSave(progress, false);
+      this.storage.setItem(expeditionSaveKey, JSON.stringify(progress));
+      this.warning = "";
+      return true;
+    } catch {
+      this.warning = "儲存空間無法使用，重新整理可能遺失本次進度。";
+      return false;
+    }
+  }
+}

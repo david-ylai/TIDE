@@ -1,0 +1,664 @@
+{
+  "format": 2,
+  "method": "Fixed 20Hz, no skill or upgrades; real rbush; observer excluded from AI/simulation timing; hero excluded from soldier ratios; all eight original populations",
+  "results": [
+    {
+      "id": 1,
+      "name": "50 infantry vs 50 infantry",
+      "result": "victory",
+      "seconds": 18.500000000000128,
+      "contactRatio": 1,
+      "secondsSinceDamage": 0,
+      "contacted": 100,
+      "soldiers": 100,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 600,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 48,
+        "mean": 0.050000000000000065,
+        "p95": 0.05000000000000071,
+        "max": 0.05000000000000071
+      },
+      "censoredContactRetargets": 0,
+      "assignmentDelay": {
+        "count": 40,
+        "mean": 0.7450000000000034,
+        "p95": 2.850000000000029,
+        "max": 5.150000000000058
+      },
+      "eligibleAssignmentDelay": {
+        "count": 40,
+        "mean": 0.36375000000000013,
+        "p95": 0.65,
+        "max": 0.65
+      },
+      "maxArcherDangerApproachSeconds": 0,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 254,
+        "mean": 0.08287401574803217,
+        "p95": 0.05000000000000071,
+        "max": 4.25000000000006
+      },
+      "unresolvedRetargets": 8,
+      "fillDelay": {
+        "count": 46,
+        "mean": 2.4956521739130584,
+        "p95": 8.250000000000059,
+        "max": 9.350000000000072
+      },
+      "pendingVacancies": 1,
+      "pikeStrikeDistance": {
+        "count": 0,
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "archerDangerMoves": 0,
+      "archerRapidReversals": 0,
+      "maxArcherRapidReversals": 0,
+      "archersRetreated": 0,
+      "archersResumed": 0,
+      "cavalryBacklineRate": null,
+      "cavalryBacklineHits": 0,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 18,
+      "simulationMs": {
+        "count": 370,
+        "mean": 0.6745659459459468,
+        "p95": 1.609299999999962,
+        "max": 8.524900000000002
+      },
+      "aiMs": {
+        "count": 370,
+        "mean": 0.3700405405405352,
+        "p95": 0.9302000000000135,
+        "max": 5.7771000000000186
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 2,
+      "name": "200 infantry vs 200 infantry",
+      "result": "victory",
+      "seconds": 27.250000000000252,
+      "contactRatio": 1,
+      "secondsSinceDamage": 0,
+      "contacted": 400,
+      "soldiers": 400,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 2599,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 263,
+        "mean": 0.049429657794677215,
+        "p95": 0.05000000000000071,
+        "max": 0.05000000000000071
+      },
+      "censoredContactRetargets": 1,
+      "assignmentDelay": {
+        "count": 166,
+        "mean": 0.5912650602409678,
+        "p95": 2.1500000000000066,
+        "max": 6.500000000000092
+      },
+      "eligibleAssignmentDelay": {
+        "count": 166,
+        "mean": 0.36536144578313257,
+        "p95": 0.65,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 1473,
+        "mean": 0.06717583163611549,
+        "p95": 0.05000000000000071,
+        "max": 3.0500000000000433
+      },
+      "unresolvedRetargets": 5,
+      "fillDelay": {
+        "count": 188,
+        "mean": 2.8882978723404564,
+        "p95": 10.850000000000103,
+        "max": 19.200000000000234
+      },
+      "pendingVacancies": 4,
+      "pikeStrikeDistance": {
+        "count": 0,
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "archerDangerMoves": 0,
+      "archerRapidReversals": 0,
+      "maxArcherRapidReversals": 0,
+      "archersRetreated": 0,
+      "archersResumed": 0,
+      "cavalryBacklineRate": null,
+      "cavalryBacklineHits": 0,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 27,
+      "simulationMs": {
+        "count": 545,
+        "mean": 2.0918557798165205,
+        "p95": 4.5957999999998265,
+        "max": 6.558999999999969
+      },
+      "aiMs": {
+        "count": 545,
+        "mean": 0.8973420183486189,
+        "p95": 2.1276000000000295,
+        "max": 3.843499999999949
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 3,
+      "name": "100 pikes vs 100 infantry",
+      "result": "wipe",
+      "seconds": 14.250000000000068,
+      "contactRatio": 0.98,
+      "secondsSinceDamage": 0,
+      "contacted": 196,
+      "soldiers": 200,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 887,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 147,
+        "mean": 0.04931972789115652,
+        "p95": 0.05000000000000071,
+        "max": 0.05000000000000071
+      },
+      "censoredContactRetargets": 0,
+      "assignmentDelay": {
+        "count": 60,
+        "mean": 0.7241666666666663,
+        "p95": 1.8999999999999932,
+        "max": 5.600000000000007
+      },
+      "eligibleAssignmentDelay": {
+        "count": 60,
+        "mean": 0.3933333333333334,
+        "p95": 0.65,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 601,
+        "mean": 0.061730449251248286,
+        "p95": 0.05000000000000071,
+        "max": 0.9000000000000057
+      },
+      "unresolvedRetargets": 27,
+      "fillDelay": {
+        "count": 82,
+        "mean": 2.0628048780487833,
+        "p95": 7.050000000000027,
+        "max": 10.05000000000007
+      },
+      "pendingVacancies": 4,
+      "pikeStrikeDistance": {
+        "count": 490,
+        "mean": 23.228954775606873,
+        "p95": 31.08800657980325,
+        "max": 31.590337126864302
+      },
+      "archerDangerMoves": 0,
+      "archerRapidReversals": 0,
+      "maxArcherRapidReversals": 0,
+      "archersRetreated": 0,
+      "archersResumed": 0,
+      "cavalryBacklineRate": null,
+      "cavalryBacklineHits": 0,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 14,
+      "simulationMs": {
+        "count": 285,
+        "mean": 1.1627880701754485,
+        "p95": 2.1424999999999272,
+        "max": 3.010099999999966
+      },
+      "aiMs": {
+        "count": 285,
+        "mean": 0.5382396491228016,
+        "p95": 1.0718000000001666,
+        "max": 1.6042999999999665
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 4,
+      "name": "100 archers and 100 infantry vs 200 infantry",
+      "result": "wipe",
+      "seconds": 41.64999999999977,
+      "contactRatio": 0.9875,
+      "secondsSinceDamage": 0,
+      "contacted": 395,
+      "soldiers": 400,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 2921,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 1380,
+        "mean": 0.04833333333333213,
+        "p95": 0.05000000000000071,
+        "max": 0.05000000000000071
+      },
+      "censoredContactRetargets": 5,
+      "assignmentDelay": {
+        "count": 125,
+        "mean": 0.4564000000000018,
+        "p95": 0.7499999999999973,
+        "max": 2.600000000000037
+      },
+      "eligibleAssignmentDelay": {
+        "count": 125,
+        "mean": 0.3955999999999996,
+        "p95": 0.65,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0.15000000000000002,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 2731,
+        "mean": 0.07290369827901981,
+        "p95": 0.05000000000000071,
+        "max": 8.849999999999913
+      },
+      "unresolvedRetargets": 18,
+      "fillDelay": {
+        "count": 140,
+        "mean": 3.3053571428571704,
+        "p95": 12.150000000000098,
+        "max": 18.200000000000184
+      },
+      "pendingVacancies": 0,
+      "pikeStrikeDistance": {
+        "count": 0,
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "archerDangerMoves": 75,
+      "archerRapidReversals": 41,
+      "maxArcherRapidReversals": 3,
+      "archersRetreated": 98,
+      "archersResumed": 78,
+      "cavalryBacklineRate": null,
+      "cavalryBacklineHits": 0,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 41,
+      "simulationMs": {
+        "count": 833,
+        "mean": 1.4988726290516272,
+        "p95": 3.6586999999999534,
+        "max": 5.253700000000208
+      },
+      "aiMs": {
+        "count": 833,
+        "mean": 0.7494414165666329,
+        "p95": 1.6356000000000677,
+        "max": 3.1341999999999643
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 5,
+      "name": "100 cavalry and 100 infantry vs line and archers",
+      "result": "wipe",
+      "seconds": 34.1500000000002,
+      "contactRatio": 0.9825,
+      "secondsSinceDamage": 0,
+      "contacted": 393,
+      "soldiers": 400,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 2327,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 617,
+        "mean": 0.049675850891410515,
+        "p95": 0.05000000000000071,
+        "max": 0.10000000000000142
+      },
+      "censoredContactRetargets": 1,
+      "assignmentDelay": {
+        "count": 87,
+        "mean": 0.6086206896551754,
+        "p95": 1.050000000000015,
+        "max": 6.400000000000091
+      },
+      "eligibleAssignmentDelay": {
+        "count": 87,
+        "mean": 0.45172413793103444,
+        "p95": 0.7500000000000001,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0.15000000000000002,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 2484,
+        "mean": 0.1258856682769754,
+        "p95": 0.05000000000000071,
+        "max": 9.450000000000134
+      },
+      "unresolvedRetargets": 2,
+      "fillDelay": {
+        "count": 86,
+        "mean": 2.8901162790697894,
+        "p95": 8.850000000000074,
+        "max": 10.05000000000007
+      },
+      "pendingVacancies": 4,
+      "pikeStrikeDistance": {
+        "count": 0,
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "archerDangerMoves": 149,
+      "archerRapidReversals": 145,
+      "maxArcherRapidReversals": 10,
+      "archersRetreated": 99,
+      "archersResumed": 75,
+      "cavalryBacklineRate": 0.77,
+      "cavalryBacklineHits": 77,
+      "routeReplans": 5,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 34,
+      "simulationMs": {
+        "count": 683,
+        "mean": 1.6539746705710332,
+        "p95": 3.8804000000000087,
+        "max": 5.3431000000000495
+      },
+      "aiMs": {
+        "count": 683,
+        "mean": 0.8595014641288271,
+        "p95": 1.9565000000002328,
+        "max": 3.27350000000024
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 6,
+      "name": "400 vs 400 mixed",
+      "result": "victory",
+      "seconds": 45.099999999999575,
+      "contactRatio": 0.99375,
+      "secondsSinceDamage": 0,
+      "contacted": 795,
+      "soldiers": 800,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 6725,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 5431,
+        "mean": 0.04893205671147598,
+        "p95": 0.05000000000000071,
+        "max": 0.2499999999999991
+      },
+      "censoredContactRetargets": 9,
+      "assignmentDelay": {
+        "count": 153,
+        "mean": 0.5228758169934677,
+        "p95": 1.3499999999999952,
+        "max": 2.80000000000004
+      },
+      "eligibleAssignmentDelay": {
+        "count": 153,
+        "mean": 0.3751633986928104,
+        "p95": 0.7500000000000001,
+        "max": 0.7500000000000001
+      },
+      "maxArcherDangerApproachSeconds": 0.15000000000000002,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 7386,
+        "mean": 0.08793663688057592,
+        "p95": 0.05000000000000071,
+        "max": 9.300000000000107
+      },
+      "unresolvedRetargets": 0,
+      "fillDelay": {
+        "count": 167,
+        "mean": 2.3113772455090054,
+        "p95": 7.150000000000102,
+        "max": 12.150000000000169
+      },
+      "pendingVacancies": 0,
+      "pikeStrikeDistance": {
+        "count": 1344,
+        "mean": 27.01270730062235,
+        "p95": 31.336379198087297,
+        "max": 33.19328589768084
+      },
+      "archerDangerMoves": 56,
+      "archerRapidReversals": 395,
+      "maxArcherRapidReversals": 16,
+      "archersRetreated": 111,
+      "archersResumed": 105,
+      "cavalryBacklineRate": 0.075,
+      "cavalryBacklineHits": 15,
+      "routeReplans": 8,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 45,
+      "simulationMs": {
+        "count": 902,
+        "mean": 2.810072283813736,
+        "p95": 7.856499999999869,
+        "max": 19.269400000000132
+      },
+      "aiMs": {
+        "count": 902,
+        "mean": 1.3466223946784883,
+        "p95": 3.4970000000002983,
+        "max": 15.17699999999968
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 7,
+      "name": "800 vs 800 mixed",
+      "result": "wipe",
+      "seconds": 70.34999999999815,
+      "contactRatio": 0.9175,
+      "secondsSinceDamage": 0,
+      "contacted": 1468,
+      "soldiers": 1600,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 16280,
+      "maxStuck": 0,
+      "maxInaction": 0,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 15929,
+        "mean": 0.048756984117009405,
+        "p95": 0.05000000000000071,
+        "max": 0.29999999999998295
+      },
+      "censoredContactRetargets": 38,
+      "assignmentDelay": {
+        "count": 343,
+        "mean": 0.4946064139941723,
+        "p95": 1.3000000000000185,
+        "max": 2.6000000000000174
+      },
+      "eligibleAssignmentDelay": {
+        "count": 343,
+        "mean": 0.39854227405247783,
+        "p95": 0.7000000000000001,
+        "max": 1.3000000000000005
+      },
+      "maxArcherDangerApproachSeconds": 0.15000000000000002,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 19353,
+        "mean": 0.059967446907435565,
+        "p95": 0.05000000000000071,
+        "max": 17.849999999999905
+      },
+      "unresolvedRetargets": 2,
+      "fillDelay": {
+        "count": 309,
+        "mean": 2.859870550161839,
+        "p95": 9.350000000000072,
+        "max": 15.350000000000158
+      },
+      "pendingVacancies": 0,
+      "pikeStrikeDistance": {
+        "count": 2637,
+        "mean": 26.07857031376881,
+        "p95": 31.560253183606513,
+        "max": 33.18618356198847
+      },
+      "archerDangerMoves": 9,
+      "archerRapidReversals": 1284,
+      "maxArcherRapidReversals": 36,
+      "archersRetreated": 63,
+      "archersResumed": 49,
+      "cavalryBacklineRate": 0.01,
+      "cavalryBacklineHits": 4,
+      "routeReplans": 48,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 70,
+      "simulationMs": {
+        "count": 1407,
+        "mean": 6.649280028429305,
+        "p95": 17.541300000000774,
+        "max": 41.92779999999948
+      },
+      "aiMs": {
+        "count": 1407,
+        "mean": 3.1183268656716856,
+        "p95": 7.743500000000495,
+        "max": 19.936400000000503
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": []
+    },
+    {
+      "id": 8,
+      "name": "400 vs 400 mixed narrow bridge",
+      "result": "wipe",
+      "seconds": 171.65000000000478,
+      "contactRatio": 0.75,
+      "secondsSinceDamage": 0,
+      "contacted": 600,
+      "soldiers": 800,
+      "invalidMeleeStarts": 0,
+      "attackStarts": 10310,
+      "maxStuck": 3,
+      "maxInaction": 1,
+      "stuckAtLastSample": 0,
+      "contactRetargetDelay": {
+        "count": 9674,
+        "mean": 0.04960202604921169,
+        "p95": 0.05000000000001137,
+        "max": 0.29999999999998295
+      },
+      "censoredContactRetargets": 43,
+      "assignmentDelay": {
+        "count": 225,
+        "mean": 0.42599999999999566,
+        "p95": 0.7499999999999574,
+        "max": 1.9500000000000277
+      },
+      "eligibleAssignmentDelay": {
+        "count": 225,
+        "mean": 0.40088888888888863,
+        "p95": 0.7000000000000001,
+        "max": 1.2000000000000004
+      },
+      "maxArcherDangerApproachSeconds": 0,
+      "archerRapidStateChanges": 0,
+      "retargetDelay": {
+        "count": 11805,
+        "mean": 0.08327827191866846,
+        "p95": 0.05000000000001137,
+        "max": 30.299999999998285
+      },
+      "unresolvedRetargets": 0,
+      "fillDelay": {
+        "count": 239,
+        "mean": 2.988702928870198,
+        "p95": 13.84999999999922,
+        "max": 70.44999999999675
+      },
+      "pendingVacancies": 0,
+      "pikeStrikeDistance": {
+        "count": 981,
+        "mean": 25.637539351116054,
+        "p95": 31.48613596241206,
+        "max": 33.09541094457811
+      },
+      "archerDangerMoves": 0,
+      "archerRapidReversals": 2150,
+      "maxArcherRapidReversals": 112,
+      "archersRetreated": 18,
+      "archersResumed": 17,
+      "cavalryBacklineRate": 0.01,
+      "cavalryBacklineHits": 2,
+      "routeReplans": 0,
+      "failedRoutes": 0,
+      "maxSevereOverlapPairs": 0,
+      "samples": 171,
+      "simulationMs": {
+        "count": 3433,
+        "mean": 4.206652927468668,
+        "p95": 10.122699999999895,
+        "max": 36.23389999999927
+      },
+      "aiMs": {
+        "count": 3433,
+        "mean": 1.8476391494319535,
+        "p95": 4.430499999998574,
+        "max": 22.347799999999552
+      },
+      "finite": true,
+      "populationRetained": true,
+      "failures": [
+        "participation: 90% open field / 80% bottleneck"
+      ]
+    }
+  ]
+}

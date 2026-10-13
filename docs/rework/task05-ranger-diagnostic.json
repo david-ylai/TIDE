@@ -1,0 +1,6177 @@
+{
+  "format": 1,
+  "mode": "same smoke rotation, fixed run ID, no run effects, skill every 20 ticks",
+  "rows": [
+    {
+      "hero": "ranger",
+      "stage": 1,
+      "seed": 1,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 13.100000000000051,
+      "kills": 32,
+      "casualties": 5,
+      "remaining": 46,
+      "openingGold": 10,
+      "earnedGold": 232,
+      "settledGold": 242,
+      "army": 51
+    },
+    {
+      "hero": "ranger",
+      "stage": 2,
+      "seed": 2,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 14.45000000000007,
+      "kills": 55,
+      "casualties": 18,
+      "remaining": 55,
+      "openingGold": 6,
+      "earnedGold": 295,
+      "settledGold": 301,
+      "army": 73
+    },
+    {
+      "hero": "ranger",
+      "stage": 3,
+      "seed": 3,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 20.350000000000154,
+      "kills": 80,
+      "casualties": 54,
+      "remaining": 46,
+      "openingGold": 7,
+      "earnedGold": 360,
+      "settledGold": 367,
+      "army": 100
+    },
+    {
+      "hero": "ranger",
+      "stage": 4,
+      "seed": 4,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 25.65000000000023,
+      "kills": 110,
+      "casualties": 65,
+      "remaining": 70,
+      "openingGold": 1,
+      "earnedGold": 430,
+      "settledGold": 431,
+      "army": 135
+    },
+    {
+      "hero": "ranger",
+      "stage": 5,
+      "seed": 5,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 23.400000000000198,
+      "kills": 145,
+      "casualties": 101,
+      "remaining": 74,
+      "openingGold": 3,
+      "earnedGold": 545,
+      "settledGold": 548,
+      "army": 175
+    },
+    {
+      "hero": "ranger",
+      "stage": 6,
+      "seed": 6,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 37.899999999999984,
+      "kills": 175,
+      "casualties": 134,
+      "remaining": 91,
+      "openingGold": 16,
+      "earnedGold": 605,
+      "settledGold": 621,
+      "army": 225
+    },
+    {
+      "hero": "ranger",
+      "stage": 7,
+      "seed": 7,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 41.54999999999978,
+      "kills": 220,
+      "casualties": 176,
+      "remaining": 107,
+      "openingGold": 1,
+      "earnedGold": 690,
+      "settledGold": 691,
+      "army": 283
+    },
+    {
+      "hero": "ranger",
+      "stage": 8,
+      "seed": 8,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 30.7000000000003,
+      "kills": 265,
+      "casualties": 249,
+      "remaining": 98,
+      "openingGold": 5,
+      "earnedGold": 775,
+      "settledGold": 780,
+      "army": 347
+    },
+    {
+      "hero": "ranger",
+      "stage": 9,
+      "seed": 9,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 66.99999999999834,
+      "kills": 320,
+      "casualties": 275,
+      "remaining": 145,
+      "openingGold": 4,
+      "earnedGold": 880,
+      "settledGold": 884,
+      "army": 420
+    },
+    {
+      "hero": "ranger",
+      "stage": 10,
+      "seed": 10,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 53.74999999999908,
+      "kills": 390,
+      "casualties": 377,
+      "remaining": 125,
+      "openingGold": 4,
+      "earnedGold": 1050,
+      "settledGold": 1054,
+      "army": 502
+    },
+    {
+      "hero": "ranger",
+      "stage": 11,
+      "seed": 11,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 38.14999999999997,
+      "kills": 460,
+      "casualties": 387,
+      "remaining": 214,
+      "openingGold": 4,
+      "earnedGold": 1180,
+      "settledGold": 1184,
+      "army": 601
+    },
+    {
+      "hero": "ranger",
+      "stage": 12,
+      "seed": 12,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 38.14999999999997,
+      "kills": 540,
+      "casualties": 422,
+      "remaining": 289,
+      "openingGold": 12,
+      "earnedGold": 1340,
+      "settledGold": 1352,
+      "army": 711
+    },
+    {
+      "hero": "ranger",
+      "stage": 13,
+      "seed": 13,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 44.199999999999626,
+      "kills": 630,
+      "casualties": 645,
+      "remaining": 192,
+      "openingGold": 8,
+      "earnedGold": 1530,
+      "settledGold": 1538,
+      "army": 837
+    },
+    {
+      "hero": "ranger",
+      "stage": 14,
+      "seed": 14,
+      "victory": true,
+      "reason": "victory",
+      "seconds": 57.399999999998876,
+      "kills": 750,
+      "casualties": 819,
+      "remaining": 162,
+      "openingGold": 2,
+      "earnedGold": 1850,
+      "settledGold": 1852,
+      "army": 981
+    },
+    {
+      "hero": "ranger",
+      "stage": 15,
+      "seed": 15,
+      "victory": false,
+      "reason": "wipe",
+      "seconds": 66.69999999999835,
+      "kills": 861,
+      "casualties": 1154,
+      "remaining": 0,
+      "openingGold": 6,
+      "earnedGold": 0,
+      "settledGold": 6,
+      "army": 1154,
+      "setup": {
+        "roster": [
+          {
+            "id": 0,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 1,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 2,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 3,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 4,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 5,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 6,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 7,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 8,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 9,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 10,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 11,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 12,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 13,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 14,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 15,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 16,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 17,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 18,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 19,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 20,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 21,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 22,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 23,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 24,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 25,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 26,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 27,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 28,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 29,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 30,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 31,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 32,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 33,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 34,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 35,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 36,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 37,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 38,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 39,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 40,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 41,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 42,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 43,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 44,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 45,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 46,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 47,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 48,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 49,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 50,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 51,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 52,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 53,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 54,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 55,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 56,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 57,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 58,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 59,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 60,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 61,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 62,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 63,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 64,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 65,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 66,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 67,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 68,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 69,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 70,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 71,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 72,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 73,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 74,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 75,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 76,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 77,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 78,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 79,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 80,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 81,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 82,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 83,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 84,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 85,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 86,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 87,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 88,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 89,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 90,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 91,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 92,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 93,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 94,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 95,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 96,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 97,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 98,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 99,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 100,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 101,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 102,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 103,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 104,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 105,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 106,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 107,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 108,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 109,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 110,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 111,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 112,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 113,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 114,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 115,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 116,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 117,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 118,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 119,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 120,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 121,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 122,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 123,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 124,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 125,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 126,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 127,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 128,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 129,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 130,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 131,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 132,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 133,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 134,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 135,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 136,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 137,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 138,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 139,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 140,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 141,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 142,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 143,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 144,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 145,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 146,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 147,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 148,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 149,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 150,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 151,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 152,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 153,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 154,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 155,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 156,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 157,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 158,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 159,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 160,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 161,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 162,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 163,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 164,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 165,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 166,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 167,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 168,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 169,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 170,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 171,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 172,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 173,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 174,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 175,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 176,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 177,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 178,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 179,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 180,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 181,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 182,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 183,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 184,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 185,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 186,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 187,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 188,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 189,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 190,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 191,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 192,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 193,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 194,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 195,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 196,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 197,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 198,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 199,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 200,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 201,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 202,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 203,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 204,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 205,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 206,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 207,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 208,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 209,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 210,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 211,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 212,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 213,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 214,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 215,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 216,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 217,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 218,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 219,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 220,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 221,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 222,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 223,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 224,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 225,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 226,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 227,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 228,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 229,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 230,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 231,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 232,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 233,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 234,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 235,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 236,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 237,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 238,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 239,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 240,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 241,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 242,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 243,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 244,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 245,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 246,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 247,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 248,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 249,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 250,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 251,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 252,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 253,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 254,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 255,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 256,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 257,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 258,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 259,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 260,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 261,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 262,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 263,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 264,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 265,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 266,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 267,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 268,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 269,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 270,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 271,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 272,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 273,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 274,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 275,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 276,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 277,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 278,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 279,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 280,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 281,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 282,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 283,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 284,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 285,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 286,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 287,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 288,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 289,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 290,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 291,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 292,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 293,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 294,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 295,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 296,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 297,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 298,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 299,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 300,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 301,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 302,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 303,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 304,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 305,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 306,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 307,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 308,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 309,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 310,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 311,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 312,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 313,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 314,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 315,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 316,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 317,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 318,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 319,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 320,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 321,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 322,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 323,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 324,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 325,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 326,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 327,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 328,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 329,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 330,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 331,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 332,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 333,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 334,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 335,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 336,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 337,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 338,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 339,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 340,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 341,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 342,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 343,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 344,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 345,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 346,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 347,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 348,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 349,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 350,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 351,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 352,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 353,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 354,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 355,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 356,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 357,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 358,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 359,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 360,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 361,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 362,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 363,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 364,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 365,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 366,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 367,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 368,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 369,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 370,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 371,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 372,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 373,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 374,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 375,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 376,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 377,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 378,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 379,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 380,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 381,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 382,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 383,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 384,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 385,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 386,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 387,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 388,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 389,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 390,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 391,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 392,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 393,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 394,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 395,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 396,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 397,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 398,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 399,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 400,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 401,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 402,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 403,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 404,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 405,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 406,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 407,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 408,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 409,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 410,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 411,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 412,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 413,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 414,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 415,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 416,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 417,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 418,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 419,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 420,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 421,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 422,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 423,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 424,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 425,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 426,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 427,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 428,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 429,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 430,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 431,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 432,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 433,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 434,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 435,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 436,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 437,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 438,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 439,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 440,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 441,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 442,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 443,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 444,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 445,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 446,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 447,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 448,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 449,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 450,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 451,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 452,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 453,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 454,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 455,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 456,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 457,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 458,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 459,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 460,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 461,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 462,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 463,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 464,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 465,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 466,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 467,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 468,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 469,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 470,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 471,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 472,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 473,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 474,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 475,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 476,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 477,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 478,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 479,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 480,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 481,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 482,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 483,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 484,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 485,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 486,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 487,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 488,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 489,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 490,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 491,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 492,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 493,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 494,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 495,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 496,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 497,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 498,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 499,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 500,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 501,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 502,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 503,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 504,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 505,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 506,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 507,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 508,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 509,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 510,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 511,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 512,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 513,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 514,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 515,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 516,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 517,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 518,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 519,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 520,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 521,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 522,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 523,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 524,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 525,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 526,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 527,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 528,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 529,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 530,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 531,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 532,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 533,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 534,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 535,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 536,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 537,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 538,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 539,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 540,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 541,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 542,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 543,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 544,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 545,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 546,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 547,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 548,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 549,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 550,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 551,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 552,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 553,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 554,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 555,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 556,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 557,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 558,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 559,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 560,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 561,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 562,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 563,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 564,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 565,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 566,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 567,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 568,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 569,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 570,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 571,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 572,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 573,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 574,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 575,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 576,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 577,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 578,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 579,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 580,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 581,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 582,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 583,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 584,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 585,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 586,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 587,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 588,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 589,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 590,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 591,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 592,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 593,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 594,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 595,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 596,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 597,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 598,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 599,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 600,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 601,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 602,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 603,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 604,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 605,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 606,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 607,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 608,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 609,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 610,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 611,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 612,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 613,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 614,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 615,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 616,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 617,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 618,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 619,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 620,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 621,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 622,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 623,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 624,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 625,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 626,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 627,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 628,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 629,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 630,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 631,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 632,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 633,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 634,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 635,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 636,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 637,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 638,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 639,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 640,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 641,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 642,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 643,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 644,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 645,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 646,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 647,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 648,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 649,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 650,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 651,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 652,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 653,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 654,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 655,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 656,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 657,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 658,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 659,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 660,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 661,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 662,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 663,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 664,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 665,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 666,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 667,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 668,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 669,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 670,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 671,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 672,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 673,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 674,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 675,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 676,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 677,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 678,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 679,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 680,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 681,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 682,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 683,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 684,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 685,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 686,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 687,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 688,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 689,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 690,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 691,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 692,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 693,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 694,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 695,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 696,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 697,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 698,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 699,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 700,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 701,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 702,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 703,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 704,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 705,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 706,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 707,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 708,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 709,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 710,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 711,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 712,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 713,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 714,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 715,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 716,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 717,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 718,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 719,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 720,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 721,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 722,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 723,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 724,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 725,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 726,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 727,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 728,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 729,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 730,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 731,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 732,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 733,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 734,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 735,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 736,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 737,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 738,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 739,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 740,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 741,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 742,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 743,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 744,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 745,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 746,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 747,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 748,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 749,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 750,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 751,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 752,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 753,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 754,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 755,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 756,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 757,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 758,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 759,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 760,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 761,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 762,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 763,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 764,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 765,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 766,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 767,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 768,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 769,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 770,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 771,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 772,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 773,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 774,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 775,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 776,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 777,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 778,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 779,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 780,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 781,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 782,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 783,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 784,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 785,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 786,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 787,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 788,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 789,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 790,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 791,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 792,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 793,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 794,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 795,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 796,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 797,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 798,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 799,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 800,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 801,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 802,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 803,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 804,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 805,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 806,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 807,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 808,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 809,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 810,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 811,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 812,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 813,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 814,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 815,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 816,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 817,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 818,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 819,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 820,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 821,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 822,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 823,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 824,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 825,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 826,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 827,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 828,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 829,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 830,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 831,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 832,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 833,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 834,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 835,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 836,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 837,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 838,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 839,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 840,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 841,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 842,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 843,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 844,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 845,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 846,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 847,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 848,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 849,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 850,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 851,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 852,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 853,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 854,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 855,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 856,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 857,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 858,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 859,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 860,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 861,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 862,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 863,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 864,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 865,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 866,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 867,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 868,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 869,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 870,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 871,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 872,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 873,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 874,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 875,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 876,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 877,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 878,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 879,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 880,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 881,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 882,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 883,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 884,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 885,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 886,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 887,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 888,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 889,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 890,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 891,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 892,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 893,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 894,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 895,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 896,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 897,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 898,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 899,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 900,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 901,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 902,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 903,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 904,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 905,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 906,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 907,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 908,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 909,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 910,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 911,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 912,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 913,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 914,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 915,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 916,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 917,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 918,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 919,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 920,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 921,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 922,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 923,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 924,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 925,
+            "kind": "archer",
+            "wounded": true
+          },
+          {
+            "id": 926,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 927,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 928,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 929,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 930,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 931,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 932,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 933,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 934,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 935,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 936,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 937,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 938,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 939,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 940,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 941,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 942,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 943,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 944,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 945,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 946,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 947,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 948,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 949,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 950,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 951,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 952,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 953,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 954,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 955,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 956,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 957,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 958,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 959,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 960,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 961,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 962,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 963,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 964,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 965,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 966,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 967,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 968,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 969,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 970,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 971,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 972,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 973,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 974,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 975,
+            "kind": "cavalry",
+            "wounded": true
+          },
+          {
+            "id": 976,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 977,
+            "kind": "infantry",
+            "wounded": true
+          },
+          {
+            "id": 978,
+            "kind": "spearman",
+            "wounded": true
+          },
+          {
+            "id": 979,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 980,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 981,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 982,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 983,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 984,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 985,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 986,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 987,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 988,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 989,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 990,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 991,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 992,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 993,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 994,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 995,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 996,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 997,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 998,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 999,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1000,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1001,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1002,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1003,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1004,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1005,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1006,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1007,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1008,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1009,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1010,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1011,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1012,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1013,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1014,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1015,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1016,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1017,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1018,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1019,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1020,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1021,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1022,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1023,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1024,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1025,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1026,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1027,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1028,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1029,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1030,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1031,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1032,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1033,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1034,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1035,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1036,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1037,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1038,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1039,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1040,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1041,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1042,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1043,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1044,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1045,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1046,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1047,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1048,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1049,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1050,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1051,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1052,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1053,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1054,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1055,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1056,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1057,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1058,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1059,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1060,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1061,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1062,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1063,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1064,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1065,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1066,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1067,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1068,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1069,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1070,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1071,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1072,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1073,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1074,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1075,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1076,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1077,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1078,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1079,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1080,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1081,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1082,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1083,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1084,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1085,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1086,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1087,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1088,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1089,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1090,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1091,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1092,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1093,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1094,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1095,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1096,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1097,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1098,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1099,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1100,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1101,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1102,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1103,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1104,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1105,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1106,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1107,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1108,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1109,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1110,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1111,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1112,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1113,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1114,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1115,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1116,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1117,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1118,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1119,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1120,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1121,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1122,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1123,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1124,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1125,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1126,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1127,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1128,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1129,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1130,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1131,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1132,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1133,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1134,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1135,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1136,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1137,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1138,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1139,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1140,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1141,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1142,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1143,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1144,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1145,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1146,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1147,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1148,
+            "kind": "archer",
+            "wounded": false
+          },
+          {
+            "id": 1149,
+            "kind": "cavalry",
+            "wounded": false
+          },
+          {
+            "id": 1150,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1151,
+            "kind": "infantry",
+            "wounded": false
+          },
+          {
+            "id": 1152,
+            "kind": "spearman",
+            "wounded": false
+          },
+          {
+            "id": 1153,
+            "kind": "archer",
+            "wounded": false
+          }
+        ],
+        "enemies": [
+          {
+            "kind": "infantry",
+            "count": 400
+          },
+          {
+            "kind": "spearman",
+            "count": 220
+          },
+          {
+            "kind": "cavalry",
+            "count": 170
+          },
+          {
+            "kind": "archer",
+            "count": 160
+          }
+        ],
+        "hero": "ranger",
+        "terrain": "plains",
+        "bonuses": {
+          "health": 0,
+          "damage": 0,
+          "income": 0
+        },
+        "enemyScale": 1,
+        "seed": 15,
+        "formation": "standard",
+        "runUpgrades": {}
+      },
+      "ai": {
+        "contactRatio": 0.964828897338403,
+        "participationByKind": [
+          {
+            "team": 0,
+            "kind": "infantry",
+            "total": 396,
+            "acted": 395,
+            "deadWithoutActing": 1,
+            "survivingWithoutActing": 0
+          },
+          {
+            "team": 0,
+            "kind": "spearman",
+            "total": 194,
+            "acted": 194,
+            "deadWithoutActing": 0,
+            "survivingWithoutActing": 0
+          },
+          {
+            "team": 0,
+            "kind": "archer",
+            "total": 379,
+            "acted": 379,
+            "deadWithoutActing": 0,
+            "survivingWithoutActing": 0
+          },
+          {
+            "team": 0,
+            "kind": "cavalry",
+            "total": 185,
+            "acted": 173,
+            "deadWithoutActing": 12,
+            "survivingWithoutActing": 0
+          },
+          {
+            "team": 1,
+            "kind": "infantry",
+            "total": 400,
+            "acted": 400,
+            "deadWithoutActing": 0,
+            "survivingWithoutActing": 0
+          },
+          {
+            "team": 1,
+            "kind": "spearman",
+            "total": 220,
+            "acted": 205,
+            "deadWithoutActing": 15,
+            "survivingWithoutActing": 0
+          },
+          {
+            "team": 1,
+            "kind": "archer",
+            "total": 160,
+            "acted": 160,
+            "deadWithoutActing": 0,
+            "survivingWithoutActing": 0
+          },
+          {
+            "team": 1,
+            "kind": "cavalry",
+            "total": 170,
+            "acted": 124,
+            "deadWithoutActing": 41,
+            "survivingWithoutActing": 5
+          }
+        ],
+        "secondsSinceDamage": 0,
+        "contacted": 2030,
+        "soldiers": 2104,
+        "invalidMeleeStarts": 0,
+        "attackStarts": 20386,
+        "maxStuck": 0,
+        "maxInaction": 0,
+        "stuckAtLastSample": 0,
+        "contactRetargetDelay": {
+          "count": 22287,
+          "mean": 0.04898819939873274,
+          "p95": 0.05000000000000071,
+          "max": 0.29999999999998295
+        },
+        "censoredContactRetargets": 29,
+        "assignmentDelay": {
+          "count": 579,
+          "mean": 0.4259067357512971,
+          "p95": 0.7499999999999574,
+          "max": 2.999999999999991
+        },
+        "eligibleAssignmentDelay": {
+          "count": 579,
+          "mean": 0.3766839378238344,
+          "p95": 0.7000000000000001,
+          "max": 0.7500000000000001
+        },
+        "maxArcherDangerApproachSeconds": 0.2,
+        "archerRapidStateChanges": 0,
+        "retargetDelay": {
+          "count": 29585,
+          "mean": 0.08656413723172338,
+          "p95": 0.05000000000000071,
+          "max": 36.549999999998704
+        },
+        "unresolvedRetargets": 4,
+        "fillDelay": {
+          "count": 593,
+          "mean": 1.863237774030367,
+          "p95": 7.200000000000027,
+          "max": 16.150000000000155
+        },
+        "pendingVacancies": 0,
+        "pikeStrikeDistance": {
+          "count": 1937,
+          "mean": 26.678001346102583,
+          "p95": 31.54804867556575,
+          "max": 33.19106032787242
+        },
+        "archerDangerMoves": 284,
+        "archerRapidReversals": 986,
+        "maxArcherRapidReversals": 18,
+        "archersRetreated": 303,
+        "archersResumed": 209,
+        "cavalryBacklineRate": 0.10140845070422536,
+        "cavalryBacklineHits": 36,
+        "routeReplans": 27,
+        "failedRoutes": 0,
+        "maxSevereOverlapPairs": 0,
+        "samples": 66,
+        "simulationMs": {
+          "count": 1334,
+          "mean": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "aiMs": {
+          "count": 1334,
+          "mean": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "finite": true,
+        "populationRetained": true
+      }
+    }
+  ]
+}

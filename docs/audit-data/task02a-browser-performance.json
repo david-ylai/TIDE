@@ -1,0 +1,56 @@
+{
+  "version": "2.2.1",
+  "capturedAt": "2026-07-17",
+  "environment": "Codex in-app Chromium, 1440x900, 4x, short sample",
+  "scenario": "800 vs 800 mixed",
+  "openingLogicalSoldiers": 1600,
+  "openingRenderedSoldiers": 1600,
+  "samples": [
+    {
+      "quality": "low",
+      "averageFps": 56,
+      "currentFps": 55,
+      "minimumIncludingStartup": 23,
+      "lod": 4,
+      "renderMs": 4.14,
+      "animationUpdateMs": 0.1,
+      "simulationMs": 0.4,
+      "memoryEstimateBytes": 155648
+    },
+    {
+      "quality": "medium",
+      "averageFps": 49,
+      "currentFps": 36,
+      "minimumIncludingStartup": 15,
+      "lod": 3,
+      "promotedFrontlineLod": 1,
+      "activeFullAnimations": 293,
+      "renderMs": 3.97,
+      "animationUpdateMs": 0.0,
+      "simulationMs": 0.4,
+      "memoryEstimateBytes": 155648
+    },
+    {
+      "quality": "high",
+      "averageFps": 36,
+      "currentFps": 34,
+      "minimumIncludingStartup": 15,
+      "lod": 2,
+      "promotedFrontlineLod": 1,
+      "activeFullAnimations": 373,
+      "renderMs": 4.03,
+      "animationUpdateMs": 0.0,
+      "simulationMs": 0.2,
+      "memoryEstimateBytes": 155648
+    }
+  ],
+  "consoleErrors": 0,
+  "consoleWarnings": 0,
+  "countAuditorMismatch": false,
+  "nanObserved": false,
+  "bodyScrollObserved": false,
+  "notes": [
+    "Minimum FPS includes scene startup and automation screenshot stalls.",
+    "This is not a sustained 1 percent low or cross-hardware benchmark."
+  ]
+}

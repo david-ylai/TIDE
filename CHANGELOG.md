@@ -1,0 +1,127 @@
+# Changelog
+
+## 2.4.1 - 2026-07-23
+
+### Rout resolution
+
+- 士氣崩潰後敗方停止攻擊並原地維持，不再向後撤退拖長追擊時間。
+- ROUT 表現固定收束 0.8 秒後直接結算勝負，仍保留逐名士兵與當下傷兵結果。
+
+### Recovery economy
+
+- 勝利軍資倍率由 1.0 調整為 1.3，讓正常招募成長更有餘裕。
+- 低資金戰敗時補足至少 30 金幣；補給只透過一次性 BattleResult 套用。
+- 戰敗也可進入招募整備，完成後停留原關，不會誤推進戰役。
+- Save schema 更新為 v4，v2／v3 存檔與舊式勝利招募 session 可自動遷移。
+
+## 2.4.0 - 2026-07-23
+
+### Command HUD and battlefield menu
+
+- 移除跟隨世界座標移動的紅藍量表，改由固定上方 HUD 顯示全軍士氣、士氣狀態、兵力、戰鬥階段與戰線優勢。
+- 主選單改為全畫面程序化戰場：逐名繪製前後軍陣、英雄、旗幟、行軍動態與戰役摘要，不依賴正式圖片。
+- 新增可靜音的輕量程序化戰鼓、行軍、接敵、齊射、戰損、切陣與勝負音效。
+
+### Battle readability
+
+- 從既有 BattleState 推導側翼壓力、敵方遠程火力、前線缺口、正面壓力與敵軍動搖提示，不修改傷害、AI 或兵種數值。
+- 新增地面接戰痕跡、行軍軌跡、插地箭矢、軍團旗幟與槍盾格擋火花；視覺效果沿用既有物件池與上限。
+- 士氣、戰況提示與陣型切換維持螢幕 UI；戰場只保留低干擾的世界內線索。
+
+### Verification
+
+- 新增 Task 04 主選單、固定士氣 HUD、戰況推導與戰鬥 UI 測試。
+- 保留十五關 smoke test 與 800 vs 800 一人一顯示驗證。
+
+## 2.3.0 - 2026-07-23
+
+### Formation flow and combat feel
+
+- 新增玩家共同 formation anchor、兵種角色帶與隊形 cohesion；前排傷亡後，存活士兵依固定列寬立即取得前方 slot。
+- 英雄依職業維持專屬 formation slot，遠離軍隊時停止追擊並回位。
+- 戰鬥中可切換標準、盾牆與護弓陣型，單位平滑重整而不瞬移或重建 SoldierStore。
+- 普通士兵有效耐久比例由 6 下修至 2.4，倒地時間改為 0.36 秒。
+- 新增逐人倒地殘留、武器／盾牌與我方傷兵十字；殘留不參與戰鬥邏輯。
+
+### Wounded recovery
+
+- 所有我方戰損都判定為傷兵，永久死亡固定為 0。
+- Campaign armyRoster 不因戰損減少；下一場 BattleArmy 依完整名冊重新建立。
+- CountAuditor 新增全員復歸不變量，結算 UI 明示所有傷兵下一關歸隊。
+
+### Verification
+
+- 新增動態補位、英雄 leash、平滑切陣、死亡殘留與完整復歸測試。
+- 15 關全部納入 smoke test，800 vs 800 經實際步進後仍保留 1,600 個逐人 identity。
+
+## 2.2.1 - 2026-07-17
+
+### Weapon animation and impact timing
+
+- 新增刀劍 READY/WINDUP/STRIKE/IMPACT/FOLLOW_THROUGH/RECOVERY、長矛 RETRACT/THRUST/HOLD/RETURN 與弓箭 RAISE/DRAW/AIM/RELEASE 動作。
+- 使用 simulation tick 排程 release、projectile flight 與 impact；Renderer 不結算傷害，暫停與 2x/4x 不會跳過命中。
+- SoldierStore 新增 action、tick、phase、variant、facing、target、frontline 與 trigger TypedArray，沒有 per-soldier timer。
+- 新增 deterministic FrontlineSystem 抽樣、中高畫質前線 LOD 1 提升、低中高畫質上限與 pooled projectile/effect。
+
+### Verification
+
+- 新增 8 個 Task 02A 測試，完整套件為 29 files / 81 tests。
+- 800 vs 800 仍逐名顯示 1,600 人；短樣本中畫質平均 49 FPS，低畫質平均 56 FPS，高畫質平均 36 FPS。
+- 新增動作規格、命中時序、效能策略、15 項人工稽核、低中高比較與武器動作截圖。
+
+## 2.2.0 - 2026-07-16
+
+### Full-screen game UI
+
+- 以全視窗 Canvas + overlay HUD 取代舊有三欄 Dashboard，主選單、英雄選擇、關卡情報、準備、戰鬥、結果與招募各自使用獨立畫面。
+- 正式 UI 集中使用繁體中文，Debug 資訊只由 `?debug=1`、F3 或 Performance Lab 開啟。
+- 新增可收合軍勢摘要、單列士氣 HUD、底部英雄技能命令列與 1366x768 / mobile responsive 版面。
+
+### Army presentation
+
+- 重建 24 至 1,000 人可共用的 Formation Layout；700 人標準陣型約 50 人一排、14 排。
+- 標準、盾牆、弓兵保護、寬陣型具有不同寬度、縱深、slot 外形與實際效果。
+- 新增 CameraController、地形背景快取、英雄辨識、齊射、接敵、死亡、技能與潰敗 Canvas 表現。
+- 新增 DEPLOYMENT、ADVANCE、OPENING_VOLLEY、CLASH、PRESSURE、ROUT、VICTORY、DEFEAT 表現階段。
+
+### Verification
+
+- 自動測試擴充為 21 files / 73 tests。
+- 瀏覽器實測 100、400、800、1,000、2,500 對等規模；LOD 不降低士兵數，800 vs 800 為 1,600 名實際繪製。
+- 新增 Task 02 UI/UX、Camera、Formation、Battle Presentation、效能與可玩性文件及完整審查截圖。
+
+## 2.1.0 - 2026-07-16
+
+### Campaign core loop
+
+- 將新戰役初始 roster 明確設為 24 名刀兵，移除 BattleEngine 的隱性 24 人 fallback。
+- 建立 `ArmyRoster` 集中操作，Battle 以 `beforeBattleRoster` 快照建立 ArmyGroup 與 SoldierStore。
+- BattleResult 改為每兵種傷亡列，並保證每場只 finalize 一次。
+- 勝利才發獎、進入招募並推進；失敗不發獎、不推進，可重試同一關。
+- 招募 session 支援 `+1 / +10 / +50 / +100 / 最大`，防止同一勝利重複領獎或重複開啟招募。
+
+### Heroes and phases
+
+- 戰士、弓箭手、法師皆建立真實 HeroState、Renderer 與戰鬥行為。
+- 新增職業被動、普攻、Q 技能、冷卻、受傷與倒地流程。
+- `PhaseMachine` 成為暫停唯一來源，BattleState.paused 為同步衍生狀態。
+- Performance Lab HUD 改讀 active BattleState stage snapshot。
+
+### Count integrity and persistence
+
+- CountAuditor 擴充為每陣營、每兵種的 group/store/rendered audit，以及 Campaign 傷亡與招募等式。
+- Count mismatch 會阻止 roster 寫回、下一關推進與存檔。
+- Save schema 更新為 v3，保留舊存檔 roster 並補上 Task 01 欄位。
+
+### Verification
+
+- 自動測試擴充為 17 files / 58 tests。
+- 新增 30 seeds x 3 英雄 x 3 策略的前五關可玩性 audit，共 270 組戰役。
+- 實機瀏覽器驗證三英雄、Q 技能、暫停、勝敗、招募、存檔續玩、800 vs 800 與響應式尺寸。
+
+## 2.0.0
+
+- 建立 Tidefront V2 TypeScript/Vite 架構。
+- 封存 V1 至 `legacy_v1/`。
+- 建立 SoldierStore、ArmyGroup、LOD renderer、CountAuditor、資料驗證與三章十五關配置。
+- 建立 UnitVisualDefinition、SpriteAtlas、SpriteUnitRenderer 與 ProceduralUnitRenderer fallback。

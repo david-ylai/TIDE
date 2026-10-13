@@ -1,0 +1,26 @@
+{
+  "beforePath": "docs/rework/baseline-perf-before-flow.json",
+  "afterPath": "docs/rework/performance-flow-query-buffers.json",
+  "simulationChangePercent": 21.229612736411397,
+  "renderingChangeMs": 0.4757907057217725,
+  "before": {
+    "simulationMean": 14.234833334287009,
+    "renderingMean": 5.523951256334011,
+    "renderingP95": 7.299999952316284,
+    "effectiveSpeed": 3.9910079030277648
+  },
+  "after": {
+    "simulationMean": 17.25683332482974,
+    "renderingMean": 5.999741962055784,
+    "renderingP95": 8.299999952316284,
+    "effectiveSpeed": 3.8559421152884266
+  },
+  "checks": {
+    "threeSamples": true,
+    "simulation": false,
+    "rendering": true,
+    "p95": true,
+    "speed": true,
+    "oneToOne": true
+  }
+}
