@@ -25,11 +25,15 @@ export function planHeroSkill(
   const rule = heroSkills[kind];
   const team = hero.team === 0 ? 1 : 0;
   const reach =
-    rule.reach *
-    (kind === "warrior" ? 1 : terrain.sample(hero.x, hero.y).range);
+    kind === "warrior" ? rule.reach : terrain.attackRange(hero, rule.reach);
   const enemies = index
     .nearby(hero.x, hero.y, reach, team)
-    .filter((u) => u.hp > 0 && Math.hypot(u.x - hero.x, u.y - hero.y) <= reach)
+    .filter(
+      (u) =>
+        u.hp > 0 &&
+        Math.hypot(u.x - hero.x, u.y - hero.y) <= reach &&
+        terrain.canAttack(hero, u, kind !== "warrior"),
+    )
     .sort((a, b) => a.id - b.id);
   if (!enemies.length) return [];
   let target = enemies[0],

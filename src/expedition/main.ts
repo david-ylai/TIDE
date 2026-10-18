@@ -2,6 +2,8 @@ import "./ui/game.css";
 import { GameController } from "./app/game-controller";
 import type { StoragePort } from "./platform/storage";
 import "./ui/trials.css";
+import "./ui/regiments.css";
+import "./ui/preparation.css";
 import { GameController as TrialGameController } from "./trials/game-controller";
 import { parseTrialOptions } from "./trials/setup";
 

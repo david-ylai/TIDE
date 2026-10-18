@@ -73,11 +73,12 @@ try {
     });
     await page.goto(url);
     await page.locator('[data-action="begin"]').click();
-    await page.locator('[data-action="batch"][data-count="1"]').click();
-    await page.locator('[data-action="recruit"][data-kind="infantry"]').click();
-    assert.equal(await page.locator('[data-bind="army"]').innerText(), "41");
+    await page
+      .locator('[data-action="regiment-buy"][data-kind="infantry"]')
+      .click();
+    assert.equal(await page.locator('[data-bind="army"]').innerText(), "50");
     await page.reload();
-    assert.equal(await page.locator('[data-bind="army"]').innerText(), "41");
+    assert.equal(await page.locator('[data-bind="army"]').innerText(), "50");
     await page.locator('[data-action="fight"]').click();
     await page.waitForFunction(() => window.tidefrontDiagnostics.seconds > 1);
     await page.locator('[data-action="pause"]').click();

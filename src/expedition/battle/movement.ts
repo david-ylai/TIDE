@@ -23,6 +23,7 @@ import { rewardRules } from "../data/run-upgrades";
 import { aiRules as A } from "../data/ai-rules";
 import { rangedRetreat } from "./ranged-distance";
 import { localMeleeTarget, meleeApproach } from "./local-targeting";
+import { planHighlandRoutes, highlandIntent } from "./highland-tactics";
 
 function advance(
   unit: Soldier,
@@ -82,20 +83,22 @@ export function moveArmy(
     }
   }
   const positions = locateSquads(squads, store);
-  const routes = planSquadRoutes(positions, terrain, time);
+  const assaultRoutes = planHighlandRoutes(positions, terrain);
+  const routes = terrain.highland
+    ? new Map<number, Point>()
+    : planSquadRoutes(positions, terrain, time);
   const bySquad = new Map(positions.map((p) => [p.squad.id, p]));
   const constrained = terrain.definition.obstacles.length > 0;
   const clearances = new Map(
     constrained ? positions.map((p) => [p.squad.id, squadClearance(p)]) : [],
   );
-  formation?.advance(positions, index, terrain, dt);
-  const rangedSupport = rangedSupportPositions(
-    positions,
-    store,
-    terrain,
-    formation?.anchors,
-  );
-  const pikeSupport = pikeSupportPositions(positions, store);
+  if (!terrain.highland) formation?.advance(positions, index, terrain, dt);
+  const rangedSupport = terrain.highland
+    ? new Map<number, Point & { closing: boolean }>()
+    : rangedSupportPositions(positions, store, terrain, formation?.anchors);
+  const pikeSupport = terrain.highland
+    ? new Map<number, Point>()
+    : pikeSupportPositions(positions, store);
   for (const mean of positions) {
     const { squad, living } = mean;
     if (formation && (squad.kind !== "cavalry" || constrained)) continue;
@@ -105,9 +108,7 @@ export function moveArmy(
     const lead = living.find((u) => u.stats.speed > 0) ?? living[0];
     const nearest = index.nearest(
       lead,
-      squad.kind === "archer"
-        ? lead.stats.range * terrain.sample(lead.x, lead.y).range
-        : B.meleeHoldRange,
+      squad.kind === "archer" ? terrain.attackRange(lead) : B.meleeHoldRange,
     );
     const waiting =
       nearest &&
@@ -200,6 +201,28 @@ export function moveArmy(
       if (unit.raid) unit.raid.phase = "runup";
     }
     const squad = squads[unit.squad];
+    if (terrain.highland) {
+      const intent = highlandIntent(
+        unit,
+        assaultRoutes.get(unit.squad),
+        terrain,
+        index,
+        store,
+        heroAnchor,
+      );
+      if (intent.destination)
+        advance(
+          unit,
+          intent.destination,
+          unit.stats.speed,
+          dt,
+          terrain,
+          index,
+          time,
+          intent.engaging,
+        );
+      continue;
+    }
     const raidGoal =
       squad &&
       riderDestination(
@@ -207,6 +230,7 @@ export function moveArmy(
         squad,
         bySquad.get(squad.order?.targetSquad ?? -1),
         time,
+        terrain.world.width,
       );
     const flanking =
       unit.raid?.phase === "outward" || unit.raid?.phase === "bypass";
@@ -237,9 +261,7 @@ export function moveArmy(
             clearances.get(unit.squad)!,
             unit.stats.radius,
           );
-    const terrainEffect = terrain.sample(unit.x, unit.y);
-    const range =
-      unit.stats.range * (unit.kind === "archer" ? terrainEffect.range : 1);
+    const range = terrain.attackRange(unit);
     if (
       (time >= unit.thinkAt &&
         (unit.attackAt < 0 || (store.get(unit.attackTarget)?.hp ?? 0) <= 0)) ||
@@ -337,7 +359,7 @@ export function moveArmy(
         index,
         store,
         time,
-        terrainEffect.range,
+        terrain.attackRange(unit) / unit.stats.range,
       );
       if (retreat) {
         unit.movementIntent = "repositioning";

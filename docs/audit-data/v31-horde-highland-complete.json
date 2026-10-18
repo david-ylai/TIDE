@@ -1,0 +1,127 @@
+{
+  "rows": [
+    {
+      "count": 400,
+      "baseline": false,
+      "initial": {
+        "friendly": {
+          "minX": 673,
+          "maxX": 1027
+        },
+        "frontGap": 290
+      },
+      "overlap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stuck": 0,
+      "alive": [
+        355,
+        0
+      ],
+      "cavalry": [
+        {
+          "runupsCompleted": 379,
+          "effectiveImpacts": 6,
+          "bracedStops": 2,
+          "ridersHittingArchers": 39,
+          "backlineHits": 95
+        },
+        {
+          "runupsCompleted": 100,
+          "effectiveImpacts": 3,
+          "bracedStops": 0,
+          "ridersHittingArchers": 0,
+          "backlineHits": 0
+        }
+      ],
+      "seconds": 35.950000000000095,
+      "elapsedMs": 17142.0469,
+      "navigationSearches": 272,
+      "world": {
+        "width": 1700,
+        "height": 1500,
+        "frontY": 1000,
+        "friendlyOriginY": 940,
+        "enemyFrontY": 650,
+        "maxZoom": 2.4
+      },
+      "result": "victory",
+      "kills": 400,
+      "dead": [
+        45,
+        400
+      ],
+      "guards": 100
+    },
+    {
+      "count": 800,
+      "baseline": false,
+      "initial": {
+        "friendly": {
+          "minX": 581,
+          "maxX": 1119
+        },
+        "frontGap": 290
+      },
+      "overlap": [
+        0,
+        1,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stuck": 0,
+      "alive": [
+        705,
+        0
+      ],
+      "cavalry": [
+        {
+          "runupsCompleted": 740,
+          "effectiveImpacts": 20,
+          "bracedStops": 6,
+          "ridersHittingArchers": 54,
+          "backlineHits": 142
+        },
+        {
+          "runupsCompleted": 122,
+          "effectiveImpacts": 5,
+          "bracedStops": 1,
+          "ridersHittingArchers": 0,
+          "backlineHits": 0
+        }
+      ],
+      "seconds": 45.24999999999957,
+      "elapsedMs": 43880.819599999995,
+      "navigationSearches": 896,
+      "world": {
+        "width": 1700,
+        "height": 1500,
+        "frontY": 1000,
+        "friendlyOriginY": 940,
+        "enemyFrontY": 650,
+        "maxZoom": 2.4
+      },
+      "result": "victory",
+      "kills": 800,
+      "dead": [
+        95,
+        800
+      ],
+      "guards": 100
+    }
+  ],
+  "note": "Full battle with one hero skill request per second; completion and counts only, no timing comparison under shared CPU load"
+}

@@ -14,6 +14,7 @@ export function drawPixelUnit(
   lod: UnitLod,
   phase: number,
   heading: number,
+  tier = 3,
 ): void {
   const p = visual.palettes[side];
   const cavalry = visual.silhouette === "cavalry";
@@ -55,19 +56,44 @@ export function drawPixelUnit(
   }
   const rise = cavalry ? -4 : 0;
   rect(-5, -3 + rise, 10, 9, ink);
-  rect(-4, -3 + rise, 8, 7, p.body);
+  rect(-4, -3 + rise, 8, 7, tier === 1 ? "#b6a478" : p.body);
   if (lod < 2) rect(-3, -2 + rise, 3, 5, p.shield);
   rect(-4, 4 + rise, 8, 2, p.trim);
   rect(-4, -9 + rise, 8, 8, ink);
   rect(-3, -8 + rise, 6, 6, skin);
-  rect(-4, -10 + rise, 8, 3, archer || mage ? p.body : steel);
-  rect(-5, -7 + rise, 2, 5, archer || mage ? p.body : "#9fb6c0");
-  rect(3, -7 + rise, 2, 5, archer || mage ? p.body : "#9fb6c0");
+  if (tier === 1 && !mage) {
+    rect(-4, -10 + rise, 8, 2, "#816d43");
+    rect(-6, -8 + rise, 12, 2, "#d7c18a");
+  } else if (tier === 2 && !mage) {
+    rect(-4, -11 + rise, 8, 4, p.body);
+    rect(3, -9 + rise, 3, 5, p.trim);
+  } else {
+    rect(-4, -10 + rise, 8, 3, mage ? p.body : steel);
+    rect(-5, -7 + rise, 2, 5, mage ? p.body : "#9fb6c0");
+    rect(3, -7 + rise, 2, 5, mage ? p.body : "#9fb6c0");
+    if (!mage) {
+      rect(-4, -3 + rise, 8, 5, steel);
+      rect(-6, -3 + rise, 2, 3, "#9fb6c0");
+      rect(4, -3 + rise, 2, 3, "#9fb6c0");
+    }
+  }
   if (lod < 3) {
     rect(-2, -5 + rise, 1, 1, ink);
     rect(1, -5 + rise, 1, 1, ink);
   }
-  if (!archer && !mage) rect(-1, -13 + rise, 3, 4, p.body);
+  if (!archer && !mage && tier === 3) rect(-1, -13 + rise, 3, 4, p.body);
+  if (archer && tier >= 2) {
+    rect(-6, -4 + rise, 3, 8, "#775c3e");
+    rect(-6, -7 + rise, 1, 4, steel);
+    if (tier === 3) rect(-4, -8 + rise, 1, 5, steel);
+  }
+  if (cavalry && tier >= 2) {
+    rect(-5, 2, 9, 4, p.body);
+    if (tier === 3) {
+      rect(4, -2, 4, 6, steel);
+      rect(-6, 2, 4, 4, steel);
+    }
+  }
   if (mage) {
     rect(-2, -14, 4, 4, p.body);
     rect(-5, -11, 10, 2, p.body);
@@ -100,7 +126,7 @@ export function drawPixelUnit(
   ctx.restore();
   if (!archer && !mage) {
     rect(-8, -1, 6, 9, ink);
-    rect(-7, -1, 4, 7, p.body);
+    rect(-7, -1, 4, 7, tier === 1 ? "#ad8650" : tier === 2 ? p.body : steel);
     if (lod < 2) {
       rect(-6, 0, 1, 5, steel);
       rect(-7, 2, 4, 1, steel);

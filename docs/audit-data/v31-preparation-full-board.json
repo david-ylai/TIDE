@@ -1,0 +1,18 @@
+{
+  "rows": [
+    {
+      "width": 390,
+      "allFiftyCellsReachable": true,
+      "lastCellAddAndSell": true,
+      "fixedStart": true
+    },
+    {
+      "width": 1366,
+      "allFiftyCellsReachable": true,
+      "lastCellAddAndSell": true,
+      "fixedStart": true
+    }
+  ],
+  "errors": [],
+  "mediaCaptured": false
+}

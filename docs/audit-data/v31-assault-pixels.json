@@ -1,0 +1,293 @@
+{
+  "equipment": [
+    {
+      "kind": "infantry",
+      "lod": 0,
+      "hashes": [
+        2958463678,
+        4172724577,
+        3939095344
+      ]
+    },
+    {
+      "kind": "infantry",
+      "lod": 1,
+      "hashes": [
+        2958463678,
+        4172724577,
+        3939095344
+      ]
+    },
+    {
+      "kind": "infantry",
+      "lod": 2,
+      "hashes": [
+        2843215046,
+        1062843885,
+        668667892
+      ]
+    },
+    {
+      "kind": "infantry",
+      "lod": 3,
+      "hashes": [
+        3822368590,
+        1941856277,
+        2709219116
+      ]
+    },
+    {
+      "kind": "infantry",
+      "lod": 4,
+      "hashes": [
+        3822368590,
+        1941856277,
+        2709219116
+      ]
+    },
+    {
+      "kind": "spearman",
+      "lod": 0,
+      "hashes": [
+        3260188699,
+        4262197705,
+        3011945296
+      ]
+    },
+    {
+      "kind": "spearman",
+      "lod": 1,
+      "hashes": [
+        3260188699,
+        4262197705,
+        3011945296
+      ]
+    },
+    {
+      "kind": "spearman",
+      "lod": 2,
+      "hashes": [
+        2845679483,
+        439786385,
+        3406186220
+      ]
+    },
+    {
+      "kind": "spearman",
+      "lod": 3,
+      "hashes": [
+        3888486155,
+        2021732313,
+        3798901108
+      ]
+    },
+    {
+      "kind": "spearman",
+      "lod": 4,
+      "hashes": [
+        3888486155,
+        2021732313,
+        3798901108
+      ]
+    },
+    {
+      "kind": "archer",
+      "lod": 0,
+      "hashes": [
+        2171039970,
+        3418444155,
+        1179941122
+      ]
+    },
+    {
+      "kind": "archer",
+      "lod": 1,
+      "hashes": [
+        2171039970,
+        3418444155,
+        1179941122
+      ]
+    },
+    {
+      "kind": "archer",
+      "lod": 2,
+      "hashes": [
+        563625818,
+        1409618723,
+        2632368034
+      ]
+    },
+    {
+      "kind": "archer",
+      "lod": 3,
+      "hashes": [
+        2384296258,
+        2274029229,
+        2980444004
+      ]
+    },
+    {
+      "kind": "archer",
+      "lod": 4,
+      "hashes": [
+        2384296258,
+        2274029229,
+        2980444004
+      ]
+    },
+    {
+      "kind": "cavalry",
+      "lod": 0,
+      "hashes": [
+        225620793,
+        2216066605,
+        1888068146
+      ]
+    },
+    {
+      "kind": "cavalry",
+      "lod": 1,
+      "hashes": [
+        225620793,
+        2216066605,
+        1888068146
+      ]
+    },
+    {
+      "kind": "cavalry",
+      "lod": 2,
+      "hashes": [
+        1596216361,
+        3217555729,
+        541642796
+      ]
+    },
+    {
+      "kind": "cavalry",
+      "lod": 3,
+      "hashes": [
+        3607566165,
+        572572021,
+        3655312992
+      ]
+    },
+    {
+      "kind": "cavalry",
+      "lod": 4,
+      "hashes": [
+        3607566165,
+        572572021,
+        3655312992
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "count": 400,
+      "lods": [
+        {
+          "liveSoldiers": 800,
+          "drawnSoldiers": 800,
+          "drawnHero": 1,
+          "lod": 0
+        },
+        {
+          "liveSoldiers": 800,
+          "drawnSoldiers": 800,
+          "drawnHero": 1,
+          "lod": 1
+        },
+        {
+          "liveSoldiers": 800,
+          "drawnSoldiers": 800,
+          "drawnHero": 1,
+          "lod": 2
+        },
+        {
+          "liveSoldiers": 800,
+          "drawnSoldiers": 800,
+          "drawnHero": 1,
+          "lod": 3
+        },
+        {
+          "liveSoldiers": 800,
+          "drawnSoldiers": 800,
+          "drawnHero": 1,
+          "lod": 4
+        }
+      ],
+      "after": {
+        "liveSoldiers": 704,
+        "drawnSoldiers": 704,
+        "drawnHero": 1,
+        "lod": 1
+      },
+      "live": [
+        399,
+        305
+      ],
+      "dead": [
+        1,
+        95
+      ],
+      "created": 801,
+      "searches": 91,
+      "guards": 100
+    },
+    {
+      "count": 800,
+      "lods": [
+        {
+          "liveSoldiers": 1600,
+          "drawnSoldiers": 1600,
+          "drawnHero": 1,
+          "lod": 0
+        },
+        {
+          "liveSoldiers": 1600,
+          "drawnSoldiers": 1600,
+          "drawnHero": 1,
+          "lod": 1
+        },
+        {
+          "liveSoldiers": 1600,
+          "drawnSoldiers": 1600,
+          "drawnHero": 1,
+          "lod": 2
+        },
+        {
+          "liveSoldiers": 1600,
+          "drawnSoldiers": 1600,
+          "drawnHero": 1,
+          "lod": 3
+        },
+        {
+          "liveSoldiers": 1600,
+          "drawnSoldiers": 1600,
+          "drawnHero": 1,
+          "lod": 4
+        }
+      ],
+      "after": {
+        "liveSoldiers": 1497,
+        "drawnSoldiers": 1497,
+        "drawnHero": 1,
+        "lod": 2
+      },
+      "live": [
+        795,
+        702
+      ],
+      "dead": [
+        5,
+        98
+      ],
+      "created": 1601,
+      "searches": 242,
+      "guards": 100
+    }
+  ],
+  "errors": [],
+  "mediaCaptured": false,
+  "cameraControls": true
+}

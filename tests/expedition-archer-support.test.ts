@@ -7,6 +7,7 @@ import { rangedSupportPositions } from "../src/expedition/battle/ranged-support"
 import { locateSquads } from "../src/expedition/battle/squad-tactics";
 import { BattleTerrain } from "../src/expedition/battle/terrain";
 import { trialSetup } from "../src/expedition/trials/setup";
+import { regimentBattle } from "./fixtures/regiment-battle";
 
 function supportedBattle(formation: FormationId = "standard") {
   const setup: BattleSetup = {
@@ -47,6 +48,49 @@ function supportedBattle(formation: FormationId = "standard") {
 }
 
 describe("Ranged support behind an engaged formation", () => {
+  it("closes into forest shooting range against archer remnants even when the friendly front cannot advance", () => {
+    let damage = 0;
+    const battle = new BattleEngine(
+      regimentBattle(
+        [
+          { kind: "infantry", count: 16 },
+          { kind: "archer", count: 16 },
+        ],
+        [{ kind: "archer", count: 1 }],
+        "forest",
+      ),
+      (hit) => {
+        if (
+          hit.source.team === 0 &&
+          !hit.source.hero &&
+          hit.source.kind === "archer"
+        )
+          damage += hit.damage;
+      },
+    );
+    const guards = battle.store.units.filter(
+      (u) => u.team === 0 && !u.hero && u.kind === "infantry",
+    );
+    const archers = battle.store.units.filter(
+      (u) => u.team === 0 && !u.hero && u.kind === "archer",
+    );
+    const enemy = battle.store.units.find((u) => u.team === 1)!;
+    enemy.x = guards[0].x + 110;
+    enemy.y = guards[0].y - 160;
+    enemy.stats.speed = 0;
+    enemy.cooldown = Infinity;
+    enemy.hp = enemy.stats.hp = 5000;
+    for (const u of guards) {
+      u.stats.speed = 0;
+      u.cooldown = Infinity;
+    }
+    battle.hero.stats.speed = 0;
+    battle.hero.cooldown = Infinity;
+    const y = Math.min(...archers.map((u) => u.y));
+    for (let tick = 0; tick < 500 && !battle.result; tick++) battle.step();
+    expect(Math.min(...archers.map((u) => u.y))).toBeLessThan(y - 100);
+    expect(damage).toBeGreaterThan(0);
+  });
   it.each(["standard", "shieldWall"] as const)(
     "%s: out-of-range archers walk into shooting distance while melee holds",
     (formation) => {
@@ -178,7 +222,7 @@ describe("Ranged support behind an engaged formation", () => {
           const u = battle.store.require(uid);
           expect(
             Math.hypot(goal.x + u.slotX - enemy.x, goal.y + u.slotY - enemy.y),
-          ).toBeLessThanOrEqual(u.stats.range * terrain.sample(u.x, u.y).range);
+          ).toBeLessThanOrEqual(terrain.attackRange(u));
         }
         expect(
           battle.store.units.map((u) => ({ x: u.x, y: u.y, ...u.stats })),

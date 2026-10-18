@@ -1,6 +1,7 @@
 import { expeditionBalance as B, troops } from "../data/balance";
 import { formations } from "../data/formations";
 import type { FormationId, Point, Squad, Team } from "../model";
+import { battlefields, type BattlefieldGeometry } from "../data/battlefields";
 
 export interface FormationLayout {
   homes: Map<number, Point>;
@@ -15,6 +16,7 @@ export function formationLayout(
   squads: readonly Squad[],
   team: Team,
   id: FormationId,
+  world: BattlefieldGeometry = battlefields.legacy,
 ): FormationLayout {
   const definition = formations[id];
   const side = squads
@@ -32,11 +34,10 @@ export function formationLayout(
     (Math.ceil(B.squadSize / definition.columns) - 1) * definition.rowSpacing;
   const bodyWidth = localWidth + radius * 2;
   const riderWidth = localWidth + troops.cavalry.radius * 2;
-  const available =
-    B.height - B.formationFrontY - localDepth - B.formationInset;
+  const available = world.height - world.frontY - localDepth - B.formationInset;
   const maximum = Math.min(
-    B.width * B.formationMaxWidthRatio,
-    B.width - B.formationInset * 2,
+    world.width * B.formationMaxWidthRatio,
+    world.width - B.formationInset * 2,
   );
   const direction = team === 0 ? 1 : -1;
   const large =
@@ -127,7 +128,7 @@ export function formationLayout(
         ? Math.max(
             mainWidth / 2 + gap + riderWidth / 2,
             wingColumns === 1
-              ? (B.width * definition.widthRatio) / 2 + B.flankClearance
+              ? (world.width * definition.widthRatio) / 2 + B.flankClearance
               : 0,
           ) +
           column * (riderWidth + gap)
@@ -163,9 +164,9 @@ export function formationLayout(
     ? 2 * (wingColumns * riderWidth + wingColumns * normalGap)
     : 0;
   const desired = Math.max(
-    B.width * definition.widthRatio,
+    world.width * definition.widthRatio,
     large && main.length
-      ? B.width * B.formationLargeMainRatio + wingReserve
+      ? world.width * B.formationLargeMainRatio + wingReserve
       : 0,
   );
   let width = Math.min(maximum, desired);
@@ -179,7 +180,7 @@ export function formationLayout(
     (layout.depth > available || layout.width > maximum) &&
     width < maximum
   ) {
-    width = Math.min(maximum, width + B.width * B.formationWidthStep);
+    width = Math.min(maximum, width + world.width * B.formationWidthStep);
     layout = pack(
       width,
       normalGap,
@@ -192,7 +193,7 @@ export function formationLayout(
     layout.width > maximum ||
     (large &&
       main.length &&
-      layout.mainWidth < B.width * B.formationLargeMainRatio)
+      layout.mainWidth < world.width * B.formationLargeMainRatio)
   )
     layout = pack(
       maximum,
@@ -229,8 +230,14 @@ export function formationHomes(
   squads: readonly Squad[],
   team: Team,
   id: FormationId,
+  world: BattlefieldGeometry = battlefields.legacy,
 ): Map<number, Point> {
-  return formationLayout(squads, team, id).homes;
+  const side = squads.filter((s) => s.team === team);
+  if (side.length && side.every((s) => s.deploymentHome))
+    return new Map(
+      side.map((s) => [s.id, { ...(s.home ?? s.deploymentHome!) }]),
+    );
+  return formationLayout(squads, team, id, world).homes;
 }
 
 export function formationWidthRatio(

@@ -1,0 +1,120 @@
+{
+  "rows": [
+    {
+      "bodyW": 390,
+      "bodyH": 844,
+      "width": 390,
+      "height": 844,
+      "drawn": 105,
+      "live": 105,
+      "colors": 528,
+      "board": true,
+      "buySellUpgrade": true,
+      "tapSwap": true,
+      "drag": false
+    },
+    {
+      "bodyW": 430,
+      "bodyH": 932,
+      "width": 430,
+      "height": 932,
+      "drawn": 105,
+      "live": 105,
+      "colors": 528,
+      "board": true,
+      "buySellUpgrade": true,
+      "tapSwap": true,
+      "drag": false
+    },
+    {
+      "bodyW": 768,
+      "bodyH": 1024,
+      "width": 768,
+      "height": 1024,
+      "drawn": 105,
+      "live": 105,
+      "colors": 528,
+      "board": true,
+      "buySellUpgrade": true,
+      "tapSwap": true,
+      "drag": false
+    },
+    {
+      "bodyW": 1024,
+      "bodyH": 768,
+      "width": 1024,
+      "height": 768,
+      "drawn": 105,
+      "live": 105,
+      "colors": 528,
+      "board": true,
+      "buySellUpgrade": true,
+      "tapSwap": true,
+      "drag": false
+    },
+    {
+      "bodyW": 1366,
+      "bodyH": 768,
+      "width": 1366,
+      "height": 768,
+      "drawn": 105,
+      "live": 105,
+      "colors": 506,
+      "board": true,
+      "buySellUpgrade": true,
+      "tapSwap": true,
+      "drag": true
+    },
+    {
+      "bodyW": 1440,
+      "bodyH": 900,
+      "width": 1440,
+      "height": 900,
+      "drawn": 105,
+      "live": 105,
+      "colors": 506,
+      "board": true,
+      "buySellUpgrade": true,
+      "tapSwap": true,
+      "drag": true
+    },
+    {
+      "bodyW": 1920,
+      "bodyH": 1080,
+      "width": 1920,
+      "height": 1080,
+      "drawn": 105,
+      "live": 105,
+      "colors": 506,
+      "board": true,
+      "buySellUpgrade": true,
+      "tapSwap": true,
+      "drag": true
+    },
+    {
+      "bodyW": 740,
+      "bodyH": 390,
+      "width": 740,
+      "height": 390,
+      "drawn": 105,
+      "live": 105,
+      "colors": 528,
+      "board": true,
+      "buySellUpgrade": true,
+      "tapSwap": true,
+      "drag": false
+    },
+    {
+      "width": 1366,
+      "flow": "battle-result-reward-map-preparation",
+      "reloadStable": true
+    },
+    {
+      "width": 390,
+      "flow": "battle-result-reward-map-preparation",
+      "reloadStable": true
+    }
+  ],
+  "errors": [],
+  "mediaCaptured": false
+}

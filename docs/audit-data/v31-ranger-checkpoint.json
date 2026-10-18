@@ -1,0 +1,8650 @@
+{
+  "version": 5,
+  "profile": {
+    "points": 0,
+    "upgrades": {
+      "vitality": 0,
+      "weapons": 0,
+      "logistics": 0
+    },
+    "completedRuns": 0
+  },
+  "run": {
+    "id": "v31-ranger",
+    "hero": "ranger",
+    "selectedFormation": "standard",
+    "stage": 9,
+    "gold": 21,
+    "nextSoldierId": 1160,
+    "roster": [
+      {
+        "id": 0,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 1,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 2,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 3,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 4,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 5,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 6,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 7,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 8,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 9,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 10,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 11,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 12,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 13,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 14,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 15,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 16,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 17,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 18,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 19,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 20,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 21,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 22,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 23,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 24,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 25,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 26,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 27,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 28,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 29,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 30,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 31,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 32,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 33,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 34,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 35,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 36,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 37,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 38,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 39,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 40,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 41,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 42,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 43,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 44,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 45,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 46,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 47,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 48,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 49,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 50,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 51,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 52,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 53,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 54,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 55,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 56,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 57,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 58,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 59,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 60,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 61,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 62,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 63,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 64,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 65,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 66,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 67,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 68,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 69,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 70,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 71,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 72,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 73,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 74,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 75,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 76,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 77,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 78,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 79,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 80,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 81,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 82,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 83,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 84,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 85,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 86,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 87,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 88,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 89,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 90,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 91,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 92,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 93,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 94,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 95,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 96,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 97,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 98,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 99,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 100,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 101,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 102,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 103,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 104,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 105,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 106,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 107,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 108,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 109,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 110,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 111,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 112,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 113,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 114,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 115,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 116,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 117,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 118,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 119,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 120,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-0"
+      },
+      {
+        "id": 121,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 122,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 123,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 124,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 125,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 126,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 127,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 128,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 129,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 130,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 131,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 132,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 133,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 134,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 135,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 136,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 137,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-2"
+      },
+      {
+        "id": 138,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 139,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 140,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 141,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 142,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 143,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 144,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 145,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 146,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 147,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 148,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 149,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 150,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 151,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 152,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 153,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 154,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 155,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 156,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 157,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 158,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 159,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 160,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 161,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 162,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 163,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 164,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 165,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 166,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 167,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 168,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 169,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 170,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 171,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 172,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 173,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 174,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 175,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 176,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 177,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 178,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 179,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 180,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 181,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 182,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 183,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 184,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 185,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 186,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 187,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 188,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 189,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 190,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 191,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 192,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 193,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 194,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 195,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 196,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 197,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 198,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 199,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 200,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 201,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 202,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 203,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 204,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 205,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 206,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 207,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 208,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 209,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 210,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 211,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 212,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 213,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 214,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 215,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 216,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 217,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 218,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 219,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 220,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 221,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 222,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 223,
+        "kind": "cavalry",
+        "wounded": true,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 224,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 225,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 226,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 227,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 228,
+        "kind": "cavalry",
+        "wounded": true,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 229,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 230,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 231,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 232,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 233,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 234,
+        "kind": "cavalry",
+        "wounded": true,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 235,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 236,
+        "kind": "cavalry",
+        "wounded": true,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 237,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 238,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 239,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 240,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 241,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 242,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 243,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 244,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 245,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 246,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 247,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-3"
+      },
+      {
+        "id": 248,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 249,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 250,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 251,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 252,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 253,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 254,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-1"
+      },
+      {
+        "id": 255,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 256,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 257,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 258,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 259,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 260,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 261,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 262,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 263,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 264,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 265,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 266,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 267,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 268,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 269,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 270,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 271,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 272,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 273,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 274,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 275,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 276,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 277,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 278,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 279,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 280,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 281,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 282,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 283,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 284,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-4"
+      },
+      {
+        "id": 285,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 286,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 287,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 288,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 289,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 290,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 291,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 292,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 293,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 294,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 295,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 296,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 297,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 298,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 299,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 300,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 301,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 302,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 303,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 304,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 305,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 306,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 307,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 308,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 309,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 310,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 311,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 312,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 313,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 314,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 315,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 316,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 317,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 318,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 319,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 320,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 321,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 322,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 323,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 324,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 325,
+        "kind": "cavalry",
+        "wounded": true,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 326,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 327,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 328,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 329,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 330,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 331,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 332,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 333,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 334,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 335,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 336,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 337,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 338,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 339,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 340,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 341,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 342,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 343,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 344,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 345,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 346,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 347,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 348,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 349,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 350,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 351,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 352,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 353,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 354,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 355,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 356,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 357,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 358,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 359,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 360,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 361,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 362,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 363,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 364,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 365,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 366,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 367,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 368,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 369,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 370,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 371,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 372,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 373,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 374,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-6"
+      },
+      {
+        "id": 375,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 376,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 377,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 378,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 379,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 380,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 381,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 382,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 383,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 384,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 385,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 386,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 387,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 388,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 389,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 390,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 391,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 392,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 393,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 394,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 395,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 396,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 397,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 398,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 399,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 400,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 401,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 402,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 403,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 404,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 405,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 406,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 407,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 408,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 409,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 410,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 411,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 412,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 413,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 414,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 415,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 416,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 417,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 418,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 419,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 420,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 421,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 422,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 423,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 424,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-8"
+      },
+      {
+        "id": 425,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 426,
+        "kind": "cavalry",
+        "wounded": true,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 427,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 428,
+        "kind": "cavalry",
+        "wounded": true,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 429,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 430,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 431,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 432,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 433,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 434,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 435,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 436,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 437,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 438,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 439,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 440,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 441,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 442,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 443,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 444,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 445,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 446,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 447,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 448,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 449,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 450,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 451,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 452,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 453,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 454,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 455,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 456,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 457,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 458,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 459,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 460,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 461,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 462,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 463,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 464,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 465,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 466,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 467,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 468,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 469,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 470,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 471,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 472,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 473,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 474,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 475,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 476,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 477,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 478,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 479,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 480,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 481,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 482,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 483,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 484,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 485,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 486,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 487,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 488,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 489,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-7"
+      },
+      {
+        "id": 490,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 491,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 492,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 493,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 494,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 495,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 496,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 497,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 498,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 499,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-9"
+      },
+      {
+        "id": 500,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 501,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 502,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 503,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 504,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 505,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 506,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 507,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 508,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 509,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 510,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 511,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 512,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 513,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 514,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 515,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 516,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 517,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 518,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 519,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 520,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 521,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 522,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 523,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 524,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 525,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 526,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 527,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 528,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 529,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 530,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 531,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 532,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 533,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 534,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 535,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 536,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 537,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 538,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 539,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 540,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 541,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 542,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 543,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 544,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 545,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 546,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 547,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 548,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 549,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 550,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 551,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 552,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 553,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 554,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 555,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 556,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 557,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 558,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 559,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 560,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 561,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 562,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 563,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 564,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 565,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 566,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 567,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 568,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 569,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-10"
+      },
+      {
+        "id": 570,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 571,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 572,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 573,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 574,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 575,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 576,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 577,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 578,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 579,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 580,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 581,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 582,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 583,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 584,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 585,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 586,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 587,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 588,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 589,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 590,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 591,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 592,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 593,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 594,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 595,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 596,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 597,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 598,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 599,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 600,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 601,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 602,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 603,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 604,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 605,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 606,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 607,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 608,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 609,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 610,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 611,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 612,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 613,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 614,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 615,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 616,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 617,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 618,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 619,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-11"
+      },
+      {
+        "id": 620,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 621,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 622,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 623,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 624,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 625,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 626,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 627,
+        "kind": "cavalry",
+        "wounded": true,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 628,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 629,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 630,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 631,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 632,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 633,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 634,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 635,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 636,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 637,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 638,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 639,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 640,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 641,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 642,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 643,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 644,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 645,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 646,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 647,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 648,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 649,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 650,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 651,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 652,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 653,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 654,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 655,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 656,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 657,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 658,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 659,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 660,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 661,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 662,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 663,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 664,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 665,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 666,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 667,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 668,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 669,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 670,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 671,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 672,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 673,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 674,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 675,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 676,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 677,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 678,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 679,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 680,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 681,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 682,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 683,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 684,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 685,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 686,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 687,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 688,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 689,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 690,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 691,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 692,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 693,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 694,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 695,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 696,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 697,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 698,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 699,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 700,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 701,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 702,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 703,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 704,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 705,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 706,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 707,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 708,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 709,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-13"
+      },
+      {
+        "id": 710,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 711,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 712,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 713,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 714,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 715,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 716,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 717,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 718,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 719,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 720,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 721,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 722,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 723,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 724,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 725,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 726,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 727,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 728,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 729,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 730,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 731,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 732,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 733,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 734,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 735,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 736,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 737,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 738,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 739,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-12"
+      },
+      {
+        "id": 740,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 741,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 742,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 743,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 744,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 745,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 746,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 747,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 748,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 749,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-14"
+      },
+      {
+        "id": 750,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 751,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 752,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 753,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 754,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 755,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 756,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 757,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 758,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 759,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 760,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 761,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 762,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 763,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 764,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 765,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 766,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 767,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 768,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 769,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 770,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 771,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 772,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 773,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 774,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 775,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 776,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 777,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 778,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 779,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 780,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 781,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 782,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 783,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 784,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 785,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 786,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 787,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 788,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 789,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 790,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 791,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 792,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 793,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 794,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 795,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 796,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 797,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 798,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 799,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 800,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 801,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 802,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 803,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 804,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 805,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 806,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 807,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 808,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 809,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 810,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 811,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 812,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 813,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 814,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 815,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 816,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 817,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 818,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 819,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 820,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 821,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 822,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 823,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 824,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 825,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 826,
+        "kind": "cavalry",
+        "wounded": true,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 827,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 828,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 829,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 830,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 831,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 832,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 833,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 834,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 835,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 836,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 837,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 838,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 839,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 840,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 841,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 842,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 843,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 844,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 845,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 846,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 847,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 848,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 849,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 850,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 851,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 852,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 853,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 854,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-15"
+      },
+      {
+        "id": 855,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 856,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 857,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 858,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 859,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 860,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 861,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 862,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 863,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 864,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 865,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 866,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 867,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 868,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 869,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 870,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 871,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 872,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 873,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 874,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 875,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 876,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 877,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 878,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 879,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-16"
+      },
+      {
+        "id": 880,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 881,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 882,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 883,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 884,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 885,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 886,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 887,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 888,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 889,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 890,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 891,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 892,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 893,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 894,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 895,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 896,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 897,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 898,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 899,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 900,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 901,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 902,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 903,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 904,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 905,
+        "kind": "archer",
+        "wounded": true,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 906,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 907,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 908,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 909,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 910,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 911,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 912,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 913,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 914,
+        "kind": "spearman",
+        "wounded": true,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 915,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 916,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 917,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 918,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 919,
+        "kind": "infantry",
+        "wounded": true,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 920,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 921,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 922,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 923,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 924,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 925,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 926,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 927,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 928,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 929,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-5"
+      },
+      {
+        "id": 930,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 931,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 932,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 933,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 934,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 935,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 936,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 937,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 938,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 939,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 940,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 941,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 942,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 943,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 944,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 945,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 946,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 947,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 948,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 949,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 950,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 951,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 952,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 953,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 954,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 955,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 956,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 957,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 958,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 959,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 960,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 961,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 962,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 963,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 964,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 965,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 966,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 967,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 968,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 969,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 970,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 971,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 972,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 973,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 974,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 975,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 976,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 977,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 978,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 979,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 980,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 981,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 982,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 983,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 984,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 985,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 986,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 987,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 988,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 989,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-17"
+      },
+      {
+        "id": 990,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 991,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 992,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 993,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 994,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-18"
+      },
+      {
+        "id": 995,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 996,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 997,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 998,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 999,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-19"
+      },
+      {
+        "id": 1000,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1001,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1002,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1003,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1004,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1005,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1006,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1007,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1008,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1009,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1010,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1011,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1012,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1013,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1014,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1015,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1016,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1017,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1018,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1019,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1020,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1021,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1022,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1023,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1024,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1025,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1026,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1027,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1028,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1029,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1030,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1031,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1032,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1033,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1034,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1035,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1036,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1037,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1038,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1039,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1040,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-23"
+      },
+      {
+        "id": 1041,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-23"
+      },
+      {
+        "id": 1042,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-23"
+      },
+      {
+        "id": 1043,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-23"
+      },
+      {
+        "id": 1044,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-23"
+      },
+      {
+        "id": 1045,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-23"
+      },
+      {
+        "id": 1046,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-23"
+      },
+      {
+        "id": 1047,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-23"
+      },
+      {
+        "id": 1048,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-23"
+      },
+      {
+        "id": 1049,
+        "kind": "cavalry",
+        "wounded": false,
+        "regimentId": "regiment-23"
+      },
+      {
+        "id": 1050,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1051,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1052,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1053,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1054,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1055,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1056,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1057,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1058,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1059,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1060,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1061,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1062,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1063,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1064,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1065,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1066,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1067,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1068,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1069,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1070,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1071,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1072,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1073,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1074,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1075,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1076,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1077,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1078,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1079,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1080,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1081,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1082,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1083,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1084,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1085,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1086,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1087,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1088,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1089,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1090,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1091,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1092,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1093,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1094,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1095,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1096,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1097,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1098,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1099,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1100,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1101,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1102,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1103,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1104,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1105,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1106,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1107,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1108,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1109,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1110,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1111,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1112,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1113,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1114,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1115,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1116,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1117,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1118,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1119,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1120,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1121,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1122,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1123,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1124,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-20"
+      },
+      {
+        "id": 1125,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1126,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1127,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1128,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1129,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1130,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-24"
+      },
+      {
+        "id": 1131,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-24"
+      },
+      {
+        "id": 1132,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-24"
+      },
+      {
+        "id": 1133,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-24"
+      },
+      {
+        "id": 1134,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-24"
+      },
+      {
+        "id": 1135,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-24"
+      },
+      {
+        "id": 1136,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-24"
+      },
+      {
+        "id": 1137,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-24"
+      },
+      {
+        "id": 1138,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-24"
+      },
+      {
+        "id": 1139,
+        "kind": "infantry",
+        "wounded": false,
+        "regimentId": "regiment-24"
+      },
+      {
+        "id": 1140,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1141,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1142,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1143,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1144,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-21"
+      },
+      {
+        "id": 1145,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1146,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1147,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1148,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1149,
+        "kind": "spearman",
+        "wounded": false,
+        "regimentId": "regiment-22"
+      },
+      {
+        "id": 1150,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-25"
+      },
+      {
+        "id": 1151,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-25"
+      },
+      {
+        "id": 1152,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-25"
+      },
+      {
+        "id": 1153,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-25"
+      },
+      {
+        "id": 1154,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-25"
+      },
+      {
+        "id": 1155,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-25"
+      },
+      {
+        "id": 1156,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-25"
+      },
+      {
+        "id": 1157,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-25"
+      },
+      {
+        "id": 1158,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-25"
+      },
+      {
+        "id": 1159,
+        "kind": "archer",
+        "wounded": false,
+        "regimentId": "regiment-25"
+      }
+    ],
+    "phase": "preparation",
+    "result": null,
+    "banked": false,
+    "runUpgrades": {
+      "basic-health": 3,
+      "basic-damage": 3,
+      "basic-armor": 3
+    },
+    "pendingOffer": null,
+    "rewardHistory": [
+      {
+        "seed": 1785043911,
+        "settlementId": "v31-ranger:stage:0",
+        "offerId": "v31-ranger:stage:0:reward",
+        "stage": 0,
+        "candidates": [
+          "basic-health",
+          "basic-damage",
+          "basic-armor"
+        ],
+        "selectedId": "basic-health",
+        "ownedKinds": [
+          "archer",
+          "infantry",
+          "spearman"
+        ]
+      },
+      {
+        "seed": 1768266292,
+        "settlementId": "v31-ranger:stage:1",
+        "offerId": "v31-ranger:stage:1:reward",
+        "stage": 1,
+        "candidates": [
+          "basic-health",
+          "basic-damage",
+          "basic-armor"
+        ],
+        "selectedId": "basic-damage",
+        "ownedKinds": [
+          "archer",
+          "infantry",
+          "spearman"
+        ]
+      },
+      {
+        "seed": 1818599149,
+        "settlementId": "v31-ranger:stage:2",
+        "offerId": "v31-ranger:stage:2:reward",
+        "stage": 2,
+        "candidates": [
+          "basic-health",
+          "basic-damage",
+          "basic-armor"
+        ],
+        "selectedId": "basic-armor",
+        "ownedKinds": [
+          "archer",
+          "infantry",
+          "spearman"
+        ]
+      },
+      {
+        "seed": 1801821530,
+        "settlementId": "v31-ranger:stage:3",
+        "offerId": "v31-ranger:stage:3:reward",
+        "stage": 3,
+        "candidates": [
+          "basic-health",
+          "basic-damage",
+          "basic-armor"
+        ],
+        "selectedId": "basic-health",
+        "ownedKinds": [
+          "archer",
+          "infantry",
+          "spearman"
+        ]
+      },
+      {
+        "seed": 1717933435,
+        "settlementId": "v31-ranger:stage:4",
+        "offerId": "v31-ranger:stage:4:reward",
+        "stage": 4,
+        "candidates": [
+          "basic-health",
+          "basic-damage",
+          "basic-armor"
+        ],
+        "selectedId": "basic-damage",
+        "ownedKinds": [
+          "archer",
+          "cavalry",
+          "infantry",
+          "spearman"
+        ]
+      },
+      {
+        "seed": 1701155816,
+        "settlementId": "v31-ranger:stage:5",
+        "offerId": "v31-ranger:stage:5:reward",
+        "stage": 5,
+        "candidates": [
+          "basic-health",
+          "basic-damage",
+          "basic-armor"
+        ],
+        "selectedId": "basic-armor",
+        "ownedKinds": [
+          "archer",
+          "cavalry",
+          "infantry",
+          "spearman"
+        ]
+      },
+      {
+        "seed": 1751488673,
+        "settlementId": "v31-ranger:stage:6",
+        "offerId": "v31-ranger:stage:6:reward",
+        "stage": 6,
+        "candidates": [
+          "basic-health",
+          "basic-damage",
+          "basic-armor"
+        ],
+        "selectedId": "basic-health",
+        "ownedKinds": [
+          "archer",
+          "cavalry",
+          "infantry",
+          "spearman"
+        ]
+      },
+      {
+        "seed": 1734711054,
+        "settlementId": "v31-ranger:stage:7",
+        "offerId": "v31-ranger:stage:7:reward",
+        "stage": 7,
+        "candidates": [
+          "basic-health",
+          "basic-damage",
+          "basic-armor"
+        ],
+        "selectedId": "basic-damage",
+        "ownedKinds": [
+          "archer",
+          "cavalry",
+          "infantry",
+          "spearman"
+        ]
+      },
+      {
+        "seed": 1650822959,
+        "settlementId": "v31-ranger:stage:8",
+        "offerId": "v31-ranger:stage:8:reward",
+        "stage": 8,
+        "candidates": [
+          "basic-health",
+          "basic-damage",
+          "basic-armor"
+        ],
+        "selectedId": "basic-armor",
+        "ownedKinds": [
+          "archer",
+          "cavalry",
+          "infantry",
+          "spearman"
+        ]
+      }
+    ],
+    "rewardStartStage": 0,
+    "bonuses": {
+      "health": 0,
+      "damage": 0,
+      "income": 0
+    },
+    "rewardVersion": "basic",
+    "regiments": [
+      {
+        "regimentId": "regiment-0",
+        "kind": "infantry",
+        "name": "重裝步兵團",
+        "level": 3,
+        "killCount": 1181,
+        "capacity": 50,
+        "slotIndex": 4,
+        "memberSoldierIds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          60,
+          61,
+          62,
+          63,
+          64,
+          75,
+          76,
+          77,
+          78,
+          79,
+          85,
+          86,
+          87,
+          88,
+          89,
+          100,
+          101,
+          102,
+          103,
+          104,
+          110,
+          111,
+          112,
+          113,
+          114,
+          120
+        ],
+        "investedGold": 208
+      },
+      {
+        "regimentId": "regiment-1",
+        "kind": "spearman",
+        "name": "長槍兵團",
+        "level": 3,
+        "killCount": 1046,
+        "capacity": 50,
+        "slotIndex": 14,
+        "memberSoldierIds": [
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          50,
+          51,
+          52,
+          53,
+          54,
+          65,
+          66,
+          67,
+          68,
+          69,
+          90,
+          91,
+          92,
+          93,
+          94,
+          115,
+          116,
+          117,
+          118,
+          119,
+          138,
+          139,
+          140,
+          141,
+          142,
+          158,
+          159,
+          160,
+          161,
+          162,
+          178,
+          179,
+          180,
+          181,
+          182,
+          203,
+          204,
+          205,
+          206,
+          207,
+          253,
+          254
+        ],
+        "investedGold": 420
+      },
+      {
+        "regimentId": "regiment-2",
+        "kind": "archer",
+        "name": "弓箭手團",
+        "level": 3,
+        "killCount": 254,
+        "capacity": 50,
+        "slotIndex": 17,
+        "memberSoldierIds": [
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          55,
+          56,
+          57,
+          58,
+          59,
+          70,
+          71,
+          72,
+          73,
+          74,
+          80,
+          81,
+          82,
+          83,
+          84,
+          95,
+          96,
+          97,
+          98,
+          99,
+          105,
+          106,
+          107,
+          108,
+          109,
+          121,
+          122,
+          123,
+          124,
+          125,
+          136,
+          137
+        ],
+        "investedGold": 420
+      },
+      {
+        "regimentId": "regiment-3",
+        "kind": "infantry",
+        "name": "重裝步兵團",
+        "level": 3,
+        "killCount": 1074,
+        "capacity": 50,
+        "slotIndex": 5,
+        "memberSoldierIds": [
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          143,
+          144,
+          145,
+          146,
+          147,
+          163,
+          164,
+          165,
+          166,
+          167,
+          173,
+          174,
+          175,
+          176,
+          177,
+          188,
+          189,
+          190,
+          191,
+          192,
+          198,
+          199,
+          200,
+          201,
+          202,
+          208,
+          209,
+          210,
+          211,
+          212,
+          218,
+          219,
+          220,
+          221,
+          222,
+          243,
+          244,
+          245,
+          246,
+          247
+        ],
+        "investedGold": 400
+      },
+      {
+        "regimentId": "regiment-4",
+        "kind": "archer",
+        "name": "弓箭手團",
+        "level": 3,
+        "killCount": 97,
+        "capacity": 50,
+        "slotIndex": 11,
+        "memberSoldierIds": [
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          168,
+          169,
+          170,
+          171,
+          172,
+          183,
+          184,
+          185,
+          186,
+          187,
+          193,
+          194,
+          195,
+          196,
+          197,
+          213,
+          214,
+          215,
+          216,
+          217,
+          238,
+          239,
+          240,
+          241,
+          242,
+          248,
+          249,
+          250,
+          251,
+          252,
+          275,
+          276,
+          277,
+          278,
+          279,
+          280,
+          281,
+          282,
+          283,
+          284
+        ],
+        "investedGold": 500
+      },
+      {
+        "regimentId": "regiment-5",
+        "kind": "cavalry",
+        "name": "騎兵團",
+        "level": 3,
+        "killCount": 380,
+        "capacity": 50,
+        "slotIndex": 21,
+        "memberSoldierIds": [
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          325,
+          326,
+          327,
+          328,
+          329,
+          425,
+          426,
+          427,
+          428,
+          429,
+          540,
+          541,
+          542,
+          543,
+          544,
+          625,
+          626,
+          627,
+          628,
+          629,
+          740,
+          741,
+          742,
+          743,
+          744,
+          825,
+          826,
+          827,
+          828,
+          829,
+          925,
+          926,
+          927,
+          928,
+          929
+        ],
+        "investedGold": 900
+      },
+      {
+        "regimentId": "regiment-6",
+        "kind": "infantry",
+        "name": "重裝步兵團",
+        "level": 3,
+        "killCount": 667,
+        "capacity": 50,
+        "slotIndex": 3,
+        "memberSoldierIds": [
+          255,
+          256,
+          257,
+          258,
+          259,
+          260,
+          261,
+          262,
+          263,
+          264,
+          285,
+          286,
+          287,
+          288,
+          289,
+          290,
+          291,
+          292,
+          293,
+          294,
+          310,
+          311,
+          312,
+          313,
+          314,
+          315,
+          316,
+          317,
+          318,
+          319,
+          330,
+          331,
+          332,
+          333,
+          334,
+          345,
+          346,
+          347,
+          348,
+          349,
+          355,
+          356,
+          357,
+          358,
+          359,
+          370,
+          371,
+          372,
+          373,
+          374
+        ],
+        "investedGold": 400
+      },
+      {
+        "regimentId": "regiment-7",
+        "kind": "spearman",
+        "name": "長槍兵團",
+        "level": 3,
+        "killCount": 393,
+        "capacity": 50,
+        "slotIndex": 15,
+        "memberSoldierIds": [
+          265,
+          266,
+          267,
+          268,
+          269,
+          270,
+          271,
+          272,
+          273,
+          274,
+          295,
+          296,
+          297,
+          298,
+          299,
+          340,
+          341,
+          342,
+          343,
+          344,
+          360,
+          361,
+          362,
+          363,
+          364,
+          390,
+          391,
+          392,
+          393,
+          394,
+          410,
+          411,
+          412,
+          413,
+          414,
+          445,
+          446,
+          447,
+          448,
+          449,
+          460,
+          461,
+          462,
+          463,
+          464,
+          485,
+          486,
+          487,
+          488,
+          489
+        ],
+        "investedGold": 500
+      },
+      {
+        "regimentId": "regiment-8",
+        "kind": "archer",
+        "name": "弓箭手團",
+        "level": 3,
+        "killCount": 87,
+        "capacity": 50,
+        "slotIndex": 18,
+        "memberSoldierIds": [
+          300,
+          301,
+          302,
+          303,
+          304,
+          305,
+          306,
+          307,
+          308,
+          309,
+          320,
+          321,
+          322,
+          323,
+          324,
+          335,
+          336,
+          337,
+          338,
+          339,
+          350,
+          351,
+          352,
+          353,
+          354,
+          365,
+          366,
+          367,
+          368,
+          369,
+          375,
+          376,
+          377,
+          378,
+          379,
+          395,
+          396,
+          397,
+          398,
+          399,
+          405,
+          406,
+          407,
+          408,
+          409,
+          420,
+          421,
+          422,
+          423,
+          424
+        ],
+        "investedGold": 500
+      },
+      {
+        "regimentId": "regiment-9",
+        "kind": "infantry",
+        "name": "重裝步兵團",
+        "level": 3,
+        "killCount": 550,
+        "capacity": 50,
+        "slotIndex": 6,
+        "memberSoldierIds": [
+          380,
+          381,
+          382,
+          383,
+          384,
+          385,
+          386,
+          387,
+          388,
+          389,
+          400,
+          401,
+          402,
+          403,
+          404,
+          415,
+          416,
+          417,
+          418,
+          419,
+          430,
+          431,
+          432,
+          433,
+          434,
+          450,
+          451,
+          452,
+          453,
+          454,
+          455,
+          456,
+          457,
+          458,
+          459,
+          470,
+          471,
+          472,
+          473,
+          474,
+          480,
+          481,
+          482,
+          483,
+          484,
+          495,
+          496,
+          497,
+          498,
+          499
+        ],
+        "investedGold": 400
+      },
+      {
+        "regimentId": "regiment-10",
+        "kind": "archer",
+        "name": "弓箭手團",
+        "level": 3,
+        "killCount": 90,
+        "capacity": 50,
+        "slotIndex": 24,
+        "memberSoldierIds": [
+          435,
+          436,
+          437,
+          438,
+          439,
+          440,
+          441,
+          442,
+          443,
+          444,
+          465,
+          466,
+          467,
+          468,
+          469,
+          475,
+          476,
+          477,
+          478,
+          479,
+          490,
+          491,
+          492,
+          493,
+          494,
+          510,
+          511,
+          512,
+          513,
+          514,
+          525,
+          526,
+          527,
+          528,
+          529,
+          535,
+          536,
+          537,
+          538,
+          539,
+          550,
+          551,
+          552,
+          553,
+          554,
+          565,
+          566,
+          567,
+          568,
+          569
+        ],
+        "investedGold": 500
+      },
+      {
+        "regimentId": "regiment-11",
+        "kind": "infantry",
+        "name": "重裝步兵團",
+        "level": 3,
+        "killCount": 303,
+        "capacity": 50,
+        "slotIndex": 2,
+        "memberSoldierIds": [
+          500,
+          501,
+          502,
+          503,
+          504,
+          505,
+          506,
+          507,
+          508,
+          509,
+          530,
+          531,
+          532,
+          533,
+          534,
+          545,
+          546,
+          547,
+          548,
+          549,
+          555,
+          556,
+          557,
+          558,
+          559,
+          570,
+          571,
+          572,
+          573,
+          574,
+          585,
+          586,
+          587,
+          588,
+          589,
+          595,
+          596,
+          597,
+          598,
+          599,
+          600,
+          601,
+          602,
+          603,
+          604,
+          615,
+          616,
+          617,
+          618,
+          619
+        ],
+        "investedGold": 400
+      },
+      {
+        "regimentId": "regiment-12",
+        "kind": "spearman",
+        "name": "長槍兵團",
+        "level": 3,
+        "killCount": 104,
+        "capacity": 50,
+        "slotIndex": 13,
+        "memberSoldierIds": [
+          515,
+          516,
+          517,
+          518,
+          519,
+          520,
+          521,
+          522,
+          523,
+          524,
+          560,
+          561,
+          562,
+          563,
+          564,
+          590,
+          591,
+          592,
+          593,
+          594,
+          610,
+          611,
+          612,
+          613,
+          614,
+          645,
+          646,
+          647,
+          648,
+          649,
+          660,
+          661,
+          662,
+          663,
+          664,
+          685,
+          686,
+          687,
+          688,
+          689,
+          710,
+          711,
+          712,
+          713,
+          714,
+          735,
+          736,
+          737,
+          738,
+          739
+        ],
+        "investedGold": 500
+      },
+      {
+        "regimentId": "regiment-13",
+        "kind": "archer",
+        "name": "弓箭手團",
+        "level": 3,
+        "killCount": 109,
+        "capacity": 50,
+        "slotIndex": 25,
+        "memberSoldierIds": [
+          575,
+          576,
+          577,
+          578,
+          579,
+          580,
+          581,
+          582,
+          583,
+          584,
+          605,
+          606,
+          607,
+          608,
+          609,
+          620,
+          621,
+          622,
+          623,
+          624,
+          640,
+          641,
+          642,
+          643,
+          644,
+          650,
+          651,
+          652,
+          653,
+          654,
+          665,
+          666,
+          667,
+          668,
+          669,
+          675,
+          676,
+          677,
+          678,
+          679,
+          690,
+          691,
+          692,
+          693,
+          694,
+          705,
+          706,
+          707,
+          708,
+          709
+        ],
+        "investedGold": 500
+      },
+      {
+        "regimentId": "regiment-14",
+        "kind": "infantry",
+        "name": "重裝步兵團",
+        "level": 3,
+        "killCount": 452,
+        "capacity": 50,
+        "slotIndex": 7,
+        "memberSoldierIds": [
+          630,
+          631,
+          632,
+          633,
+          634,
+          635,
+          636,
+          637,
+          638,
+          639,
+          655,
+          656,
+          657,
+          658,
+          659,
+          670,
+          671,
+          672,
+          673,
+          674,
+          680,
+          681,
+          682,
+          683,
+          684,
+          695,
+          696,
+          697,
+          698,
+          699,
+          700,
+          701,
+          702,
+          703,
+          704,
+          715,
+          716,
+          717,
+          718,
+          719,
+          730,
+          731,
+          732,
+          733,
+          734,
+          745,
+          746,
+          747,
+          748,
+          749
+        ],
+        "investedGold": 400
+      },
+      {
+        "regimentId": "regiment-15",
+        "kind": "archer",
+        "name": "弓箭手團",
+        "level": 2,
+        "killCount": 19,
+        "capacity": 50,
+        "slotIndex": 23,
+        "memberSoldierIds": [
+          720,
+          721,
+          722,
+          723,
+          724,
+          725,
+          726,
+          727,
+          728,
+          729,
+          750,
+          751,
+          752,
+          753,
+          754,
+          775,
+          776,
+          777,
+          778,
+          779,
+          780,
+          781,
+          782,
+          783,
+          784,
+          790,
+          791,
+          792,
+          793,
+          794,
+          805,
+          806,
+          807,
+          808,
+          809,
+          820,
+          821,
+          822,
+          823,
+          824,
+          835,
+          836,
+          837,
+          838,
+          839,
+          850,
+          851,
+          852,
+          853,
+          854
+        ],
+        "investedGold": 500
+      },
+      {
+        "regimentId": "regiment-16",
+        "kind": "infantry",
+        "name": "重裝步兵團",
+        "level": 3,
+        "killCount": 203,
+        "capacity": 50,
+        "slotIndex": 1,
+        "memberSoldierIds": [
+          755,
+          756,
+          757,
+          758,
+          759,
+          760,
+          761,
+          762,
+          763,
+          764,
+          785,
+          786,
+          787,
+          788,
+          789,
+          795,
+          796,
+          797,
+          798,
+          799,
+          800,
+          801,
+          802,
+          803,
+          804,
+          815,
+          816,
+          817,
+          818,
+          819,
+          830,
+          831,
+          832,
+          833,
+          834,
+          845,
+          846,
+          847,
+          848,
+          849,
+          855,
+          856,
+          857,
+          858,
+          859,
+          875,
+          876,
+          877,
+          878,
+          879
+        ],
+        "investedGold": 400
+      },
+      {
+        "regimentId": "regiment-17",
+        "kind": "spearman",
+        "name": "長槍兵團",
+        "level": 1,
+        "killCount": 11,
+        "capacity": 50,
+        "slotIndex": 16,
+        "memberSoldierIds": [
+          765,
+          766,
+          767,
+          768,
+          769,
+          770,
+          771,
+          772,
+          773,
+          774,
+          810,
+          811,
+          812,
+          813,
+          814,
+          840,
+          841,
+          842,
+          843,
+          844,
+          860,
+          861,
+          862,
+          863,
+          864,
+          890,
+          891,
+          892,
+          893,
+          894,
+          910,
+          911,
+          912,
+          913,
+          914,
+          940,
+          941,
+          942,
+          943,
+          944,
+          960,
+          961,
+          962,
+          963,
+          964,
+          985,
+          986,
+          987,
+          988,
+          989
+        ],
+        "investedGold": 500
+      },
+      {
+        "regimentId": "regiment-18",
+        "kind": "archer",
+        "name": "弓箭手團",
+        "level": 1,
+        "killCount": 0,
+        "capacity": 50,
+        "slotIndex": 26,
+        "memberSoldierIds": [
+          865,
+          866,
+          867,
+          868,
+          869,
+          870,
+          871,
+          872,
+          873,
+          874,
+          895,
+          896,
+          897,
+          898,
+          899,
+          905,
+          906,
+          907,
+          908,
+          909,
+          920,
+          921,
+          922,
+          923,
+          924,
+          935,
+          936,
+          937,
+          938,
+          939,
+          950,
+          951,
+          952,
+          953,
+          954,
+          965,
+          966,
+          967,
+          968,
+          969,
+          975,
+          976,
+          977,
+          978,
+          979,
+          990,
+          991,
+          992,
+          993,
+          994
+        ],
+        "investedGold": 500
+      },
+      {
+        "regimentId": "regiment-19",
+        "kind": "infantry",
+        "name": "重裝步兵團",
+        "level": 3,
+        "killCount": 129,
+        "capacity": 50,
+        "slotIndex": 8,
+        "memberSoldierIds": [
+          880,
+          881,
+          882,
+          883,
+          884,
+          885,
+          886,
+          887,
+          888,
+          889,
+          900,
+          901,
+          902,
+          903,
+          904,
+          915,
+          916,
+          917,
+          918,
+          919,
+          930,
+          931,
+          932,
+          933,
+          934,
+          945,
+          946,
+          947,
+          948,
+          949,
+          955,
+          956,
+          957,
+          958,
+          959,
+          970,
+          971,
+          972,
+          973,
+          974,
+          980,
+          981,
+          982,
+          983,
+          984,
+          995,
+          996,
+          997,
+          998,
+          999
+        ],
+        "investedGold": 400
+      },
+      {
+        "regimentId": "regiment-20",
+        "kind": "infantry",
+        "name": "重裝步兵團",
+        "level": 1,
+        "killCount": 0,
+        "capacity": 50,
+        "slotIndex": 0,
+        "memberSoldierIds": [
+          1000,
+          1001,
+          1002,
+          1003,
+          1004,
+          1005,
+          1006,
+          1007,
+          1008,
+          1009,
+          1030,
+          1031,
+          1032,
+          1033,
+          1034,
+          1050,
+          1051,
+          1052,
+          1053,
+          1054,
+          1060,
+          1061,
+          1062,
+          1063,
+          1064,
+          1075,
+          1076,
+          1077,
+          1078,
+          1079,
+          1085,
+          1086,
+          1087,
+          1088,
+          1089,
+          1100,
+          1101,
+          1102,
+          1103,
+          1104,
+          1105,
+          1106,
+          1107,
+          1108,
+          1109,
+          1120,
+          1121,
+          1122,
+          1123,
+          1124
+        ],
+        "investedGold": 400
+      },
+      {
+        "regimentId": "regiment-21",
+        "kind": "archer",
+        "name": "弓箭手團",
+        "level": 1,
+        "killCount": 0,
+        "capacity": 50,
+        "slotIndex": 22,
+        "memberSoldierIds": [
+          1010,
+          1011,
+          1012,
+          1013,
+          1014,
+          1015,
+          1016,
+          1017,
+          1018,
+          1019,
+          1035,
+          1036,
+          1037,
+          1038,
+          1039,
+          1055,
+          1056,
+          1057,
+          1058,
+          1059,
+          1070,
+          1071,
+          1072,
+          1073,
+          1074,
+          1080,
+          1081,
+          1082,
+          1083,
+          1084,
+          1095,
+          1096,
+          1097,
+          1098,
+          1099,
+          1110,
+          1111,
+          1112,
+          1113,
+          1114,
+          1125,
+          1126,
+          1127,
+          1128,
+          1129,
+          1140,
+          1141,
+          1142,
+          1143,
+          1144
+        ],
+        "investedGold": 500
+      },
+      {
+        "regimentId": "regiment-22",
+        "kind": "spearman",
+        "name": "長槍兵團",
+        "level": 1,
+        "killCount": 0,
+        "capacity": 30,
+        "slotIndex": 12,
+        "memberSoldierIds": [
+          1020,
+          1021,
+          1022,
+          1023,
+          1024,
+          1025,
+          1026,
+          1027,
+          1028,
+          1029,
+          1065,
+          1066,
+          1067,
+          1068,
+          1069,
+          1090,
+          1091,
+          1092,
+          1093,
+          1094,
+          1115,
+          1116,
+          1117,
+          1118,
+          1119,
+          1145,
+          1146,
+          1147,
+          1148,
+          1149
+        ],
+        "investedGold": 300
+      },
+      {
+        "regimentId": "regiment-23",
+        "kind": "cavalry",
+        "name": "騎兵團",
+        "level": 1,
+        "killCount": 0,
+        "capacity": 10,
+        "slotIndex": 28,
+        "memberSoldierIds": [
+          1040,
+          1041,
+          1042,
+          1043,
+          1044,
+          1045,
+          1046,
+          1047,
+          1048,
+          1049
+        ],
+        "investedGold": 180
+      },
+      {
+        "regimentId": "regiment-24",
+        "kind": "infantry",
+        "name": "重裝步兵團",
+        "level": 1,
+        "killCount": 0,
+        "capacity": 10,
+        "slotIndex": 9,
+        "memberSoldierIds": [
+          1130,
+          1131,
+          1132,
+          1133,
+          1134,
+          1135,
+          1136,
+          1137,
+          1138,
+          1139
+        ],
+        "investedGold": 80
+      },
+      {
+        "regimentId": "regiment-25",
+        "kind": "archer",
+        "name": "弓箭手團",
+        "level": 1,
+        "killCount": 0,
+        "capacity": 10,
+        "slotIndex": 27,
+        "memberSoldierIds": [
+          1150,
+          1151,
+          1152,
+          1153,
+          1154,
+          1155,
+          1156,
+          1157,
+          1158,
+          1159
+        ],
+        "investedGold": 100
+      }
+    ],
+    "nextRegimentId": 26,
+    "legacyUnlockedSlots": [],
+    "route": {
+      "mapSeed": 1785043911,
+      "currentMapNodeId": "9:center",
+      "selectedNextNodeId": "9:center",
+      "visitedNodeIds": [
+        "0:center",
+        "1:east",
+        "2:center",
+        "3:west",
+        "4:center",
+        "5:west",
+        "6:east",
+        "7:center",
+        "8:west"
+      ]
+    }
+  }
+}

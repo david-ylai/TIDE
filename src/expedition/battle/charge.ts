@@ -102,6 +102,7 @@ export function chargeTargets(
     return (
       unit.hp > 0 &&
       unit.team !== rider.team &&
+      terrain.canAttack(rider, unit, false) &&
       distance > 0 &&
       distance <= reach + unit.stats.radius &&
       (Math.sin(rider.heading) * dx - Math.cos(rider.heading) * dy) /

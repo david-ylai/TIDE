@@ -48,8 +48,11 @@ export function steerAroundAllies(
   if (!allowDetour && distance <= B.slotResume) return destination;
   // A long lookahead can seal a packed queue even when its next physical step is free.
   // Exhausted recovery checks one normal tick, still respecting body clearance and collisions.
+  // Expanded fields need this on open ground too; retain archived small-world steering.
   const recovering =
-    terrain.definition.obstacles.length > 0 &&
+    (terrain.definition.obstacles.length > 0 ||
+      terrain.world.width > B.width ||
+      terrain.world.height > B.height) &&
     (unit.stuck?.attempts ?? 0) >= B.stuckMaxAttempts;
   const length = Math.min(
     distance,
@@ -140,9 +143,9 @@ export function steerAroundAllies(
         [corner, next].some(
           (p) =>
             p.x < unit.stats.radius + 10 ||
-            p.x > B.width - unit.stats.radius - 10 ||
+            p.x > terrain.world.width - unit.stats.radius - 10 ||
             p.y < unit.stats.radius + 10 ||
-            p.y > B.height - unit.stats.radius - 10,
+            p.y > terrain.world.height - unit.stats.radius - 10,
         )
       )
         continue;
@@ -173,9 +176,9 @@ export function steerAroundAllies(
       const point = { x: unit.x + vx * length, y: unit.y + vy * length };
       if (
         point.x < unit.stats.radius + 10 ||
-        point.x > B.width - unit.stats.radius - 10 ||
+        point.x > terrain.world.width - unit.stats.radius - 10 ||
         point.y < unit.stats.radius + 10 ||
-        point.y > B.height - unit.stats.radius - 10
+        point.y > terrain.world.height - unit.stats.radius - 10
       )
         continue;
       const path = terrain.waypoint(unit, point, unit.stats.radius);

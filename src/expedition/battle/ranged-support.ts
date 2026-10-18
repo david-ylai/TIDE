@@ -48,37 +48,64 @@ export function rangedSupportPositions(
     formationHalfWidth(mainSquads, 0),
     formationHalfWidth(mainSquads, 1),
   ];
+  const bySquad = new Map(positions.map((p) => [p.squad.id, p]));
+  const rangedRemnants = [0, 1].map((team) => {
+    const enemies = positions.filter((p) => p.squad.team !== team);
+    return (
+      (terrain.world.width > B.width || terrain.world.height > B.height) &&
+      enemies.length > 0 &&
+      enemies.every((p) => p.squad.kind === "archer")
+    );
+  });
   for (const p of positions) {
     const { squad, living } = p;
-    if (squad.kind !== "archer" || !screens[squad.team].length) continue;
-    const screen = screens[squad.team].reduce((best, s) => {
-      const cost = (v: Screen) =>
-        (v.enemy.x - p.x) ** 2 + (v.enemy.y - p.y) ** 2;
-      return cost(s) < cost(best) ||
-        (cost(s) === cost(best) && s.guard.id < best.guard.id)
-        ? s
-        : best;
-    });
+    if (squad.kind !== "archer") continue;
+    const screen = screens[squad.team].length
+      ? screens[squad.team].reduce((best, s) => {
+          const cost = (v: Screen) =>
+            (v.enemy.x - p.x) ** 2 + (v.enemy.y - p.y) ** 2;
+          return cost(s) < cost(best) ||
+            (cost(s) === cost(best) && s.guard.id < best.guard.id)
+            ? s
+            : best;
+        })
+      : undefined;
+    // Without a hostile melee screen, use the existing shared squad order to
+    // enter firing range. A stalled friendly front must not strand all archers.
+    const targetSquad = rangedRemnants[squad.team]
+      ? bySquad.get(squad.order?.targetSquad ?? -1)
+      : undefined;
+    const enemy =
+      screen?.enemy ??
+      targetSquad?.living.reduce((best, u) =>
+        Math.hypot(u.x - p.x, u.y - p.y) <
+        Math.hypot(best.x - p.x, best.y - p.y)
+          ? u
+          : best,
+      );
+    if (!enemy) continue;
     const direction = squad.team === 0 ? 1 : -1;
     const reach =
       Math.min(
         ...living.map(
-          (u) => rangedRanges(u, terrain.sample(u.x, u.y).range).preferredRange,
+          (u) =>
+            rangedRanges(u, terrain.attackRange(u) / u.stats.range)
+              .preferredRange,
         ),
       ) - B.steeringClearance;
     const depth = Math.max(...living.map((u) => u.slotY * direction));
     const halfRow = Math.max(...living.map((u) => Math.abs(u.slotX)));
     const lane = Math.max(0, reach - depth - halfRow);
     const desiredX = Math.max(
-      screen.enemy.x - lane,
-      Math.min(screen.enemy.x + lane, squad.x),
+      enemy.x - lane,
+      Math.min(enemy.x + lane, squad.x),
     );
     const halfWidth =
       Math.max(
-        (B.width * formations[squad.formation].widthRatio) / 2,
+        (terrain.world.width * formations[squad.formation].widthRatio) / 2,
         halfWidths[squad.team],
       ) - halfRow;
-    const centerX = anchors?.[squad.team].x ?? B.width / 2;
+    const centerX = anchors?.[squad.team].x ?? terrain.world.width / 2;
     const x = Math.max(
       centerX - halfWidth,
       Math.min(
@@ -89,22 +116,25 @@ export function rangedSupportPositions(
         ),
       ),
     );
+    if (!screen && Math.abs(enemy.x - x) + halfRow >= reach) continue;
     // Account for the entire squad's depth and diagonal distance, not just its leading archer.
     const shootingY = Math.min(
       ...living.map((u) => {
-        const dx = x + u.slotX - screen.enemy.x;
+        const dx = x + u.slotX - enemy.x;
         const distanceY = Math.sqrt(Math.max(0, reach * reach - dx * dx));
-        return screen.enemy.y * direction + distanceY - u.slotY * direction;
+        return enemy.y * direction + distanceY - u.slotY * direction;
       }),
     );
-    const guardedY = screen.guard.y * direction + B.archerRetreatDistance;
+    const guardedY = screen
+      ? screen.guard.y * direction + B.archerRetreatDistance
+      : -Infinity;
     const closing = living.some((u) => {
       const target = store.get(u.target);
       return (
         !target ||
         target.hp <= 0 ||
         Math.hypot(target.x - u.x, target.y - u.y) >
-          u.stats.range * terrain.sample(u.x, u.y).range + target.stats.radius
+          terrain.attackRange(u) + target.stats.radius
       );
     });
     goals.set(squad.id, {

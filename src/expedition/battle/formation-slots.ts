@@ -97,22 +97,24 @@ export function assignSlots(squad: Squad, store: SoldierStore): void {
   const definition = formations[squad.formation];
   const direction = squad.team === 0 ? 1 : -1;
   if (!squad.slots) {
-    squad.slots = squad.members.map((_, i) => {
-      const rowCount = Math.min(
-        definition.columns,
-        squad.members.length -
-          Math.floor(i / definition.columns) * definition.columns,
-      );
-      return {
-        x:
-          ((i % definition.columns) - (rowCount - 1) / 2) *
-          definition.columnSpacing,
-        y:
-          Math.floor(i / definition.columns) *
-          definition.rowSpacing *
-          direction,
-      };
-    });
+    squad.slots =
+      squad.deploymentSlots?.map((p) => ({ ...p })) ??
+      squad.members.map((_, i) => {
+        const rowCount = Math.min(
+          definition.columns,
+          squad.members.length -
+            Math.floor(i / definition.columns) * definition.columns,
+        );
+        return {
+          x:
+            ((i % definition.columns) - (rowCount - 1) / 2) *
+            definition.columnSpacing,
+          y:
+            Math.floor(i / definition.columns) *
+            definition.rowSpacing *
+            direction,
+        };
+      });
     living.forEach((unit, i) => {
       unit.slotIndex = i;
     });

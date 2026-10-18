@@ -1,16 +1,78 @@
 import { expeditionBalance as B } from "../data/balance";
 import { terrains } from "../data/terrains";
 import type { Point, Soldier, TerrainKind } from "../model";
+import { battlefields, type BattlefieldGeometry } from "../data/battlefields";
+import {
+  highlands,
+  highlandNavigationRules as H,
+  type HighlandId,
+} from "../data/highlands";
+import { TerrainNavigation, segmentInterval } from "./terrain-navigation";
 
 export class BattleTerrain {
   readonly definition;
-  constructor(readonly kind: TerrainKind) {
-    this.definition = terrains[kind];
+  readonly highland;
+  readonly navigation;
+  constructor(
+    readonly kind: TerrainKind,
+    readonly world: BattlefieldGeometry = battlefields.legacy,
+    highlandId?: HighlandId,
+  ) {
+    const original = terrains[kind],
+      sx = world.width / B.width,
+      sy = world.height / B.height;
+    this.highland = highlandId ? highlands[highlandId] : undefined;
+    this.definition = this.highland
+      ? {
+          ...original,
+          name: this.highland.name,
+          effect: this.highland.hint,
+          zones: [],
+          obstacles: this.highland.walls,
+        }
+      : {
+          ...original,
+          zones: original.zones.map((r) => ({
+            ...r,
+            x: r.x * sx,
+            y: r.y * sy,
+            width: r.width * sx,
+            height: r.height * sy,
+          })),
+          obstacles: original.obstacles.map((r) => ({
+            ...r,
+            x: r.x * sx,
+            y: r.y * sy,
+            width: r.width * sx,
+            height: r.height * sy,
+          })),
+        };
+    this.navigation = new TerrainNavigation(this.definition.obstacles, (p, r) =>
+      this.isFree(p, r),
+    );
   }
   sample(
     x: number,
     y: number,
-  ): { speed: number; range: number; charge: boolean } {
+  ): {
+    speed: number;
+    range: number;
+    rangeBonus?: number;
+    charge: boolean;
+    cover?: number;
+  } {
+    if (this.highland) {
+      if (this.inside({ x, y }, this.highland.platform))
+        return {
+          speed: 1,
+          range: 1,
+          rangeBonus: this.highland.rangeBonus,
+          charge: false,
+          cover: this.highland.cover,
+        };
+      if (this.highland.ramps.some((r) => this.inside({ x, y }, r)))
+        return { speed: this.highland.rampSpeed, range: 1, charge: false };
+    }
     return (
       this.definition.zones.find(
         (z) =>
@@ -18,7 +80,16 @@ export class BattleTerrain {
       ) ?? { speed: 1, range: 1, charge: true }
     );
   }
+  attackRange(
+    unit: Pick<Soldier, "x" | "y" | "kind" | "stats">,
+    base = unit.stats.range,
+  ): number {
+    if (unit.kind !== "archer") return base;
+    const effect = this.sample(unit.x, unit.y);
+    return base * effect.range + (effect.rangeBonus ?? 0);
+  }
   waypoint(from: Point, to: Point, radius = 6): Point {
+    if (this.highland) return this.canMove(from, to, radius) ? to : from;
     for (const o of this.definition.obstacles) {
       const crosses =
         Math.min(from.y, to.y) < o.y + o.height + radius &&
@@ -37,12 +108,75 @@ export class BattleTerrain {
     }
     return to;
   }
+  private inside(
+    p: Point,
+    r: { x: number; y: number; width: number; height: number },
+  ): boolean {
+    return (
+      p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height
+    );
+  }
+  elevation(p: Point): number {
+    if (!this.highland) return 0;
+    if (this.inside(p, this.highland.platform)) return this.highland.height;
+    const ramp = this.highland.ramps.find((r) => this.inside(p, r));
+    return ramp
+      ? Math.max(0, Math.min(1, (p.y - ramp.y) / ramp.height)) *
+          this.highland.height
+      : 0;
+  }
+  canMove(from: Point, to: Point, radius: number): boolean {
+    return this.navigation.clear(from, to, radius);
+  }
+  canAttack(source: Point, target: Point, ranged: boolean): boolean {
+    if (!this.highland) return true;
+    if (!ranged)
+      return (
+        Math.abs(this.elevation(source) - this.elevation(target)) <=
+          H.meleeHeightTolerance &&
+        !this.definition.obstacles.some((o) =>
+          segmentInterval(source, target, o),
+        )
+      );
+    const sourceAbove = this.inside(source, this.highland.platform),
+      targetAbove = this.inside(target, this.highland.platform);
+    const body = segmentInterval(source, target, this.highland.platform);
+    if (!sourceAbove && targetAbove) {
+      if (!body) return false;
+      const entry = {
+        x: source.x + (target.x - source.x) * body[0],
+        y: source.y + (target.y - source.y) * body[0],
+      };
+      if (
+        entry.y > this.highland.platform.y + 0.001 ||
+        !this.highland.ramps.some(
+          (r) => entry.x > r.x && entry.x < r.x + r.width,
+        )
+      )
+        return false;
+    }
+    // A cliff is the platform's vertical side, not a wall taller than its defenders.
+    if (sourceAbove && !targetAbove) return true;
+    if (!sourceAbove && !targetAbove && body) return false;
+    const start = this.elevation(source) + H.archerEyeHeight,
+      end = this.elevation(target) + H.targetHeight;
+    return !this.definition.obstacles.some((o) => {
+      const hit = segmentInterval(source, target, o);
+      return (
+        hit &&
+        Math.min(
+          start + (end - start) * hit[0],
+          start + (end - start) * hit[1],
+        ) <= this.highland!.wallHeight
+      );
+    });
+  }
   isFree(point: Point, radius: number): boolean {
     return (
       point.x >= radius + 10 &&
-      point.x <= B.width - radius - 10 &&
+      point.x <= this.world.width - radius - 10 &&
       point.y >= radius + 10 &&
-      point.y <= B.height - radius - 10 &&
+      point.y <= this.world.height - radius - 10 &&
       !this.definition.obstacles.some(
         (o) =>
           point.x > o.x - radius &&
@@ -53,8 +187,14 @@ export class BattleTerrain {
     );
   }
   slot(point: Point, radius: number): Point {
-    let x = Math.max(radius + 10, Math.min(B.width - radius - 10, point.x));
-    const y = Math.max(radius + 10, Math.min(B.height - radius - 10, point.y));
+    let x = Math.max(
+      radius + 10,
+      Math.min(this.world.width - radius - 10, point.x),
+    );
+    const y = Math.max(
+      radius + 10,
+      Math.min(this.world.height - radius - 10, point.y),
+    );
     for (const o of this.definition.obstacles)
       if (
         y > o.y - radius &&
@@ -62,7 +202,7 @@ export class BattleTerrain {
         x > o.x - radius &&
         x < o.x + o.width + radius
       )
-        x = o.x < B.width / 2 ? o.x + o.width + radius : o.x - radius;
+        x = o.x < this.world.width / 2 ? o.x + o.width + radius : o.x - radius;
     return { x, y };
   }
   formationSlot(
@@ -78,9 +218,30 @@ export class BattleTerrain {
     return this.slot({ x: center.x + slotX, y: point.y }, radius);
   }
   constrain(unit: Soldier): void {
+    if (
+      this.highland &&
+      this.isFree({ x: unit.prevX, y: unit.prevY }, unit.stats.radius) &&
+      !this.canMove({ x: unit.prevX, y: unit.prevY }, unit, unit.stats.radius)
+    ) {
+      const from = { x: unit.prevX, y: unit.prevY },
+        to = { x: unit.x, y: unit.y };
+      let low = 0,
+        high = 1;
+      for (let i = 0; i < 12; i++) {
+        const t = (low + high) / 2,
+          p = {
+            x: from.x + (to.x - from.x) * t,
+            y: from.y + (to.y - from.y) * t,
+          };
+        if (this.canMove(from, p, unit.stats.radius)) low = t;
+        else high = t;
+      }
+      unit.x = from.x + (to.x - from.x) * low;
+      unit.y = from.y + (to.y - from.y) * low;
+    }
     const r = unit.stats.radius;
-    unit.x = Math.max(r + 10, Math.min(B.width - r - 10, unit.x));
-    unit.y = Math.max(r + 10, Math.min(B.height - r - 10, unit.y));
+    unit.x = Math.max(r + 10, Math.min(this.world.width - r - 10, unit.x));
+    unit.y = Math.max(r + 10, Math.min(this.world.height - r - 10, unit.y));
     for (const o of this.definition.obstacles) {
       if (
         unit.x <= o.x - r ||

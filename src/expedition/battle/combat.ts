@@ -3,6 +3,7 @@ import type {
   BattleEvent,
   HeroKind,
   Impact,
+  Point,
   Soldier,
   SkillStatus,
 } from "../model";
@@ -82,11 +83,17 @@ export class CombatSystem {
     time: number,
     charge = false,
     knockbackAmount?: number,
+    attackOrigin: Point = source,
   ): number {
-    if (target.hp <= 0) return 0;
+    if (
+      target.hp <= 0 ||
+      !this.terrain.canAttack(attackOrigin, target, source.kind === "archer")
+    )
+      return 0;
     const dealt =
       damage *
       (1 - target.stats.armor) *
+      (1 - (this.terrain.sample(target.x, target.y).cover ?? 0)) *
       (1 - this.guards.reduction(target, time));
     const previousHp = target.hp;
     this.store.hurt(target, dealt, time, { sourceId: source.id, charge });
@@ -163,6 +170,7 @@ export class CombatSystem {
             (v) =>
               Math.hypot(v.x - u.x, v.y - u.y) <=
                 B.pikeStopDistance + braceExtension(v, this.runEffects) &&
+              this.terrain.canAttack(v, u, false) &&
               isBracedAgainst(v, u, time, braceExtension(v, this.runEffects)),
           );
         if (pike) {
@@ -212,6 +220,7 @@ export class CombatSystem {
         if (!target || target.hp <= 0) continue;
         const d = Math.hypot(target.x - u.x, target.y - u.y);
         if (u.kind === "archer") {
+          if (!this.terrain.canAttack(u, target, true)) continue;
           const spell = u.hero && this.heroKind === "mage";
           const path = !spell
             ? piercingPath(u, target, this.runEffects)
@@ -339,9 +348,8 @@ export class CombatSystem {
         continue;
       const target = this.store.get(u.target);
       if (!target || target.hp <= 0) continue;
-      const range =
-        u.stats.range *
-        (u.kind === "archer" ? this.terrain.sample(u.x, u.y).range : 1);
+      if (!this.terrain.canAttack(u, target, u.kind === "archer")) continue;
+      const range = this.terrain.attackRange(u);
       if (
         Math.hypot(target.x - u.x, target.y - u.y) >
         range + target.stats.radius
@@ -414,6 +422,28 @@ export class CombatSystem {
           impact.x = target.x;
           impact.y = target.y;
         }
+        if (
+          !this.terrain.canAttack(
+            { x: impact.originX, y: impact.originY },
+            impact,
+            true,
+          )
+        ) {
+          this.journal.publish(
+            {
+              type: "impactCancelled",
+              amount: 0,
+              impactId: impact.id,
+              dueTick: impact.dueTick,
+            },
+            time,
+            impact.source,
+            impact.target,
+            impact,
+          );
+          this.impacts.splice(i, 1);
+          continue;
+        }
       }
       if (impact.projectilePath && impact.launched) {
         const finished = stepPiercing(
@@ -421,7 +451,21 @@ export class CombatSystem {
           time,
           this.index,
           (target, multiplier) =>
-            this.damage(source, target, impact.damage * multiplier, time),
+            this.damage(
+              source,
+              target,
+              impact.damage * multiplier,
+              time,
+              false,
+              undefined,
+              { x: impact.originX, y: impact.originY },
+            ),
+          (point) =>
+            this.terrain.canAttack(
+              { x: impact.originX, y: impact.originY },
+              point,
+              true,
+            ),
         );
         if (!finished) continue;
       } else {
@@ -469,6 +513,9 @@ export class CombatSystem {
             time,
             false,
             impact.knockback,
+            impact.kind === "slash"
+              ? source
+              : { x: impact.originX, y: impact.originY },
           );
           if (impact.skill && damage > 0) {
             this.journal.publish(

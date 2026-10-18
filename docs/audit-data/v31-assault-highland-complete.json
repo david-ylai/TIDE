@@ -1,0 +1,145 @@
+{
+  "rows": [
+    {
+      "count": 400,
+      "baseline": false,
+      "initial": {
+        "friendly": {
+          "minX": 673,
+          "maxX": 1027
+        },
+        "frontGap": 290
+      },
+      "overlap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stuck": 0,
+      "alive": [
+        167,
+        0
+      ],
+      "cavalry": [
+        {
+          "runupsCompleted": 188,
+          "effectiveImpacts": 10,
+          "bracedStops": 3,
+          "ridersHittingArchers": 1,
+          "backlineHits": 1
+        },
+        {
+          "runupsCompleted": 112,
+          "effectiveImpacts": 2,
+          "bracedStops": 1,
+          "ridersHittingArchers": 6,
+          "backlineHits": 7
+        }
+      ],
+      "seconds": 85.54999999999728,
+      "navigationSearches": 365,
+      "world": {
+        "width": 1700,
+        "height": 1500,
+        "frontY": 1000,
+        "friendlyOriginY": 940,
+        "enemyFrontY": 650,
+        "maxZoom": 2.4
+      },
+      "result": "victory",
+      "kills": 400,
+      "dead": [
+        233,
+        400
+      ],
+      "guards": 100
+    },
+    {
+      "count": 800,
+      "baseline": false,
+      "initial": {
+        "friendly": {
+          "minX": 581,
+          "maxX": 1119
+        },
+        "frontGap": 290
+      },
+      "overlap": [
+        0,
+        1,
+        4,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "stuck": 0,
+      "alive": [
+        346,
+        0
+      ],
+      "cavalry": [
+        {
+          "runupsCompleted": 344,
+          "effectiveImpacts": 24,
+          "bracedStops": 0,
+          "ridersHittingArchers": 22,
+          "backlineHits": 45
+        },
+        {
+          "runupsCompleted": 200,
+          "effectiveImpacts": 7,
+          "bracedStops": 1,
+          "ridersHittingArchers": 18,
+          "backlineHits": 21
+        }
+      ],
+      "seconds": 96.54999999999666,
+      "navigationSearches": 1364,
+      "world": {
+        "width": 1700,
+        "height": 1500,
+        "frontY": 1000,
+        "friendlyOriginY": 940,
+        "enemyFrontY": 650,
+        "maxZoom": 2.4
+      },
+      "result": "victory",
+      "kills": 800,
+      "dead": [
+        454,
+        800
+      ],
+      "guards": 100
+    }
+  ],
+  "note": "Full battle with one hero skill request per second; completion and counts only, no timing comparison under shared CPU load"
+}

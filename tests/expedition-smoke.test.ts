@@ -23,7 +23,7 @@ describe("V3 playable expedition", () => {
       const purchases: UnitKind[] =
         hero === "warrior"
           ? [
-              "infantry",
+              "archer",
               "infantry",
               "spearman",
               "archer",

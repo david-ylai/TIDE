@@ -1,0 +1,91 @@
+{
+  "rows": [
+    {
+      "count": 400,
+      "baseline": true,
+      "initial": {
+        "friendly": {
+          "minX": 303,
+          "maxX": 657
+        },
+        "frontGap": 105
+      },
+      "aiMeanMs": 3.7641941060903537,
+      "aiP95Ms": 6.87920000000031,
+      "overlap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stuck": 0,
+      "alive": [
+        242,
+        0
+      ],
+      "cavalry": [
+        {
+          "runupsCompleted": 262,
+          "effectiveImpacts": 16,
+          "bracedStops": 4,
+          "ridersHittingArchers": 57,
+          "backlineHits": 183
+        },
+        {
+          "runupsCompleted": 38,
+          "effectiveImpacts": 5,
+          "bracedStops": 0,
+          "ridersHittingArchers": 23,
+          "backlineHits": 42
+        }
+      ],
+      "seconds": 27.450000000000255
+    },
+    {
+      "count": 800,
+      "baseline": true,
+      "initial": {
+        "friendly": {
+          "minX": 211,
+          "maxX": 749
+        },
+        "frontGap": 105
+      },
+      "aiMeanMs": 7.445306607142837,
+      "aiP95Ms": 11.921500000000378,
+      "overlap": [
+        0,
+        13,
+        0,
+        0,
+        1,
+        0
+      ],
+      "stuck": 0,
+      "alive": [
+        481,
+        122
+      ],
+      "cavalry": [
+        {
+          "runupsCompleted": 603,
+          "effectiveImpacts": 35,
+          "bracedStops": 14,
+          "ridersHittingArchers": 77,
+          "backlineHits": 153
+        },
+        {
+          "runupsCompleted": 48,
+          "effectiveImpacts": 6,
+          "bracedStops": 4,
+          "ridersHittingArchers": 14,
+          "backlineHits": 17
+        }
+      ],
+      "seconds": 30.00000000000029
+    }
+  ],
+  "note": "Node simulation/AI only; no image capture or claimed phone FPS"
+}

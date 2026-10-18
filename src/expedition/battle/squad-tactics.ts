@@ -163,7 +163,7 @@ export function planSquadRoutes(
           const x = Math.max(
             B.flankEdgeInset,
             Math.min(
-              B.width - B.flankEdgeInset,
+              terrain.world.width - B.flankEdgeInset,
               edge + sign * B.flankClearance,
             ),
           );
@@ -256,7 +256,7 @@ export function planSquadRoutes(
         order.laneX = Math.max(
           B.flankEdgeInset,
           Math.min(
-            B.width - B.flankEdgeInset,
+            terrain.world.width - B.flankEdgeInset,
             order.side === -1
               ? Math.min(position.x, edge - B.flankClearance)
               : Math.max(position.x, edge + B.flankClearance),
@@ -277,6 +277,7 @@ export function riderDestination(
   squad: Squad,
   target: SquadPosition | undefined,
   time = 0,
+  worldWidth: number = B.width,
 ): Point | undefined {
   if (!isBacklineRaid(squad) || !target) {
     unit.raid = undefined;
@@ -289,7 +290,7 @@ export function riderDestination(
   }
   const laneX = Math.max(
     B.flankEdgeInset,
-    Math.min(B.width - B.flankEdgeInset, order.laneX + unit.slotX),
+    Math.min(worldWidth - B.flankEdgeInset, order.laneX + unit.slotX),
   );
   if (
     unit.raid.phase === "outward" &&

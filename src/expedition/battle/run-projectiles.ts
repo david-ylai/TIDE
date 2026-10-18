@@ -1,6 +1,6 @@
 import { expeditionBalance as B } from "../data/balance";
 import { rewardRules as R } from "../data/run-upgrades";
-import type { Impact, Soldier } from "../model";
+import type { Impact, Point, Soldier } from "../model";
 import type { SpatialIndex } from "./spatial-index";
 import type { RunEffects } from "./run-effects";
 
@@ -28,15 +28,31 @@ export function stepPiercing(
   time: number,
   index: SpatialIndex,
   hit: (target: Soldier, multiplier: number) => void,
+  clear?: (point: Point) => boolean,
 ): boolean {
   const path = impact.projectilePath!;
   const dx = path.endX - impact.originX,
     dy = path.endY - impact.originY,
     length = Math.hypot(dx, dy) || 1;
-  const next = Math.min(
+  let next = Math.min(
     length,
     Math.max(0, time - (impact.launchAt ?? impact.created)) * B.projectileSpeed,
   );
+  const pointAt = (distance: number) => ({
+    x: impact.originX + (dx / length) * distance,
+    y: impact.originY + (dy / length) * distance,
+  });
+  const blocked = clear && !clear(pointAt(next));
+  if (blocked) {
+    let low = path.travelled,
+      high = next;
+    for (let i = 0; i < 12; i++) {
+      const middle = (low + high) / 2;
+      if (clear(pointAt(middle))) low = middle;
+      else high = middle;
+    }
+    next = low;
+  }
   const middle = (path.travelled + next) / 2;
   const radius = (next - path.travelled) / 2;
   const candidates = index
@@ -70,5 +86,7 @@ export function stepPiercing(
     if (path.hitIds.length >= path.maxTargets) break;
   }
   path.travelled = next;
-  return next >= length || path.hitIds.length >= path.maxTargets;
+  return (
+    Boolean(blocked) || next >= length || path.hitIds.length >= path.maxTargets
+  );
 }

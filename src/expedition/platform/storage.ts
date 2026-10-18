@@ -10,6 +10,10 @@ import {
 import { formations } from "../data/formations";
 import { createRewardOffer } from "../campaign/rewards";
 import { validateRunRewards } from "./reward-validation";
+import { initialiseRegiments } from "../campaign/regiments";
+import { initialiseRoute } from "../campaign/routes";
+import { validateRegiments } from "./regiment-validation";
+import { regimentLevels } from "../data/regiment-levels";
 
 export interface StoragePort {
   getItem(key: string): string | null;
@@ -33,7 +37,7 @@ export function migrateExpeditionSave(
 ): ExpeditionSave {
   if (
     !record(input) ||
-    ![1, 2, 3].includes(input.version as number) ||
+    ![1, 2, 3, 4, 5].includes(input.version as number) ||
     !record(input.profile)
   )
     throw new Error("Unsupported expedition save");
@@ -103,9 +107,11 @@ export function migrateExpeditionSave(
       !integer(run.gold, 1e9) ||
       !integer(run.nextSoldierId, 1e9) ||
       !Array.isArray(run.roster) ||
-      run.roster.length < 1 ||
+      (run.roster.length < 1 &&
+        run.phase !== "preparation" &&
+        run.phase !== "result") ||
       run.roster.length > B.armyCap ||
-      !["preparation", "battle", "result", "reward"].includes(
+      !["preparation", "battle", "result", "reward", "map"].includes(
         String(run.phase),
       ) ||
       typeof run.banked !== "boolean" ||
@@ -142,8 +148,8 @@ export function migrateExpeditionSave(
         !record(r) ||
         typeof r.victory !== "boolean" ||
         !["victory", "wipe", "timeout", "retired"].includes(String(r.reason)) ||
-        !integer(r.kills, 2400) ||
-        !integer(r.casualties, 1200) ||
+        !integer(r.kills, B.capacity) ||
+        !integer(r.casualties, B.armyCap) ||
         !integer(r.gold, 1e9) ||
         !integer(r.points, 1e9) ||
         !Array.isArray(r.deadRosterIds) ||
@@ -172,9 +178,29 @@ export function migrateExpeditionSave(
           ? createRewardOffer(run as unknown as RunState)
           : null;
     }
+    if (Number(value.version) < 4) {
+      if (run.phase === "map") throw new Error("Invalid legacy map phase");
+      run.rewardVersion = "legacy";
+      initialiseRegiments(run as unknown as RunState);
+      initialiseRoute(run as unknown as RunState);
+    }
+    if (Number(value.version) < 5 && Array.isArray(run.regiments)) {
+      for (const g of run.regiments)
+        if (record(g) && Array.isArray(g.memberSoldierIds)) {
+          const level = Number(g.level) as 1 | 2 | 3;
+          if (!regimentLevels[level])
+            throw new Error("Invalid legacy regiment level");
+          g.killCount = regimentLevels[level].minimumKills;
+          g.capacity = Math.max(
+            10,
+            Math.min(50, Math.ceil(g.memberSoldierIds.length / 5) * 5),
+          );
+        }
+    }
+    validateRegiments(run as unknown as RunState);
     validateRunRewards(run as unknown as RunState);
   }
-  value.version = 3;
+  value.version = 5;
   const save = structuredClone(value) as unknown as ExpeditionSave;
   // Reloading an interrupted battle retries the same deployment; no settlement or rewards occurred.
   if (recoverBattle && save.run?.phase === "battle")

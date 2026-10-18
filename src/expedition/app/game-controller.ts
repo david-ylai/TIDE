@@ -3,6 +3,7 @@ import {
   battleSetup,
   newProgress,
   newRun,
+  newRegimentRun,
   nextStage,
   recruit,
   settleBattle,
@@ -35,10 +36,21 @@ import {
   skillSummary,
 } from "../ui/skill-feedback";
 import { selectRunUpgrade } from "../campaign/rewards";
-import { runUpgrades } from "../data/run-upgrades";
+import { allRunUpgrades as runUpgrades } from "../data/basic-upgrades";
+import {
+  buyRegiment,
+  moveRegiment,
+  addRegimentMembers,
+  regimentById,
+  sellRegiment,
+} from "../campaign/regiments";
+import { availableNodes, enterRoute } from "../campaign/routes";
+import { regimentSelectors } from "../ui/regiment-view";
+import { regimentRules } from "../data/regiments";
 import { BattleEffects } from "../rendering/battle-effects";
 import { SkillPresentation } from "./skill-presentation";
 import { PresentationPreferenceStore } from "../platform/presentation-preferences";
+import { CameraInput } from "./camera-input";
 
 export class GameController {
   private readonly repository;
@@ -72,6 +84,13 @@ export class GameController {
   private shake = true;
   private damageNumbers = false;
   private skillBanner = "";
+  private selectedRegiment?: string;
+  private shopOpen = true;
+  private boardWing = "left";
+  private selectedRoute?: string;
+  private selectedEmptySlot?: number;
+  private dragRegiment?: string;
+  private readonly cameraInput: CameraInput;
 
   constructor(
     private readonly root: HTMLElement,
@@ -113,6 +132,15 @@ export class GameController {
     } else this.engine = new BattleEngine(battleSetup(draft));
     root.addEventListener("click", this.handleClick);
     root.addEventListener("change", this.handleChange);
+    root.addEventListener("dragstart", this.handleDragStart);
+    root.addEventListener("dragover", this.handleDragOver);
+    root.addEventListener("drop", this.handleDrop);
+    root.addEventListener("dragend", this.handleDragEnd);
+    this.cameraInput = new CameraInput(
+      root,
+      () => this.screen === "battle",
+      (action, data) => this.dispatch(action, data),
+    );
     document.addEventListener("visibilitychange", this.onVisibility);
   }
   start(): void {
@@ -122,9 +150,14 @@ export class GameController {
   dispose(): void {
     this.audio.dispose();
     this.skillPresentation.dispose();
+    this.cameraInput.dispose();
     cancelAnimationFrame(this.frameHandle);
     this.root.removeEventListener("click", this.handleClick);
     this.root.removeEventListener("change", this.handleChange);
+    this.root.removeEventListener("dragstart", this.handleDragStart);
+    this.root.removeEventListener("dragover", this.handleDragOver);
+    this.root.removeEventListener("drop", this.handleDrop);
+    this.root.removeEventListener("dragend", this.handleDragEnd);
     document.removeEventListener("visibilitychange", this.onVisibility);
   }
   get diagnostics(): Readonly<Record<string, unknown>> {
@@ -213,6 +246,39 @@ export class GameController {
     if (select && !select.disabled)
       this.dispatch("formation", { formation: select.value });
   };
+  private readonly handleDragStart = (event: DragEvent): void => {
+    const el = (event.target as Element).closest<HTMLElement>(
+      regimentSelectors.drag,
+    );
+    if (!el || this.screen !== "preparation") {
+      event.preventDefault();
+      return;
+    }
+    this.dragRegiment = el.dataset.regimentDrag;
+    event.dataTransfer?.setData("text/plain", this.dragRegiment ?? "");
+  };
+  private readonly handleDragOver = (event: DragEvent): void => {
+    if (
+      this.dragRegiment &&
+      (event.target as Element).closest(regimentSelectors.slot)
+    )
+      event.preventDefault();
+  };
+  private readonly handleDrop = (event: DragEvent): void => {
+    const el = (event.target as Element).closest<HTMLElement>(
+      regimentSelectors.slot,
+    );
+    if (!el || !this.dragRegiment) return;
+    event.preventDefault();
+    this.dispatch("regiment-move", {
+      regiment: this.dragRegiment,
+      slot: el.dataset.boardSlot,
+    });
+    this.dragRegiment = undefined;
+  };
+  private readonly handleDragEnd = (): void => {
+    this.dragRegiment = undefined;
+  };
   private save(): void {
     if (!this.lab) this.repository.save(this.progress);
   }
@@ -222,6 +288,10 @@ export class GameController {
     this.engine = new BattleEngine(battleSetup(run));
   }
   private show(): void {
+    const previousBoard = this.root.querySelector(regimentSelectors.board);
+    const boardScroll = previousBoard
+      ? { x: previousBoard.scrollLeft, y: previousBoard.scrollTop }
+      : null;
     this.skillPresentation.attach(this.engine.events, this.engine.hero.id);
     this.skillBanner = "";
     const canvas = renderView(this.root, {
@@ -231,11 +301,27 @@ export class GameController {
       tab: this.tab,
       batch: this.batch,
       warning: this.repository.warning,
+      selectedRegiment: this.selectedRegiment,
+      shopOpen: this.shopOpen,
+      boardWing: this.boardWing,
+      selectedRoute: this.selectedRoute,
       ...(this.engine.result
         ? { cavalryReport: this.engine.statistics.cavalry[0] }
         : {}),
     });
     this.renderer = new BattleRenderer(canvas, this.effects);
+    const board = this.root.querySelector(regimentSelectors.board);
+    if (board) {
+      board.scrollLeft = 0;
+      board.scrollTop = boardScroll?.y ?? 0;
+    }
+    if (this.screen === "map") {
+      const map = this.root.querySelector<HTMLElement>(".tf-map-scroll");
+      const current = this.root.querySelector<HTMLElement>(
+        '[data-map-current="true"]',
+      );
+      if (map && current) map.scrollTop = Math.max(0, current.offsetTop - 80);
+    }
     this.bindings = new Map(
       [...this.root.querySelectorAll<HTMLElement>("[data-bind]")].map((el) => [
         el.dataset.bind!,
@@ -256,6 +342,8 @@ export class GameController {
           "idle",
           0,
           0,
+          0,
+          Number(icon.dataset.tier ?? 3),
         ),
         -32,
         -32,
@@ -267,31 +355,55 @@ export class GameController {
     if (terrainIcon) {
       const ctx = terrainIcon.getContext("2d")!;
       ctx.imageSmoothingEnabled = false;
+      const art = createTerrainArt(
+        this.engine.setup.terrain,
+        this.engine.setup.world,
+        this.engine.setup.highlandId,
+      );
+      const scale = Math.min(192 / art.width, 80 / art.height);
+      ctx.clearRect(0, 0, 192, 80);
       ctx.drawImage(
-        createTerrainArt(this.engine.setup.terrain),
+        art,
+        (192 - art.width * scale) / 2,
         0,
-        360,
-        960,
-        400,
-        0,
-        0,
-        192,
-        80,
+        art.width * scale,
+        art.height * scale,
       );
     }
-    this.renderer.render(
-      this.engine.view,
-      this.screen !== "battle" && this.screen !== "result",
-      undefined,
-      {
-        shake: this.shake,
-        reducedMotion: this.reducedMotion,
-        damageNumbers: this.damageNumbers,
-      },
-    );
+    if (this.screen !== "preparation" || !this.progress.run?.regiments)
+      this.renderer.render(
+        this.engine.view,
+        this.screen !== "battle" && this.screen !== "result",
+        undefined,
+        {
+          shake: this.shake,
+          reducedMotion: this.reducedMotion,
+          damageNumbers: this.damageNumbers,
+        },
+      );
     this.updateHud();
   }
   private dispatch(action: string, data: DOMStringMap): void {
+    if (action === "camera-pan") {
+      if (this.screen === "battle")
+        this.renderer.panCamera(Number(data.dx) || 0, Number(data.dy) || 0);
+      return;
+    }
+    if (
+      action === "camera-in" ||
+      action === "camera-out" ||
+      action === "camera-reset"
+    ) {
+      if (this.screen !== "battle") return;
+      if (action === "camera-reset") this.renderer.resetCamera();
+      else this.renderer.zoomCamera(action === "camera-in" ? 1.2 : 1 / 1.2);
+      return;
+    }
+    if (action === "shop-toggle") {
+      this.shopOpen = !this.shopOpen;
+      this.show();
+      return;
+    }
     if (
       action === "shake" ||
       action === "sound" ||
@@ -309,6 +421,95 @@ export class GameController {
       return;
     }
     const run = this.progress.run;
+    if (
+      action === "board-wing" &&
+      this.screen === "preparation" &&
+      (data.wing === "left" || data.wing === "right")
+    ) {
+      this.boardWing = data.wing;
+      this.selectedEmptySlot = undefined;
+      this.show();
+      return;
+    }
+    if (run && action.startsWith("regiment-")) {
+      if (run.phase !== "preparation" || !run.regiments) return;
+      let changed = false;
+      if (action === "regiment-slot") {
+        const slot = Number(data.slot),
+          target = run.regiments.find((g) => g.slotIndex === slot);
+        if (
+          this.selectedRegiment &&
+          target?.regimentId !== this.selectedRegiment
+        ) {
+          changed = moveRegiment(run, this.selectedRegiment, slot);
+        } else {
+          this.selectedRegiment =
+            target?.regimentId === this.selectedRegiment
+              ? undefined
+              : target?.regimentId;
+          this.selectedEmptySlot = target ? undefined : slot;
+        }
+      } else if (
+        action === "regiment-buy" &&
+        unitKinds.includes(data.kind as UnitKind)
+      ) {
+        changed = buyRegiment(
+          run,
+          data.kind as UnitKind,
+          this.selectedEmptySlot,
+        );
+        if (changed) {
+          this.selectedRegiment = run.regiments.at(-1)?.regimentId;
+          this.boardWing =
+            run.regiments.at(-1)!.slotIndex % 10 < 5 ? "left" : "right";
+          this.selectedEmptySlot = undefined;
+        }
+      } else if (action === "regiment-add") {
+        changed = addRegimentMembers(run, data.regiment ?? "");
+        if (changed) this.selectedRegiment = data.regiment;
+      } else if (action === "regiment-move") {
+        changed = moveRegiment(run, data.regiment ?? "", Number(data.slot));
+        if (changed) this.selectedRegiment = data.regiment;
+      } else if (action === "regiment-sell") {
+        const g = regimentById(run, data.regiment ?? "");
+        if (
+          g &&
+          window.confirm(
+            `出售這個兵團及其 ${g.memberSoldierIds.length} 名士兵，退還 ${Math.floor(g.investedGold * regimentRules.refundRate)} 金幣？`,
+          )
+        ) {
+          changed = sellRegiment(run, g.regimentId);
+          if (changed) this.selectedRegiment = undefined;
+        }
+      }
+      if (changed) {
+        this.save();
+        this.preview();
+      }
+      this.show();
+      if (changed)
+        this.toast(action === "regiment-add" ? "士兵已加入兵團" : "兵團已更新");
+      return;
+    }
+    if (
+      run &&
+      action === "route-peek" &&
+      availableNodes(run).some((n) => n.nodeId === data.node)
+    ) {
+      this.selectedRoute = data.node;
+      this.show();
+      return;
+    }
+    if (run && action === "route-enter" && enterRoute(run, data.node ?? "")) {
+      this.selectedRoute = undefined;
+      this.selectedRegiment = undefined;
+      this.selectedEmptySlot = undefined;
+      this.screen = "preparation";
+      this.save();
+      this.preview();
+      this.show();
+      return;
+    }
     if (
       action === "formation" &&
       run &&
@@ -343,7 +544,7 @@ export class GameController {
       this.screen === "select" &&
       (!run || run.banked)
     ) {
-      this.progress.run = newRun(
+      this.progress.run = newRegimentRun(
         this.progress.profile,
         this.hero,
         crypto.randomUUID(),
@@ -383,6 +584,7 @@ export class GameController {
       return;
     }
     if (action === "fight" && run?.phase === "preparation") {
+      if (!run.roster.length) return;
       this.engine = new BattleEngine(battleSetup(run));
       beginBattle(run);
       this.screen = "battle";
@@ -426,7 +628,7 @@ export class GameController {
       data.upgrade &&
       selectRunUpgrade(run, data.offer, data.upgrade)
     ) {
-      this.screen = "preparation";
+      this.screen = run.phase;
       this.save();
       this.preview();
       this.show();
@@ -491,6 +693,18 @@ export class GameController {
     set("friendly", battle.store.alive[0]);
     set("enemy", battle.store.alive[1]);
     set("casualties", battle.store.dead[0]);
+    const promoted = battle.growth.regiments.filter(
+      (g) =>
+        g.level >
+        (battle.setup.regiments?.find((old) => old.regimentId === g.regimentId)
+          ?.level ?? g.level),
+    );
+    set(
+      "regiment-growth",
+      promoted.length
+        ? `${promoted.length} 支兵團已升等 · 最高 Lv.${Math.max(...promoted.map((g) => g.level))}`
+        : `兵團累積 ${battle.growth.regiments.reduce((n, g) => n + g.killCount, 0)} 殺`,
+    );
     const riders = battle.store.units.filter(
       (u) => u.team === 0 && u.hp > 0 && u.kind === "cavalry",
     );
@@ -660,22 +874,23 @@ export class GameController {
         feedbackSelectors.readyClass,
         feedback.readyPulse && !this.reducedMotion && !presentationPaused,
       );
-    this.renderer.render(
-      this.engine.view,
-      this.screen === "preparation" ||
-        this.screen === "select" ||
-        this.screen === "meta",
-      undefined,
-      {
-        elapsed,
-        paused: presentationPaused,
-        shake: this.shake,
-        reducedMotion: this.reducedMotion,
-        damageNumbers: this.damageNumbers,
-        feedback,
-        finished: Boolean(this.engine.result),
-      },
-    );
+    if (this.screen !== "preparation" || !this.progress.run?.regiments)
+      this.renderer.render(
+        this.engine.view,
+        this.screen === "preparation" ||
+          this.screen === "select" ||
+          this.screen === "meta",
+        undefined,
+        {
+          elapsed,
+          paused: presentationPaused,
+          shake: this.shake,
+          reducedMotion: this.reducedMotion,
+          damageNumbers: this.damageNumbers,
+          feedback,
+          finished: Boolean(this.engine.result),
+        },
+      );
     this.drawTimes.push(performance.now() - startDraw);
     if (this.drawTimes.length > 600) this.drawTimes.shift();
     if (now - this.lastHud > 160) {

@@ -1,6 +1,6 @@
 {
   "name": "tidefront-v2",
-  "version": "3.0.0-alpha.1",
+  "version": "3.1.0-alpha.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "audit:playability": "vite-node scripts/run-playability-audit.ts",
     "audit:v3": "vitest run tests/expedition-smoke.test.ts tests/expedition-performance.test.ts",
-    "audit:v3:ui": "node scripts/audit-expedition-ui.mjs",
+    "audit:v3:ui": "node scripts/audit-v31-ui.mjs",
+    "audit:v31:performance": "node scripts/audit-v31-performance.mjs",
+    "audit:v31:assault": "node scripts/audit-highland-browser.mjs",
+    "audit:v31:scale": "vite-node scripts/audit-assault-scale.ts",
     "audit:ai": "vite-node scripts/audit-ai-task05.ts",
     "audit:rework:step1": "node scripts/audit-rework-step1.mjs",
     "audit:rework:step2": "node scripts/audit-rework-step2.mjs",

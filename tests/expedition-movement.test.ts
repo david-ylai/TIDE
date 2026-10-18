@@ -6,6 +6,7 @@ import { BattleTerrain } from "../src/expedition/battle/terrain";
 import { expeditionBalance as B } from "../src/expedition/data/balance";
 import { SpatialIndex } from "../src/expedition/battle/spatial-index";
 import { steerAroundAllies } from "../src/expedition/battle/steering";
+import { battlefields } from "../src/expedition/data/battlefields";
 import type { BattleSetup } from "../src/expedition/model";
 
 const mixedBattle = (): BattleSetup => ({
@@ -34,6 +35,58 @@ const mixedBattle = (): BattleSetup => ({
 });
 
 describe("V3 moving backline and stable motion", () => {
+  it("preserves the archived small-world open-ground steering rule", () => {
+    const store = new SoldierStore(),
+      index = new SpatialIndex(),
+      terrain = new BattleTerrain("plains"),
+      unit = store.add("infantry", 0, 480, 600),
+      goal = { x: 480, y: 500 };
+    store.add("infantry", 0, 480, 585);
+    unit.stuck = {
+      x: unit.x,
+      y: unit.y,
+      since: 0,
+      retryAt: 1,
+      attempts: B.stuckMaxAttempts,
+      goal,
+    };
+    index.rebuild(store.units);
+    expect(steerAroundAllies(unit, goal, index, terrain, 1, false)).not.toEqual(
+      goal,
+    );
+  });
+  it.each(["plains", "swamp"] as const)(
+    "%s: an exhausted local queue uses a clear one-tick step without ignoring body clearance",
+    (kind) => {
+      const store = new SoldierStore(),
+        index = new SpatialIndex(),
+        terrain = new BattleTerrain(kind, battlefields.expedition),
+        unit = store.add("infantry", 0, 480, 600),
+        lead = store.add("infantry", 0, 480, 585),
+        goal = { x: 480, y: 500 };
+      index.rebuild(store.units);
+      expect(
+        steerAroundAllies(unit, goal, index, terrain, 0, false),
+      ).not.toEqual(goal);
+      unit.avoidance = undefined;
+      unit.stuck = {
+        x: unit.x,
+        y: unit.y,
+        since: 0,
+        retryAt: 1,
+        attempts: B.stuckMaxAttempts,
+        goal,
+      };
+      expect(steerAroundAllies(unit, goal, index, terrain, 1, false)).toEqual(
+        goal,
+      );
+      expect(unit.y - unit.stats.speed / B.hz - lead.y).toBeGreaterThan(
+        unit.stats.radius + lead.stats.radius,
+      );
+      expect(unit.x).toBe(480);
+      expect(unit.y).toBe(600);
+    },
+  );
   it("follows a same-speed moving rank without repeatedly swerving sideways", () => {
     const store = new SoldierStore(),
       index = new SpatialIndex(),

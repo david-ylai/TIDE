@@ -1,4 +1,5 @@
-import { runUpgrades, rewardRules as R } from "../data/run-upgrades";
+import { rewardRules as R } from "../data/run-upgrades";
+import { allRunUpgrades as runUpgrades } from "../data/basic-upgrades";
 import type { RunUpgradeEffect, RunUpgradeStacks } from "../run-upgrade-model";
 import type { HeroKind, UnitKind, UnitStats } from "../model";
 type ResolvedEffect<T extends RunUpgradeEffect["type"]> = Extract<

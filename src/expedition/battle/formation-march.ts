@@ -8,6 +8,7 @@ import type { SquadPosition } from "./squad-tactics";
 import { squadMarchOrigin, squadClearance } from "./squad-tactics";
 import { formationHalfWidth, formationHomes } from "./formation-layout";
 import { isEngaged, planFrontlineReserves } from "./formation-slots";
+import { battlefields, type BattlefieldGeometry } from "../data/battlefields";
 
 const leadingOrigin = (values: number[], direction: number) =>
   values.sort((a, b) => (a - b) * direction)[
@@ -17,14 +18,17 @@ const leadingOrigin = (values: number[], direction: number) =>
 export class FormationMarch {
   private signature = "";
   private reformAt = 0;
-  readonly anchors: [Point, Point] = [
-    { x: B.width / 2, y: B.formationFrontY },
-    { x: B.width / 2, y: B.height - B.formationFrontY },
-  ];
+  readonly anchors: [Point, Point];
   constructor(
     private readonly squads: Squad[],
     private readonly store: SoldierStore,
-  ) {}
+    private readonly world: BattlefieldGeometry = battlefields.legacy,
+  ) {
+    this.anchors = [
+      { x: world.width / 2, y: world.frontY },
+      { x: world.width / 2, y: world.height - world.frontY },
+    ];
+  }
 
   change(id: FormationId): void {
     const livingSquads = this.squads.filter((s) =>
@@ -83,6 +87,7 @@ export class FormationMarch {
         (p) => p.squad.home!.y * direction <= frontY + B.squadSpacingY / 2,
       );
       const units = front.flatMap((p) => p.living);
+      const deployed = main.every((p) => p.squad.deploymentHome);
       const rangedFront = units.every((u) => u.kind === "archer");
       const opposing = positions.filter((p) => p.squad.team !== team);
       const enemyMain = opposing.filter((p) => p.squad.kind !== "cavalry");
@@ -104,12 +109,11 @@ export class FormationMarch {
         : direction;
       const inRange = new Set<number>();
       for (const u of units) {
-        const reach =
-          u.stats.range *
-          (u.kind === "archer" ? terrain.sample(u.x, u.y).range : 1);
+        const reach = terrain.attackRange(u);
         const target = index.nearest(u, reach + B.steeringQueryPadding);
         if (
           target &&
+          terrain.canAttack(u, target, u.kind === "archer") &&
           Math.hypot(u.x - target.x, u.y - target.y) <=
             reach + target.stats.radius
         )
@@ -170,18 +174,57 @@ export class FormationMarch {
           Math.min(step, (anchor.y - actualY) * travelDirection - B.anchorLead);
       anchor.y = Math.max(
         B.formationInset,
-        Math.min(B.height - B.formationInset, anchor.y),
+        Math.min(this.world.height - B.formationInset, anchor.y),
       );
+      const frontOffsetX =
+        front.reduce(
+          (sum, p) =>
+            sum + p.living.reduce((n, u) => n + p.squad.home!.x + u.slotX, 0),
+          0,
+        ) / units.length;
+      const targetX = enemy
+        ? enemy.x - (deployed ? frontOffsetX : 0)
+        : anchor.x;
+      const rangedOpposition = enemies.every((p) => p.squad.kind === "archer");
       if (
         enemy &&
-        Math.abs(enemy.x - anchor.x) >
-          (rangedFront ? B.slotResume : B.width * 0.15)
+        Math.abs(targetX - anchor.x) >
+          // Once the opposing melee screen is gone, a deployed line must align
+          // inside its pursuit leash. Keep the existing full-front battle pace.
+          (rangedFront || (deployed && rangedOpposition)
+            ? B.slotResume
+            : this.world.width * 0.15)
       )
         anchor.x +=
-          Math.sign(enemy.x - anchor.x) *
-          Math.min(step, Math.abs(enemy.x - anchor.x));
-      const inset = formationHalfWidth(this.squads, team) + B.formationInset;
-      anchor.x = Math.max(inset, Math.min(B.width - inset, anchor.x));
+          Math.sign(targetX - anchor.x) *
+          Math.min(step, Math.abs(targetX - anchor.x));
+      if (deployed) {
+        // Keep the player's relative deployment, but dead wings no longer pin the
+        // shared anchor. Surviving off-centre regiments can translate to an enemy.
+        const left = Math.min(
+          ...main.flatMap((p) =>
+            p.living.map((u) => p.squad.home!.x + u.slotX - u.stats.radius),
+          ),
+        );
+        const right = Math.max(
+          ...main.flatMap((p) =>
+            p.living.map((u) => p.squad.home!.x + u.slotX + u.stats.radius),
+          ),
+        );
+        anchor.x = Math.max(
+          -left,
+          Math.min(this.world.width - right, anchor.x),
+        );
+      } else {
+        const inset = Math.min(
+          this.world.width / 2,
+          formationHalfWidth(this.squads, team) + B.formationInset,
+        );
+        anchor.x = Math.max(
+          inset,
+          Math.min(this.world.width - inset, anchor.x),
+        );
+      }
       for (const p of main) {
         const squad = p.squad;
         const engaged = p.living.some(

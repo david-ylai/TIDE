@@ -1,0 +1,109 @@
+{
+  "rows": [
+    {
+      "count": 400,
+      "baseline": false,
+      "initial": {
+        "friendly": {
+          "minX": 673,
+          "maxX": 1027
+        },
+        "frontGap": 290
+      },
+      "aiMeanMs": 12.93569678571429,
+      "aiP95Ms": 23.598399999999856,
+      "overlap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stuck": 0,
+      "alive": [
+        275,
+        100
+      ],
+      "cavalry": [
+        {
+          "runupsCompleted": 100,
+          "effectiveImpacts": 10,
+          "bracedStops": 3,
+          "ridersHittingArchers": 0,
+          "backlineHits": 0
+        },
+        {
+          "runupsCompleted": 112,
+          "effectiveImpacts": 2,
+          "bracedStops": 1,
+          "ridersHittingArchers": 6,
+          "backlineHits": 7
+        }
+      ],
+      "seconds": 30.00000000000029,
+      "navigationSearches": 339,
+      "world": {
+        "width": 1700,
+        "height": 1500,
+        "frontY": 1000,
+        "friendlyOriginY": 940,
+        "enemyFrontY": 650,
+        "maxZoom": 2.4
+      }
+    },
+    {
+      "count": 800,
+      "baseline": false,
+      "initial": {
+        "friendly": {
+          "minX": 581,
+          "maxX": 1119
+        },
+        "frontGap": 290
+      },
+      "aiMeanMs": 29.087923035714404,
+      "aiP95Ms": 38.15310000000318,
+      "overlap": [
+        0,
+        1,
+        4,
+        4,
+        0,
+        0
+      ],
+      "stuck": 13,
+      "alive": [
+        501,
+        234
+      ],
+      "cavalry": [
+        {
+          "runupsCompleted": 165,
+          "effectiveImpacts": 16,
+          "bracedStops": 2,
+          "ridersHittingArchers": 2,
+          "backlineHits": 3
+        },
+        {
+          "runupsCompleted": 203,
+          "effectiveImpacts": 4,
+          "bracedStops": 1,
+          "ridersHittingArchers": 17,
+          "backlineHits": 20
+        }
+      ],
+      "seconds": 30.00000000000029,
+      "navigationSearches": 1078,
+      "world": {
+        "width": 1700,
+        "height": 1500,
+        "frontY": 1000,
+        "friendlyOriginY": 940,
+        "enemyFrontY": 650,
+        "maxZoom": 2.4
+      }
+    }
+  ],
+  "note": "Node simulation/AI only; no image capture or claimed phone FPS"
+}

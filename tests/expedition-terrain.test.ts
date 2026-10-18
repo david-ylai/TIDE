@@ -12,7 +12,7 @@ describe("V3 spatial terrain and deployment", () => {
     expect(swamp.sample(480, 550).charge).toBe(false);
     expect(swamp.sample(480, 900).speed).toBe(1);
     expect(new BattleTerrain("forest").sample(200, 500).range).toBe(0.6);
-    expect(new BattleTerrain("highland").sample(300, 700).range).toBe(1.28);
+    expect(new BattleTerrain("highland").sample(300, 700).rangeBonus).toBe(160);
     expect(new BattleTerrain("highland").sample(480, 700).range).toBe(1);
   });
   it("routes toward the bridge opening and keeps soldiers outside rock", () => {

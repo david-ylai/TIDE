@@ -23,7 +23,13 @@ import {
   Activity,
   Volume2,
   Hash,
+  LockKeyhole,
 } from "lucide";
+import { regimentBoard, regimentPanel } from "./regiment-view";
+import { regimentSummary } from "./regiment-summary";
+import { highlands } from "../data/highlands";
+import { campaignMapView, routePanel } from "./campaign-map-view";
+import { routeStage } from "../campaign/routes";
 import { feedbackButtons } from "./skill-feedback";
 import { heroes, troops, expeditionBalance as B } from "../data/balance";
 import { metaUpgrades, stages } from "../data/campaign";
@@ -40,7 +46,7 @@ import {
 } from "../model";
 
 export type Screen =
-  "select" | "preparation" | "battle" | "result" | "reward" | "meta";
+  "select" | "preparation" | "battle" | "result" | "reward" | "map" | "meta";
 export interface ViewModel {
   progress: ExpeditionSave;
   screen: Screen;
@@ -48,6 +54,10 @@ export interface ViewModel {
   tab: "recruit" | "army" | "abilities";
   batch: number;
   warning: string;
+  selectedRegiment?: string;
+  shopOpen?: boolean;
+  boardWing?: string;
+  selectedRoute?: string;
   cavalryReport?: Readonly<CavalryReport>;
 }
 export const selectors = {
@@ -103,6 +113,8 @@ function selection(vm: ViewModel): string {
       )}</div><div class="tf-panel-foot">${action("begin", "開始遠征", `${icon("flag")}開始遠征${icon("chevron-right")}`, 'class="tf-primary"')}</div>`;
 }
 function preparation(vm: ViewModel): string {
+  if (vm.progress.run?.regiments)
+    return regimentPanel(vm.progress.run, vm.selectedRegiment);
   return `<div class="tf-command-banner"><canvas data-unit-icon="${vm.hero}" width="64" height="64"></canvas><div><span class="tf-overline">${icon("tent")}遠征營地</span><h2>整備你的軍團</h2><small>${heroes[vm.hero].name}領軍 · ${vm.progress.run?.roster.length ?? 0} 人集結</small></div></div>
     <div class="tf-tabs" role="tablist" aria-label="軍隊管理">${(["recruit", "army", "abilities"] as const).map((tab) => action("tab", tab === "recruit" ? "招募" : tab === "army" ? "軍隊" : "能力", `${icon(tab === "recruit" ? "plus" : tab === "army" ? "users" : "sparkles")}${tab === "recruit" ? "招募" : tab === "army" ? "軍隊" : "能力"}`, `data-tab="${tab}" role="tab" aria-selected="${vm.tab === tab}" class="${vm.tab === tab ? "selected" : ""}"`)).join("")}
       ${vm.tab === "recruit" ? `<span class="tf-batch" aria-label="招募數量">${[1, 10, 50].map((n) => action("batch", `每次${n}人`, `×${n}`, `data-count="${n}" class="${n === vm.batch ? "selected" : ""}" aria-pressed="${n === vm.batch}"`)).join("")}</span>` : ""}</div>
@@ -113,7 +125,7 @@ function battleControls(vm: ViewModel): string {
   const hero = heroes[vm.progress.run?.hero ?? vm.hero];
   return `<div class="tf-command-banner"><canvas data-unit-icon="${vm.hero}" width="64" height="64"></canvas><div><span class="tf-overline">${icon("crown")}軍團統帥</span><h2>${hero.name}</h2><small>${hero.skill}</small></div></div>
     <div class="tf-army-status">${unitKinds.map((kind) => `<div><canvas data-unit-icon="${kind}" width="64" height="64"></canvas><span>${troops[kind].name}</span><b data-bind="unit-${kind}">0</b></div>`).join("")}</div>
-    <div class="tf-maneuver">${icon("swords")}<div><strong>側翼戰況</strong><span data-bind="raid-status">騎兵整隊中</span></div></div>
+    <div class="tf-maneuver">${icon("swords")}<div><strong>側翼戰況</strong><span data-bind="raid-status">騎兵整隊中</span><small data-bind="regiment-growth"></small></div></div>
     <div class="tf-scroll tf-active-abilities">${abilityCards(vm.progress.run!)}</div>
     <div class="tf-battle-buttons">${action("skill", hero.skill, `${icon("sparkles")}<span>${hero.skill}</span><b data-bind="skill-cooldown">就緒</b>`, `class="tf-primary tf-skill" data-bind="skill-button" title="${hero.description}"`)}
       <div class="tf-toolbar">${action("pause", "暫停或繼續", `${icon("pause")}<span data-bind="pause">暫停</span>`)}${action("speed", "切換戰鬥速度", `${icon("fast-forward")}<span data-bind="speed">1×</span>`, 'title="切換 1 / 2 / 4 倍速"')}</div>
@@ -125,7 +137,7 @@ function resultPanel(vm: ViewModel): string {
     terminal = run.banked;
   return `<div class="tf-panel-heading"><span class="tf-overline">${terminal ? "遠征結算" : "戰場捷報"}</span><h2>${result.victory ? (terminal ? "遠征凱旋" : "戰鬥勝利") : "遠征結束"}</h2></div>
     <div class="tf-scroll tf-result-content"><dl><div><dt>擊敗敵軍</dt><dd>${result.kills}</dd></div><div><dt>本關傷兵</dt><dd>${result.casualties}</dd></div><div><dt>戰鬥時間</dt><dd>${Math.round(result.seconds)} 秒</dd></div><div><dt>獲得金幣</dt><dd class="tf-gold">+${result.gold}</dd></div>${terminal ? `<div><dt>傳承點數</dt><dd class="tf-mint">+${result.points}</dd></div>` : ""}${vm.cavalryReport ? `<div><dt>助跑完成／有效衝擊</dt><dd>${vm.cavalryReport.runupsCompleted}／${vm.cavalryReport.effectiveImpacts}</dd></div><div><dt>被架槍攔截</dt><dd>${vm.cavalryReport.bracedStops}</dd></div><div><dt>實際命中後排</dt><dd>${vm.cavalryReport.ridersHittingArchers} 名騎兵</dd></div>` : ""}</dl>
-      <p>${result.victory && !terminal ? "本關傷兵將於下一關以 50% 血量重新歸隊；生還士兵恢復全血。" : result.reason === "retired" ? "已結束本次遠征。累積的傳承將留給下一支軍團。" : result.reason === "timeout" ? "戰鬥未在時限內結束。本次遠征已結算。" : result.victory ? "軍團完成全部十五場戰役。傳承將延續到下一次遠征。" : "軍團已全軍覆滅。以傳承點數整備下一次遠征。"}</p></div>
+      ${regimentSummary(run)}<p>${result.victory && !terminal ? "本關傷兵將於下一關以 50% 血量重新歸隊；生還士兵恢復全血。" : result.reason === "retired" ? "已結束本次遠征。累積的傳承將留給下一支軍團。" : result.reason === "timeout" ? "戰鬥未在時限內結束。本次遠征已結算。" : result.victory ? "軍團完成全部十五場戰役。傳承將延續到下一次遠征。" : "軍團已全軍覆滅。以傳承點數整備下一次遠征。"}</p></div>
     <div class="tf-panel-foot">${action(terminal ? "meta" : "next", terminal ? "軍團傳承" : "選擇軍團能力", `${icon(terminal ? "crown" : "sparkles")}${terminal ? "軍團傳承" : "選擇軍團能力"}`, 'class="tf-primary"')}</div>`;
 }
 function metaPanel(vm: ViewModel): string {
@@ -147,8 +159,14 @@ function metaPanel(vm: ViewModel): string {
 }
 function intelligence(vm: ViewModel): string {
   const run = vm.progress.run,
-    stage = stages[run?.stage ?? 0],
-    terrain = terrains[stage.terrain];
+    stage = run ? routeStage(run) : stages[0],
+    terrain = stage.highlandId
+      ? {
+          ...terrains.highland,
+          name: highlands[stage.highlandId].name,
+          effect: highlands[stage.highlandId].hint,
+        }
+      : terrains[stage.terrain];
   return `<div class="tf-brand"><span class="tf-crest">${icon("swords")}</span><div><strong>TIDEFRONT</strong><small>軍團遠征</small></div></div>
     <section class="tf-intel-section"><div class="tf-overline">第 ${Math.floor((stage.id - 1) / 5) + 1} 章 · ${stage.chapter}</div>
       <h1><span>${Math.floor((stage.id - 1) / 5) + 1}-${((stage.id - 1) % 5) + 1}</span>${stage.name}</h1>${badge(stage.elite ? "crown" : "flag", stage.elite ? "精銳決戰" : "軍團戰役", stage.elite ? "gold" : "")}
@@ -163,7 +181,7 @@ export function renderView(
   vm: ViewModel,
 ): HTMLCanvasElement {
   const run = vm.progress.run,
-    stage = stages[run?.stage ?? 0];
+    stage = run ? routeStage(run) : stages[0];
   const panel =
     vm.screen === "select"
       ? selection(vm)
@@ -175,12 +193,14 @@ export function renderView(
             ? resultPanel(vm)
             : vm.screen === "reward"
               ? rewardPanel(run!)
-              : metaPanel(vm);
-  root.innerHTML = `<main class="tf-game" data-screen="${vm.screen}"><header class="tf-hud"><div class="tf-hud-stage">${icon("flag")}<strong>${stage.chapter}<small>${stage.id} / 15 · ${stage.name}</small></strong></div>
+              : vm.screen === "map"
+                ? routePanel(run!, vm.selectedRoute)
+                : metaPanel(vm);
+  root.innerHTML = `<main class="tf-game" data-screen="${vm.screen}" data-shop-open="${vm.shopOpen !== false}"><header class="tf-hud"><div class="tf-hud-stage">${icon("flag")}<strong>${stage.chapter}<small>${stage.id} / 15 · ${stage.name}</small></strong></div>
     <div class="tf-health">${icon("heart")}<span data-bind="health-text">統帥</span><progress data-bind="health" max="100" value="100" aria-label="英雄血量"></progress></div>
-    <div class="tf-resources">${badge("coins", `<span class="tf-resource-label">金幣</span><b data-bind="gold">${run?.gold ?? 120}</b>`, "gold")}${badge("users", `<span class="tf-resource-label">軍隊</span><b data-bind="army">${run?.roster.length ?? 40}</b>`)}${badge("swords", `<span class="tf-resource-label">敵軍</span><b data-bind="enemy">${stage.enemies.reduce((n, e) => n + e.count, 0)}</b>`, "enemy")}</div></header>
-    <aside class="tf-intel">${intelligence(vm)}</aside>
-    <section class="tf-battle"><div class="tf-battle-top"><span>${icon("mountain")}${terrains[stage.terrain].name}</span>${
+    <div class="tf-resources">${badge("coins", `<span class="tf-resource-label">金幣</span><b data-bind="gold">${run?.gold ?? 120}</b>`, "gold")}${badge("users", `<span class="tf-resource-label">軍隊</span><b data-bind="army">${run?.roster.length ?? 40}</b>${run?.regiments ? `<small class="tf-regiment-count"> / ${run.regiments.length}團</small>` : ""}`)}${badge("swords", `<span class="tf-resource-label">敵軍</span><b data-bind="enemy">${stage.enemies.reduce((n, e) => n + e.count, 0)}</b>`, "enemy")}</div></header>
+    ${vm.screen === "preparation" && run?.regiments ? "" : `<aside class="tf-intel">${intelligence(vm)}</aside>`}
+    <section class="tf-battle"><div class="tf-battle-top"><span>${icon("mountain")}${stage.highlandId ? highlands[stage.highlandId].name : terrains[stage.terrain].name}</span>${
       vm.screen === "preparation" || vm.screen === "battle"
         ? `<label class="tf-formation-choice" title="陣型：接敵前的士兵會逐步換位">${icon("shield")}<select data-formation-choice aria-label="陣型">${Object.values(
             formations,
@@ -193,9 +213,9 @@ export function renderView(
         : ""
     }<b data-bind="battle-status">${vm.screen === "battle" ? "交戰中" : "集結完畢"}</b>${feedbackButtons()}<span data-bind="clock">00:00</span></div>
       ${vm.screen === "preparation" ? `<div class="tf-mobile-intel"><div>${stage.enemies.map((e) => `<span title="${troops[e.kind].name}">${icon(troopIcons[e.kind])}${e.count}</span>`).join("")}</div><p>${stage.hint}</p></div>` : ""}
-      <div class="tf-canvas-wrap"><canvas data-battle-canvas aria-label="軍團戰場"></canvas><div class="tf-toast" data-toast role="status"></div><div class="tf-skill-result" data-bind="skill-result" aria-live="polite"></div></div>
+      <div class="tf-canvas-wrap"><canvas data-battle-canvas aria-label="軍團戰場"></canvas>${vm.screen === "battle" ? `<div class="tf-camera-tools">${action("camera-in", "放大戰場", icon("zoom-in"), 'title="放大戰場"')}${action("camera-out", "縮小戰場", icon("zoom-out"), 'title="縮小戰場"')}${action("camera-reset", "戰場全覽", icon("maximize"), 'title="戰場全覽"')}</div>` : ""}${vm.screen === "preparation" && run?.regiments ? regimentBoard(run, vm.selectedRegiment, vm.boardWing) : vm.screen === "map" ? campaignMapView(run!) : ""}<div class="tf-toast" data-toast role="status"></div><div class="tf-skill-result" data-bind="skill-result" aria-live="polite"></div></div>
       <div class="tf-battle-bottom"><span>${icon("flag")}我方 <b data-bind="friendly">${run?.roster.length ?? 40}</b></span><span>傷兵 <b data-bind="casualties">0</b></span><span data-bind="army-caption">${vm.screen === "battle" ? "前線推進中" : "軍團集結"}</span></div></section>
-    <aside class="tf-command">${panel}</aside>${vm.warning ? `<div class="tf-warning" role="alert">${vm.warning}</div>` : ""}</main>`;
+    <aside class="tf-command">${panel}</aside>${vm.screen === "preparation" && run?.regiments ? `<footer class="tf-prep-footer"><span>${icon("mountain")}${stage.highlandId ? highlands[stage.highlandId].name : terrains[stage.terrain].name}</span>${action("fight", "開始戰鬥", `${icon("swords")}開始戰鬥`, 'class="tf-primary" ' + (!run.roster.length ? "disabled" : ""))}</footer>` : ""}${vm.warning ? `<div class="tf-warning" role="alert">${vm.warning}</div>` : ""}</main>`;
   createIcons({
     root,
     icons: {
@@ -222,6 +242,7 @@ export function renderView(
       Activity,
       Volume2,
       Hash,
+      LockKeyhole,
     },
   });
   return root.querySelector<HTMLCanvasElement>(selectors.canvas)!;

@@ -100,6 +100,9 @@ class VisualSoldier implements SoldierVisualView {
   get state() {
     return this.#source.state;
   }
+  get visualTier() {
+    return this.#source.visualTier;
+  }
 }
 const impactFields: readonly (keyof Impact)[] = [
   "id",
@@ -138,7 +141,12 @@ export function createBattleView(engine: BattleEngine): BattleView {
   );
   const impactViews = new WeakMap<Impact, Readonly<Impact>>();
   const alive = readonlyFields(engine.store.alive, [0, 1]);
-  const setup = readonlyFields(engine.setup, ["terrain", "hero"]);
+  const setup = readonlyFields(engine.setup, [
+    "terrain",
+    "hero",
+    "world",
+    "highlandId",
+  ]);
   return Object.freeze({
     projection: "battle-view" as const,
     get sessionId() {

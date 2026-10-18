@@ -69,6 +69,8 @@ export interface UnitStats {
   windup: number;
 }
 export interface Soldier extends Point {
+  visualTier?: number;
+  garrison?: { regimentId: string; home: Point };
   readonly id: number;
   rosterId: number;
   kind: UnitKind;
@@ -141,6 +143,9 @@ export interface Soldier extends Point {
   };
 }
 export interface Squad extends Point {
+  regimentId?: string;
+  deploymentHome?: Point;
+  deploymentSlots?: Point[];
   id: number;
   team: Team;
   kind: UnitKind;
@@ -172,6 +177,7 @@ export interface SquadOrder {
   fallbackUntil?: number;
 }
 export interface RosterEntry {
+  regimentId?: string;
   id: number;
   kind: UnitKind;
   wounded: boolean;
@@ -186,6 +192,16 @@ export interface Deployment {
   count: number;
 }
 export interface BattleSetup {
+  world?: import("./data/battlefields").BattlefieldGeometry;
+  highlandId?: import("./data/highlands").HighlandId;
+  regiments?: readonly import("./regiment-model").Regiment[];
+  enemyHealthScale?: number;
+  enemyDamageScale?: number;
+  enemyArmorScale?: number;
+  enemyEliteCount?: number;
+  enemyEliteHealth?: number;
+  enemyEliteDamage?: number;
+  denseDeployment?: boolean;
   roster: readonly RosterEntry[];
   enemies: readonly Deployment[];
   hero: HeroKind;
@@ -256,6 +272,14 @@ export interface PresentationEvent extends Point {
 }
 export type BattleEvent = PresentationEvent;
 export interface BattleResult {
+  regimentProgress?: {
+    regimentId: string;
+    level: number;
+    killCount: number;
+    kills: number;
+    casualties: number;
+    fromLevel: number;
+  }[];
   victory: boolean;
   reason: "victory" | "wipe" | "timeout" | "retired";
   deadRosterIds: number[];
@@ -264,6 +288,7 @@ export interface BattleResult {
   seconds: number;
 }
 export interface StageDefinition {
+  highlandId?: import("./data/highlands").HighlandId;
   id: number;
   chapter: string;
   name: string;
@@ -281,6 +306,11 @@ export interface Profile {
   completedRuns: number;
 }
 export interface RunState {
+  regiments?: import("./regiment-model").Regiment[];
+  nextRegimentId?: number;
+  legacyUnlockedSlots?: number[];
+  rewardVersion?: "legacy" | "basic";
+  route?: import("./regiment-model").CampaignRouteState;
   id: string;
   hero: HeroKind;
   selectedFormation: FormationId;
@@ -289,7 +319,7 @@ export interface RunState {
   roster: RosterEntry[];
   nextSoldierId: number;
   bonuses: ArmyBonuses;
-  phase: "preparation" | "battle" | "result" | "reward";
+  phase: "preparation" | "battle" | "result" | "reward" | "map";
   runUpgrades: RunUpgradeStacks;
   pendingOffer: RewardOffer | null;
   rewardHistory: RewardOffer[];
@@ -298,7 +328,7 @@ export interface RunState {
   banked: boolean;
 }
 export interface ExpeditionSave {
-  version: 3;
+  version: 5;
   profile: Profile;
   run: RunState | null;
 }
@@ -320,13 +350,17 @@ export type SoldierVisualView = Readonly<
     | "deathAt"
     | "moving"
     | "state"
+    | "visualTier"
   >
 > & { readonly stats: Readonly<UnitStats> };
 export interface BattleView {
   readonly projection: "battle-view";
   readonly sessionId: string;
   readonly tick: number;
-  readonly setup: Pick<BattleSetup, "terrain" | "hero">;
+  readonly setup: Pick<
+    BattleSetup,
+    "terrain" | "hero" | "world" | "highlandId"
+  >;
   readonly time: number;
   readonly store: {
     readonly units: readonly SoldierVisualView[];

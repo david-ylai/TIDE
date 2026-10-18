@@ -408,9 +408,15 @@ describe("Step 2 formations and save migration", () => {
     delete old.run.nextSoldierId;
     delete old.run.banked;
     const result = migrateExpeditionSave(old);
-    expect(result.version).toBe(3);
+    expect(result.version).toBe(5);
     expect(result.run?.selectedFormation).toBe("standard");
-    expect(result.run?.roster).toEqual(expected.run.roster);
+    expect(
+      result.run?.roster.map(({ id, kind, wounded }) => ({
+        id,
+        kind,
+        wounded,
+      })),
+    ).toEqual(expected.run.roster);
     expect(result.run?.gold).toBe(expected.run.gold);
     expect(result.run?.bonuses).toEqual({ health: 0, damage: 0, income: 0 });
     expect(result.profile.upgrades).toEqual({

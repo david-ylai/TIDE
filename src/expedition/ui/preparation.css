@@ -1,0 +1,408 @@
+.tf-game[data-screen="preparation"] {
+  max-width: 1660px;
+  grid-template-columns: minmax(0, 1fr) 258px;
+  grid-template-rows: 58px minmax(0, 1fr) 54px;
+  gap: 8px;
+}
+.tf-game[data-screen="preparation"] .tf-hud {
+  grid-row: 1;
+}
+.tf-game[data-screen="preparation"] .tf-health,
+.tf-game[data-screen="preparation"] .tf-resources .enemy,
+.tf-game[data-screen="preparation"] .tf-battle-top,
+.tf-game[data-screen="preparation"] .tf-battle-bottom,
+.tf-game[data-screen="preparation"] .tf-mobile-intel {
+  display: none;
+}
+.tf-game[data-screen="preparation"] .tf-battle {
+  grid-column: 1;
+  grid-row: 2;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+}
+.tf-game[data-screen="preparation"] .tf-command {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #243c38;
+  color: #e3ecdf;
+  border: 1px solid #698979;
+}
+.tf-game[data-screen="preparation"] .tf-canvas-wrap > canvas {
+  visibility: hidden;
+}
+.tf-deployment {
+  background: #29483a;
+}
+.tf-deployment > header {
+  min-height: 38px;
+  padding: 5px 10px;
+  align-items: center;
+  flex: none;
+}
+.tf-deployment > header strong {
+  font-size: 13px;
+}
+.tf-board-wings {
+  display: none;
+  flex: none;
+  gap: 4px;
+  padding: 4px 8px;
+}
+.tf-board-wings button {
+  flex: 1;
+  min-height: 36px;
+  border: 1px solid #799581;
+  border-radius: 4px;
+  background: #3b5750;
+  color: #dce7db;
+  font-size: 12px;
+}
+.tf-board-wings button[aria-pressed="true"] {
+  color: #243b35;
+  background: #ecd084;
+  border-color: #ffe5a1;
+}
+.tf-board-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-width: 0;
+  scrollbar-width: thin;
+}
+.tf-regiment-board {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(104px, 1fr));
+  min-width: 0;
+  height: 100%;
+  min-height: 556px;
+  padding: 8px;
+  gap: 5px;
+  background: #30503e;
+}
+.tf-regiment-cell {
+  border-color: #8b9d7e;
+  background: #d9e4d0;
+}
+.tf-cell-add {
+  width: 100%;
+  min-height: 36px;
+  flex: none;
+  padding: 2px;
+  border: 0;
+  border-bottom: 1px solid #b39a56;
+  background: #edd18a;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tf-cell-add small {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+}
+.tf-cell-add:disabled {
+  opacity: 0.56;
+}
+.tf-slot-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 18px 18px 14px 4px;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 3px 4px;
+  position: relative;
+  min-height: 64px;
+}
+.tf-slot-body canvas {
+  grid-column: 1;
+  grid-row: 1/3;
+  width: 34px;
+  height: 34px;
+}
+.tf-card-level {
+  grid-column: 2;
+  grid-row: 1;
+  font-style: normal;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.tf-slot-body > span {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tf-slot-body > strong {
+  grid-column: 1/-1;
+  grid-row: 3;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tf-slot-body > .tf-kill-progress {
+  grid-column: 1/-1;
+  grid-row: 4;
+}
+.tf-slot-body > i,
+.tf-slot-body > svg {
+  grid-column: 1/-1;
+  grid-row: 1/3;
+}
+.tf-slot-body > small {
+  grid-column: 1/-1;
+  grid-row: 3;
+  font-size: 10px;
+}
+.tf-kill-progress {
+  width: 86%;
+  height: 4px;
+  border: 0;
+  accent-color: #5089c7;
+  background: #afbea7;
+}
+.tf-kill-progress::-webkit-progress-bar {
+  background: #afbea7;
+}
+.tf-kill-progress::-webkit-progress-value {
+  background: #5089c7;
+}
+.tf-shop-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px;
+  font-size: 13px;
+  flex: none;
+}
+.tf-regiment-shop {
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 8px 8px;
+  scrollbar-width: thin;
+}
+.tf-regiment-catalog {
+  display: grid;
+  gap: 7px;
+}
+.tf-regiment-catalog .tf-unit-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 5px;
+  min-height: 64px;
+  padding: 5px;
+  border: 1px solid #6d8a79;
+  border-radius: 4px;
+  background: #35504a;
+  margin: 0;
+}
+.tf-regiment-catalog .tf-unit-row strong {
+  font-size: 12px;
+  color: #edf0df;
+}
+.tf-regiment-catalog .tf-unit-row small {
+  font-size: 11px;
+  color: #d9c98f;
+  display: block;
+  white-space: nowrap;
+}
+.tf-regiment-catalog .tf-unit-row button {
+  min-height: 42px;
+  min-width: 48px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: #efd17c;
+  color: #37442e;
+}
+.tf-regiment-catalog .tf-unit-row button svg {
+  width: 15px;
+  height: 15px;
+}
+.tf-selected-regiment {
+  margin-top: 10px;
+  border-top: 1px solid #6d8a79;
+  padding-top: 8px;
+}
+.tf-selected-heading {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: space-between;
+}
+.tf-selected-heading > strong {
+  min-width: 0;
+  font-size: 12px;
+}
+.tf-selected-heading .tf-sell {
+  flex: none;
+  min-height: 36px;
+  padding: 4px 7px;
+  color: #623d35;
+}
+.tf-selected-heading .tf-sell small {
+  font-size: 10px;
+}
+.tf-regiment-detail {
+  margin: 6px 0 0;
+  border: 0;
+  padding: 0;
+  display: block;
+}
+.tf-regiment-detail summary {
+  min-height: 32px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #bacfc3;
+}
+.tf-regiment-detail > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 4px;
+}
+.tf-regiment-detail span {
+  font-size: 11px;
+}
+.tf-prep-footer {
+  grid-column: 1/-1;
+  grid-row: 3;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 0;
+  padding: 3px 6px;
+  background: #243b36;
+  border: 1px solid #688474;
+  border-radius: 4px;
+}
+.tf-prep-footer > span {
+  font-size: 12px;
+  color: #c6d5c4;
+  min-width: 0;
+}
+.tf-prep-footer .tf-primary {
+  min-height: 44px;
+  min-width: 240px;
+  background: #edc263;
+  color: #34402c;
+  border: 2px solid #ffe4a0;
+  box-shadow: 0 2px #937134;
+}
+@media (max-width: 1199px) {
+  .tf-game[data-screen="preparation"] {
+    grid-template-columns: minmax(0, 1fr) 238px;
+    padding: 8px;
+  }
+  .tf-board-wings {
+    display: flex;
+  }
+  .tf-regiment-board {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .tf-deployment[data-board-wing="left"] [data-cell-wing="right"],
+  .tf-deployment[data-board-wing="right"] [data-cell-wing="left"] {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .tf-game[data-screen="preparation"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 56px minmax(0, 1fr) 232px 54px;
+    gap: 6px;
+    padding: 6px;
+  }
+  .tf-game[data-screen="preparation"] .tf-battle {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .tf-game[data-screen="preparation"] .tf-command {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .tf-prep-footer {
+    grid-row: 4;
+  }
+  .tf-prep-footer > span {
+    display: none;
+  }
+  .tf-prep-footer .tf-primary {
+    flex: 1;
+    min-width: 0;
+  }
+  .tf-shop-heading {
+    padding: 5px 8px;
+    min-height: 26px;
+  }
+  .tf-regiment-catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .tf-regiment-catalog .tf-unit-row {
+    min-height: 58px;
+    grid-template-columns: 30px minmax(0, 1fr) 40px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .tf-regiment-catalog .tf-unit-row canvas {
+    width: 30px;
+    height: 30px;
+  }
+  .tf-regiment-catalog .tf-unit-row button {
+    min-width: 40px;
+    min-height: 44px;
+  }
+  .tf-regiment-catalog .tf-unit-row strong {
+    font-size: 11px;
+  }
+  .tf-regiment-catalog .tf-unit-row small {
+    font-size: 10px;
+  }
+  .tf-regiment-catalog .tf-unit-row button span {
+    font-size: 10px;
+  }
+  .tf-cell-add {
+    min-height: 44px;
+  }
+  .tf-regiment-detail summary {
+    min-height: 24px;
+  }
+  .tf-regiment-board {
+    grid-template-rows: repeat(5, minmax(112px, 1fr));
+    min-height: 596px;
+  }
+  .tf-game[data-screen="preparation"] .tf-hud {
+    gap: 5px;
+    padding: 0;
+  }
+  .tf-game[data-screen="preparation"] .tf-hud-stage > svg {
+    display: none;
+  }
+  .tf-game[data-screen="preparation"] .tf-hud-stage strong {
+    font-size: 11px;
+  }
+  .tf-game[data-screen="preparation"] .tf-resources .tf-badge {
+    padding: 5px;
+    gap: 3px;
+  }
+}
+@media (max-width: 767px) and (max-height: 500px) {
+  .tf-game[data-screen="preparation"] {
+    grid-template-columns: minmax(0, 1fr) 210px;
+    grid-template-rows: 40px minmax(0, 1fr) 50px;
+  }
+  .tf-game[data-screen="preparation"] .tf-command {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .tf-prep-footer {
+    grid-row: 3;
+  }
+  .tf-regiment-catalog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

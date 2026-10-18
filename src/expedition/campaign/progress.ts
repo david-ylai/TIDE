@@ -2,6 +2,11 @@ import { expeditionBalance as B, troops } from "../data/balance";
 import { metaUpgrades, stages } from "../data/campaign";
 import { formations } from "../data/formations";
 import { createRewardOffer } from "./rewards";
+import { initialiseRegiments } from "./regiments";
+import { initialiseRoute, routeStage } from "./routes";
+import { routeRules } from "../data/routes";
+import { battlefields } from "../data/battlefields";
+import { commitRegimentResult } from "./regiment-results";
 import type {
   BattleResult,
   BattleSetup,
@@ -16,7 +21,7 @@ import type {
 
 export function newProgress(): ExpeditionSave {
   return {
-    version: 3,
+    version: 5,
     profile: {
       points: 0,
       upgrades: { vitality: 0, weapons: 0, logistics: 0 },
@@ -54,6 +59,7 @@ export function newRun(profile: Profile, hero: HeroKind, id: string): RunState {
   };
 }
 export function recruit(run: RunState, kind: UnitKind, count: number): boolean {
+  if (run.regiments) return false;
   if (
     run.phase !== "preparation" ||
     !Number.isInteger(count) ||
@@ -72,12 +78,44 @@ export function recruit(run: RunState, kind: UnitKind, count: number): boolean {
   return true;
 }
 export function battleSetup(run: RunState): BattleSetup {
-  const stage = stages[run.stage];
+  const stage = routeStage(run);
   return {
+    ...(run.regiments
+      ? {
+          regiments: run.regiments,
+          denseDeployment: true,
+          world: battlefields.expedition,
+        }
+      : {}),
+    ...(run.rewardVersion === "basic"
+      ? {
+          enemyHealthScale:
+            routeRules.enemyHealth[Math.floor(run.stage / 5)] *
+            routeRules.enemyHorde.health,
+          enemyDamageScale:
+            routeRules.enemyDamage[Math.floor(run.stage / 5)] *
+            routeRules.enemyHorde.damage,
+          enemyArmorScale: routeRules.enemyArmor * routeRules.enemyHorde.armor,
+          enemyEliteCount: stage.elite
+            ? routeRules.eliteCounts[Math.floor(run.stage / 5)]
+            : 0,
+          enemyEliteHealth:
+            routeRules.eliteHealth * routeRules.enemyHorde.health,
+          enemyEliteDamage:
+            routeRules.eliteDamage * routeRules.enemyHorde.damage,
+        }
+      : run.regiments
+        ? {
+            enemyHealthScale: routeRules.enemyHorde.health,
+            enemyDamageScale: routeRules.enemyHorde.damage,
+            enemyArmorScale: routeRules.enemyHorde.armor,
+          }
+        : {}),
     roster: run.roster,
     enemies: stage.enemies,
     hero: run.hero,
     terrain: stage.terrain,
+    highlandId: stage.highlandId,
     bonuses: run.bonuses,
     enemyScale: stage.enemyScale,
     seed: run.stage + 1,
@@ -98,14 +136,14 @@ export function selectFormation(
   return true;
 }
 export function beginBattle(run: RunState): boolean {
-  if (run.phase !== "preparation") return false;
+  if (run.phase !== "preparation" || !run.roster.length) return false;
   run.phase = "battle";
   return true;
 }
 export function retireRun(progress: ExpeditionSave): boolean {
   const run = progress.run;
   if (!run || run.phase !== "preparation") return false;
-  beginBattle(run);
+  run.phase = "battle";
   return settleBattle(progress, {
     victory: false,
     reason: "retired",
@@ -121,9 +159,10 @@ export function settleBattle(
 ): boolean {
   const run = progress.run;
   if (!run || run.phase !== "battle") return false;
+  if (!commitRegimentResult(run, result)) return false;
   const gold = result.victory
     ? Math.floor(
-        (stages[run.stage].reward + result.kills * B.killGold) *
+        (routeStage(run).reward + result.kills * B.killGold) *
           (1 + run.bonuses.income),
       )
     : 0;
@@ -141,6 +180,11 @@ export function settleBattle(
   run.pendingOffer =
     result.victory && !terminal ? createRewardOffer(run) : null;
   if (result.victory) {
+    if (
+      run.route &&
+      !run.route.visitedNodeIds.includes(run.route.currentMapNodeId)
+    )
+      run.route.visitedNodeIds.push(run.route.currentMapNodeId);
     const dead = new Set(result.deadRosterIds);
     // Always derive from maximum HP next battle. Previously wounded survivors fully recover.
     for (const soldier of run.roster) soldier.wounded = dead.has(soldier.id);
@@ -151,6 +195,17 @@ export function settleBattle(
     run.banked = true;
   }
   return true;
+}
+export function newRegimentRun(
+  profile: Profile,
+  hero: HeroKind,
+  id: string,
+): RunState {
+  const run = newRun(profile, hero, id);
+  run.rewardVersion = "basic";
+  initialiseRegiments(run);
+  initialiseRoute(run);
+  return run;
 }
 export function nextStage(run: RunState): boolean {
   if (

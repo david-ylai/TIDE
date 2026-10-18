@@ -1,6 +1,7 @@
 import type { RunState } from "../model";
 import type { RewardOffer, RunUpgradeDefinition } from "../run-upgrade-model";
 import { rewardRules as R, runUpgrades } from "../data/run-upgrades";
+import { basicUpgrades } from "../data/basic-upgrades";
 
 export function rewardSeed(id: string, stage: number): number {
   let hash = 2166136261;
@@ -9,8 +10,8 @@ export function rewardSeed(id: string, stage: number): number {
   return hash >>> 0;
 }
 export function eligibleUpgrades(
-  run: Pick<RunState, "hero" | "runUpgrades">,
-  catalog = runUpgrades,
+  run: Pick<RunState, "hero" | "runUpgrades" | "rewardVersion">,
+  catalog = run.rewardVersion === "basic" ? basicUpgrades : runUpgrades,
 ): RunUpgradeDefinition[] {
   return catalog.filter(
     (d) =>
@@ -42,7 +43,7 @@ export function canUseUpgradeNow(
 }
 export function createRewardOffer(
   run: RunState,
-  catalog = runUpgrades,
+  catalog = run.rewardVersion === "basic" ? basicUpgrades : runUpgrades,
 ): RewardOffer {
   const seed = rewardSeed(run.id, run.stage);
   let state = seed;
@@ -73,7 +74,10 @@ export function createRewardOffer(
     )
       candidates.push(id);
   }
-  candidates = [...new Set(candidates)];
+  candidates =
+    run.rewardVersion === "basic"
+      ? basicUpgrades.map((d) => d.id)
+      : [...new Set(candidates)];
   if (candidates.length !== R.choices)
     throw new Error("No valid reward fallback");
   const settlementId = `${run.id}:stage:${run.stage}`;
@@ -110,7 +114,7 @@ export function selectRunUpgrade(
   });
   run.pendingOffer = null;
   run.stage++;
-  run.phase = "preparation";
+  run.phase = run.route ? "map" : "preparation";
   run.result = null;
   return true;
 }

@@ -1,6 +1,6 @@
 # Tidefront V3 - expedition architecture
 
-Version: 3.0.0-alpha.1. This is a playable architecture release, not finished art or a certified iOS build.
+Current version: 3.1.0-alpha.2. Current regiment growth, battlefield geometry, highland navigation, save v5, camera and audit evidence are documented in [V3_1_ASSAULT.md](V3_1_ASSAULT.md). The sections below retain the original 3.0 architecture context where not superseded. This is not finished art or a certified iOS build.
 
 ## Four implementation gates
 
@@ -84,7 +84,6 @@ RBush is the established spatial-query dependency rather than scanning every uni
 - `npm run audit:ai` runs eight seeded natural scenarios through the real engine, writes metrics plus named failed gates, and exits nonzero on failure. `scripts/ai-metrics.ts` is an observation-only instrument; its extra queries are outside simulation/AI timing. The optional attack-start observer measures range at actual initiation, not after another soldier's knockback. Engine timing is opt-in and disabled in normal play.
 - Metrics distinguish continuously available rear-slot assignment from physical arrival through an occupied front, and retreat-state oscillation from ordinary path/collision direction changes. Unresolved/censored observations and raw motion reversals remain in the report; they are not silently counted as successful fills.
 - Participation is also reported per side and troop kind, including deaths and survivors without an attack, so aggregate ratios cannot conceal an inactive cavalry wing or rear rank.
-
 
 ## Expedition and resources
 

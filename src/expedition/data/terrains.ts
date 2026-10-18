@@ -1,4 +1,5 @@
 import type { TerrainKind } from "../model";
+import { highlandRangeBonus } from "./highlands";
 export interface TerrainZone {
   x: number;
   y: number;
@@ -6,6 +7,7 @@ export interface TerrainZone {
   height: number;
   speed: number;
   range: number;
+  rangeBonus?: number;
   charge: boolean;
 }
 export interface Obstacle {
@@ -95,7 +97,8 @@ export const terrains: Record<
         width: 280,
         height: 170,
         speed: 1,
-        range: 1.28,
+        range: 1,
+        rangeBonus: highlandRangeBonus,
         charge: true,
       },
       {
@@ -104,7 +107,8 @@ export const terrains: Record<
         width: 280,
         height: 170,
         speed: 1,
-        range: 1.28,
+        range: 1,
+        rangeBonus: highlandRangeBonus,
         charge: true,
       },
     ],

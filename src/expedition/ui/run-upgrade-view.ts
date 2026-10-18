@@ -1,4 +1,4 @@
-import { runUpgrades } from "../data/run-upgrades";
+import { allRunUpgrades as runUpgrades } from "../data/basic-upgrades";
 import type { RunState } from "../model";
 
 const icon = (name: string) =>

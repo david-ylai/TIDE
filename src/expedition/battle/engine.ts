@@ -21,6 +21,7 @@ import { createBattleView } from "./view";
 import { FormationMarch } from "./formation-march";
 import { formations } from "../data/formations";
 import { RunEffects } from "./run-effects";
+import { RegimentGrowth } from "./regiment-growth";
 
 export class BattleEngine {
   readonly sessionId = createBattleSessionId();
@@ -34,6 +35,7 @@ export class BattleEngine {
   readonly combat;
   readonly view;
   readonly formation;
+  readonly growth;
   tick = 0;
   time = 0;
   result: BattleResult | null = null;
@@ -47,11 +49,19 @@ export class BattleEngine {
   ) {
     this.events.subscribe((event) => this.statistics.consume(event));
     if (observeDamage) this.events.subscribe(observeDamageFacts(observeDamage));
-    this.terrain = new BattleTerrain(setup.terrain);
+    this.terrain = new BattleTerrain(
+      setup.terrain,
+      setup.world,
+      setup.highlandId,
+    );
     const deployment = deploy(setup, this.store);
     this.squads = deployment.squads;
     this.hero = deployment.hero;
-    this.formation = new FormationMarch(this.squads, this.store);
+    this.formation = new FormationMarch(
+      this.squads,
+      this.store,
+      this.terrain.world,
+    );
     this.store.sealDeployment();
     this.index.rebuild(this.store.units);
     this.combat = new CombatSystem(
@@ -63,6 +73,7 @@ export class BattleEngine {
       this.events,
       new RunEffects(setup.runUpgrades),
     );
+    this.growth = new RegimentGrowth(setup, this.store);
     this.view = createBattleView(this);
   }
   step(measureAI = false): void {
@@ -90,6 +101,8 @@ export class BattleEngine {
     this.index.rebuild(this.store.units);
     this.combat.tick(this.time, this.tick);
     this.result = battleResult(this.store, this.time);
+    if (this.result && this.setup.regiments)
+      this.result.regimentProgress = this.growth.snapshot();
   }
   useSkill(): boolean {
     return this.requestSkill() === "cast";

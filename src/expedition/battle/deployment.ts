@@ -6,6 +6,12 @@ import { formationHomes } from "./formation-layout";
 import { assignSlots } from "./formation-slots";
 import { BattleTerrain } from "./terrain";
 import { RunEffects } from "./run-effects";
+import { deployHighlandGuards } from "./highland-deployment";
+import {
+  deployRegiments,
+  denseSlots,
+  denseEnemyHomes,
+} from "./regiment-deployment";
 export { assignSlots } from "./formation-slots";
 
 export function deploy(
@@ -46,8 +52,17 @@ export function deploy(
     setup.enemies.reduce((n, g) => n + g.count, 0) > B.capacity
   )
     throw new Error("Invalid deployment");
-  const terrain = new BattleTerrain(setup.terrain);
+  const terrain = new BattleTerrain(
+    setup.terrain,
+    setup.world,
+    setup.highlandId,
+  );
+  const denseEnemy = setup.denseDeployment;
   for (const team of [0, 1] as const) {
+    if (team === 0 && setup.regiments) {
+      squads.push(...deployRegiments(setup, store, terrain));
+      continue;
+    }
     const formationId =
       team === 0 ? (setup.formation ?? "standard") : "standard";
     const entries =
@@ -67,27 +82,45 @@ export function deploy(
           id: squads.length,
           team,
           kind,
-          x: B.width / 2,
-          y: team === 0 ? B.formationFrontY : B.height - B.formationFrontY,
+          x: terrain.world.width / 2,
+          y:
+            team === 0
+              ? terrain.world.frontY
+              : terrain.world.height - terrain.world.frontY,
           members: [],
           reformAt: 0,
           formation: formationId,
         };
         for (const entry of group.slice(offset, offset + B.squadSize)) {
           const scale = team === 0 ? 1 : setup.enemyScale;
+          const elite =
+            team === 1 && store.alive[1] < (setup.enemyEliteCount ?? 0);
           const soldier = store.add(kind, team, squad.x, squad.y, {
             rosterId: entry.id,
             healthRatio: entry.wounded ? B.woundRatio : 1,
             stats: (team === 0 ? effects : neutralEffects).stats(
               {
                 ...troops[kind],
+                armor:
+                  troops[kind].armor *
+                  (team === 1 ? (setup.enemyArmorScale ?? 1) : 1),
                 hp:
                   troops[kind].hp *
                   scale *
+                  (team === 1
+                    ? elite
+                      ? (setup.enemyEliteHealth ?? 1)
+                      : (setup.enemyHealthScale ?? 1)
+                    : 1) *
                   (team === 0 ? 1 + setup.bonuses.health : 1),
                 damage:
                   troops[kind].damage *
                   scale *
+                  (team === 1
+                    ? elite
+                      ? (setup.enemyEliteDamage ?? 1)
+                      : (setup.enemyDamageScale ?? 1)
+                    : 1) *
                   (team === 0 ? 1 + setup.bonuses.damage : 1),
               },
               kind,
@@ -96,11 +129,18 @@ export function deploy(
           soldier.squad = squad.id;
           squad.members.push(soldier.id);
         }
+        if (team === 1 && denseEnemy) squad.deploymentSlots = denseSlots(squad);
         assignSlots(squad, store);
         squads.push(squad);
       }
     }
-    const homes = formationHomes(squads, team, formationId);
+    const homes =
+      team === 1 && denseEnemy
+        ? denseEnemyHomes(
+            squads.filter((s) => s.team === 1),
+            terrain,
+          )
+        : formationHomes(squads, team, formationId, terrain.world);
     for (const squad of squads.filter((s) => s.team === team)) {
       squad.home = homes.get(squad.id)!;
       squad.x += squad.home.x;
@@ -115,12 +155,23 @@ export function deploy(
       }
     }
   }
+  deployHighlandGuards(squads, store, terrain);
   const definition = heroes[setup.hero];
+  const frontSquads = squads.filter(
+    (s) => s.team === 0 && s.kind !== "archer" && s.kind !== "cavalry",
+  );
+  const heroEscort = frontSquads.length
+    ? frontSquads
+    : squads.filter((s) => s.team === 0);
+  const heroFrontY =
+    setup.regiments && heroEscort.length
+      ? Math.min(...heroEscort.map((s) => s.y))
+      : terrain.world.frontY;
   const hero = store.add(
     definition.kind,
     0,
-    B.width / 2,
-    B.formationFrontY +
+    terrain.world.width / 2,
+    heroFrontY +
       formations[setup.formation ?? "standard"].hero[setup.hero].initialY,
     {
       hero: true,
@@ -137,6 +188,11 @@ export function deploy(
       ),
     },
   );
+  if (setup.regiments) {
+    terrain.constrain(hero);
+    hero.prevX = hero.x;
+    hero.prevY = hero.y;
+  }
   return { squads, hero };
 }
 
