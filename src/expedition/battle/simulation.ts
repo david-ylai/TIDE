@@ -54,13 +54,17 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       squads: readonly Squad[],
       deployment: D,
     ) => FormationCommandPlanner = (squads) => new RegimentFormation(squads),
-    private readonly opposingContactScale = 1,
+    private readonly options: {
+      readonly opposingContactScale?: number;
+      readonly blockMeleeThroughObstacles?: boolean;
+    } = {},
   ) {
     this.events.subscribe((event) => this.statistics.consume(event));
     this.terrain = new BattleTerrain(
       scene.terrain,
       scene.world,
       scene.highlandId,
+      options.blockMeleeThroughObstacles,
     );
     this.deployment = deploy(this.store, this.terrain);
     this.squads = this.deployment.squads;
@@ -115,7 +119,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       this.store,
       this.index,
       this.terrain,
-      this.opposingContactScale,
+      this.options.opposingContactScale,
     );
     observer?.begin("motion");
     settleMotion(this.store.units, this.terrain, dt, this.time, this.events);

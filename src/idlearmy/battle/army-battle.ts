@@ -45,7 +45,10 @@ export class ArmyBattle extends BattleSimulation<
           new RegimentFormation(squads, hasOfficerCommand)
         );
       },
-      prototypeOpposingContactScale,
+      {
+        opposingContactScale: prototypeOpposingContactScale,
+        blockMeleeThroughObstacles: true,
+      },
     );
     this.policies = { ...setup.policies };
   }

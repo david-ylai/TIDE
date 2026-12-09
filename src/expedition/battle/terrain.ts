@@ -18,6 +18,7 @@ export class BattleTerrain {
     readonly kind: TerrainKind,
     readonly world: BattlefieldGeometry = battlefields.legacy,
     highlandId?: HighlandId,
+    private readonly blockMeleeThroughObstacles = false,
   ) {
     const original = terrains[kind],
       sx = world.width / B.width,
@@ -130,7 +131,13 @@ export class BattleTerrain {
     return this.navigation.clear(from, to, radius);
   }
   canAttack(source: Point, target: Point, ranged: boolean): boolean {
-    if (!this.highland) return true;
+    if (!this.highland)
+      return (
+        ranged ||
+        !this.blockMeleeThroughObstacles ||
+        this.definition.obstacles.length === 0 ||
+        this.canMove(source, target, 0)
+      );
     if (!ranged)
       return (
         Math.abs(this.elevation(source) - this.elevation(target)) <=
