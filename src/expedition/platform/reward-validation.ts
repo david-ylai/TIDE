@@ -1,8 +1,12 @@
-import { createRewardOffer, eligibleUpgrades } from "../campaign/rewards";
+import {
+  createRewardOffer,
+  eligibleUpgrades,
+  type RewardPolicy,
+} from "../campaign/rewards";
 import { unitKinds, type RunState } from "../model";
 import type { RewardOffer, RunUpgradeStacks } from "../run-upgrade-model";
 
-export function validateRunRewards(run: RunState): void {
+export function validateRunRewards(run: RunState, policy?: RewardPolicy): void {
   if (
     !run.runUpgrades ||
     typeof run.runUpgrades !== "object" ||
@@ -35,7 +39,8 @@ export function validateRunRewards(run: RunState): void {
         wounded: false,
       })),
     };
-    const expected = createRewardOffer(snapshot);
+    const expected =
+      policy?.createOffer(snapshot) ?? createRewardOffer(snapshot);
     if (
       offer.stage !== stage ||
       offer.offerId !== expected.offerId ||
@@ -46,7 +51,9 @@ export function validateRunRewards(run: RunState): void {
       (selected
         ? typeof offer.selectedId !== "string" ||
           !offer.candidates.includes(offer.selectedId) ||
-          !eligibleUpgrades(snapshot).some((d) => d.id === offer.selectedId)
+          !(policy?.eligible(snapshot) ?? eligibleUpgrades(snapshot)).some(
+            (d) => d.id === offer.selectedId,
+          )
         : offer.selectedId !== null)
     )
       throw new Error("Invalid reward identity");

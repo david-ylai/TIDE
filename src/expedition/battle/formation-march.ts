@@ -9,6 +9,110 @@ import { squadMarchOrigin, squadClearance } from "./squad-tactics";
 import { formationHalfWidth, formationHomes } from "./formation-layout";
 import { isEngaged, planFrontlineReserves } from "./formation-slots";
 import { battlefields, type BattlefieldGeometry } from "../data/battlefields";
+import type { RegimentCommand } from "./regiment-formation";
+import type { AssaultRoute } from "./highland-tactics";
+
+/** Sole anchor writer for grouped squads; callers provide regiment intent and route geometry. */
+export function advanceRegimentSquads(
+  positions: readonly SquadPosition[],
+  commands: ReadonlyMap<string, RegimentCommand>,
+  terrain: BattleTerrain,
+  dt: number,
+  routes: ReadonlyMap<number, Point>,
+  assaults: ReadonlyMap<number, AssaultRoute>,
+): void {
+  for (const p of positions) {
+    const { squad, living } = p;
+    if (!squad.regimentId) continue;
+    const command = commands.get(squad.regimentId),
+      offset = command?.squadOffsets.get(squad.id);
+    if (!command || !offset) continue;
+    if (living.every((u) => u.garrison)) {
+      squad.x = p.x;
+      squad.y = p.y;
+      squad.advancing = false;
+      continue;
+    }
+    const radius = Math.max(...living.map((u) => u.stats.radius));
+    const assault = assaults.get(squad.id);
+    const flank = squad.kind === "cavalry" && squad.order?.phase !== "advance";
+    const origin = terrain.isFree(squad, radius) ? squad : living[0];
+    let goal: Point;
+    if (assault) {
+      goal = terrain.navigation.waypoint(origin, assault.points, radius);
+    } else if (flank && routes.has(squad.id)) {
+      goal = terrain.waypoint(origin, routes.get(squad.id)!, radius);
+    } else {
+      goal = terrain.waypoint(
+        origin,
+        terrain.slot(
+          {
+            x: command.destination.x + offset.x,
+            y: command.destination.y + offset.y,
+          },
+          radius,
+        ),
+        radius,
+      );
+    }
+    const hold = command.waiting && !flank;
+    if (hold) goal = terrain.canMove(origin, p, radius) ? p : origin;
+    const speeds = living
+      .filter((u) => u.stats.speed > 0)
+      .map((u) => u.stats.speed);
+    const speed = speeds.length
+      ? Math.min(
+          squad.kind === "cavalry" ? Infinity : B.squadAdvance,
+          ...speeds,
+        )
+      : 0;
+    const dx = goal.x - squad.x,
+      dy = goal.y - squad.y,
+      d = Math.hypot(dx, dy);
+    const travel = Math.min(
+      d,
+      speed * terrain.sample(origin.x, origin.y).speed * dt,
+    );
+    const next = {
+      x: squad.x + (dx / (d || 1)) * travel,
+      y: squad.y + (dy / (d || 1)) * travel,
+    };
+    // At a turn, tail rows can still be on the previous road segment. Pace the
+    // anchor from a reachable member, not a centroid inside the mountain.
+    const pace = assault
+      ? (living
+          .map((u) => ({ x: u.x - u.slotX, y: u.y - u.slotY }))
+          .filter((q) => terrain.canMove(squad, q, radius))
+          .reduce<Point | undefined>(
+            (best, q) =>
+              !best ||
+              Math.hypot(q.x - squad.x, q.y - squad.y) <
+                Math.hypot(best.x - squad.x, best.y - squad.y)
+                ? q
+                : best,
+            undefined,
+          ) ?? p)
+      : p;
+    const lead = Math.hypot(next.x - pace.x, next.y - pace.y);
+    if (lead > B.anchorLead) {
+      const paced = {
+        x: pace.x + ((next.x - pace.x) / lead) * B.anchorLead,
+        y: pace.y + ((next.y - pace.y) / lead) * B.anchorLead,
+      };
+      // A mean of bodies on both sides of a corner may lie inside the cliff.
+      // Never pull the route anchor through that mean; follow the shared road.
+      if (terrain.canMove(squad, paced, radius)) {
+        next.x = paced.x;
+        next.y = paced.y;
+      }
+    }
+    squad.advancing = !hold && travel > B.arrivalEpsilon;
+    if (terrain.canMove(squad, next, radius)) {
+      squad.x = next.x;
+      squad.y = next.y;
+    }
+  }
+}
 
 const leadingOrigin = (values: number[], direction: number) =>
   values.sort((a, b) => (a - b) * direction)[
@@ -47,6 +151,21 @@ export class FormationMarch {
     terrain: BattleTerrain,
     dt: number,
   ): void {
+    for (const team of [0, 1] as const) {
+      const grouped = positions.filter(
+        (p) => p.squad.team === team && p.squad.regimentId,
+      );
+      const count = grouped.reduce((n, p) => n + p.living.length, 0);
+      if (count) {
+        this.anchors[team].x =
+          grouped.reduce((n, p) => n + p.x * p.living.length, 0) / count;
+        this.anchors[team].y =
+          grouped.reduce((n, p) => n + p.y * p.living.length, 0) / count;
+      }
+    }
+    // Regiment commands own their anchors. Legacy ungrouped armies retain this march.
+    positions = positions.filter((p) => !p.squad.regimentId);
+    if (!positions.length) return;
     this.reformAt -= dt;
     if (this.reformAt <= 0) {
       const signature = positions.map((p) => p.squad.id).join(",");

@@ -97,4 +97,7 @@ export const highlandNavigationRules = {
   meleeHeightTolerance: 0.35,
   archerEyeHeight: 1.4,
   targetHeight: 0.6,
+  arrowArcHeight: 1.25,
+  arrowArcDistance: 180,
+  heightPixels: 18,
 } as const;

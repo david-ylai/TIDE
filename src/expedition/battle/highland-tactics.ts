@@ -5,6 +5,7 @@ import type { SpatialIndex } from "./spatial-index";
 import type { SoldierStore } from "./soldier-store";
 import { expeditionBalance as B } from "../data/balance";
 import { meleeApproach } from "./local-targeting";
+import type { FormationCommandPlanner, RegimentCommand } from "./regiment-formation";
 
 export interface AssaultRoute {
   points: Point[];
@@ -13,6 +14,7 @@ export interface AssaultRoute {
 export function planHighlandRoutes(
   positions: readonly SquadPosition[],
   terrain: BattleTerrain,
+  commands?: ReadonlyMap<string, RegimentCommand>,
 ): Map<number, AssaultRoute> {
   const result = new Map<number, AssaultRoute>();
   if (!terrain.highland) return result;
@@ -34,61 +36,62 @@ export function planHighlandRoutes(
       (p) => p.squad.team !== group[0].squad.team,
     );
     if (!candidates.length) continue;
-    const enemy = candidates.reduce((best, p) => {
-      const cost = (q: SquadPosition) =>
-        Math.hypot(q.x - x, q.y - y) + (claims.get(q.squad.id) ?? 0) * 40;
-      return cost(p) < cost(best) ? p : best;
-    });
+    const command = group[0].squad.regimentId
+      ? commands?.get(group[0].squad.regimentId)
+      : undefined;
+    const enemy =
+      candidates.find((p) => p.squad.id === command?.targetSquad) ??
+      candidates.reduce((best, p) => {
+        const cost = (q: SquadPosition) =>
+          Math.hypot(q.x - x, q.y - y) + (claims.get(q.squad.id) ?? 0) * 40;
+        return cost(p) < cost(best) ? p : best;
+      });
     claims.set(enemy.squad.id, (claims.get(enemy.squad.id) ?? 0) + 1);
-    let target = enemy.living[0];
+    const target = enemy.living[0];
     let destination: Point = { x: target.x, y: target.y };
     if (
       group[0].squad.kind === "archer" &&
-      enemy.living.some((u) => u.garrison)
+      enemy.living.some((u) => u.garrison) &&
+      !units.some((u) =>
+        enemy.living.some((v) => terrain.canAttack(u, v, true)),
+      )
     ) {
-      const ramp = terrain.highland.ramps.reduce((best, r) =>
-        Math.hypot(r.entry.x - x, r.entry.y - y) <
-        Math.hypot(best.entry.x - x, best.entry.y - y)
-          ? r
-          : best,
-      );
-      destination = { x: ramp.exit.x, y: terrain.highland.platform.y - 2 };
-      target = enemy.living.reduce((best, u) => (u.y < best.y ? u : best));
-      const screens = positions.filter(
-        (p) =>
-          p.squad.team === group[0].squad.team && p.squad.kind !== "archer",
-      );
-      const secured =
-        screens.length === 0 ||
-        screens.some((p) => p.living.some((u) => terrain.elevation(u) >= 0.95));
-      if (
-        secured &&
-        (Math.hypot(target.x - destination.x, target.y - destination.y) >
-          terrain.attackRange({ ...units[0], ...destination }) +
-            target.stats.radius ||
-          !terrain.canAttack(destination, target, true))
-      ) {
-        destination = {
-          x: Math.max(
-            terrain.highland.platform.x + 24,
-            Math.min(
-              terrain.highland.platform.x +
-                terrain.highland.platform.width -
-                24,
-              target.x,
-            ),
-          ),
-          y: Math.max(
-            terrain.highland.platform.y + 24,
-            target.y -
-              terrain.attackRange({
-                ...units[0],
-                ...terrain.highland.platform,
-              }) *
-                0.82,
-          ),
-        };
-      }
+      const reach = terrain.attackRange(units[0]) * 0.85;
+      const firing = [
+        0,
+        -Math.PI / 4,
+        Math.PI / 4,
+        -Math.PI / 2,
+        Math.PI / 2,
+        Math.PI,
+      ]
+        .map((angle) => ({
+          x: target.x + Math.sin(angle) * reach,
+          y: target.y + Math.cos(angle) * reach,
+        }))
+        .filter(
+          (p) =>
+            terrain.elevation(p) < 0.1 &&
+            terrain.isFree(p, 16) &&
+            terrain.canAttack(p, target, true),
+        )
+        .sort(
+          (a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y),
+        )[0];
+      // Reposition on the ground for a clear lob instead of routing the entire bow regiment uphill.
+      const ramp = terrain.highland.ramps[0];
+      destination = firing ?? { x: ramp.entry.x, y: ramp.entry.y };
+    }
+    if (
+      group[0].squad.kind === "archer" &&
+      terrain.canAttack({ x, y }, target, true)
+    ) {
+      const d = Math.hypot(target.x - x, target.y - y) || 1;
+      const reach = terrain.attackRange({ ...units[0], x, y }) * 0.85;
+      destination = {
+        x: target.x + ((x - target.x) / d) * Math.min(d, reach),
+        y: target.y + ((y - target.y) / d) * Math.min(d, reach),
+      };
     }
     // A nearby soldier below a cliff can be farther away by road than a soldier
     // already on the platform. Keep an entrance/exit in the shared tail route.
@@ -123,6 +126,8 @@ export function highlandIntent(
   index: SpatialIndex,
   store: SoldierStore,
   heroAnchor: Point,
+  regiments?: FormationCommandPlanner,
+  marchingSlot?: Point,
 ): { destination?: Point; engaging?: boolean } {
   if (unit.attackAt >= 0) {
     if ((store.get(unit.attackTarget)?.hp ?? 0) > 0) return {};
@@ -188,7 +193,21 @@ export function highlandIntent(
     }
     return {};
   }
-  if (target && unit.kind !== "archer") {
+  const command = unit.regimentId && regiments?.commands.get(unit.regimentId);
+  const offset = command && command.squadOffsets.get(unit.squad);
+  const slot =
+    marchingSlot ??
+    (command && offset
+      ? {
+          x: command.center.x + offset.x + unit.slotX,
+          y: command.center.y + offset.y + unit.slotY,
+        }
+      : unit);
+  if (
+    target &&
+    unit.kind !== "archer" &&
+    (!regiments || regiments.allowsPursuit(unit, target, slot))
+  ) {
     unit.movementIntent = "engaging";
     return { destination: meleeApproach(unit, target, range), engaging: true };
   }
@@ -198,14 +217,31 @@ export function highlandIntent(
       destination: terrain.waypoint(unit, heroAnchor, unit.stats.radius),
     };
   }
+  if (marchingSlot && terrain.canMove(unit, marchingSlot, unit.stats.radius)) {
+    unit.movementIntent = "marching";
+    return { destination: marchingSlot };
+  }
   if (route?.points.length) {
     const goal = terrain.navigation.waypoint(
       unit,
       route.points,
       unit.stats.radius,
     );
+    const spaced = {
+      x:
+        goal.x +
+        Math.max(-24, Math.min(24, unit.slotX + (offset ? offset.x : 0))),
+      y:
+        goal.y +
+        Math.max(-24, Math.min(24, unit.slotY + (offset ? offset.y : 0))),
+    };
     unit.movementIntent = "repositioning";
-    return { destination: goal, engaging: true };
+    return {
+      destination: terrain.canMove(unit, spaced, unit.stats.radius)
+        ? spaced
+        : goal,
+      engaging: true,
+    };
   }
   return {};
 }

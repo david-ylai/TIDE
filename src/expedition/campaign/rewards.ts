@@ -3,6 +3,11 @@ import type { RewardOffer, RunUpgradeDefinition } from "../run-upgrade-model";
 import { rewardRules as R, runUpgrades } from "../data/run-upgrades";
 import { basicUpgrades } from "../data/basic-upgrades";
 
+export interface RewardPolicy {
+  createOffer(run: RunState): RewardOffer;
+  eligible(run: RunState): RunUpgradeDefinition[];
+}
+
 export function rewardSeed(id: string, stage: number): number {
   let hash = 2166136261;
   for (const char of `${id}:${stage}`)
@@ -95,6 +100,7 @@ export function selectRunUpgrade(
   run: RunState,
   offerId: string,
   upgradeId: string,
+  policy?: RewardPolicy,
 ): boolean {
   const offer = run.pendingOffer;
   if (
@@ -103,7 +109,9 @@ export function selectRunUpgrade(
     offer.offerId !== offerId ||
     offer.selectedId !== null ||
     !offer.candidates.includes(upgradeId) ||
-    !eligibleUpgrades(run).some((d) => d.id === upgradeId)
+    !(policy?.eligible(run) ?? eligibleUpgrades(run)).some(
+      (d) => d.id === upgradeId,
+    )
   )
     return false;
   run.runUpgrades[upgradeId] = (run.runUpgrades[upgradeId] ?? 0) + 1;

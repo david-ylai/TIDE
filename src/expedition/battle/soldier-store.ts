@@ -39,7 +39,10 @@ export class SoldierStore {
     return this.soldiers
       .filter(
         (unit) =>
-          unit.team === 0 && !unit.hero && this.wounded.has(unit.rosterId),
+          unit.team === 0 &&
+          !unit.hero &&
+          !unit.leader &&
+          this.wounded.has(unit.rosterId),
       )
       .map((unit) => unit.rosterId);
   }

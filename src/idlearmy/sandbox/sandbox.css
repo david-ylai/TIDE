@@ -1,0 +1,63 @@
+body {
+  margin: 0;
+  background: #202621;
+  color: #f3ecd9;
+  font:
+    14px system-ui,
+    "Noto Sans TC",
+    "Microsoft JhengHei",
+    sans-serif;
+}
+.ia-sandbox {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  height: 100dvh;
+  padding: 10px;
+}
+.ia-sandbox header,
+.ia-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ia-sandbox header {
+  justify-content: space-between;
+}
+.ia-sandbox h1 {
+  margin: 0;
+  font-size: 19px;
+}
+.ia-sandbox a {
+  color: #f1cd80;
+}
+.ia-sandbox canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 4px;
+}
+.ia-sandbox button,
+.ia-sandbox select {
+  font: inherit;
+  color: inherit;
+  background: #34483b;
+  border: 1px solid #77877a;
+  border-radius: 4px;
+  min-height: 34px;
+  padding: 2px 8px;
+}
+.ia-sandbox button:not(:disabled) {
+  cursor: pointer;
+}
+.ia-sandbox button:disabled {
+  opacity: 0.5;
+}
+.ia-sandbox output {
+  display: block;
+  margin-top: 6px;
+  line-height: 1.5;
+}

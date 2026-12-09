@@ -73,12 +73,13 @@ try {
     });
     await page.goto(url);
     await page.locator('[data-action="begin"]').click();
+    await page.locator(".tf-roster-toggle").click();
     await page
       .locator('[data-action="regiment-buy"][data-kind="infantry"]')
       .click();
-    assert.equal(await page.locator('[data-bind="army"]').innerText(), "50");
+    assert.equal(await page.locator('[data-bind="army"]').innerText(), "54");
     await page.reload();
-    assert.equal(await page.locator('[data-bind="army"]').innerText(), "50");
+    assert.equal(await page.locator('[data-bind="army"]').innerText(), "54");
     await page.locator('[data-action="fight"]').click();
     await page.waitForFunction(() => window.tidefrontDiagnostics.seconds > 1);
     await page.locator('[data-action="pause"]').click();

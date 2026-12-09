@@ -8,6 +8,7 @@ import {
   type HighlandId,
 } from "../data/highlands";
 import { TerrainNavigation, segmentInterval } from "./terrain-navigation";
+import { arrowArcHeight, arrowHeight } from "./arrow-trajectory";
 
 export class BattleTerrain {
   readonly definition;
@@ -138,37 +139,26 @@ export class BattleTerrain {
           segmentInterval(source, target, o),
         )
       );
-    const sourceAbove = this.inside(source, this.highland.platform),
-      targetAbove = this.inside(target, this.highland.platform);
+    return this.canArrowTravel(source, target);
+  }
+  canArrowTravel(source: Point, target: Point, until = 1): boolean {
+    if (!this.highland) return true;
     const body = segmentInterval(source, target, this.highland.platform);
-    if (!sourceAbove && targetAbove) {
-      if (!body) return false;
-      const entry = {
-        x: source.x + (target.x - source.x) * body[0],
-        y: source.y + (target.y - source.y) * body[0],
-      };
-      if (
-        entry.y > this.highland.platform.y + 0.001 ||
-        !this.highland.ramps.some(
-          (r) => entry.x > r.x && entry.x < r.x + r.width,
-        )
-      )
-        return false;
-    }
-    // A cliff is the platform's vertical side, not a wall taller than its defenders.
-    if (sourceAbove && !targetAbove) return true;
-    if (!sourceAbove && !targetAbove && body) return false;
     const start = this.elevation(source) + H.archerEyeHeight,
       end = this.elevation(target) + H.targetHeight;
+    const arc = arrowArcHeight(source, target);
+    const clears = (hit: [number, number], height: number) =>
+      hit[0] >= until ||
+      Math.min(
+        arrowHeight(start, end, arc, hit[0]),
+        arrowHeight(start, end, arc, Math.min(until, hit[1])),
+      ) > height;
+    if (body && !clears(body, this.highland.height)) return false;
+    if (!this.isFree(source, 0) || (until >= 1 && !this.isFree(target, 0)))
+      return false;
     return !this.definition.obstacles.some((o) => {
       const hit = segmentInterval(source, target, o);
-      return (
-        hit &&
-        Math.min(
-          start + (end - start) * hit[0],
-          start + (end - start) * hit[1],
-        ) <= this.highland!.wallHeight
-      );
+      return hit && !clears(hit, this.highland!.wallHeight);
     });
   }
   isFree(point: Point, radius: number): boolean {
@@ -212,6 +202,34 @@ export class BattleTerrain {
     radius: number,
   ): Point {
     if (!this.definition.obstacles.length) return this.slot(point, radius);
+    if (
+      this.highland &&
+      point.x >= this.highland.platform.x &&
+      point.x <= this.highland.platform.x + this.highland.platform.width
+    ) {
+      const ramp = this.highland.ramps
+        .filter((r) => point.y >= r.y - radius && point.y <= r.exit.y + radius)
+        .sort(
+          (a, b) =>
+            Math.abs(a.entry.x - point.x) - Math.abs(b.entry.x - point.x),
+        )[0];
+      if (ramp) {
+        // Compress the row at the actual opening, not against opposite wall faces.
+        const span = Math.max(
+          0,
+          Math.min(
+            clearance - radius,
+            ramp.width / 2 - radius - B.steeringClearance,
+          ),
+        );
+        const scale = Math.min(1, span / Math.max(radius, clearance - radius));
+        const center = Math.max(
+          ramp.x + radius + span,
+          Math.min(ramp.x + ramp.width - radius - span, point.x - slotX),
+        );
+        return { x: center + slotX * scale, y: point.y };
+      }
+    }
     // Move the row's center away from a wall; clamping each soldier independently
     // would give multiple columns the identical destination at the bridge edge.
     const center = this.slot({ x: point.x - slotX, y: point.y }, clearance);

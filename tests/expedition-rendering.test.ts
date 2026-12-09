@@ -9,8 +9,11 @@ import { SpriteAtlas } from "../src/rendering/sprite-atlas";
 import { SpriteUnitRenderer } from "../src/rendering/sprite-unit-renderer";
 import { UnitFrameCache } from "../src/expedition/rendering/unit-cache";
 import { drawPixelUnit } from "../src/expedition/rendering/pixel-unit";
+import { simulatedCanvas } from "./fixtures/simulated-canvas";
+import type { SoldierVisualView } from "../src/expedition/model";
 import {
   newRun,
+  newRegimentRun,
   newProgress,
   battleSetup,
 } from "../src/expedition/campaign/progress";
@@ -20,6 +23,70 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe("V3 replaceable one-to-one visuals", () => {
+  it("independently draws ordinary members, leaders and the hero exactly once at every LOD", () => {
+    const context = new Proxy(
+      {},
+      { get: (_target, key) => (key === "canvas" ? {} : () => undefined) },
+    );
+    const makeCanvas = () => simulatedCanvas(context, 1366, 768);
+    vi.stubGlobal("document", { createElement: makeCanvas });
+    const run = newRegimentRun(
+      newProgress().profile,
+      "warrior",
+      "group-render-contract",
+    );
+    const battle = new BattleEngine({
+      ...battleSetup(run),
+      enemies: [{ kind: "infantry", count: 17 }],
+    });
+    battle.store.hurt(
+      battle.store.units.find((u) => u.team === 0 && !u.hero && !u.leader)!,
+      1e6,
+      0,
+    );
+    battle.store.hurt(
+      battle.store.units.find((u) => u.team === 1 && u.leader)!,
+      1e6,
+      0,
+    );
+    const live = battle.store.units.filter((u) => u.hp > 0);
+    const before = battle.store.units.map((u) => ({
+      id: u.id,
+      hp: u.hp,
+      x: u.x,
+      y: u.y,
+    }));
+    const renderer = new BattleRenderer(
+      makeCanvas() as unknown as HTMLCanvasElement,
+    );
+    const draw = vi.spyOn(renderer.cache, "draw").mockImplementation(() => {});
+    for (const lod of [0, 1, 2, 3, 4] as const) {
+      draw.mockClear();
+      renderer.render(battle.view, false, lod);
+      const drawn = draw.mock.calls
+        .map((call) => call[1])
+        .filter((u) => u.hp > 0);
+      expect(drawn.map((u) => u.id).sort((a, b) => a - b)).toEqual(
+        live.map((u) => u.id).sort((a, b) => a - b),
+      );
+      for (const predicate of [
+        (u: SoldierVisualView) => !u.hero && !u.leader,
+        (u: SoldierVisualView) => !!u.leader,
+        (u: SoldierVisualView) => u.hero,
+      ])
+        expect(drawn.filter(predicate)).toHaveLength(
+          live.filter(predicate).length,
+        );
+      expect(renderer.audit.liveSoldiers).toBe(
+        live.filter((u) => !u.hero).length,
+      );
+      expect(renderer.audit.drawnSoldiers).toBe(renderer.audit.liveSoldiers);
+      expect(renderer.audit.drawnHero).toBe(1);
+      expect(
+        battle.store.units.map((u) => ({ id: u.id, hp: u.hp, x: u.x, y: u.y })),
+      ).toEqual(before);
+    }
+  });
   it("renders distinct pixel silhouettes and animated weapons without image assets", () => {
     const shapes: string[] = [];
     for (const visual of expeditionUnitVisuals) {
@@ -83,12 +150,7 @@ describe("V3 replaceable one-to-one visuals", () => {
           key === "arc" ? arc : key === "canvas" ? {} : () => undefined,
       },
     );
-    const makeCanvas = () => ({
-      getContext: () => context,
-      width: 0,
-      height: 0,
-      dataset: {},
-    });
+    const makeCanvas = () => simulatedCanvas(context);
     vi.stubGlobal("document", { createElement: () => makeCanvas() });
     const battle = new BattleEngine(
       battleSetup(newRun(newProgress().profile, "warrior", "skill-render")),
@@ -142,12 +204,7 @@ describe("V3 replaceable one-to-one visuals", () => {
       {},
       { get: (_target, key) => (key === "canvas" ? {} : () => undefined) },
     );
-    const makeCanvas = () => ({
-      getContext: () => context,
-      width: 0,
-      height: 0,
-      dataset: {},
-    });
+    const makeCanvas = () => simulatedCanvas(context);
     vi.stubGlobal("document", { createElement: () => makeCanvas() });
     const run = newRun(newProgress().profile, "warrior", "render-test");
     run.roster = Array.from({ length: 1000 }, (_, id) => ({

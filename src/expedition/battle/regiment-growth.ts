@@ -12,15 +12,20 @@ export class RegimentGrowth {
     { level: number; kills: number }
   >();
   private readonly casualties = new Map<string, number>();
-  constructor(setup: BattleSetup, store: SoldierStore) {
+  constructor(
+    setup: BattleSetup,
+    private readonly store: SoldierStore,
+  ) {
     this.regiments = structuredClone(setup.regiments ?? []) as Regiment[];
     for (const g of this.regiments) {
       this.initial.set(g.regimentId, { level: g.level, kills: g.killCount });
+      this.owners.set(g.leaderId, g);
       for (const id of g.memberSoldierIds) this.owners.set(id, g);
     }
     store.observeHealth((change) => {
       if (!change.killed || change.unit.hero) return;
       if (change.unit.team === 0) {
+        if (change.unit.leader) return;
         const g = this.owners.get(change.unit.rosterId);
         if (g)
           this.casualties.set(
@@ -67,6 +72,10 @@ export class RegimentGrowth {
       kills: g.killCount - this.initial.get(g.regimentId)!.kills,
       fromLevel: this.initial.get(g.regimentId)!.level,
       casualties: this.casualties.get(g.regimentId) ?? 0,
+      deployedMembers: g.memberSoldierIds.length,
+      leaderDied: this.store.units.some(
+        (u) => u.leader && u.rosterId === g.leaderId && u.hp <= 0,
+      ),
     }));
   }
 }

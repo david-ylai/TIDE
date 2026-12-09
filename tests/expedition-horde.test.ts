@@ -22,9 +22,14 @@ describe("V3.1 real enemy horde", () => {
       const b = new BattleEngine(battleSetup(run)),
         enemy = b.store.units.filter((u) => u.team === 1),
         original = Math.round(R.expectedArmy[stage] * R.enemyRatios[stage]);
-      expect(enemy).toHaveLength(original * 3);
-      expect(b.store.alive[1]).toBe(original * 3);
-      const normal = enemy.at(-1)!;
+      const leaderCount = b.setup.enemies.reduce(
+        (n, g) => n + Math.ceil(g.count / 50),
+        0,
+      );
+      expect(enemy.filter((u) => !u.leader)).toHaveLength(original * 3);
+      expect(enemy.filter((u) => u.leader)).toHaveLength(leaderCount);
+      expect(b.store.alive[1]).toBe(original * 3 + leaderCount);
+      const normal = enemy.filter((u) => !u.leader).at(-1)!;
       expect(normal.stats.hp / troops[normal.kind].hp).toBeCloseTo(
         R.enemyHealth[Math.floor(stage / 5)] * R.enemyHorde.health,
       );
@@ -42,12 +47,15 @@ describe("V3.1 real enemy horde", () => {
         enemy.length,
       );
       const guards = enemy.filter((u) => u.garrison);
-      expect(guards.length).toBeLessThanOrEqual(100);
+      expect(guards.filter((u) => !u.leader).length).toBeLessThanOrEqual(100);
+      expect(guards.filter((u) => u.leader).length).toBeLessThanOrEqual(2);
       expect(
         new Set(guards.map((u) => u.garrison!.regimentId)).size,
       ).toBeLessThanOrEqual(2);
       for (let i = 0; i < 5; i++) b.step();
-      expect(b.store.alive[1] + b.store.dead[1]).toBe(original * 3);
+      expect(b.store.alive[1] + b.store.dead[1]).toBe(
+        original * 3 + leaderCount,
+      );
     },
   );
 });

@@ -174,14 +174,14 @@ export class BattleEvents {
   recordHealth(
     change: HealthChange,
     store: SoldierStore,
-    hero: HeroKind,
+    hero: HeroKind | undefined,
   ): void {
     const { unit, sourceId, damage, killed, time, charge } = change;
     const source = sourceId === null ? undefined : store.get(sourceId);
     const snapshot = (u: typeof unit) =>
       Object.freeze({
         id: u.id,
-        kind: u.hero ? hero : u.kind,
+        kind: (u.hero ? hero : undefined) ?? u.kind,
         hero: u.hero,
         team: u.team,
         x: u.x,

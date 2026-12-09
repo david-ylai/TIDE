@@ -1,0 +1,698 @@
+.tf-game.tf-immersive[data-screen="battle"] {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+  background: #557147;
+  color: #f5efd8;
+}
+.tf-immersive[data-screen="battle"] .tf-battle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: block;
+}
+.tf-immersive[data-screen="battle"] .tf-canvas-wrap > canvas {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: fill;
+  display: block;
+  touch-action: none;
+}
+.tf-war-hud {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 8px 14px;
+  background: #182c28d9;
+  backdrop-filter: blur(6px);
+  border: 1px solid #d9c28366;
+  border-radius: 5px;
+  box-shadow: 0 3px 12px #0d241c33;
+  pointer-events: auto;
+}
+.tf-war-stage {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.tf-war-stage > svg {
+  color: #eacb75;
+}
+.tf-war-stage strong {
+  font-size: 13px;
+}
+.tf-war-stage small {
+  display: block;
+  font-size: 10px;
+  color: #c0c9a6;
+  margin-top: 2px;
+}
+.tf-war-forces {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.tf-war-forces span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tf-war-forces .friendly {
+  color: #a9d7d5;
+}
+.tf-war-forces .enemy {
+  color: #f3ab8d;
+}
+.tf-war-divider {
+  font-size: 13px;
+  color: #b4ba9a;
+  font-style: normal;
+}
+.tf-war-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tf-war-controls > span {
+  font-size: 11px;
+  color: #cbd2b5;
+}
+.tf-war-controls button,
+.tf-war-tools button,
+.tf-war-settings summary {
+  height: 36px;
+  min-width: 36px;
+  border: 1px solid #c5bb7e66;
+  border-radius: 4px;
+  background: #2c453add;
+  color: #f5e4b2;
+  padding: 4px 8px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+.tf-war-tools {
+  position: absolute;
+  left: 16px;
+  bottom: 18px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.tf-war-tools .tf-camera-tools {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.tf-war-settings {
+  position: relative;
+}
+.tf-war-settings summary {
+  list-style: none;
+  cursor: pointer;
+}
+.tf-war-settings summary::-webkit-details-marker {
+  display: none;
+}
+.tf-war-settings > .tf-feedback-controls {
+  position: absolute;
+  bottom: 44px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #1d352de8;
+  padding: 6px;
+  border: 1px solid #a6ad7d66;
+  border-radius: 4px;
+}
+.tf-hero-dock {
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 9px;
+  background: #1b332ce8;
+  border: 1px solid #c3b36c88;
+  border-radius: 5px;
+}
+.tf-hero-vitals {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.tf-hero-vitals canvas {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.tf-hero-vitals span {
+  display: block;
+  font-size: 10px;
+  color: #d8ddbd;
+  white-space: nowrap;
+}
+.tf-hero-vitals progress {
+  display: block;
+  width: 92px;
+  height: 6px;
+  margin-top: 5px;
+  accent-color: #aaca69;
+}
+.tf-hero-dock .tf-formation-choice {
+  background: #304b3b;
+  color: #e9ddab;
+  border: 1px solid #a6aa7866;
+  padding: 5px;
+}
+.tf-hero-dock .tf-formation-choice select {
+  color: inherit;
+}
+.tf-hero-dock .tf-skill {
+  min-height: 48px;
+  min-width: 110px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  gap: 3px 6px;
+  padding: 6px 12px;
+  border: 1px solid #f0c879;
+  border-bottom: 3px solid #87583a;
+  background: #b5523b;
+  color: #fff0c1;
+  border-radius: 4px;
+  box-shadow: inset 0 1px #f5d79466;
+}
+.tf-hero-dock .tf-skill b {
+  grid-column: 2;
+  font-size: 10px;
+  font-weight: 400;
+}
+.tf-hero-dock .tf-skill span {
+  font-size: 12px;
+}
+.tf-immersive .tf-skill-result {
+  top: 78px;
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 40px);
+  font-size: 12px;
+}
+.tf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.tf-game.tf-immersive[data-screen="map"] {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  padding: 0;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  color: #4d3f2c;
+  background: #d6bf89;
+  isolation: isolate;
+}
+.tf-immersive[data-screen="map"] .tf-battle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.tf-immersive[data-screen="map"] [data-battle-canvas] {
+  display: none;
+}
+.tf-immersive .tf-campaign {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: #d6bf89;
+}
+.tf-immersive .tf-map-scroll {
+  height: 100%;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: 0;
+}
+.tf-immersive .tf-map-world {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  background: transparent;
+}
+.tf-immersive [data-campaign-art] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: auto;
+}
+.tf-immersive .tf-map-roads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tf-immersive .tf-map-roads path {
+  fill: none;
+  stroke: #8b704d88;
+  stroke-width: 4;
+  stroke-dasharray: 3 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.tf-immersive .tf-map-roads path.traveled {
+  stroke: #496c67;
+  stroke-width: 5;
+  stroke-dasharray: 1 7;
+}
+.tf-immersive .tf-map-roads path.open-road {
+  stroke: #b26037;
+  stroke-width: 5;
+  stroke-dasharray: 3 6;
+}
+.tf-immersive .tf-map-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 92px;
+  min-height: 76px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: #5a4b33;
+  opacity: 1;
+  filter: none;
+}
+.tf-immersive .tf-map-node:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+.tf-map-standard {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  border: 2px solid #9b8558;
+  background: #8c8b7077;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  color: #e7d9b0;
+  box-shadow: inset 0 0 0 2px #f5df9b44;
+}
+.tf-map-standard svg {
+  width: 19px;
+  height: 19px;
+}
+.tf-map-node.done .tf-map-standard {
+  background: #3f6c71;
+  color: #d4e9dd;
+  border-color: #d1be7f;
+}
+.tf-map-node.available .tf-map-standard {
+  background: #9c4537;
+  color: #fff0a7;
+  border-color: #e5c465;
+}
+.tf-map-node.current .tf-map-standard {
+  background: #315a61;
+  color: #fff0b7;
+}
+.tf-map-node.available::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #e8c25d;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #ffdc7b88;
+}
+.tf-map-node.selected::before {
+  border-color: #fff3bd;
+  box-shadow:
+    0 0 0 3px #bc6f3d88,
+    0 0 18px #fff0a7;
+}
+.tf-immersive .tf-map-node strong {
+  display: block;
+  font-size: 12px;
+  color: inherit;
+  text-shadow: 0 1px #efe0b888;
+  background: #dec998c4;
+  padding: 1px 7px;
+  border-radius: 2px;
+}
+.tf-immersive .tf-map-node small {
+  font-size: 10px;
+  color: #78603f;
+  background: #e1cc9aba;
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+.tf-map-node:disabled .tf-map-standard {
+  opacity: 0.55;
+}
+.tf-map-region {
+  position: absolute;
+  left: 4%;
+  pointer-events: none;
+  color: #80643d;
+  background: #d6bd8888;
+  border-block: 1px solid #96794666;
+  padding: 4px 10px;
+  transform: rotate(-4deg);
+}
+.tf-map-region span {
+  display: block;
+  font-size: 10px;
+  margin-bottom: 2px;
+}
+.tf-map-region strong {
+  font-family: Georgia, "Noto Serif TC", serif;
+  font-size: 20px;
+}
+.tf-map-hud {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 12px;
+  z-index: 4;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 8px 16px;
+  background: #29382ce8;
+  color: #f0dfaf;
+  border: 1px solid #bfa76e;
+  border-radius: 4px;
+  box-shadow: 0 3px 12px #553e2e33;
+}
+.tf-map-hud > div {
+  margin-right: auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.tf-map-hud strong {
+  font-size: 14px;
+}
+.tf-map-hud small {
+  display: block;
+  font-size: 10px;
+  color: #bdc49b;
+  margin-top: 3px;
+}
+.tf-map-hud > span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.tf-route-order {
+  position: absolute;
+  z-index: 5;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(620px, calc(100% - 32px));
+  padding: 16px 20px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  background: #f2e1b9f5;
+  color: #4b3e2b;
+  border: 2px solid #886138;
+  border-radius: 5px;
+  box-shadow:
+    0 5px 24px #493e2a44,
+    inset 0 0 0 2px #fff0c6;
+}
+.tf-route-order-info {
+  flex: 1;
+  min-width: 0;
+}
+.tf-route-order-info > span {
+  font-size: 11px;
+  color: #8e6c38;
+}
+.tf-route-order h2 {
+  font-size: 18px;
+  margin: 4px 0;
+}
+.tf-route-order p {
+  font-size: 12px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tf-route-order-info > div {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.tf-route-order-info > div span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.tf-route-order .tf-primary {
+  min-width: 132px;
+  min-height: 48px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  background: #a64535;
+  color: #fff0ba;
+  border: 1px solid #dba778;
+  border-bottom: 3px solid #693627;
+  border-radius: 4px;
+  padding: 8px 16px;
+}
+.tf-route-dismiss {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #7b5e38;
+  display: grid;
+  place-items: center;
+}
+.tf-immersive[data-screen="map"] .tf-toast {
+  position: absolute;
+  z-index: 8;
+}
+.tf-immersive[data-screen="preparation"] .tf-regiment-cell.occupied::before {
+  content: "";
+  position: absolute;
+  inset: 12% 16% 18%;
+  border: 2px solid #afa37888;
+  outline: 2px solid #203b2d88;
+  outline-offset: 2px;
+  border-radius: 50%;
+  background: #253b3444;
+  pointer-events: none;
+}
+@media (min-width: 1600px) {
+  .tf-immersive .tf-map-world {
+    max-width: 1600px;
+    margin: 0 auto;
+    border-inline: 1px solid #92744844;
+  }
+}
+@media (max-width: 767px) {
+  .tf-map-hud {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 6px 10px;
+    gap: 12px;
+  }
+  .tf-map-hud strong {
+    font-size: 12px;
+  }
+  .tf-map-hud > span {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .tf-map-region {
+    left: 2%;
+    padding: 3px 5px;
+  }
+  .tf-map-region strong {
+    font-size: 14px;
+  }
+  .tf-route-order {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 10px 12px;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .tf-route-order h2 {
+    font-size: 15px;
+  }
+  .tf-route-order p {
+    font-size: 11px;
+  }
+  .tf-route-order .tf-primary {
+    min-width: 96px;
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .tf-war-hud {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    gap: 7px;
+    padding: 6px 8px;
+    min-height: 48px;
+  }
+  .tf-war-stage > svg {
+    display: none;
+  }
+  .tf-war-stage strong {
+    font-size: 11px;
+    max-width: 105px;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tf-war-forces {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .tf-war-forces span {
+    gap: 3px;
+  }
+  .tf-war-forces svg {
+    width: 13px;
+    height: 13px;
+  }
+  .tf-war-controls {
+    gap: 4px;
+  }
+  .tf-war-controls > span {
+    display: none;
+  }
+  .tf-war-controls button {
+    height: 36px;
+    padding: 4px 6px;
+    min-width: 34px;
+  }
+  .tf-war-tools {
+    left: 8px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    gap: 4px;
+  }
+  .tf-war-tools .tf-camera-tools {
+    gap: 3px;
+  }
+  .tf-war-tools button,
+  .tf-war-settings summary {
+    min-width: 32px;
+    height: 34px;
+    padding: 3px 6px;
+  }
+  .tf-hero-dock {
+    right: 8px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    gap: 6px;
+    padding: 6px;
+  }
+  .tf-hero-vitals canvas {
+    display: none;
+  }
+  .tf-hero-vitals progress {
+    width: 62px;
+  }
+  .tf-hero-vitals span {
+    max-width: 66px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tf-hero-dock .tf-formation-choice {
+    padding: 3px;
+  }
+  .tf-hero-dock .tf-formation-choice > svg {
+    display: none;
+  }
+  .tf-hero-dock .tf-skill {
+    min-width: 92px;
+    min-height: 44px;
+    padding: 5px 7px;
+  }
+  .tf-hero-dock .tf-skill span {
+    font-size: 11px;
+  }
+}

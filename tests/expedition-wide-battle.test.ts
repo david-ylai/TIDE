@@ -272,11 +272,25 @@ describe("Expanded battlefield real behaviors", () => {
     (count) => {
       const mixed = unitKinds.map((kind) => ({ kind, count: count / 4 }));
       const b = new BattleEngine(regimentBattle(mixed, mixed));
-      expect(b.store.alive).toEqual([count, count]);
+      const leaders = [
+        b.setup.regiments!.length,
+        b.setup.enemies.reduce((n, g) => n + Math.ceil(g.count / 50), 0),
+      ];
+      for (const team of [0, 1] as const) {
+        expect(
+          b.store.units.filter((u) => u.team === team && !u.hero && !u.leader),
+        ).toHaveLength(count);
+        expect(
+          b.store.units.filter((u) => u.team === team && u.leader),
+        ).toHaveLength(leaders[team]);
+        expect(b.store.alive[team]).toBe(count + leaders[team]);
+      }
       const ids = new Set(b.store.units.map((u) => u.id));
       for (let t = 0; t < 500 && !b.result; t++) b.step();
-      expect(b.store.units).toHaveLength(count * 2 + 1);
-      expect(ids.size).toBe(count * 2 + 1);
+      expect(b.store.units).toHaveLength(
+        count * 2 + leaders[0] + leaders[1] + 1,
+      );
+      expect(ids.size).toBe(count * 2 + leaders[0] + leaders[1] + 1);
       expect(b.statistics.damage).toBeGreaterThan(0);
       expect(
         b.store.units.every(

@@ -100,7 +100,7 @@ describe("Step 6 reward transaction", () => {
       b = migrateExpeditionSave(old);
     expect(a.run!.gold).toBe(p.run.gold);
     expect(a.run!.pendingOffer).toEqual(b.run!.pendingOffer);
-    expect(a.version).toBe(5);
+    expect(a.version).toBe(7);
     expect(nextStage(a.run!)).toBe(true);
     expect(
       selectRunUpgrade(

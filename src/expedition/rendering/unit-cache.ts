@@ -38,6 +38,7 @@ export class UnitFrameCache {
     phase: number,
     heading = 0,
     tier = 3,
+    leader = false,
   ): HTMLCanvasElement {
     const side = team === 0 ? "player" : "enemy";
     const asset = this.atlas.getSprite(kind, lod, side);
@@ -50,7 +51,7 @@ export class UnitFrameCache {
             : 4
           : Math.min(7, Math.floor(Math.max(0, phase) * 8));
     const direction = ((Math.round(heading / (Math.PI / 4)) % 8) + 8) % 8;
-    const key = `${kind}:${team}:${state}:${lod}:${frame}:${direction}:${tier}`;
+    const key = `${kind}:${team}:${state}:${lod}:${frame}:${direction}:${tier}:${leader}`;
     const cached = this.frames.get(key);
     if (cached) return cached;
     const visual = visuals.find((v) => v.troopTypeId === kind)!;
@@ -84,6 +85,7 @@ export class UnitFrameCache {
         frame / 8,
         (direction * Math.PI) / 4,
         tier,
+        leader,
       );
     }
     if (state === "hit") {
@@ -138,6 +140,7 @@ export class UnitFrameCache {
       unit.y - Math.sin(unit.heading) * recoil,
     );
     if (unit.hero) ctx.scale(1.3, 1.3);
+    else if (unit.leader) ctx.scale(1.22, 1.22);
     if (dead)
       ctx.globalAlpha = Math.max(0.12, 0.7 - (time - unit.deathAt) / 30);
     ctx.drawImage(
@@ -149,6 +152,7 @@ export class UnitFrameCache {
         phase,
         unit.heading,
         unit.visualTier ?? 3,
+        unit.leader ?? false,
       ),
       -32,
       -32,

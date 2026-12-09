@@ -1,10 +1,11 @@
 import { expeditionBalance as B } from "../data/balance";
-import type { Point, Soldier, Squad } from "../model";
+import type { Point, Soldier, Squad, SquadOrder } from "../model";
 import type { SoldierStore } from "./soldier-store";
 import type { BattleTerrain } from "./terrain";
 import { dueTick, tickAtTime } from "./timing";
 import { chargeRules as R } from "../data/combat-rules";
 import { aiRules as A } from "../data/ai-rules";
+import type { RegimentCommand } from "./regiment-formation";
 
 export interface SquadPosition extends Point {
   squad: Squad;
@@ -80,8 +81,10 @@ export function planSquadRoutes(
   positions: readonly SquadPosition[],
   terrain: BattleTerrain,
   time: number,
+  commands?: ReadonlyMap<string, RegimentCommand>,
 ): Map<number, Point> {
   const routes = new Map<number, Point>();
+  const regimentOrders = new Map<string, SquadOrder>();
   const byId = new Map(positions.map((p) => [p.squad.id, p]));
   const claims = new Map<number, number>();
   const sides = [
@@ -100,6 +103,14 @@ export function planSquadRoutes(
   ];
   for (const position of positions) {
     const { squad } = position;
+    const shared = squad.regimentId
+      ? regimentOrders.get(squad.regimentId)
+      : undefined;
+    if (shared)
+      squad.order = {
+        ...shared,
+        routeProgress: squad.order?.routeProgress ?? shared.routeProgress,
+      };
     const enemies = sides[1 - squad.team];
     if (!enemies.length) continue;
     const backline = backlines[1 - squad.team];
@@ -109,6 +120,15 @@ export function planSquadRoutes(
       terrain.definition.obstacles.length === 0 &&
       time >= (squad.order?.fallbackUntil ?? 0);
     let target = squad.order && byId.get(squad.order.targetSquad);
+    const command = squad.regimentId
+      ? commands?.get(squad.regimentId)
+      : undefined;
+    const commanded =
+      command?.targetSquad === undefined
+        ? undefined
+        : byId.get(command.targetSquad);
+    const commandChanged = commanded && target?.squad.id !== commanded.squad.id;
+    if (commandChanged) target = commanded;
     const progress = squad.order?.routeProgress;
     const travelling = position.living.some(
       (u) =>
@@ -125,15 +145,22 @@ export function planSquadRoutes(
     const attempts = failed ? (squad.order?.routeAttempts ?? 0) + 1 : 0;
     if (failed && attempts >= A.cavalry.maxRouteAttempts) flank = false;
     if (
-      !target ||
-      (!flank &&
-        (time >= squad.order!.reconsiderAt ||
-          squad.order!.phase !== "advance")) ||
-      failed ||
-      (flank && squad.order?.phase === "advance") ||
-      (flank && backline.length > 0 && target.squad.kind !== "archer")
+      !shared &&
+      (!squad.order ||
+        !target ||
+        (!flank &&
+          (time >= squad.order!.reconsiderAt ||
+            squad.order!.phase !== "advance")) ||
+        failed ||
+        (flank && squad.order?.phase === "advance") ||
+        (flank && backline.length > 0 && target.squad.kind !== "archer") ||
+        commandChanged)
     ) {
-      const candidates = flank && backline.length ? backline : enemies;
+      const candidates = commanded
+        ? [commanded]
+        : flank && backline.length
+          ? backline
+          : enemies;
       target = candidates.reduce((best, p) => {
         const cost = (v: SquadPosition) =>
           Math.hypot(v.x - position.x, v.y - position.y) +
@@ -230,6 +257,7 @@ export function planSquadRoutes(
           unit.avoidance = undefined;
         }
     }
+    if (!target) continue;
     claims.set(target.squad.id, (claims.get(target.squad.id) ?? 0) + 1);
     const order = squad.order!;
     if (flank) laneClaims[squad.team][order.side < 0 ? 0 : 1]++;
@@ -267,6 +295,8 @@ export function planSquadRoutes(
     }
     order.destination = destination;
     routes.set(squad.id, destination);
+    if (squad.regimentId && !shared)
+      regimentOrders.set(squad.regimentId, order);
   }
   return routes;
 }

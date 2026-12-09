@@ -24,7 +24,18 @@ import {
   Volume2,
   Hash,
   LockKeyhole,
+  ZoomIn,
+  ZoomOut,
+  X,
+  Info,
+  ChevronsUp,
+  Maximize,
+  Settings,
+  Map,
 } from "lucide";
+import { immersiveScreen } from "./immersive-view";
+import { decisionResult, decorateDecisionView } from "./decision-view";
+import type { DecisionView } from "../trials/decision-campaign";
 import { regimentBoard, regimentPanel } from "./regiment-view";
 import { regimentSummary } from "./regiment-summary";
 import { highlands } from "../data/highlands";
@@ -48,6 +59,8 @@ import {
 export type Screen =
   "select" | "preparation" | "battle" | "result" | "reward" | "map" | "meta";
 export interface ViewModel {
+  trialMode?: boolean;
+  trial?: DecisionView | null;
   progress: ExpeditionSave;
   screen: Screen;
   hero: HeroKind;
@@ -57,6 +70,8 @@ export interface ViewModel {
   selectedRegiment?: string;
   shopOpen?: boolean;
   boardWing?: string;
+  boardCellSize?: number;
+  selectedEmptySlot?: number;
   selectedRoute?: string;
   cavalryReport?: Readonly<CavalryReport>;
 }
@@ -132,12 +147,14 @@ function battleControls(vm: ViewModel): string {
     </div>`;
 }
 function resultPanel(vm: ViewModel): string {
+  if (vm.trial && vm.progress.run)
+    return decisionResult(vm.trial, vm.progress.run);
   const run = vm.progress.run!,
     result = run.result!,
     terminal = run.banked;
   return `<div class="tf-panel-heading"><span class="tf-overline">${terminal ? "遠征結算" : "戰場捷報"}</span><h2>${result.victory ? (terminal ? "遠征凱旋" : "戰鬥勝利") : "遠征結束"}</h2></div>
     <div class="tf-scroll tf-result-content"><dl><div><dt>擊敗敵軍</dt><dd>${result.kills}</dd></div><div><dt>本關傷兵</dt><dd>${result.casualties}</dd></div><div><dt>戰鬥時間</dt><dd>${Math.round(result.seconds)} 秒</dd></div><div><dt>獲得金幣</dt><dd class="tf-gold">+${result.gold}</dd></div>${terminal ? `<div><dt>傳承點數</dt><dd class="tf-mint">+${result.points}</dd></div>` : ""}${vm.cavalryReport ? `<div><dt>助跑完成／有效衝擊</dt><dd>${vm.cavalryReport.runupsCompleted}／${vm.cavalryReport.effectiveImpacts}</dd></div><div><dt>被架槍攔截</dt><dd>${vm.cavalryReport.bracedStops}</dd></div><div><dt>實際命中後排</dt><dd>${vm.cavalryReport.ridersHittingArchers} 名騎兵</dd></div>` : ""}</dl>
-      ${regimentSummary(run)}<p>${result.victory && !terminal ? "本關傷兵將於下一關以 50% 血量重新歸隊；生還士兵恢復全血。" : result.reason === "retired" ? "已結束本次遠征。累積的傳承將留給下一支軍團。" : result.reason === "timeout" ? "戰鬥未在時限內結束。本次遠征已結算。" : result.victory ? "軍團完成全部十五場戰役。傳承將延續到下一次遠征。" : "軍團已全軍覆滅。以傳承點數整備下一次遠征。"}</p></div>
+      ${regimentSummary(run)}<p>${result.victory && !terminal ? (run.regiments ? "各團陣亡普通士兵的 85% 四捨五入返隊，下場以 50% 血量出戰；生還士兵恢復全血，領隊滿血復活並保留軍功。" : "本關傷兵將於下一關以 50% 血量重新歸隊；生還士兵恢復全血。") : result.reason === "retired" ? "已結束本次遠征。累積的傳承將留給下一支軍團。" : result.reason === "timeout" ? "戰鬥未在時限內結束。本次遠征已結算，傷兵返隊不會恢復遠征。" : result.victory ? "軍團完成全部十五場戰役。傳承將延續到下一次遠征。" : "本次遠征已結束；傷兵返隊不會繼續本趟遠征，可用傳承點數整備下一支軍團。"}</p></div>
     <div class="tf-panel-foot">${action(terminal ? "meta" : "next", terminal ? "軍團傳承" : "選擇軍團能力", `${icon(terminal ? "crown" : "sparkles")}${terminal ? "軍團傳承" : "選擇軍團能力"}`, 'class="tf-primary"')}</div>`;
 }
 function metaPanel(vm: ViewModel): string {
@@ -159,7 +176,7 @@ function metaPanel(vm: ViewModel): string {
 }
 function intelligence(vm: ViewModel): string {
   const run = vm.progress.run,
-    stage = run ? routeStage(run) : stages[0],
+    stage = vm.trial?.scene ?? (run ? routeStage(run) : stages[0]),
     terrain = stage.highlandId
       ? {
           ...terrains.highland,
@@ -181,7 +198,13 @@ export function renderView(
   vm: ViewModel,
 ): HTMLCanvasElement {
   const run = vm.progress.run,
-    stage = run ? routeStage(run) : stages[0];
+    stage = vm.trial?.scene ?? (run ? routeStage(run) : stages[0]);
+  const immersive = immersiveScreen(vm);
+  if (immersive) {
+    root.innerHTML = immersive;
+    decorateView(root, vm);
+    return root.querySelector<HTMLCanvasElement>(selectors.canvas)!;
+  }
   const panel =
     vm.screen === "select"
       ? selection(vm)
@@ -213,9 +236,23 @@ export function renderView(
         : ""
     }<b data-bind="battle-status">${vm.screen === "battle" ? "交戰中" : "集結完畢"}</b>${feedbackButtons()}<span data-bind="clock">00:00</span></div>
       ${vm.screen === "preparation" ? `<div class="tf-mobile-intel"><div>${stage.enemies.map((e) => `<span title="${troops[e.kind].name}">${icon(troopIcons[e.kind])}${e.count}</span>`).join("")}</div><p>${stage.hint}</p></div>` : ""}
-      <div class="tf-canvas-wrap"><canvas data-battle-canvas aria-label="軍團戰場"></canvas>${vm.screen === "battle" ? `<div class="tf-camera-tools">${action("camera-in", "放大戰場", icon("zoom-in"), 'title="放大戰場"')}${action("camera-out", "縮小戰場", icon("zoom-out"), 'title="縮小戰場"')}${action("camera-reset", "戰場全覽", icon("maximize"), 'title="戰場全覽"')}</div>` : ""}${vm.screen === "preparation" && run?.regiments ? regimentBoard(run, vm.selectedRegiment, vm.boardWing) : vm.screen === "map" ? campaignMapView(run!) : ""}<div class="tf-toast" data-toast role="status"></div><div class="tf-skill-result" data-bind="skill-result" aria-live="polite"></div></div>
+      <div class="tf-canvas-wrap"><canvas data-battle-canvas aria-label="軍團戰場"></canvas>${vm.screen === "battle" ? `<div class="tf-camera-tools">${action("camera-in", "放大戰場", icon("zoom-in"), 'title="放大戰場"')}${action("camera-out", "縮小戰場", icon("zoom-out"), 'title="縮小戰場"')}${action("camera-reset", "戰場全覽", icon("maximize"), 'title="戰場全覽"')}</div>` : ""}${vm.screen === "preparation" && run?.regiments ? regimentBoard(run, vm.selectedRegiment, vm.boardWing, vm.boardCellSize, vm.selectedEmptySlot) : vm.screen === "map" ? campaignMapView(run!) : ""}<div class="tf-toast" data-toast role="status"></div><div class="tf-skill-result" data-bind="skill-result" aria-live="polite"></div></div>
       <div class="tf-battle-bottom"><span>${icon("flag")}我方 <b data-bind="friendly">${run?.roster.length ?? 40}</b></span><span>傷兵 <b data-bind="casualties">0</b></span><span data-bind="army-caption">${vm.screen === "battle" ? "前線推進中" : "軍團集結"}</span></div></section>
-    <aside class="tf-command">${panel}</aside>${vm.screen === "preparation" && run?.regiments ? `<footer class="tf-prep-footer"><span>${icon("mountain")}${stage.highlandId ? highlands[stage.highlandId].name : terrains[stage.terrain].name}</span>${action("fight", "開始戰鬥", `${icon("swords")}開始戰鬥`, 'class="tf-primary" ' + (!run.roster.length ? "disabled" : ""))}</footer>` : ""}${vm.warning ? `<div class="tf-warning" role="alert">${vm.warning}</div>` : ""}</main>`;
+    <aside class="tf-command">${panel}</aside>${vm.screen === "preparation" && run?.regiments ? `<footer class="tf-prep-footer"><span>${icon("mountain")}${stage.highlandId ? highlands[stage.highlandId].name : terrains[stage.terrain].name}</span>${action("fight", "開始戰鬥", `${icon("swords")}開始戰鬥`, 'class="tf-primary" ' + (!run.regiments.length ? "disabled" : ""))}</footer>` : ""}${vm.warning ? `<div class="tf-warning" role="alert">${vm.warning}</div>` : ""}</main>`;
+  decorateView(root, vm);
+  return root.querySelector<HTMLCanvasElement>(selectors.canvas)!;
+}
+function decorateView(root: HTMLElement, vm: ViewModel): void {
+  if (vm.trialMode)
+    root.querySelector(".tf-game")?.classList.add("tf-decision");
+  decorateDecisionView(root, vm.trial, vm.screen, vm.selectedRoute);
+  if (vm.screen === "select" && !vm.trialMode)
+    root
+      .querySelector(".tf-panel-foot")
+      ?.insertAdjacentHTML(
+        "beforebegin",
+        '<a class="trial-suite-link" href="?trial=campaign">三場連續試玩</a>',
+      );
   createIcons({
     root,
     icons: {
@@ -243,7 +280,14 @@ export function renderView(
       Volume2,
       Hash,
       LockKeyhole,
+      ZoomIn,
+      ZoomOut,
+      X,
+      Info,
+      ChevronsUp,
+      Maximize,
+      Settings,
+      Map,
     },
   });
-  return root.querySelector<HTMLCanvasElement>(selectors.canvas)!;
 }

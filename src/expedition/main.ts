@@ -4,6 +4,13 @@ import type { StoragePort } from "./platform/storage";
 import "./ui/trials.css";
 import "./ui/regiments.css";
 import "./ui/preparation.css";
+import "./ui/immersive.css";
+import "./ui/decision.css";
+import {
+  DecisionCampaign,
+  isolatedDecisionStorage,
+} from "./trials/decision-campaign";
+import { decisionTrialRules } from "./data/decision-trials";
 import { GameController as TrialGameController } from "./trials/game-controller";
 import { parseTrialOptions } from "./trials/setup";
 
@@ -17,9 +24,24 @@ try {
     ? Number(new URLSearchParams(location.search).get("lab")) || 0
     : 0;
   const trial = parseTrialOptions(new URLSearchParams(location.search));
-  const controller = trial
-    ? new TrialGameController(root, trial)
-    : new GameController(root, storage, lab);
+  const decision =
+    trial &&
+    (new URLSearchParams(location.search).get("trial") === "campaign" ||
+      trial.showcase);
+  const seed = new URLSearchParams(location.search).has("seed")
+    ? (trial?.seed ?? decisionTrialRules.defaultSeed)
+    : decisionTrialRules.defaultSeed;
+  const isolated = decision ? isolatedDecisionStorage(storage, seed) : storage;
+  const controller = decision
+    ? new GameController(
+        root,
+        isolated,
+        0,
+        new DecisionCampaign(isolated, seed, trial!.hero),
+      )
+    : trial
+      ? new TrialGameController(root, trial)
+      : new GameController(root, storage, lab);
   Object.defineProperty(window, "tidefrontDiagnostics", {
     configurable: true,
     get: () => controller.diagnostics,

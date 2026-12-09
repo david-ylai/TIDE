@@ -27,6 +27,7 @@ export function validateRegiments(run: RunState): void {
     slots = new Set<number>(),
     ids = new Set<string>();
   const roster = new Map(run.roster.map((s) => [s.id, s]));
+  const leaders = new Set<number>();
   for (const r of run.regiments) {
     if (
       !r ||
@@ -35,6 +36,10 @@ export function validateRegiments(run: RunState): void {
       Number(r.regimentId.slice(9)) >= run.nextRegimentId ||
       ids.has(r.regimentId) ||
       !unitKinds.includes(r.kind) ||
+      !natural(r.leaderId) ||
+      r.leaderId >= run.nextSoldierId ||
+      leaders.has(r.leaderId) ||
+      roster.has(r.leaderId) ||
       typeof r.name !== "string" ||
       r.name.length > 60 ||
       !natural(r.level, 3) ||
@@ -51,11 +56,11 @@ export function validateRegiments(run: RunState): void {
       !unlockedSlots(run).includes(r.slotIndex) ||
       !natural(r.investedGold) ||
       !Array.isArray(r.memberSoldierIds) ||
-      r.memberSoldierIds.length < 1 ||
       r.memberSoldierIds.length > r.capacity
     )
       throw new Error("Invalid regiment");
     ids.add(r.regimentId);
+    leaders.add(r.leaderId);
     slots.add(r.slotIndex);
     for (const id of r.memberSoldierIds) {
       const soldier = roster.get(id);
@@ -142,7 +147,16 @@ function validateRegimentSummary(run: RunState): void {
       !natural(row.fromLevel, row.level) ||
       row.fromLevel < 1 ||
       !natural(row.kills, row.killCount) ||
-      !natural(row.casualties, group.memberSoldierIds.length)
+      !natural(row.casualties, R.maxMembers) ||
+      (row.deployedMembers !== undefined &&
+        (!natural(row.deployedMembers, R.maxMembers) ||
+          row.deployedMembers !==
+            group.memberSoldierIds.length +
+              row.casualties -
+              (run.result?.recoveredRosterIds ?? []).filter((id) =>
+                group.memberSoldierIds.includes(id),
+              ).length)) ||
+      (row.leaderDied !== undefined && typeof row.leaderDied !== "boolean")
     )
       throw new Error("Invalid regiment summary row");
     seen.add(row.regimentId);

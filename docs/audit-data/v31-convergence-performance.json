@@ -1,0 +1,323 @@
+{
+  "environment": "Desktop Edge, desktop and phone-sized viewports; not a physical phone benchmark",
+  "scope": "First 11 simulation seconds, including initial advance; separate complete-battle audit checks resolution",
+  "mediaCaptured": false,
+  "rows": [
+    {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "friendly": 800,
+      "enemy": 800,
+      "created": 1635,
+      "counts": [
+        {
+          "ordinary": 800,
+          "leaders": 16,
+          "heroes": 1
+        },
+        {
+          "ordinary": 800,
+          "leaders": 18,
+          "heroes": 0
+        }
+      ],
+      "uniqueIds": 1635,
+      "lodCounts": [
+        {
+          "liveSoldiers": 1634,
+          "drawnSoldiers": 1634,
+          "drawnHero": 1,
+          "lod": 0
+        },
+        {
+          "liveSoldiers": 1634,
+          "drawnSoldiers": 1634,
+          "drawnHero": 1,
+          "lod": 1
+        },
+        {
+          "liveSoldiers": 1634,
+          "drawnSoldiers": 1634,
+          "drawnHero": 1,
+          "lod": 2
+        },
+        {
+          "liveSoldiers": 1634,
+          "drawnSoldiers": 1634,
+          "drawnHero": 1,
+          "lod": 3
+        },
+        {
+          "liveSoldiers": 1634,
+          "drawnSoldiers": 1634,
+          "drawnHero": 1,
+          "lod": 4
+        }
+      ],
+      "simulation": {
+        "meanMs": 30.270499995946885,
+        "p95Ms": 72.60000002384186
+      },
+      "rendering": {
+        "meanMs": 18.04350000202656,
+        "p95Ms": 47
+      },
+      "live": [
+        788,
+        485
+      ],
+      "dead": [
+        28,
+        333
+      ],
+      "audit": {
+        "liveSoldiers": 1273,
+        "drawnSoldiers": 1273,
+        "drawnHero": 1,
+        "lod": 2
+      },
+      "sampleTicks": 200,
+      "simulationSeconds": 11.000000000000021,
+      "guards": 0
+    },
+    {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "friendly": 1000,
+      "enemy": 1000,
+      "created": 2041,
+      "counts": [
+        {
+          "ordinary": 1000,
+          "leaders": 20,
+          "heroes": 1
+        },
+        {
+          "ordinary": 1000,
+          "leaders": 20,
+          "heroes": 0
+        }
+      ],
+      "uniqueIds": 2041,
+      "lodCounts": [
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 0
+        },
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 1
+        },
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 2
+        },
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 3
+        },
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 4
+        }
+      ],
+      "simulation": {
+        "meanMs": 39.13449999511242,
+        "p95Ms": 85.10000002384186
+      },
+      "rendering": {
+        "meanMs": 22.319000005126,
+        "p95Ms": 49.5
+      },
+      "live": [
+        992,
+        593
+      ],
+      "dead": [
+        28,
+        427
+      ],
+      "audit": {
+        "liveSoldiers": 1585,
+        "drawnSoldiers": 1585,
+        "drawnHero": 1,
+        "lod": 2
+      },
+      "sampleTicks": 200,
+      "simulationSeconds": 11.000000000000021,
+      "guards": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "friendly": 800,
+      "enemy": 800,
+      "created": 1635,
+      "counts": [
+        {
+          "ordinary": 800,
+          "leaders": 16,
+          "heroes": 1
+        },
+        {
+          "ordinary": 800,
+          "leaders": 18,
+          "heroes": 0
+        }
+      ],
+      "uniqueIds": 1635,
+      "lodCounts": [
+        {
+          "liveSoldiers": 1634,
+          "drawnSoldiers": 1634,
+          "drawnHero": 1,
+          "lod": 0
+        },
+        {
+          "liveSoldiers": 1634,
+          "drawnSoldiers": 1634,
+          "drawnHero": 1,
+          "lod": 1
+        },
+        {
+          "liveSoldiers": 1634,
+          "drawnSoldiers": 1634,
+          "drawnHero": 1,
+          "lod": 2
+        },
+        {
+          "liveSoldiers": 1634,
+          "drawnSoldiers": 1634,
+          "drawnHero": 1,
+          "lod": 3
+        },
+        {
+          "liveSoldiers": 1634,
+          "drawnSoldiers": 1634,
+          "drawnHero": 1,
+          "lod": 4
+        }
+      ],
+      "simulation": {
+        "meanMs": 28.563499999046325,
+        "p95Ms": 72.39999997615814
+      },
+      "rendering": {
+        "meanMs": 17.63650000035763,
+        "p95Ms": 41.60000002384186
+      },
+      "live": [
+        788,
+        485
+      ],
+      "dead": [
+        28,
+        333
+      ],
+      "audit": {
+        "liveSoldiers": 1273,
+        "drawnSoldiers": 1273,
+        "drawnHero": 1,
+        "lod": 2
+      },
+      "sampleTicks": 200,
+      "simulationSeconds": 11.000000000000021,
+      "guards": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "friendly": 1000,
+      "enemy": 1000,
+      "created": 2041,
+      "counts": [
+        {
+          "ordinary": 1000,
+          "leaders": 20,
+          "heroes": 1
+        },
+        {
+          "ordinary": 1000,
+          "leaders": 20,
+          "heroes": 0
+        }
+      ],
+      "uniqueIds": 2041,
+      "lodCounts": [
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 0
+        },
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 1
+        },
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 2
+        },
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 3
+        },
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 4
+        }
+      ],
+      "simulation": {
+        "meanMs": 37.56100000202656,
+        "p95Ms": 69.39999997615814
+      },
+      "rendering": {
+        "meanMs": 20.791999997496603,
+        "p95Ms": 37.89999997615814
+      },
+      "live": [
+        992,
+        593
+      ],
+      "dead": [
+        28,
+        427
+      ],
+      "audit": {
+        "liveSoldiers": 1585,
+        "drawnSoldiers": 1585,
+        "drawnHero": 1,
+        "lod": 2
+      },
+      "sampleTicks": 200,
+      "simulationSeconds": 11.000000000000021,
+      "guards": 0
+    }
+  ]
+}

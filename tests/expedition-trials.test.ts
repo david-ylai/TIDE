@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BattleEngine } from "../src/expedition/battle/engine";
 import { BattleRenderer } from "../src/expedition/rendering/renderer";
+import { simulatedCanvas } from "./fixtures/simulated-canvas";
 import { battleTrials } from "../src/expedition/data/battle-trials";
 import { TrialSession } from "../src/expedition/trials/session";
 import { parseTrialOptions, trialSetup } from "../src/expedition/trials/setup";
@@ -233,12 +234,7 @@ describe("Step 1 isolated battle trials", () => {
     "renders every live soldier in %s at every LOD without changing HP",
     (id) => {
       const context = new Proxy({}, { get: () => () => undefined });
-      const canvas = () => ({
-        width: 0,
-        height: 0,
-        dataset: {},
-        getContext: () => context,
-      });
+      const canvas = () => simulatedCanvas(context);
       vi.stubGlobal("document", { createElement: canvas });
       const trial = session(id),
         renderer = new BattleRenderer(canvas() as unknown as HTMLCanvasElement);

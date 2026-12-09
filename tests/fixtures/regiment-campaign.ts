@@ -71,6 +71,19 @@ export async function verifyRegimentCampaign(hero: HeroKind): Promise<void> {
     }
     const preparedProgress = structuredClone(p);
     const b = new BattleEngine(battleSetup(r));
+    const ordinary = b.store.units.filter((u) => !u.hero && !u.leader);
+    const deployed = r.roster.length;
+    expect(ordinary.filter((u) => u.team === 0)).toHaveLength(deployed);
+    expect(ordinary.filter((u) => u.team === 1)).toHaveLength(
+      b.setup.enemies.reduce((n, g) => n + g.count, 0),
+    );
+    expect(b.store.units.filter((u) => u.team === 0 && u.leader)).toHaveLength(
+      r.regiments!.length,
+    );
+    expect(b.store.units.filter((u) => u.hero)).toHaveLength(1);
+    expect(new Set(b.store.units.map((u) => u.id)).size).toBe(
+      b.store.units.length,
+    );
     beginBattle(r);
     for (let tick = 0; tick < 3601 && !b.result; tick++) {
       b.step();
@@ -83,6 +96,9 @@ export async function verifyRegimentCampaign(hero: HeroKind): Promise<void> {
       seconds: Math.round(b.time),
       result: b.result?.reason,
       remaining: b.store.alive[0],
+      enemyRemaining: b.store.alive[1],
+      terrain: b.setup.terrain,
+      leaders: r.regiments!.length,
     });
     console.info(`V3.1 ${hero}`, JSON.stringify(rows.at(-1)));
     if (b.result?.reason === "timeout")
@@ -134,6 +150,11 @@ export async function verifyRegimentCampaign(hero: HeroKind): Promise<void> {
       "victory",
     );
     settleBattle(p, b.result!);
+    expect(r.roster.length).toBe(
+      deployed -
+        b.result!.casualties +
+        (r.result!.recoveredRosterIds?.length ?? 0),
+    );
     if (nextStage(r)) {
       const offer = r.pendingOffer!;
       selectRunUpgrade(r, offer.offerId, offer.candidates[stage % 3]);

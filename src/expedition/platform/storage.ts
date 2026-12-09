@@ -34,10 +34,11 @@ function integer(value: unknown, maximum: number): value is number {
 export function migrateExpeditionSave(
   input: unknown,
   recoverBattle = true,
+  rewardPolicy?: import("../campaign/rewards").RewardPolicy,
 ): ExpeditionSave {
   if (
     !record(input) ||
-    ![1, 2, 3, 4, 5].includes(input.version as number) ||
+    ![1, 2, 3, 4, 5, 6, 7].includes(input.version as number) ||
     !record(input.profile)
   )
     throw new Error("Unsupported expedition save");
@@ -108,6 +109,7 @@ export function migrateExpeditionSave(
       !integer(run.nextSoldierId, 1e9) ||
       !Array.isArray(run.roster) ||
       (run.roster.length < 1 &&
+        !Array.isArray(run.regiments) &&
         run.phase !== "preparation" &&
         run.phase !== "result") ||
       run.roster.length > B.armyCap ||
@@ -158,7 +160,17 @@ export function migrateExpeditionSave(
         !Number.isFinite(r.seconds) ||
         r.seconds < 0 ||
         r.victory !== (r.reason === "victory") ||
-        r.deadRosterIds.some((id) => !ids.has(id as number)) ||
+        r.deadRosterIds.some((id) =>
+          Number(value.version) < 6 || !Array.isArray(run.regiments)
+            ? !ids.has(id as number)
+            : (ids.has(id as number) &&
+                !(
+                  Number(value.version) >= 7 &&
+                  Array.isArray(r.recoveredRosterIds) &&
+                  r.recoveredRosterIds.includes(id)
+                )) ||
+              Number(id) >= Number(run.nextSoldierId),
+        ) ||
         r.casualties !== r.deadRosterIds.length ||
         new Set(r.deadRosterIds).size !== r.deadRosterIds.length ||
         run.banked !== (!r.victory || run.stage === stages.length - 1)
@@ -197,10 +209,63 @@ export function migrateExpeditionSave(
           );
         }
     }
+    if (Number(value.version) < 6 && Array.isArray(run.regiments)) {
+      const migrated = run as unknown as RunState;
+      for (const g of migrated.regiments!) {
+        // Versions before six have no dedicated leader. Preserve all ordinary IDs.
+        if (g.leaderId === undefined) g.leaderId = migrated.nextSoldierId++;
+      }
+      const dead = new Set(migrated.result?.deadRosterIds ?? []);
+      for (const g of migrated.regiments!) {
+        const row = migrated.result?.regimentProgress?.find(
+          (r) => r.regimentId === g.regimentId,
+        );
+        if (row) row.deployedMembers = g.memberSoldierIds.length;
+        g.memberSoldierIds = g.memberSoldierIds.filter((id) => !dead.has(id));
+      }
+      migrated.roster = migrated.roster.filter((s) => !dead.has(s.id));
+    }
+    if (
+      Array.isArray(run.regiments) &&
+      record(run.result) &&
+      Array.isArray(run.result.deadRosterIds) &&
+      run.regiments.some(
+        (g) =>
+          record(g) &&
+          (run.result as Record<string, unknown>).deadRosterIds instanceof
+            Array &&
+          (
+            (run.result as Record<string, unknown>).deadRosterIds as unknown[]
+          ).includes(g.leaderId),
+      )
+    )
+      throw new Error("Leader recorded as ordinary casualty");
+    if (
+      Number(value.version) < 7 &&
+      record(run.result) &&
+      Array.isArray(run.regiments)
+    )
+      run.result.recoveredRosterIds = [];
+    if (record(run.result) && run.result.recoveredRosterIds !== undefined) {
+      const recovered = run.result.recoveredRosterIds;
+      if (
+        !Array.isArray(recovered) ||
+        new Set(recovered).size !== recovered.length ||
+        recovered.some(
+          (id) =>
+            !integer(id, 1e9) ||
+            !ids.has(id) ||
+            !(run.result as { deadRosterIds: number[] }).deadRosterIds.includes(
+              id,
+            ),
+        )
+      )
+        throw new Error("Invalid recovered casualties");
+    }
     validateRegiments(run as unknown as RunState);
-    validateRunRewards(run as unknown as RunState);
+    validateRunRewards(run as unknown as RunState, rewardPolicy);
   }
-  value.version = 5;
+  value.version = 7;
   const save = structuredClone(value) as unknown as ExpeditionSave;
   // Reloading an interrupted battle retries the same deployment; no settlement or rewards occurred.
   if (recoverBattle && save.run?.phase === "battle")
@@ -210,11 +275,16 @@ export function migrateExpeditionSave(
 export class SaveRepository {
   warning = "";
   private blocked = false;
-  constructor(private readonly storage: StoragePort) {}
+  constructor(
+    private readonly storage: StoragePort,
+    private readonly rewardPolicy?: import("../campaign/rewards").RewardPolicy,
+  ) {}
   load(): ExpeditionSave {
     try {
       const raw = this.storage.getItem(expeditionSaveKey);
-      return raw ? migrateExpeditionSave(JSON.parse(raw)) : newProgress();
+      return raw
+        ? migrateExpeditionSave(JSON.parse(raw), true, this.rewardPolicy)
+        : newProgress();
     } catch {
       this.blocked = true;
       this.warning = "存檔無法讀取。本次以暫存模式進行，原存檔未覆蓋。";
@@ -224,7 +294,7 @@ export class SaveRepository {
   save(progress: ExpeditionSave): boolean {
     if (this.blocked) return false;
     try {
-      migrateExpeditionSave(progress, false);
+      migrateExpeditionSave(progress, false, this.rewardPolicy);
       this.storage.setItem(expeditionSaveKey, JSON.stringify(progress));
       this.warning = "";
       return true;

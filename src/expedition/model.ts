@@ -69,6 +69,8 @@ export interface UnitStats {
   windup: number;
 }
 export interface Soldier extends Point {
+  leader?: boolean;
+  regimentId?: string;
   visualTier?: number;
   garrison?: { regimentId: string; home: Point };
   readonly id: number;
@@ -192,6 +194,7 @@ export interface Deployment {
   count: number;
 }
 export interface BattleSetup {
+  enemyDeployment?: { centerX: number };
   world?: import("./data/battlefields").BattlefieldGeometry;
   highlandId?: import("./data/highlands").HighlandId;
   regiments?: readonly import("./regiment-model").Regiment[];
@@ -272,6 +275,7 @@ export interface PresentationEvent extends Point {
 }
 export type BattleEvent = PresentationEvent;
 export interface BattleResult {
+  recoveredRosterIds?: number[];
   regimentProgress?: {
     regimentId: string;
     level: number;
@@ -279,6 +283,8 @@ export interface BattleResult {
     kills: number;
     casualties: number;
     fromLevel: number;
+    deployedMembers?: number;
+    leaderDied?: boolean;
   }[];
   victory: boolean;
   reason: "victory" | "wipe" | "timeout" | "retired";
@@ -328,7 +334,7 @@ export interface RunState {
   banked: boolean;
 }
 export interface ExpeditionSave {
-  version: 5;
+  version: 7;
   profile: Profile;
   run: RunState | null;
 }
@@ -351,15 +357,17 @@ export type SoldierVisualView = Readonly<
     | "moving"
     | "state"
     | "visualTier"
+    | "leader"
+    | "regimentId"
   >
 > & { readonly stats: Readonly<UnitStats> };
 export interface BattleView {
   readonly projection: "battle-view";
   readonly sessionId: string;
   readonly tick: number;
-  readonly setup: Pick<
-    BattleSetup,
-    "terrain" | "hero" | "world" | "highlandId"
+  readonly setup: Readonly<
+    Pick<BattleSetup, "terrain" | "world" | "highlandId"> &
+      Partial<Pick<BattleSetup, "hero">>
   >;
   readonly time: number;
   readonly store: {

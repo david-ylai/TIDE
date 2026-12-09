@@ -6,6 +6,8 @@ import { createTerrainArt } from "./terrain-art";
 import { BattleEffects, type PresentationOptions } from "./battle-effects";
 import { selectRemains, drawGraves } from "./remains";
 import { battlefields } from "../data/battlefields";
+import { viewportFit, clampCamera } from "./viewport";
+import { drawRegimentStandards } from "./regiment-standards";
 
 export interface RenderAudit {
   liveSoldiers: number;
@@ -22,32 +24,33 @@ export class BattleRenderer {
   private camera = { x: B.width / 2, y: B.height / 2, zoom: 1 };
   private cameraInitialized = false;
   private manualCamera = false;
+  private renderScale = 1;
+  private viewport: { width: number; height: number } = {
+    width: B.width,
+    height: B.height,
+  };
+  private world: { x: number; y: number } = { x: B.width, y: B.height };
   zoomCamera(factor: number): void {
     this.manualCamera = true;
-    this.camera.zoom = Math.max(1, Math.min(3, this.camera.zoom * factor));
+    this.camera.zoom = Math.max(0.25, Math.min(4, this.camera.zoom * factor));
   }
   resetCamera(): void {
     this.manualCamera = false;
     this.cameraInitialized = false;
   }
   panCamera(dx: number, dy: number): void {
-    const rect = this.canvas.getBoundingClientRect(),
-      scale =
-        Math.min(
-          rect.width / this.canvas.width,
-          rect.height / this.canvas.height,
-        ) * this.camera.zoom;
+    const scale = this.renderScale;
     if (scale <= 0) return;
     this.manualCamera = true;
-    const halfW = this.canvas.width / this.camera.zoom / 2,
-      halfH = this.canvas.height / this.camera.zoom / 2;
-    this.camera.x = Math.max(
-      halfW,
-      Math.min(this.canvas.width - halfW, this.camera.x - dx / scale),
-    );
-    this.camera.y = Math.max(
-      halfH,
-      Math.min(this.canvas.height - halfH, this.camera.y - dy / scale),
+    Object.assign(
+      this.camera,
+      clampCamera(
+        { x: this.camera.x - dx / scale, y: this.camera.y - dy / scale },
+        this.viewport.width,
+        this.viewport.height,
+        scale,
+        this.world,
+      ),
     );
   }
   audit: RenderAudit = {
@@ -77,12 +80,19 @@ export class BattleRenderer {
     const ctx = this.context,
       time = battle.time;
     const world = battle.setup.world ?? battlefields.legacy;
+    const box = this.canvas.getBoundingClientRect();
+    const width = Math.max(1, Math.round(box.width || world.width)),
+      height = Math.max(1, Math.round(box.height || world.height));
+    const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+    this.viewport = { width, height };
+    this.world = { x: world.width, y: world.height };
+    const fit = viewportFit(width, height, this.world);
     if (
-      this.canvas.width !== world.width ||
-      this.canvas.height !== world.height
+      this.canvas.width !== Math.round(width * dpr) ||
+      this.canvas.height !== Math.round(height * dpr)
     ) {
-      this.canvas.width = world.width;
-      this.canvas.height = world.height;
+      this.canvas.width = Math.round(width * dpr);
+      this.canvas.height = Math.round(height * dpr);
       ctx.imageSmoothingEnabled = false;
       this.cameraInitialized = false;
     }
@@ -93,22 +103,19 @@ export class BattleRenderer {
       const top = Math.min(...live.map((u) => u.y)),
         bottom = Math.max(...live.map((u) => u.y));
       const zoom = Math.max(
-        1,
+        0.25,
         Math.min(
           world.maxZoom,
-          (world.width - 100) / (right - left + 100),
-          (world.height - 100) / (bottom - top + 140),
+          Math.max(100, width - 80) / (right - left + 100) / fit,
+          Math.max(100, height - 170) / (bottom - top + 140) / fit,
         ),
       );
-      const halfW = world.width / zoom / 2,
-        halfH = world.height / zoom / 2;
-      const x = Math.max(
-        halfW,
-        Math.min(world.width - halfW, (left + right) / 2),
-      );
-      const y = Math.max(
-        halfH,
-        Math.min(world.height - halfH, (top + bottom) / 2),
+      const { x, y } = clampCamera(
+        { x: (left + right) / 2, y: (top + bottom) / 2 },
+        width,
+        height,
+        fit * zoom,
+        this.world,
       );
       const follow = this.cameraInitialized ? 0.06 : 1;
       this.camera.x += (x - this.camera.x) * follow;
@@ -116,13 +123,19 @@ export class BattleRenderer {
       this.camera.zoom += (zoom - this.camera.zoom) * follow;
       this.cameraInitialized = true;
     }
-    ctx.fillStyle = "#243e32";
-    ctx.fillRect(0, 0, world.width, world.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#557147";
+    ctx.fillRect(0, 0, width, height);
     ctx.save();
     const shake = this.effects.update(battle, options);
     ctx.translate(shake.x, shake.y);
-    ctx.translate(world.width / 2, world.height / 2);
-    ctx.scale(this.camera.zoom, this.camera.zoom);
+    this.renderScale = fit * this.camera.zoom;
+    Object.assign(
+      this.camera,
+      clampCamera(this.camera, width, height, this.renderScale, this.world),
+    );
+    ctx.translate(width / 2, height / 2);
+    ctx.scale(this.renderScale, this.renderScale);
     ctx.translate(-this.camera.x, -this.camera.y);
     const terrainKey = `${battle.setup.terrain}:${battle.setup.highlandId ?? ""}:${world.width}:${world.height}`;
     const terrain =
@@ -189,6 +202,7 @@ export class BattleRenderer {
         }
       } else this.audit.drawnSoldiers++;
     }
+    drawRegimentStandards(ctx, battle.store.units);
     this.effects.drawImpacts(ctx, battle, options);
     this.effects.drawEvents(ctx, battle, options);
     ctx.globalAlpha = 1;
@@ -199,7 +213,7 @@ export class BattleRenderer {
     if (flash > 0) {
       ctx.globalAlpha = flash;
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, world.width, world.height);
+      ctx.fillRect(0, 0, width, height);
       ctx.globalAlpha = 1;
     }
     this.canvas.dataset.drawn = String(this.audit.drawnSoldiers);

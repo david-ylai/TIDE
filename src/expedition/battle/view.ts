@@ -5,7 +5,7 @@ import type {
   SoldierVisualView,
   UnitStats,
 } from "../model";
-import type { BattleEngine } from "./engine";
+import type { BattleSimulation, SimulationDeployment } from "./simulation";
 
 function readonlyFields<T extends object, K extends keyof T>(
   source: T,
@@ -69,6 +69,12 @@ class VisualSoldier implements SoldierVisualView {
   }
   get hero() {
     return this.#source.hero;
+  }
+  get leader() {
+    return this.#source.leader;
+  }
+  get regimentId() {
+    return this.#source.regimentId;
   }
   get x() {
     return this.#source.x;
@@ -135,13 +141,16 @@ const impactFields: readonly (keyof Impact)[] = [
 ];
 
 // Stable getter facades avoid cloning thousands of soldiers each animation frame.
-export function createBattleView(engine: BattleEngine): BattleView {
+export function createBattleView(
+  engine: BattleSimulation<SimulationDeployment, unknown>,
+  scene: BattleView["setup"],
+): BattleView {
   const units: readonly SoldierVisualView[] = Object.freeze(
     engine.store.units.map((unit) => new VisualSoldier(unit)),
   );
   const impactViews = new WeakMap<Impact, Readonly<Impact>>();
   const alive = readonlyFields(engine.store.alive, [0, 1]);
-  const setup = readonlyFields(engine.setup, [
+  const setup = readonlyFields(scene, [
     "terrain",
     "hero",
     "world",

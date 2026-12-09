@@ -15,6 +15,7 @@ export function drawPixelUnit(
   phase: number,
   heading: number,
   tier = 3,
+  leader = false,
 ): void {
   const p = visual.palettes[side];
   const cavalry = visual.silhouette === "cavalry";
@@ -24,7 +25,22 @@ export function drawPixelUnit(
   const flash = state === "hit";
   const ink = "#263c45",
     skin = "#ffe2bb",
-    steel = "#e6f3ef";
+    steel = "#829ba8";
+  const uniform = archer
+    ? side === "player"
+      ? "#467e57"
+      : "#955246"
+    : spear
+      ? side === "player"
+        ? "#416b99"
+        : "#974a64"
+      : cavalry
+        ? side === "player"
+          ? "#a7683b"
+          : "#78476e"
+        : side === "player"
+          ? "#3b8b99"
+          : "#a24d3e";
   const rect = (x: number, y: number, w: number, h: number, color: string) => {
     ctx.fillStyle = flash ? p.hit : color;
     ctx.fillRect(Math.round(x), Math.round(y), w, h);
@@ -56,7 +72,7 @@ export function drawPixelUnit(
   }
   const rise = cavalry ? -4 : 0;
   rect(-5, -3 + rise, 10, 9, ink);
-  rect(-4, -3 + rise, 8, 7, tier === 1 ? "#b6a478" : p.body);
+  rect(-4, -3 + rise, 8, 7, tier === 1 ? "#98825b" : uniform);
   if (lod < 2) rect(-3, -2 + rise, 3, 5, p.shield);
   rect(-4, 4 + rise, 8, 2, p.trim);
   rect(-4, -9 + rise, 8, 8, ink);
@@ -65,14 +81,15 @@ export function drawPixelUnit(
     rect(-4, -10 + rise, 8, 2, "#816d43");
     rect(-6, -8 + rise, 12, 2, "#d7c18a");
   } else if (tier === 2 && !mage) {
-    rect(-4, -11 + rise, 8, 4, p.body);
+    rect(-4, -11 + rise, 8, 4, uniform);
     rect(3, -9 + rise, 3, 5, p.trim);
   } else {
     rect(-4, -10 + rise, 8, 3, mage ? p.body : steel);
     rect(-5, -7 + rise, 2, 5, mage ? p.body : "#9fb6c0");
     rect(3, -7 + rise, 2, 5, mage ? p.body : "#9fb6c0");
     if (!mage) {
-      rect(-4, -3 + rise, 8, 5, steel);
+      rect(-4, -3 + rise, 8, 5, uniform);
+      rect(-2, -2 + rise, 4, 3, steel);
       rect(-6, -3 + rise, 2, 3, "#9fb6c0");
       rect(4, -3 + rise, 2, 3, "#9fb6c0");
     }
@@ -82,7 +99,7 @@ export function drawPixelUnit(
     rect(1, -5 + rise, 1, 1, ink);
   }
   if (!archer && !mage && tier === 3) rect(-1, -13 + rise, 3, 4, p.body);
-  if (archer && tier >= 2) {
+  if (archer) {
     rect(-6, -4 + rise, 3, 8, "#775c3e");
     rect(-6, -7 + rise, 1, 4, steel);
     if (tier === 3) rect(-4, -8 + rise, 1, 5, steel);
@@ -126,11 +143,18 @@ export function drawPixelUnit(
   ctx.restore();
   if (!archer && !mage) {
     rect(-8, -1, 6, 9, ink);
-    rect(-7, -1, 4, 7, tier === 1 ? "#ad8650" : tier === 2 ? p.body : steel);
+    rect(-7, -1, 4, 7, tier === 1 ? "#ad8650" : uniform);
     if (lod < 2) {
       rect(-6, 0, 1, 5, steel);
       rect(-7, 2, 4, 1, steel);
     }
+  }
+  if (leader) {
+    // A small standard remains readable even at low LOD, without changing radius.
+    rect(-11, -19 + rise, 1, 23, ink);
+    rect(-10, -19 + rise, 7, 5, side === "player" ? "#e3b54b" : "#d47552");
+    if (tier >= 2) rect(-1, -13 + rise, 2, 4, "#e3b54b");
+    if (tier === 3) rect(-4, -12 + rise, 7, 2, "#d29e3d");
   }
   ctx.restore();
 }

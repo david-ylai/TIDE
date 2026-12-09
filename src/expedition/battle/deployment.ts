@@ -7,6 +7,7 @@ import { assignSlots } from "./formation-slots";
 import { BattleTerrain } from "./terrain";
 import { RunEffects } from "./run-effects";
 import { deployHighlandGuards } from "./highland-deployment";
+import { enemyRegimentSetup } from "./enemy-regiments";
 import {
   deployRegiments,
   denseSlots,
@@ -24,6 +25,10 @@ export function deploy(
   if (
     !Object.hasOwn(formations, setup.formation ?? "standard") ||
     !Object.hasOwn(heroes, setup.hero) ||
+    (setup.enemyDeployment !== undefined &&
+      (!Number.isFinite(setup.enemyDeployment.centerX) ||
+        setup.enemyDeployment.centerX < 0 ||
+        setup.enemyDeployment.centerX > (setup.world?.width ?? B.width))) ||
     !Object.values(setup.bonuses).every((n) => Number.isFinite(n) && n >= 0)
   )
     throw new Error("Invalid battle setup");
@@ -61,6 +66,10 @@ export function deploy(
   for (const team of [0, 1] as const) {
     if (team === 0 && setup.regiments) {
       squads.push(...deployRegiments(setup, store, terrain));
+      continue;
+    }
+    if (team === 1 && setup.regiments) {
+      squads.push(...deployRegiments(enemyRegimentSetup(setup), store, terrain, 1, squads.length));
       continue;
     }
     const formationId =

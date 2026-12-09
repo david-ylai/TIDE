@@ -2,8 +2,10 @@ import type { Point, TerrainKind, UnitKind } from "./model";
 
 export interface Regiment {
   regimentId: string;
+  leaderId: number;
   kind: UnitKind;
   name: string;
+  /** Leader rank and shared equipment tier; ordinary members have no personal level. */
   level: number;
   killCount: number;
   capacity: number;

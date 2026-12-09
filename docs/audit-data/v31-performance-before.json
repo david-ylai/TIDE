@@ -1,0 +1,782 @@
+{
+  "format": 1,
+  "label": "before",
+  "environment": {
+    "os": "win32 10.0.19045",
+    "cpu": "Intel(R) Core(TM) i7-10700 CPU @ 2.90GHz",
+    "browser": "158.0.4370.45",
+    "viewport": [
+      1366,
+      768
+    ],
+    "dpr": 1,
+    "concurrentValidation": false
+  },
+  "method": {
+    "fixedHz": 20,
+    "maxSeconds": 15,
+    "warmupTicks": 20,
+    "seeded": true,
+    "skills": false,
+    "spatial": "All index rebuilds, including collision-owned rebuilds; query cost stays in caller phase",
+    "collision": "Exclusive of nested index rebuilds; all three existing passes",
+    "contact": "First real non-hero melee damage through the end of the 15-second window",
+    "fingerprints": "Exact unit/squad/command/impact snapshots and full gameplay events; session IDs excluded",
+    "settlement": "Large windows may not finish; a separate small natural victory checks settlement",
+    "mediaCaptured": false
+  },
+  "sourceHashes": {
+    "arrow-trajectory.ts": "be4071fcff4affc4d73153bacedebec7cf2d52da00c53103a0dd1488521416d9",
+    "charge.ts": "40b3ff0028f1beb6ad180bc5878e62392e1499eb85b5c1fc1f71cde0434539fc",
+    "collision.ts": "d54fe477f87e633f6259d5ced5d0ead00e21eb33d86a62449d0ddb7682c161d5",
+    "combat.ts": "bca060e9c8b2e1e8b3133c59b101be9bb182b111aac416ad34565d4a47eee483",
+    "deployment.ts": "47a19ba58e5ce5d691702d7255645eaefa00c70b4671a06fe21056ba8bd3829e",
+    "enemy-regiments.ts": "22d92dc3bb62ac0552f25e4cae4a6fcb894782bbfb931e4308d35fb3e456f9eb",
+    "engine.ts": "bddeefb8d970cdc72783c9fc17dae105644fd694e757a38b9d1e8422a5ff891f",
+    "events.ts": "e2f97e265ea8e84d69309fea9d040a7d0113b1f84ce3704a2c9ad6269f4bec19",
+    "formation-layout.ts": "ff0121b80cad55eb22e308561c31729ec82cbe55f0e8d593b6e17335a8f1cf81",
+    "formation-march.ts": "3aefc16c91a3abdec67eb5b8f73756c968b4d79d9ce81d8446c099efe738225b",
+    "formation-slots.ts": "f1653c52aaa916968bab09c5e97c4966fa3e667ec688bc67760e407dca8a97f9",
+    "hero-skills.ts": "20d76c18ce46ef0fac636e332d8f0d3da20e6b14c0836ba574a3193c8343d694",
+    "highland-deployment.ts": "5339c7b6ddfccebb13d19f7736aadc0f26ab2a6debb14922f87a7087c2b2860c",
+    "highland-tactics.ts": "9f5d73730f090b4b9aa55d6ee7c190b349e0fc53e458960184e7c6b0a20a8120",
+    "lifecycle.ts": "467726896cc1016c32a15697be74c616030f4b28c99a5a49b6cd890c0eb0c629",
+    "local-targeting.ts": "50629a48f8e0c19cc5c869af86f74b8379f182973ab62ee583739b73f315740f",
+    "motion.ts": "6ed6e358956236169e58221e799141d43e5fad110de2b17bf6fbb6b9d452d0ee",
+    "movement-recovery.ts": "4d30308a45efac37d4852c5e71e5f9d1612a25876460b7801e339bcf63571572",
+    "movement.ts": "5eaf843402964490a8f463ffe3156da666314aa961edd3c15e436d08135bd6db",
+    "observation.ts": "5b238a2cbbc575c7783a6dd164fb3a48bf58c207e08298f4db561902edb2bc8f",
+    "pike-support.ts": "9a09ed5fbb9aed7d523757421799309cfe4c0230cd2b9f5e43eb5183d67c9f1a",
+    "ranged-distance.ts": "e35bc3cec05eb89f7d5822aece70a0d750a93c0807e2d2d1f1beda4ad5bcc1e4",
+    "ranged-support.ts": "3e719d0b48d181db9a08320ddaccb182bb00b373c493ae20afa05494dd86956b",
+    "regiment-deployment.ts": "62b7fbee35775ed04c86cf17b2d8711c8b93ecc736a38ad00c38e83441493fbe",
+    "regiment-formation.ts": "4daa64305e881d03a368e720cc4269e0a35b36299e899d252716da0fd1db502f",
+    "regiment-growth.ts": "a4d86faa4d4657e2584a8fbb84fd92ee3f4f0b1fee57a4a72148cf79071a209b",
+    "run-effects.ts": "3eb696ef28bf05ceecc1361b815086e7733b105cb864b5664a868e379447eb32",
+    "run-guards.ts": "a25386530c330a8b8ccde76bc5789372d00b225a61d0a10f152018fd91bcfb21",
+    "run-projectiles.ts": "32467450c31ed501af7db81aa181db792fa5d6f5e854dd000779f2d4ed8f4c2c",
+    "run-tactics.ts": "581bced95fa3c16082058d4dee6be9de48f29cec085cd0d64ffbbcb538671160",
+    "soldier-store.ts": "ac38bd3f694f19b01991871c4f25a68a4946dd1c66aad71efd9402ed75e78b20",
+    "spatial-index.ts": "3d0ced58ef006c3e2e8d719b2a4badf1b57febdf3f4b0a5f3890c0de4ab28f5f",
+    "squad-tactics.ts": "4625447520d80833669b2fed0165067da50360aeda5398400fc3c7e5a82b16b5",
+    "steering.ts": "20288d8e1167a2a7b98e2bc9c1aa32ac56f898747e7a52669192e5a5a7907185",
+    "terrain-navigation.ts": "707a94f0be8de7c47fdb92964080a6efc6efa96293a1eb25c0102a26fdc7c72e",
+    "terrain.ts": "82585841386110b838ed1381be9be2a99b63029601ef7219dd3ed431d20ee4e9",
+    "timing.ts": "550bc4f417c3646c34ca4b1ae473dc3ab0c1f43b7c1dc6695905cdf26977424f",
+    "unit-state.ts": "77c34aafcf6a22105b93330820bf715957d1ab146e427a1c9f9e4e6eee3e4f65",
+    "view.ts": "867fdc8515055fff169c90a02c9c00e1dbde3522b568ba96700a2e6bb6533c40"
+  },
+  "rows": [
+    {
+      "id": "1000v1000",
+      "friendly": 1000,
+      "enemy": 1000,
+      "seed": 3101000,
+      "counts": [
+        {
+          "ordinary": 1000,
+          "leaders": 20,
+          "heroes": 1
+        },
+        {
+          "ordinary": 1000,
+          "leaders": 20,
+          "heroes": 0
+        }
+      ],
+      "created": 2041,
+      "uniqueIds": 2041,
+      "seconds": 15.000000000000078,
+      "ticks": 300,
+      "firstMeleeAt": 3.599999999999995,
+      "meleeHits": 2018,
+      "live": [
+        970,
+        381
+      ],
+      "dead": [
+        50,
+        639
+      ],
+      "result": null,
+      "settlement": {
+        "status": "notCompletedWithin15Seconds"
+      },
+      "sampleFrames": 280,
+      "contactFrames": 229,
+      "wholeWindow": {
+        "movement": {
+          "meanMs": 6.978928566830499,
+          "p95Ms": 9.200000047683716
+        },
+        "spatial": {
+          "meanMs": 2.0975000040871756,
+          "p95Ms": 3.5999999046325684
+        },
+        "collision": {
+          "meanMs": 7.3460714263575415,
+          "p95Ms": 10.300000071525574
+        },
+        "motion": {
+          "meanMs": 0.8542857157332556,
+          "p95Ms": 1.2999999523162842
+        },
+        "combat": {
+          "meanMs": 0.6264285700661796,
+          "p95Ms": 1.100000023841858
+        },
+        "result": {
+          "meanMs": 0.004999999914850508,
+          "p95Ms": 0
+        },
+        "simulation": {
+          "meanMs": 17.910357140643256,
+          "p95Ms": 24.5
+        },
+        "rendering": {
+          "meanMs": 10.735000001958438,
+          "p95Ms": 16
+        }
+      },
+      "contact": {
+        "movement": {
+          "meanMs": 6.964628816171505,
+          "p95Ms": 9.200000047683716
+        },
+        "spatial": {
+          "meanMs": 1.8812227129415653,
+          "p95Ms": 2.600000023841858
+        },
+        "collision": {
+          "meanMs": 7.246288207941181,
+          "p95Ms": 9.399999976158142
+        },
+        "motion": {
+          "meanMs": 0.8331877721969738,
+          "p95Ms": 1.100000023841858
+        },
+        "combat": {
+          "meanMs": 0.6685589505074847,
+          "p95Ms": 1.1999999284744263
+        },
+        "result": {
+          "meanMs": 0.0052401754012795,
+          "p95Ms": 0.09999990463256836
+        },
+        "simulation": {
+          "meanMs": 17.60174672312091,
+          "p95Ms": 23.300000071525574
+        },
+        "rendering": {
+          "meanMs": 10.384716158871047,
+          "p95Ms": 15.5
+        }
+      },
+      "initialLods": [
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 0,
+          "uniqueLiveIds": 2041,
+          "liveIdHash": "8db90d7d118180dd70cca7f2eeaff149f7be66f51a8e5b731c50b8c2bbe49cc9"
+        },
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 1,
+          "uniqueLiveIds": 2041,
+          "liveIdHash": "8db90d7d118180dd70cca7f2eeaff149f7be66f51a8e5b731c50b8c2bbe49cc9"
+        },
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 2,
+          "uniqueLiveIds": 2041,
+          "liveIdHash": "8db90d7d118180dd70cca7f2eeaff149f7be66f51a8e5b731c50b8c2bbe49cc9"
+        },
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 3,
+          "uniqueLiveIds": 2041,
+          "liveIdHash": "8db90d7d118180dd70cca7f2eeaff149f7be66f51a8e5b731c50b8c2bbe49cc9"
+        },
+        {
+          "liveSoldiers": 2040,
+          "drawnSoldiers": 2040,
+          "drawnHero": 1,
+          "lod": 4,
+          "uniqueLiveIds": 2041,
+          "liveIdHash": "8db90d7d118180dd70cca7f2eeaff149f7be66f51a8e5b731c50b8c2bbe49cc9"
+        }
+      ],
+      "finalLods": [
+        {
+          "liveSoldiers": 1351,
+          "drawnSoldiers": 1351,
+          "drawnHero": 1,
+          "lod": 0,
+          "uniqueLiveIds": 1352,
+          "liveIdHash": "578e6f583561c3b8faf61ce3f3a03ed40734dba1e080dcf37232580257786906"
+        },
+        {
+          "liveSoldiers": 1351,
+          "drawnSoldiers": 1351,
+          "drawnHero": 1,
+          "lod": 1,
+          "uniqueLiveIds": 1352,
+          "liveIdHash": "578e6f583561c3b8faf61ce3f3a03ed40734dba1e080dcf37232580257786906"
+        },
+        {
+          "liveSoldiers": 1351,
+          "drawnSoldiers": 1351,
+          "drawnHero": 1,
+          "lod": 2,
+          "uniqueLiveIds": 1352,
+          "liveIdHash": "578e6f583561c3b8faf61ce3f3a03ed40734dba1e080dcf37232580257786906"
+        },
+        {
+          "liveSoldiers": 1351,
+          "drawnSoldiers": 1351,
+          "drawnHero": 1,
+          "lod": 3,
+          "uniqueLiveIds": 1352,
+          "liveIdHash": "578e6f583561c3b8faf61ce3f3a03ed40734dba1e080dcf37232580257786906"
+        },
+        {
+          "liveSoldiers": 1351,
+          "drawnSoldiers": 1351,
+          "drawnHero": 1,
+          "lod": 4,
+          "uniqueLiveIds": 1352,
+          "liveIdHash": "578e6f583561c3b8faf61ce3f3a03ed40734dba1e080dcf37232580257786906"
+        }
+      ],
+      "fingerprints": {
+        "initial": "917191427765b7bf1106e7a2bd241323b064ebf8f5e8ed1c7f37219620c324ee",
+        "checkpoints": [
+          {
+            "tick": 100,
+            "state": "92e5cf47b797bc2a6482df0eb65c7f940cae79a8a01907b389ce6f12ee101282"
+          },
+          {
+            "tick": 200,
+            "state": "055fd135d444a8b030b0f71dfe81e9a2456f401b8f687593062eeacfbaa57604"
+          },
+          {
+            "tick": 300,
+            "state": "7d1d9b920f7e87710bbe61ce5bf4ab6310f45727b55233c92106d38115d4170b"
+          }
+        ],
+        "final": "7d1d9b920f7e87710bbe61ce5bf4ab6310f45727b55233c92106d38115d4170b",
+        "events": "8e0ee87777c2fde8e396e8d26fb88b95bd55a8ccea8e3c8963eaba52e2d1b9f2"
+      },
+      "eventCount": 14769
+    },
+    {
+      "id": "2500v5040",
+      "friendly": 2500,
+      "enemy": 5040,
+      "seed": 3107540,
+      "counts": [
+        {
+          "ordinary": 2500,
+          "leaders": 50,
+          "heroes": 1
+        },
+        {
+          "ordinary": 5040,
+          "leaders": 104,
+          "heroes": 0
+        }
+      ],
+      "created": 7695,
+      "uniqueIds": 7695,
+      "seconds": 15.000000000000078,
+      "ticks": 300,
+      "firstMeleeAt": 3.649999999999995,
+      "meleeHits": 2874,
+      "live": [
+        2528,
+        4214
+      ],
+      "dead": [
+        22,
+        930
+      ],
+      "result": null,
+      "settlement": {
+        "status": "notCompletedWithin15Seconds"
+      },
+      "sampleFrames": 280,
+      "contactFrames": 228,
+      "wholeWindow": {
+        "movement": {
+          "meanMs": 33.536428573727605,
+          "p95Ms": 45.199999928474426
+        },
+        "spatial": {
+          "meanMs": 11.576785717265947,
+          "p95Ms": 14.799999952316284
+        },
+        "collision": {
+          "meanMs": 36.16357142627239,
+          "p95Ms": 51.700000047683716
+        },
+        "motion": {
+          "meanMs": 3.2921428565468105,
+          "p95Ms": 4.200000047683716
+        },
+        "combat": {
+          "meanMs": 1.8549999960831234,
+          "p95Ms": 2.6999999284744263
+        },
+        "result": {
+          "meanMs": 0.0050000007663454325,
+          "p95Ms": 0
+        },
+        "simulation": {
+          "meanMs": 86.4324999996594,
+          "p95Ms": 107.89999997615814
+        },
+        "rendering": {
+          "meanMs": 41.781071429167476,
+          "p95Ms": 52.5
+        }
+      },
+      "contact": {
+        "movement": {
+          "meanMs": 35.59956140424076,
+          "p95Ms": 45.39999997615814
+        },
+        "spatial": {
+          "meanMs": 11.193859655083271,
+          "p95Ms": 14.5
+        },
+        "collision": {
+          "meanMs": 36.17061403132322,
+          "p95Ms": 52.200000047683716
+        },
+        "motion": {
+          "meanMs": 3.3578947374695227,
+          "p95Ms": 4.399999976158142
+        },
+        "combat": {
+          "meanMs": 1.9315789425582217,
+          "p95Ms": 2.700000047683716
+        },
+        "result": {
+          "meanMs": 0.004385965957976224,
+          "p95Ms": 0
+        },
+        "simulation": {
+          "meanMs": 88.2618421054723,
+          "p95Ms": 108.89999997615814
+        },
+        "rendering": {
+          "meanMs": 42.202192983083556,
+          "p95Ms": 52
+        }
+      },
+      "initialLods": [
+        {
+          "liveSoldiers": 7694,
+          "drawnSoldiers": 7694,
+          "drawnHero": 1,
+          "lod": 0,
+          "uniqueLiveIds": 7695,
+          "liveIdHash": "634272d7cfe4687642ee526c48f4f8973f399b0c7aab3dbc6c355f5464443e7e"
+        },
+        {
+          "liveSoldiers": 7694,
+          "drawnSoldiers": 7694,
+          "drawnHero": 1,
+          "lod": 1,
+          "uniqueLiveIds": 7695,
+          "liveIdHash": "634272d7cfe4687642ee526c48f4f8973f399b0c7aab3dbc6c355f5464443e7e"
+        },
+        {
+          "liveSoldiers": 7694,
+          "drawnSoldiers": 7694,
+          "drawnHero": 1,
+          "lod": 2,
+          "uniqueLiveIds": 7695,
+          "liveIdHash": "634272d7cfe4687642ee526c48f4f8973f399b0c7aab3dbc6c355f5464443e7e"
+        },
+        {
+          "liveSoldiers": 7694,
+          "drawnSoldiers": 7694,
+          "drawnHero": 1,
+          "lod": 3,
+          "uniqueLiveIds": 7695,
+          "liveIdHash": "634272d7cfe4687642ee526c48f4f8973f399b0c7aab3dbc6c355f5464443e7e"
+        },
+        {
+          "liveSoldiers": 7694,
+          "drawnSoldiers": 7694,
+          "drawnHero": 1,
+          "lod": 4,
+          "uniqueLiveIds": 7695,
+          "liveIdHash": "634272d7cfe4687642ee526c48f4f8973f399b0c7aab3dbc6c355f5464443e7e"
+        }
+      ],
+      "finalLods": [
+        {
+          "liveSoldiers": 6742,
+          "drawnSoldiers": 6742,
+          "drawnHero": 1,
+          "lod": 0,
+          "uniqueLiveIds": 6743,
+          "liveIdHash": "1ae19e3c251605a8a7f83734d5441b3817f6730164a6274c5699b6434287b4ae"
+        },
+        {
+          "liveSoldiers": 6742,
+          "drawnSoldiers": 6742,
+          "drawnHero": 1,
+          "lod": 1,
+          "uniqueLiveIds": 6743,
+          "liveIdHash": "1ae19e3c251605a8a7f83734d5441b3817f6730164a6274c5699b6434287b4ae"
+        },
+        {
+          "liveSoldiers": 6742,
+          "drawnSoldiers": 6742,
+          "drawnHero": 1,
+          "lod": 2,
+          "uniqueLiveIds": 6743,
+          "liveIdHash": "1ae19e3c251605a8a7f83734d5441b3817f6730164a6274c5699b6434287b4ae"
+        },
+        {
+          "liveSoldiers": 6742,
+          "drawnSoldiers": 6742,
+          "drawnHero": 1,
+          "lod": 3,
+          "uniqueLiveIds": 6743,
+          "liveIdHash": "1ae19e3c251605a8a7f83734d5441b3817f6730164a6274c5699b6434287b4ae"
+        },
+        {
+          "liveSoldiers": 6742,
+          "drawnSoldiers": 6742,
+          "drawnHero": 1,
+          "lod": 4,
+          "uniqueLiveIds": 6743,
+          "liveIdHash": "1ae19e3c251605a8a7f83734d5441b3817f6730164a6274c5699b6434287b4ae"
+        }
+      ],
+      "fingerprints": {
+        "initial": "9616e97943dc5e8e3e174e4fd89a077532fbebebdf8e574fcbfae02e32a78540",
+        "checkpoints": [
+          {
+            "tick": 100,
+            "state": "8c9d7fe2f2f6aaf013ebff60b30190c6783f675afd7d78669ebba208cb9237f9"
+          },
+          {
+            "tick": 200,
+            "state": "4f43cd1578a7016a49f56387a977bc6bc283c51c2dbe794a32ae31f9464af5b0"
+          },
+          {
+            "tick": 300,
+            "state": "e6b0299bb760a011553b9779e505d05eaa2ef0d7e9cb98b9f4176972757413af"
+          }
+        ],
+        "final": "e6b0299bb760a011553b9779e505d05eaa2ef0d7e9cb98b9f4176972757413af",
+        "events": "f644b885957e246feae308f0adeb9daf3902e0c4b5c68d43168ac50f42193835"
+      },
+      "eventCount": 11314
+    },
+    {
+      "id": "settlement-control",
+      "friendly": 40,
+      "enemy": 6,
+      "seed": 3100040,
+      "counts": [
+        {
+          "ordinary": 40,
+          "leaders": 3,
+          "heroes": 1
+        },
+        {
+          "ordinary": 6,
+          "leaders": 1,
+          "heroes": 0
+        }
+      ],
+      "created": 51,
+      "uniqueIds": 51,
+      "seconds": 4.499999999999992,
+      "ticks": 90,
+      "firstMeleeAt": 3.599999999999995,
+      "meleeHits": 12,
+      "live": [
+        43,
+        0
+      ],
+      "dead": [
+        0,
+        7
+      ],
+      "result": {
+        "victory": true,
+        "reason": "victory",
+        "deadRosterIds": [],
+        "kills": 7,
+        "casualties": 0,
+        "seconds": 4.499999999999992,
+        "regimentProgress": [
+          {
+            "regimentId": "regiment-0",
+            "level": 1,
+            "killCount": 3,
+            "kills": 3,
+            "fromLevel": 1,
+            "casualties": 0,
+            "deployedMembers": 24,
+            "leaderDied": false
+          },
+          {
+            "regimentId": "regiment-1",
+            "level": 1,
+            "killCount": 3,
+            "kills": 3,
+            "fromLevel": 1,
+            "casualties": 0,
+            "deployedMembers": 8,
+            "leaderDied": false
+          },
+          {
+            "regimentId": "regiment-2",
+            "level": 1,
+            "killCount": 1,
+            "kills": 1,
+            "fromLevel": 1,
+            "casualties": 0,
+            "deployedMembers": 8,
+            "leaderDied": false
+          }
+        ]
+      },
+      "settlement": {
+        "status": "settled",
+        "result": {
+          "victory": true,
+          "reason": "victory",
+          "deadRosterIds": [],
+          "kills": 7,
+          "casualties": 0,
+          "seconds": 4.499999999999992,
+          "regimentProgress": [
+            {
+              "regimentId": "regiment-0",
+              "level": 1,
+              "killCount": 3,
+              "kills": 3,
+              "fromLevel": 1,
+              "casualties": 0,
+              "deployedMembers": 24,
+              "leaderDied": false
+            },
+            {
+              "regimentId": "regiment-1",
+              "level": 1,
+              "killCount": 3,
+              "kills": 3,
+              "fromLevel": 1,
+              "casualties": 0,
+              "deployedMembers": 8,
+              "leaderDied": false
+            },
+            {
+              "regimentId": "regiment-2",
+              "level": 1,
+              "killCount": 1,
+              "kills": 1,
+              "fromLevel": 1,
+              "casualties": 0,
+              "deployedMembers": 8,
+              "leaderDied": false
+            }
+          ]
+        },
+        "progress": "70fae434eeba2845849bd50cd7f9c9362d12f454facc43b7561ecfa3a575a572",
+        "recovered": 0,
+        "gold": 1000207,
+        "roster": 40,
+        "leaders": 3
+      },
+      "sampleFrames": 70,
+      "contactFrames": 19,
+      "wholeWindow": {
+        "movement": {
+          "meanMs": 0.31857143129621235,
+          "p95Ms": 0.6000000238418579
+        },
+        "spatial": {
+          "meanMs": 0.02999999523162842,
+          "p95Ms": 0.10000002384185791
+        },
+        "collision": {
+          "meanMs": 0.11285714081355504,
+          "p95Ms": 0.2999999523162842
+        },
+        "motion": {
+          "meanMs": 0.024285713263920376,
+          "p95Ms": 0.10000002384185791
+        },
+        "combat": {
+          "meanMs": 0.032857145581926615,
+          "p95Ms": 0.10000002384185791
+        },
+        "result": {
+          "meanMs": 0.0028571435383387975,
+          "p95Ms": 0
+        },
+        "simulation": {
+          "meanMs": 0.5228571414947509,
+          "p95Ms": 1
+        },
+        "rendering": {
+          "meanMs": 0.5485714299338205,
+          "p95Ms": 1.2000000476837158
+        }
+      },
+      "contact": {
+        "movement": {
+          "meanMs": 0.29473684963427094,
+          "p95Ms": 0.5
+        },
+        "spatial": {
+          "meanMs": 0.042105248099879214,
+          "p95Ms": 0.2999999523162842
+        },
+        "collision": {
+          "meanMs": 0.0789473621468795,
+          "p95Ms": 0.20000004768371582
+        },
+        "motion": {
+          "meanMs": 0.057894731822766755,
+          "p95Ms": 0.19999992847442627
+        },
+        "combat": {
+          "meanMs": 0.02631578947368421,
+          "p95Ms": 0.20000004768371582
+        },
+        "result": {
+          "meanMs": 0.005263159149571469,
+          "p95Ms": 0.10000002384185791
+        },
+        "simulation": {
+          "meanMs": 0.5052631403270521,
+          "p95Ms": 0.7999999523162842
+        },
+        "rendering": {
+          "meanMs": 0.8052631804817602,
+          "p95Ms": 1.2000000476837158
+        }
+      },
+      "initialLods": [
+        {
+          "liveSoldiers": 50,
+          "drawnSoldiers": 50,
+          "drawnHero": 1,
+          "lod": 0,
+          "uniqueLiveIds": 51,
+          "liveIdHash": "c8090ce1afa71119a8112a08cdec55a4ce2bbdebaab31ec5e81fd460a817ed31"
+        },
+        {
+          "liveSoldiers": 50,
+          "drawnSoldiers": 50,
+          "drawnHero": 1,
+          "lod": 1,
+          "uniqueLiveIds": 51,
+          "liveIdHash": "c8090ce1afa71119a8112a08cdec55a4ce2bbdebaab31ec5e81fd460a817ed31"
+        },
+        {
+          "liveSoldiers": 50,
+          "drawnSoldiers": 50,
+          "drawnHero": 1,
+          "lod": 2,
+          "uniqueLiveIds": 51,
+          "liveIdHash": "c8090ce1afa71119a8112a08cdec55a4ce2bbdebaab31ec5e81fd460a817ed31"
+        },
+        {
+          "liveSoldiers": 50,
+          "drawnSoldiers": 50,
+          "drawnHero": 1,
+          "lod": 3,
+          "uniqueLiveIds": 51,
+          "liveIdHash": "c8090ce1afa71119a8112a08cdec55a4ce2bbdebaab31ec5e81fd460a817ed31"
+        },
+        {
+          "liveSoldiers": 50,
+          "drawnSoldiers": 50,
+          "drawnHero": 1,
+          "lod": 4,
+          "uniqueLiveIds": 51,
+          "liveIdHash": "c8090ce1afa71119a8112a08cdec55a4ce2bbdebaab31ec5e81fd460a817ed31"
+        }
+      ],
+      "finalLods": [
+        {
+          "liveSoldiers": 43,
+          "drawnSoldiers": 43,
+          "drawnHero": 1,
+          "lod": 0,
+          "uniqueLiveIds": 44,
+          "liveIdHash": "37e9536d001e1fc63d9d813f799748d01ff33c20330d0eb82d23ddb7caf61727"
+        },
+        {
+          "liveSoldiers": 43,
+          "drawnSoldiers": 43,
+          "drawnHero": 1,
+          "lod": 1,
+          "uniqueLiveIds": 44,
+          "liveIdHash": "37e9536d001e1fc63d9d813f799748d01ff33c20330d0eb82d23ddb7caf61727"
+        },
+        {
+          "liveSoldiers": 43,
+          "drawnSoldiers": 43,
+          "drawnHero": 1,
+          "lod": 2,
+          "uniqueLiveIds": 44,
+          "liveIdHash": "37e9536d001e1fc63d9d813f799748d01ff33c20330d0eb82d23ddb7caf61727"
+        },
+        {
+          "liveSoldiers": 43,
+          "drawnSoldiers": 43,
+          "drawnHero": 1,
+          "lod": 3,
+          "uniqueLiveIds": 44,
+          "liveIdHash": "37e9536d001e1fc63d9d813f799748d01ff33c20330d0eb82d23ddb7caf61727"
+        },
+        {
+          "liveSoldiers": 43,
+          "drawnSoldiers": 43,
+          "drawnHero": 1,
+          "lod": 4,
+          "uniqueLiveIds": 44,
+          "liveIdHash": "37e9536d001e1fc63d9d813f799748d01ff33c20330d0eb82d23ddb7caf61727"
+        }
+      ],
+      "fingerprints": {
+        "initial": "6b85e2853ef124e728282bb26387aa3a6a535081a1718ce15367bf224e3ccff3",
+        "checkpoints": [
+          {
+            "tick": 90,
+            "state": "aebbe6f87e771d34a57eb9b8705e91414179d17feb8083e9f2d56a2b28400baf"
+          }
+        ],
+        "final": "aebbe6f87e771d34a57eb9b8705e91414179d17feb8083e9f2d56a2b28400baf",
+        "events": "e14bcb848c9090f7ea28a767db7b54495caf0f593a517d4d123440bc6b44d6b8"
+      },
+      "eventCount": 64
+    }
+  ],
+  "target": {
+    "id": "1000v1000",
+    "contactSimulationP95LimitMs": 50,
+    "met": true
+  }
+}

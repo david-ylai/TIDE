@@ -18,3 +18,12 @@ export interface DamageObservation {
   readonly charge: boolean;
 }
 export type DamageObserver = (event: DamageObservation) => void;
+
+export type BattlePhase =
+  "spatial" | "movement" | "collision" | "motion" | "combat" | "result";
+
+/** Opt-in, synchronous timing boundaries; no mutable battle data is provided. */
+export interface BattleStepObserver {
+  begin(phase: BattlePhase): void;
+  end(): void;
+}

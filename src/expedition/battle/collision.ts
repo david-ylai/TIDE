@@ -4,15 +4,33 @@ import type { SoldierStore } from "./soldier-store";
 import type { SpatialIndex } from "./spatial-index";
 import type { BattleTerrain } from "./terrain";
 
+interface CollisionWorkspace {
+  pairs: Soldier[];
+  minimum: number[];
+  neighbors: Soldier[];
+}
+
+// Reused only within a battle. Weak ownership releases the high-water buffers
+// with its store; no logical soldier or collision pair is sampled or omitted.
+const workspaces = new WeakMap<SoldierStore, CollisionWorkspace>();
+
 export function resolveCollisions(
   store: SoldierStore,
   index: SpatialIndex,
   terrain: BattleTerrain,
+  opposingContactScale = 1,
 ): void {
-  const pairs: Soldier[] = [];
-  const neighbors: Soldier[] = [];
+  let workspace = workspaces.get(store);
+  if (!workspace) {
+    workspace = { pairs: [], minimum: [], neighbors: [] };
+    workspaces.set(store, workspace);
+  }
+  const { pairs, minimum, neighbors } = workspace;
+  let pairCount = 0;
+  const openTerrain =
+    !terrain.highland && terrain.definition.obstacles.length === 0;
   const collect = () => {
-    pairs.length = 0;
+    pairCount = 0;
     index.rebuild(store.units);
     for (const u of store.units) {
       if (u.hp <= 0) continue;
@@ -25,7 +43,11 @@ export function resolveCollisions(
           neighbors,
         )) {
           if (v.id <= u.id || v.hp <= 0) continue;
-          pairs.push(u, v);
+          pairs[pairCount * 2] = u;
+          pairs[pairCount * 2 + 1] = v;
+          minimum[pairCount++] =
+            (u.stats.radius + v.stats.radius) *
+            (u.team === v.team ? B.softCollision : opposingContactScale);
         }
       }
     }
@@ -34,12 +56,10 @@ export function resolveCollisions(
   // Reuse a conservative broadphase; retain all three physical separation passes.
   for (let pass = 0; pass < B.collisionIterations; pass++) {
     let maxPush = 0;
-    for (let i = 0; i < pairs.length; i += 2) {
-      const u = pairs[i],
-        v = pairs[i + 1];
-      const min =
-        (u.stats.radius + v.stats.radius) *
-        (u.team === v.team ? B.softCollision : 1);
+    for (let i = 0; i < pairCount; i++) {
+      const u = pairs[i * 2],
+        v = pairs[i * 2 + 1];
+      const min = minimum[i];
       let dx = v.x - u.x,
         dy = v.y - u.y;
       const d2 = dx * dx + dy * dy;
@@ -56,8 +76,12 @@ export function resolveCollisions(
       u.y -= (dy / distance) * push;
       v.x += (dx / distance) * push;
       v.y += (dy / distance) * push;
-      terrain.constrain(u);
-      terrain.constrain(v);
+      // On an obstacle-free map an in-bounds projection is an exact no-op.
+      // Highland segment constraints always run, even when the endpoint is free.
+      if (!openTerrain || !terrain.isFree(u, u.stats.radius))
+        terrain.constrain(u);
+      if (!openTerrain || !terrain.isFree(v, v.stats.radius))
+        terrain.constrain(v);
     }
     if (maxPush > B.collisionRebuildPush && pass < B.collisionIterations - 1)
       collect();

@@ -29,7 +29,12 @@ export function commitRegimentResult(
       row.fromLevel !== g.level ||
       !Number.isInteger(row.casualties) ||
       row.casualties < 0 ||
-      row.casualties > g.memberSoldierIds.length
+      row.casualties > g.memberSoldierIds.length ||
+      row.casualties !==
+        g.memberSoldierIds.filter((id) => result.deadRosterIds.includes(id))
+          .length ||
+      (row.deployedMembers !== undefined &&
+        row.deployedMembers !== g.memberSoldierIds.length)
     )
       return false;
     ids.add(row.regimentId);

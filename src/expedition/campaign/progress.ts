@@ -7,6 +7,7 @@ import { initialiseRoute, routeStage } from "./routes";
 import { routeRules } from "../data/routes";
 import { battlefields } from "../data/battlefields";
 import { commitRegimentResult } from "./regiment-results";
+import { recoverRegimentCasualties } from "./casualty-recovery";
 import type {
   BattleResult,
   BattleSetup,
@@ -21,7 +22,7 @@ import type {
 
 export function newProgress(): ExpeditionSave {
   return {
-    version: 5,
+    version: 7,
     profile: {
       points: 0,
       upgrades: { vitality: 0, weapons: 0, logistics: 0 },
@@ -136,7 +137,11 @@ export function selectFormation(
   return true;
 }
 export function beginBattle(run: RunState): boolean {
-  if (run.phase !== "preparation" || !run.roster.length) return false;
+  if (
+    run.phase !== "preparation" ||
+    !(run.roster.length || run.regiments?.length)
+  )
+    return false;
   run.phase = "battle";
   return true;
 }
@@ -156,10 +161,22 @@ export function retireRun(progress: ExpeditionSave): boolean {
 export function settleBattle(
   progress: ExpeditionSave,
   result: BattleResult,
+  rewardPolicy?: import("./rewards").RewardPolicy,
 ): boolean {
   const run = progress.run;
   if (!run || run.phase !== "battle") return false;
+  const dead = new Set(result.deadRosterIds);
+  if (
+    run.regiments &&
+    (dead.size !== result.casualties ||
+      dead.size !== result.deadRosterIds.length ||
+      result.deadRosterIds.some((id) => !run.roster.some((s) => s.id === id)))
+  )
+    return false;
   if (!commitRegimentResult(run, result)) return false;
+  const recoveredRosterIds = run.regiments
+    ? recoverRegimentCasualties(run, dead)
+    : undefined;
   const gold = result.victory
     ? Math.floor(
         (routeStage(run).reward + result.kills * B.killGold) *
@@ -174,20 +191,22 @@ export function settleBattle(
           Math.floor(result.kills / B.runKillPointDivisor),
       )
     : 0;
-  run.result = { ...result, gold, points };
+  run.result = { ...result, recoveredRosterIds, gold, points };
   run.gold += gold;
   run.phase = "result";
   run.pendingOffer =
-    result.victory && !terminal ? createRewardOffer(run) : null;
+    result.victory && !terminal
+      ? (rewardPolicy?.createOffer(run) ?? createRewardOffer(run))
+      : null;
   if (result.victory) {
     if (
       run.route &&
       !run.route.visitedNodeIds.includes(run.route.currentMapNodeId)
     )
       run.route.visitedNodeIds.push(run.route.currentMapNodeId);
-    const dead = new Set(result.deadRosterIds);
     // Always derive from maximum HP next battle. Previously wounded survivors fully recover.
-    for (const soldier of run.roster) soldier.wounded = dead.has(soldier.id);
+    if (!run.regiments)
+      for (const soldier of run.roster) soldier.wounded = dead.has(soldier.id);
   }
   if (terminal && !run.banked) {
     progress.profile.points += points;

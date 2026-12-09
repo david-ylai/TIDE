@@ -1,0 +1,93 @@
+[
+  {
+    "viewport": [
+      1366,
+      768
+    ],
+    "bodyOverflow": false,
+    "isolated": true,
+    "shop": true,
+    "addFive": true,
+    "reload": true,
+    "continuousFlow": true,
+    "errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "bodyOverflow": false,
+    "isolated": true,
+    "shop": true,
+    "addFive": true,
+    "reload": true,
+    "continuousFlow": false,
+    "errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "bodyOverflow": false,
+    "isolated": true,
+    "shop": true,
+    "addFive": true,
+    "reload": true,
+    "continuousFlow": false,
+    "errors": []
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "bodyOverflow": false,
+    "isolated": true,
+    "shop": true,
+    "addFive": true,
+    "reload": true,
+    "continuousFlow": true,
+    "errors": []
+  },
+  {
+    "viewport": [
+      430,
+      932
+    ],
+    "bodyOverflow": false,
+    "isolated": true,
+    "shop": true,
+    "addFive": true,
+    "reload": true,
+    "continuousFlow": false,
+    "errors": []
+  },
+  {
+    "viewport": [
+      768,
+      1024
+    ],
+    "bodyOverflow": false,
+    "isolated": true,
+    "shop": true,
+    "addFive": true,
+    "reload": true,
+    "continuousFlow": false,
+    "errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      768
+    ],
+    "bodyOverflow": false,
+    "isolated": true,
+    "shop": true,
+    "addFive": true,
+    "reload": true,
+    "continuousFlow": false,
+    "errors": []
+  }
+]

@@ -1,0 +1,164 @@
+.tf-decision-intel {
+  position: absolute;
+  inset: 0 0 auto;
+  min-height: 100px;
+  padding: 10px 24px;
+  background: #243e2e;
+  color: #f0e7ce;
+  border-bottom: 1px solid #b5ac7855;
+  display: grid;
+  gap: 4px;
+  z-index: 2;
+  font-size: 13px;
+}
+.tf-decision-intel strong {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+.tf-decision-intel small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #dbd9af;
+}
+.tf-decision-intel div {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tf-decision-intel p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tf-decision[data-screen="preparation"] .tf-deployment {
+  top: 112px;
+}
+.tf-decision-routes {
+  position: absolute;
+  z-index: 6;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(660px, calc(100% - 24px));
+  padding: 12px;
+  background: #20352ef2;
+  border: 1px solid #b5ac78;
+  border-radius: 5px;
+  color: #f1e4bd;
+  display: grid;
+  gap: 8px;
+}
+.tf-decision-routes header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tf-decision-routes > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tf-decision-routes button {
+  white-space: normal;
+  min-width: 0;
+  border: 1px solid #7e9876;
+  padding: 9px;
+  display: grid;
+  gap: 5px;
+  background: #3a5742;
+  color: #fff2ce;
+  border-radius: 4px;
+  text-align: left;
+}
+.tf-decision-routes button[aria-pressed="true"] {
+  outline: 2px solid #e6c676;
+  background: #446146;
+}
+.tf-decision-routes small {
+  font-size: 12px;
+}
+.tf-decision-stories {
+  padding-left: 18px;
+  line-height: 1.6;
+  color: #ece0ac;
+}
+.tf-decision-feedback {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.tf-decision-feedback label {
+  display: grid;
+  gap: 5px;
+}
+.tf-decision-feedback textarea,
+.tf-decision-feedback select {
+  width: 100%;
+  min-height: 38px;
+  background: #233c32;
+  color: #f8efd0;
+  border: 1px solid #7b9479;
+  border-radius: 4px;
+  padding: 7px;
+  font: inherit;
+  resize: vertical;
+}
+.tf-decision-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tf-decision-actions button {
+  min-height: 36px;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+.tf-decision-skill {
+  position: absolute;
+  bottom: 100px;
+  right: 24px;
+  max-width: 220px;
+  padding: 6px 10px;
+  background: #213b2ddd;
+  color: #f2dc9d;
+  border: 1px solid #8f9b65;
+  border-radius: 4px;
+  z-index: 3;
+  font-size: 13px;
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  .tf-decision-intel {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .tf-decision-intel strong {
+    font-size: 13px;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .tf-decision-intel small {
+    font-size: 11px;
+  }
+  .tf-decision[data-screen="preparation"] .tf-deployment {
+    top: 126px;
+  }
+  .tf-decision-routes header {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tf-decision-routes button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .tf-decision-routes small {
+    font-size: 11px;
+  }
+  .tf-decision-skill {
+    right: 12px;
+    bottom: 126px;
+    font-size: 12px;
+  }
+}

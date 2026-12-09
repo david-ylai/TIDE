@@ -5,6 +5,8 @@ import { ParticlePool } from "./particles";
 import { TraumaShake } from "./shake";
 import { feelRules as F } from "../data/feel-rules";
 import type { SkillPresentationFrame } from "../app/skill-presentation";
+import { arrowArcHeight } from "../battle/arrow-trajectory";
+import { highlandNavigationRules as H } from "../data/highlands";
 
 export interface PresentationOptions {
   elapsed?: number;
@@ -90,7 +92,11 @@ export class BattleEffects {
           ? impact.y - (1 - progress) * 150
           : impact.originY +
             (impact.y - impact.originY) * progress -
-            Math.sin(progress * Math.PI) * (impact.piercing ? 0 : 18);
+            4 *
+              progress *
+              (1 - progress) *
+              arrowArcHeight({ x: impact.originX, y: impact.originY }, impact) *
+              H.heightPixels;
         const angle = impact.skill
           ? Math.PI / 2
           : Math.atan2(impact.y - impact.originY, impact.x - impact.originX);

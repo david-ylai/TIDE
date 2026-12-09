@@ -15,6 +15,7 @@ import {
 import { steerAroundAllies } from "./steering";
 import { formations } from "../data/formations";
 import type { FormationMarch } from "./formation-march";
+import { advanceRegimentSquads } from "./formation-march";
 import { recoverBlockedMovement } from "./movement-recovery";
 import { isControlled } from "./charge";
 import { rangedSupportPositions } from "./ranged-support";
@@ -24,6 +25,7 @@ import { aiRules as A } from "../data/ai-rules";
 import { rangedRetreat } from "./ranged-distance";
 import { localMeleeTarget, meleeApproach } from "./local-targeting";
 import { planHighlandRoutes, highlandIntent } from "./highland-tactics";
+import type { FormationCommandPlanner } from "./regiment-formation";
 
 function advance(
   unit: Soldier,
@@ -66,16 +68,17 @@ function advance(
 export function moveArmy(
   store: SoldierStore,
   squads: Squad[],
-  hero: Soldier,
+  hero: Soldier | undefined,
   index: SpatialIndex,
   terrain: BattleTerrain,
   time: number,
   dt: number,
   formation?: FormationMarch,
+  regiments?: FormationCommandPlanner,
 ): void {
   store.setTime(time);
   index.prepareTargetClaims(store.units);
-  const centers = [teamCenter(squads, store, 0), teamCenter(squads, store, 1)];
+  const center = hero ? teamCenter(squads, store, 0) : null;
   for (const squad of squads) {
     if (time >= squad.reformAt) {
       assignSlots(squad, store);
@@ -83,10 +86,15 @@ export function moveArmy(
     }
   }
   const positions = locateSquads(squads, store);
-  const assaultRoutes = planHighlandRoutes(positions, terrain);
+  regiments?.update(positions, terrain, dt);
+  const assaultRoutes = planHighlandRoutes(
+    positions,
+    terrain,
+    regiments?.commands,
+  );
   const routes = terrain.highland
     ? new Map<number, Point>()
-    : planSquadRoutes(positions, terrain, time);
+    : planSquadRoutes(positions, terrain, time, regiments?.commands);
   const bySquad = new Map(positions.map((p) => [p.squad.id, p]));
   const constrained = terrain.definition.obstacles.length > 0;
   const clearances = new Map(
@@ -101,6 +109,7 @@ export function moveArmy(
     : pikeSupportPositions(positions, store);
   for (const mean of positions) {
     const { squad, living } = mean;
+    if (squad.regimentId) continue;
     if (formation && (squad.kind !== "cavalry" || constrained)) continue;
     const destination = routes.get(squad.id);
     if (!destination) continue;
@@ -138,19 +147,28 @@ export function moveArmy(
     }
   }
 
-  const front = store.units.filter(
+  if (regiments)
+    advanceRegimentSquads(
+      positions,
+      regiments.commands,
+      terrain,
+      dt,
+      routes,
+      assaultRoutes,
+    );
+  const front = hero ? store.units.filter(
     (u) =>
       u.team === 0 &&
       !u.hero &&
       u.hp > 0 &&
       u.kind !== "archer" &&
       u.kind !== "cavalry",
-  );
-  const escort = front.length
+  ) : [];
+  const escort = !hero ? [] : front.length
     ? front
     : store.units.filter((u) => u.team === 0 && !u.hero && u.hp > 0);
-  let heroAnchor: Point = centers[0] ?? hero;
-  if (escort.length) {
+  let heroAnchor: Point = center ?? hero ?? { x: 0, y: 0 };
+  if (hero && escort.length) {
     const sortedY = escort.map((u) => u.y).sort((a, b) => a - b);
     const frontY = sortedY[Math.floor(sortedY.length * 0.25)];
     const nearby = escort.filter((u) => u.y <= frontY + B.squadSpacingY);
@@ -202,6 +220,14 @@ export function moveArmy(
     }
     const squad = squads[unit.squad];
     if (terrain.highland) {
+      const slot = unit.hero
+        ? heroAnchor
+        : terrain.formationSlot(
+            { x: squad.x + unit.slotX, y: squad.y + unit.slotY },
+            unit.slotX,
+            clearances.get(unit.squad)!,
+            unit.stats.radius,
+          );
       const intent = highlandIntent(
         unit,
         assaultRoutes.get(unit.squad),
@@ -209,6 +235,8 @@ export function moveArmy(
         index,
         store,
         heroAnchor,
+        regiments,
+        unit.regimentId ? slot : undefined,
       );
       if (intent.destination)
         advance(
@@ -239,13 +267,14 @@ export function moveArmy(
       unit.stuck = undefined;
       continue;
     }
-    const support = !unit.hero
-      ? unit.kind === "archer"
-        ? rangedSupport.get(unit.squad)
-        : unit.kind === "spearman"
-          ? pikeSupport.get(unit.squad)
-          : undefined
-      : undefined;
+    const support =
+      !unit.hero && !unit.regimentId
+        ? unit.kind === "archer"
+          ? rangedSupport.get(unit.squad)
+          : unit.kind === "spearman"
+            ? pikeSupport.get(unit.squad)
+            : undefined
+        : undefined;
     const rawSlot: Point = unit.hero
       ? heroAnchor
       : {
@@ -404,7 +433,19 @@ export function moveArmy(
         continue;
       }
       if (
+        unit.regimentId &&
+        unit.kind === "spearman" &&
+        regiments?.commands.get(unit.regimentId)?.bracing
+      ) {
+        unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
+        unit.stuck = undefined;
+        continue;
+      }
+      if (
         unit.kind !== "archer" &&
+        (!regiments ||
+          raidGoal ||
+          regiments.allowsPursuit(unit, target, slot)) &&
         !flanking &&
         (!isBacklineRaid(squad) || target.kind === raidKind) &&
         (raidGoal ||
@@ -429,7 +470,16 @@ export function moveArmy(
     }
     if (raidGoal) {
       unit.movementIntent = "repositioning";
-      advance(unit, raidGoal, unit.stats.speed, dt, terrain, index, time, true);
+      advance(
+        unit,
+        regiments?.regroupGoal(unit, raidGoal, terrain, slot) ?? raidGoal,
+        unit.stats.speed,
+        dt,
+        terrain,
+        index,
+        time,
+        true,
+      );
       continue;
     }
     const slotDistance = Math.hypot(unit.x - slot.x, unit.y - slot.y);

@@ -1,6 +1,17 @@
 # Tidefront V3 - expedition architecture
 
-Current version: 3.1.0-alpha.2. Current regiment growth, battlefield geometry, highland navigation, save v5, camera and audit evidence are documented in [V3_1_ASSAULT.md](V3_1_ASSAULT.md). The sections below retain the original 3.0 architecture context where not superseded. This is not finished art or a certified iOS build.
+The full-field battle HUD, commander-token deployment board and parchment
+campaign UI are documented in [V3_1_UI_REMAKE.md](V3_1_UI_REMAKE.md). These replace
+the older three-column screens and miniature-army preparation preview only;
+the individual-soldier battle, recovery and save rules below remain unchanged.
+
+The isolated three-round decision trial is documented in
+[V3_1_DECISION_TRIALS.md](V3_1_DECISION_TRIALS.md). It reuses the existing
+GameController and v7 validation with an optional reward policy and namespaced
+storage; production chapter data and gameplay defaults are unchanged. Human
+replay-value feedback is still required before expanding the trial design.
+
+Current version: 3.1.0-alpha.2. The latest shared enemy/player regiment commands, height-aware arrow rules, 85% casualty recovery and save v7 are documented in [V3_1_REGIMENT_REPAIR.md](V3_1_REGIMENT_REPAIR.md). This supersedes the permanent-casualty rule in [V3_1_REGIMENT_LEADERS.md](V3_1_REGIMENT_LEADERS.md), which still documents independent leaders and per-person preparation previews. Existing battlefield geometry and navigation remain in [V3_1_ASSAULT.md](V3_1_ASSAULT.md). The sections below retain the original 3.0 context where not superseded. This is not finished art or a certified iOS build.
 
 ## Four implementation gates
 
@@ -51,6 +62,51 @@ scripts/audit-expedition-ui.mjs     real browser navigation/click/screenshot aud
 The battle module has no DOM, storage or image-size dependencies. The UI calls controller actions. Campaign mutations belong to pure-domain actions; neither the renderer nor data configuration resolves damage. V2 remains in place and `legacy_v1/` is unchanged.
 
 ## Battle ordering
+
+### V3.1 command ownership (2026-11-29)
+
+For grouped armies, `RegimentFormation.update` is an intent planner only. It
+chooses the target squad, physical contact frontage, two-dimensional heading,
+wait/re-engage state and charge-bracing intent. It never writes squad anchors or
+soldier positions. Contact uses the remaining living enemies, not empty original
+slots or global Y coordinates. Claim lanes stay within the real contact width and
+the existing pursuit leash, so a lone sideways archer remains reachable.
+
+`advanceRegimentSquads` in `formation-march.ts` is the only grouped-squad anchor
+writer. It consumes commands, existing cavalry flank goals and shared highland
+waypoints. Highland turns pace against a reachable member rather than a centroid
+inside a cliff. Ramp slots compress to the existing opening without changing
+collision radii, terrain geometry or movement stats. `squad-tactics.ts` and
+`highland-tactics.ts` resolve routes for the commanded target, not a competing
+target selection. Individual movement retains local avoidance, legal short
+pursuit, contact fighting, firing/retreat and collision; it does not decide march
+anchors. Dead commanders do not remove these runtime commands.
+
+Ungrouped legacy armies retain `FormationMarch.advance` and their existing
+support-slot flow. The engine still only schedules its fixed-step systems. No
+balance, level, UI, save-schema or V2 changes are required by this convergence.
+
+Contract tests count ordinary members, leaders and the global hero separately.
+Rendering tests compare living IDs at every LOD; corpse draws are additional
+presentation, not living soldiers. Simulated canvases provide a real container
+rectangle so uniform viewport projection is exercised. Save tests target v7 and
+the existing per-regiment `round(casualties * 0.85)` recovery with stable IDs.
+
+Short regressions live in `tests/expedition-command.test.ts`: the captured
+three-archer geometry, seeded early openings, commander death, bridge charge,
+cavalry backline damage and rear-ramp infantry/pike support. Final acceptance
+uses the existing earned-gold three-class campaign fixtures and one full suite;
+failures are followed only by relevant short cases. Browser audits do not capture
+screenshots or video. See `V3_1_COMMAND_CONVERGENCE.md` for measured results.
+
+The isolated short performance pass is recorded in
+[V3_1_PERFORMANCE_PASS.md](V3_1_PERFORMANCE_PASS.md). An optional
+`BattleStepObserver` marks phase boundaries without exposing mutable battle data.
+Collision candidates retain their original order and all three separation
+passes, while a weakly owned workspace reuses scratch buffers. No-op projection
+is skipped only on proven free, obstacle-free endpoints; highland segment
+constraints always run. Exact before/after replay audits remain in the existing
+performance script; short checks are not a replacement for release acceptance.
 
 The controller uses BattleClock to accumulate elapsed time at 1x, 2x or 4x and runs the same 20 Hz fixed step. Rendering is independent. Pausing and background visibility stop simulation and cooldowns; resuming never fast-forwards hidden time. Catch-up is bounded on slow devices; overload reduces effective real-time speed rather than skipping collisions or changing combat delta.
 

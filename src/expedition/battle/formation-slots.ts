@@ -35,6 +35,8 @@ export function planFrontlineReserves(
         B.slotSpacing;
       const inLane = (p: SquadPosition) =>
         p.squad.id !== front.squad.id &&
+        (!front.squad.regimentId ||
+          p.squad.regimentId === front.squad.regimentId) &&
         p.squad.kind === front.squad.kind &&
         Math.abs(p.squad.home!.x - home.x) <= A.reserveLaneWidth;
       if (

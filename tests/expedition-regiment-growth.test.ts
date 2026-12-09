@@ -115,7 +115,7 @@ describe("Kill-based regiment growth", () => {
       }
     }
     expect(b.growth.regiments[0].level).toBe(3);
-    expect(b.growth.regiments[0].killCount).toBe(60);
+    expect(b.growth.regiments[0].killCount).toBe(62);
     expect(source.stats.damage).toBeCloseTo(damage * 1.06);
     expect(other.stats.hp).toBe(otherHp);
     expect(b.store.units).toHaveLength(count);
@@ -125,14 +125,14 @@ describe("Kill-based regiment growth", () => {
     settleBattle(p, {
       victory: true,
       reason: "victory",
-      kills: 60,
+      kills: 62,
       casualties: 0,
       deadRosterIds: [],
       seconds: 1,
       regimentProgress: b.growth.snapshot(),
     });
     expect(r.regiments![0].level).toBe(3);
-    expect(migrateExpeditionSave(p).run!.regiments![0].killCount).toBe(60);
+    expect(migrateExpeditionSave(p).run!.regiments![0].killCount).toBe(62);
   });
   it.each(["infantry", "archer", "cavalry"] as const)(
     "credits a real %s combat kill exactly once",
@@ -156,6 +156,10 @@ describe("Kill-based regiment growth", () => {
       for (const u of b.store.units)
         if (u.team === 0 && !u.hero && u !== source) b.store.hurt(u, 100000, 0);
       const target = b.store.units.find((u) => u.team === 1)!;
+      for (const extra of b.store.units.filter(
+        (u) => u.team === 1 && u !== target,
+      ))
+        b.store.hurt(extra, 100000, 0);
       source.x = 850;
       source.y = 850;
       target.x = 850;
@@ -209,7 +213,7 @@ describe("Kill-based regiment growth", () => {
     delete legacy.killCount;
     delete legacy.capacity;
     const restored = migrateExpeditionSave(old);
-    expect(restored.version).toBe(5);
+    expect(restored.version).toBe(7);
     expect(restored.run!.gold).toBe(p.run.gold);
     expect(restored.run!.roster).toEqual(p.run.roster);
     expect(restored.run!.regiments![0]).toMatchObject({

@@ -20,7 +20,10 @@ export function battleResult(
         reason,
         deadRosterIds: store.deadRosterIds(),
         kills: store.dead[1],
-        casualties: store.dead[0],
+        casualties:
+          store.dead[0] -
+          store.units.filter((u) => u.team === 0 && u.leader && u.hp <= 0)
+            .length,
         seconds: time,
       }
     : null;

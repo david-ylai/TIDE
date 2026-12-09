@@ -56,7 +56,7 @@ export class CombatSystem {
     private readonly store: SoldierStore,
     private readonly index: SpatialIndex,
     private readonly terrain: BattleTerrain,
-    private readonly heroKind: HeroKind,
+    private readonly heroKind: HeroKind | undefined,
     observeDamage?: DamageObserver,
     readonly journal = new BattleEvents(createBattleSessionId()),
     readonly runEffects = new RunEffects(),
@@ -461,10 +461,20 @@ export class CombatSystem {
               { x: impact.originX, y: impact.originY },
             ),
           (point) =>
-            this.terrain.canAttack(
+            this.terrain.canArrowTravel(
               { x: impact.originX, y: impact.originY },
-              point,
-              true,
+              {
+                x: impact.projectilePath!.endX,
+                y: impact.projectilePath!.endY,
+              },
+              Math.hypot(point.x - impact.originX, point.y - impact.originY) /
+                Math.max(
+                  1,
+                  Math.hypot(
+                    impact.projectilePath!.endX - impact.originX,
+                    impact.projectilePath!.endY - impact.originY,
+                  ),
+                ),
             ),
         );
         if (!finished) continue;
@@ -594,6 +604,7 @@ export class CombatSystem {
     return this.requestSkill(hero, time) === "cast";
   }
   requestSkill(hero: Soldier, time: number): SkillStatus {
+    if (this.heroKind === undefined) return "noTarget";
     const unavailable = skillStatus(hero, this.skillReadyAt, time);
     if (unavailable) return unavailable;
     const plans = planHeroSkill(

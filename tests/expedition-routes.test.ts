@@ -104,7 +104,7 @@ describe("V3.1 route and save transactions", () => {
     p.run.roster[0].wounded = true;
     const old = { ...p, version: 3 },
       restored = migrateExpeditionSave(old);
-    expect(restored.version).toBe(5);
+    expect(restored.version).toBe(7);
     expect(restored.run!.gold).toBe(p.run.gold);
     expect(restored.run!.roster.map((s) => [s.id, s.kind, s.wounded])).toEqual(
       p.run.roster.map((s) => [s.id, s.kind, s.wounded]),
@@ -147,12 +147,16 @@ describe("V3.1 route and save transactions", () => {
       after.store.units[0].stats.hp / before.store.units[0].stats.hp,
     ).toBeCloseTo(1.05);
     const enemy = before.store.units.find(
-      (s) => s.team === 1 && s.kind === "infantry",
+      (s) => s.team === 1 && !s.leader && s.kind === "infantry",
     )!;
-    expect(enemy.stats.hp / before.store.units[0].stats.hp).toBeCloseTo(
-      0.75 * 0.3,
-    );
-    expect(before.store.alive[1]).toBe(180);
-    expect(before.store.alive[0]).toBe(40);
+    const ordinary = before.store.units.find(
+      (u) => u.team === 0 && !u.hero && !u.leader && u.kind === "infantry",
+    )!;
+    expect(enemy.stats.hp / ordinary.stats.hp).toBeCloseTo(0.75 * 0.3);
+    expect(
+      before.store.units.filter((u) => u.team === 1 && !u.leader),
+    ).toHaveLength(180);
+    expect(before.store.alive[1]).toBeGreaterThan(180);
+    expect(before.store.alive[0]).toBe(43);
   });
 });

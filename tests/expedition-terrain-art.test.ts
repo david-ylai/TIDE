@@ -9,6 +9,7 @@ import {
 } from "../src/expedition/rendering/terrain-scene";
 import { createTerrainArt } from "../src/expedition/rendering/terrain-art";
 import { BattleRenderer } from "../src/expedition/rendering/renderer";
+import { simulatedCanvas } from "./fixtures/simulated-canvas";
 import { BattleEngine } from "../src/expedition/battle/engine";
 import { trialSetup } from "../src/expedition/trials/setup";
 
@@ -115,12 +116,7 @@ describe("Decorative terrain scenes without gameplay changes", () => {
       {},
       { get: (_target, key) => (key === "canvas" ? {} : () => undefined) },
     );
-    const makeCanvas = () => ({
-      getContext: () => context,
-      width: 0,
-      height: 0,
-      dataset: {},
-    });
+    const makeCanvas = () => simulatedCanvas(context);
     const createElement = vi.fn(makeCanvas);
     vi.stubGlobal("document", { createElement });
     const battle = new BattleEngine(trialSetup("A", "warrior", 1));

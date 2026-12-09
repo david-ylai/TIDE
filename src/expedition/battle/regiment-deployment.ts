@@ -1,7 +1,7 @@
 import { expeditionBalance as B, troops } from "../data/balance";
 import { regimentRules as R } from "../data/regiments";
 import { regimentLevels } from "../data/regiment-levels";
-import type { BattleSetup, Point, Squad } from "../model";
+import type { BattleSetup, Point, Squad, Team } from "../model";
 import type { SoldierStore } from "./soldier-store";
 import { RunEffects } from "./run-effects";
 import { assignSlots } from "./formation-slots";
@@ -11,9 +11,10 @@ function memberPositions(
   count: number,
   pitch: number,
   staggered: boolean,
+  columnLimit: number = R.memberColumns,
 ): Point[] {
   const points: Point[] = [];
-  const columns = Math.min(R.memberColumns, count);
+  const columns = Math.min(columnLimit, count);
   for (let row = 0; points.length < count; row++) {
     const width = Math.max(1, columns - Number(staggered && row % 2 === 1));
     for (let col = 0; col < width && points.length < count; col++)
@@ -29,12 +30,36 @@ export function deployRegiments(
   setup: BattleSetup,
   store: SoldierStore,
   terrain: BattleTerrain,
+  team: Team = 0,
+  firstSquadId = 0,
 ): Squad[] {
   const squads: Squad[] = [],
     roster = new Map(setup.roster.map((s) => [s.id, s]));
   const effects = new RunEffects(setup.runUpgrades),
     used = new Set<number>(),
     slots = new Set<number>();
+  let enemyX = 24,
+    enemyY = terrain.world.enemyFrontY,
+    shelfDepth = 0;
+  let enemyOrdinal = 0;
+  if (team === 1 && setup.enemyDeployment) {
+    const width = setup.regiments!.reduce(
+      (sum, g) =>
+        sum +
+        (Math.min(R.enemyRegimentColumns, g.memberSoldierIds.length + 1) + 1) *
+          (troops[g.kind].radius * 2 + R.memberGap),
+      0,
+    );
+    if (width <= terrain.world.width - R.enemySideInset * 2)
+      enemyX = Math.max(
+        R.enemySideInset,
+        Math.min(
+          terrain.world.width - R.enemySideInset - width,
+          setup.enemyDeployment.centerX - width / 2,
+        ),
+      );
+  }
+  const shelves = new Map<number, Squad[]>();
   const obstacles = terrain.definition.obstacles;
   const radius = Math.max(...Object.values(troops).map((t) => t.radius));
   const originY = Math.max(
@@ -45,7 +70,7 @@ export function deployRegiments(
     0,
     ...setup.regiments!.flatMap((g) =>
       memberPositions(
-        g.memberSoldierIds.length,
+        g.memberSoldierIds.length + 1,
         troops[g.kind].radius * 2 + R.memberGap,
         obstacles.length > 0,
       ).map((p) => p.y),
@@ -62,19 +87,24 @@ export function deployRegiments(
     if (
       !Number.isInteger(regiment.slotIndex) ||
       regiment.slotIndex < 0 ||
-      regiment.slotIndex >= R.rows * R.columns ||
+      (team === 0 && regiment.slotIndex >= R.rows * R.columns) ||
       slots.has(regiment.slotIndex) ||
       regiment.memberSoldierIds.length > R.maxMembers ||
       regiment.level < 1 ||
-      regiment.level > R.maxLevel
+      regiment.level > R.maxLevel ||
+      !Number.isSafeInteger(regiment.leaderId) ||
+      regiment.leaderId < 0 ||
+      roster.has(regiment.leaderId) ||
+      used.has(regiment.leaderId)
     )
       throw new Error("Invalid regiment deployment");
     slots.add(regiment.slotIndex);
     const pitch = troops[regiment.kind].radius * 2 + R.memberGap;
     const positions = memberPositions(
-      regiment.memberSoldierIds.length,
+      regiment.memberSoldierIds.length + 1,
       pitch,
       obstacles.length > 0,
+      team === 1 ? R.enemyRegimentColumns : R.memberColumns,
     );
     const anchor = {
       x:
@@ -82,6 +112,49 @@ export function deployRegiments(
         ((regiment.slotIndex % R.columns) - (R.columns - 1) / 2) * R.cellWidth,
       y: originY + Math.floor(regiment.slotIndex / R.columns) * rowHeight,
     };
+    if (team === 1) {
+      const halfWidth =
+        Math.max(...positions.map((p) => Math.abs(p.x))) + pitch;
+      const groupDepth = Math.max(...positions.map((p) => p.y)) + pitch * 2;
+      let placed = false;
+      for (let attempt = 0; attempt < 10000; attempt++) {
+        if (enemyX + halfWidth * 2 > terrain.world.width - 24) {
+          enemyX = 24;
+          enemyY -= shelfDepth;
+          shelfDepth = 0;
+        }
+        if (enemyY - groupDepth < 12)
+          throw new Error("Enemy regiments exceed deployment space");
+        anchor.x = enemyX + halfWidth;
+        anchor.y = enemyY - pitch;
+        if (
+          positions.every((p) => {
+            const point = { x: anchor.x + p.x, y: anchor.y - p.y };
+            return (
+              terrain.isFree(point, troops[regiment.kind].radius) &&
+              terrain.elevation(point) === 0
+            );
+          })
+        ) {
+          enemyX += halfWidth * 2;
+          shelfDepth = Math.max(shelfDepth, groupDepth);
+          placed = true;
+          break;
+        }
+        enemyX += halfWidth * 2;
+        shelfDepth = Math.max(shelfDepth, groupDepth);
+      }
+      if (!placed) throw new Error("No legal enemy regiment deployment");
+      for (const p of positions) p.y *= -1;
+    }
+    const members = [regiment.leaderId, ...regiment.memberSoldierIds];
+    // A distinct, central front slot for the leader, not a second overlapping body.
+    const firstRow = positions.slice(
+      0,
+      Math.min(R.memberColumns, positions.length),
+    );
+    firstRow.sort((a, b) => Math.abs(a.x) - Math.abs(b.x));
+    positions.splice(0, firstRow.length, ...firstRow);
     for (let offset = 0; offset < positions.length; offset += B.squadSize) {
       const local = positions.slice(offset, offset + B.squadSize),
         center = local.reduce(
@@ -92,8 +165,8 @@ export function deployRegiments(
           { x: 0, y: 0 },
         );
       const squad: Squad = {
-        id: squads.length,
-        team: 0,
+        id: firstSquadId + squads.length,
+        team,
         kind: regiment.kind,
         regimentId: regiment.regimentId,
         x: anchor.x + center.x,
@@ -103,7 +176,12 @@ export function deployRegiments(
         formation: setup.formation ?? "standard",
         deploymentHome: {
           x: anchor.x + center.x - terrain.world.width / 2,
-          y: anchor.y + center.y - terrain.world.frontY,
+          y:
+            anchor.y +
+            center.y -
+            (team === 0
+              ? terrain.world.frontY
+              : terrain.world.height - terrain.world.frontY),
         },
         deploymentSlots: local.map((p) => ({
           x: p.x - center.x,
@@ -124,11 +202,16 @@ export function deployRegiments(
         },
         regiment.kind,
       );
-      for (const id of regiment.memberSoldierIds.slice(
-        offset,
-        offset + B.squadSize,
-      )) {
-        const entry = roster.get(id);
+      for (const id of members.slice(offset, offset + B.squadSize)) {
+        const leader = id === regiment.leaderId;
+        const entry = leader
+          ? {
+              id,
+              kind: regiment.kind,
+              regimentId: regiment.regimentId,
+              wounded: false,
+            }
+          : roster.get(id);
         if (
           !entry ||
           entry.kind !== regiment.kind ||
@@ -137,13 +220,44 @@ export function deployRegiments(
         )
           throw new Error("Invalid regiment ownership");
         used.add(id);
-        const u = store.add(entry.kind, 0, squad.x, squad.y, {
-          rosterId: id,
-          stats,
+        const elite =
+          team === 1 &&
+          !leader &&
+          enemyOrdinal++ < (setup.enemyEliteCount ?? 0);
+        const baseStats =
+          team === 0
+            ? stats
+            : {
+                ...troops[entry.kind],
+                hp:
+                  troops[entry.kind].hp *
+                  setup.enemyScale *
+                  (elite
+                    ? (setup.enemyEliteHealth ?? 1)
+                    : (setup.enemyHealthScale ?? 1)),
+                damage:
+                  troops[entry.kind].damage *
+                  setup.enemyScale *
+                  (elite
+                    ? (setup.enemyEliteDamage ?? 1)
+                    : (setup.enemyDamageScale ?? 1)),
+                armor: troops[entry.kind].armor * (setup.enemyArmorScale ?? 1),
+              };
+        const u = store.add(entry.kind, team, squad.x, squad.y, {
+          rosterId: team === 0 ? id : -1,
+          stats: leader
+            ? {
+                ...baseStats,
+                hp: baseStats.hp * (1 + R.leaderHealthBonus),
+                damage: baseStats.damage * (1 + R.leaderDamageBonus),
+              }
+            : baseStats,
           healthRatio: entry.wounded ? B.woundRatio : 1,
         });
         u.squad = squad.id;
         u.visualTier = regiment.level;
+        u.leader = leader;
+        u.regimentId = regiment.regimentId;
         squad.members.push(u.id);
       }
       assignSlots(squad, store);
@@ -156,10 +270,30 @@ export function deployRegiments(
         u.prevY = u.y;
       }
       squads.push(squad);
+      if (team === 1 && !obstacles.length) {
+        const row = shelves.get(enemyY) ?? [];
+        row.push(squad);
+        shelves.set(enemyY, row);
+      }
     }
   }
-  if (used.size !== setup.roster.length)
+  if (used.size !== setup.roster.length + setup.regiments!.length)
     throw new Error("Missing regiment members");
+  for (const row of shelves.values()) {
+    const units = row.flatMap((s) => s.members.map((id) => store.require(id)));
+    const left = Math.min(...units.map((u) => u.x - u.stats.radius));
+    const right = Math.max(...units.map((u) => u.x + u.stats.radius));
+    const shift = terrain.world.width / 2 - (left + right) / 2;
+    for (const s of row) {
+      s.x += shift;
+      s.home!.x += shift;
+      s.deploymentHome!.x += shift;
+    }
+    for (const u of units) {
+      u.x += shift;
+      u.prevX = u.x;
+    }
+  }
   return squads;
 }
 

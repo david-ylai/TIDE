@@ -1,0 +1,154 @@
+import {
+  unitKinds,
+  type Point,
+  type Squad,
+  type Team,
+} from "../../expedition/model";
+import { assignSlots } from "../../expedition/battle/formation-slots";
+import { SpatialIndex } from "../../expedition/battle/spatial-index";
+import type { SoldierStore } from "../../expedition/battle/soldier-store";
+import type { BattleTerrain } from "../../expedition/battle/terrain";
+import { idleArmyRules as rules } from "../data/foundation";
+import { BattleFormation, type BattleSoldier } from "./formation";
+import type { ArmyBattleSetup, UnitRole } from "./contracts";
+
+export interface BattleArmy {
+  readonly id: string;
+  readonly side: Team;
+  readonly formations: readonly BattleFormation[];
+}
+
+export function deployArmies(
+  setup: ArmyBattleSetup,
+  store: SoldierStore,
+  terrain: BattleTerrain,
+) {
+  const squads: Squad[] = [];
+  const armyIds = new Set<string>();
+  const build = (side: Team): BattleArmy => {
+    const { progress, positions } = setup.armies[side];
+    if (!progress.id.trim() || armyIds.has(progress.id))
+      throw new Error("Army IDs must be nonempty and distinct");
+    armyIds.add(progress.id);
+    if (side === 0 && progress.formations.length > rules.playerFormationLimit)
+      throw new Error("Player formation limit exceeded");
+    const ids = new Set<string>();
+    const formations = progress.formations.map((input) => {
+      const formation = Object.freeze({ ...input });
+      const limits =
+        Object.hasOwn(rules.tiers, formation.tier) &&
+        rules.tiers[formation.tier];
+      const point = Object.hasOwn(positions, formation.id)
+        ? positions[formation.id]
+        : undefined;
+      if (
+        !limits ||
+        !formation.id.trim() ||
+        ids.has(formation.id) ||
+        !unitKinds.includes(formation.kind) ||
+        !Number.isInteger(formation.level) ||
+        formation.level < 1 ||
+        formation.level > limits.levelLimit ||
+        !Number.isInteger(formation.soldierCount) ||
+        formation.soldierCount < rules.initialSoldiers ||
+        formation.soldierCount > limits.soldierLimit ||
+        !point ||
+        !Number.isFinite(point.x) ||
+        !Number.isFinite(point.y)
+      )
+        throw new Error(`Invalid formation or deployment: ${formation.id}`);
+      ids.add(formation.id);
+
+      // Existing movement addresses simulation groups by ID. One group per V4 formation.
+      const squad: Squad = {
+        id: squads.length,
+        regimentId: `idlearmy-${squads.length}`,
+        team: side,
+        kind: formation.kind,
+        x: point.x,
+        y: point.y,
+        members: [],
+        reformAt: 0,
+        formation: "standard",
+      };
+      const member = setup.policies.unitProfile(formation, "soldier", side);
+      const officer = setup.policies.unitProfile(formation, "officer", side);
+      const count = formation.soldierCount + 1;
+      const columns = Math.ceil(Math.sqrt(count));
+      const pitch = Math.max(member.stats.radius, officer.stats.radius) * 2 + 2;
+      const slots: Point[] = [];
+      for (let i = 0; i < count; i++) {
+        const column = i % columns,
+          row = Math.floor(i / columns);
+        const rowSize = Math.min(columns, count - row * columns);
+        slots.push({
+          x: (column - (rowSize - 1) / 2) * pitch,
+          y: row * pitch * (side === 0 ? 1 : -1),
+        });
+      }
+      // The officer starts centrally in the front rank without sharing a slot.
+      const front = slots
+        .slice(0, columns)
+        .sort((a, b) => Math.abs(a.x) - Math.abs(b.x));
+      slots.splice(0, columns, ...front);
+      squad.deploymentSlots = slots;
+      const spawn = (slot: Point, role: UnitRole): BattleSoldier => {
+        const { stats, basePower } = role === "officer" ? officer : member;
+        if (!Number.isFinite(basePower) || basePower < 0)
+          throw new Error("Invalid unit base power");
+        const location = { x: point.x + slot.x, y: point.y + slot.y };
+        if (!terrain.isFree(location, stats.radius))
+          throw new Error(`Blocked formation deployment: ${formation.id}`);
+        const unit = store.add(formation.kind, side, location.x, location.y, {
+          stats,
+        });
+        unit.squad = squad.id;
+        unit.regimentId = squad.regimentId;
+        unit.leader = role === "officer";
+        squad.members.push(unit.id);
+        return Object.assign(unit, {
+          armyId: progress.id,
+          formationId: formation.id,
+          role,
+          basePower,
+        });
+      };
+      const leader = spawn(slots[0], "officer");
+      const soldiers = Object.freeze(
+        slots.slice(1).map((slot) => spawn(slot, "soldier")),
+      );
+      assignSlots(squad, store);
+      squads.push(squad);
+      return new BattleFormation(formation, leader, soldiers, squad);
+    });
+    return Object.freeze({
+      id: progress.id,
+      side,
+      formations: Object.freeze(formations),
+    });
+  };
+  const armies = Object.freeze([build(0), build(1)] as const);
+  assertNoOverlap(store.units);
+  return { squads, armies };
+}
+
+function assertNoOverlap(units: SoldierStore["units"]): void {
+  const index = new SpatialIndex();
+  index.rebuild(units);
+  const near: (typeof units)[number][] = [];
+  for (const unit of units)
+    for (const side of [0, 1] as const)
+      for (const other of index.nearby(
+        unit.x,
+        unit.y,
+        unit.stats.radius,
+        side,
+        near,
+      ))
+        if (
+          other.id > unit.id &&
+          Math.hypot(other.x - unit.x, other.y - unit.y) <
+            unit.stats.radius + other.stats.radius
+        )
+          throw new Error("Overlapping formation deployment");
+}

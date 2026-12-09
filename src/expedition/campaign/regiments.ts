@@ -30,6 +30,7 @@ export function initialiseRegiments(run: RunState): void {
       });
       run.regiments.push({
         regimentId,
+        leaderId: run.nextSoldierId++,
         kind,
         name: troops[kind].name + "團",
         level: 1,
@@ -131,6 +132,7 @@ export function buyRegiment(
     return false;
   const regiment: Regiment = {
     regimentId: `regiment-${run.nextRegimentId!++}`,
+    leaderId: run.nextSoldierId++,
     kind,
     name: troops[kind].name + "團",
     level: 1,

@@ -1,6 +1,6 @@
 {
-  "name": "tidefront-v2",
-  "version": "3.1.0-alpha.2",
+  "name": "idlearmy",
+  "version": "4.0.0-alpha.1",
   "private": true,
   "type": "module",
   "scripts": {

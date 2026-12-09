@@ -51,6 +51,12 @@ import { BattleEffects } from "../rendering/battle-effects";
 import { SkillPresentation } from "./skill-presentation";
 import { PresentationPreferenceStore } from "../platform/presentation-preferences";
 import { CameraInput } from "./camera-input";
+import { drawLeaderPortrait } from "../rendering/leader-portrait";
+import { boardLayout, resizeBoardCell } from "../ui/board-layout";
+import { drawCampaignMap } from "../rendering/campaign-map-art";
+import type { DecisionCampaign } from "../trials/decision-campaign";
+import { readDecisionFeedback, decisionSelectors } from "../ui/decision-view";
+import { skillOpportunity } from "../trials/skill-opportunity";
 
 export class GameController {
   private readonly repository;
@@ -85,8 +91,9 @@ export class GameController {
   private damageNumbers = false;
   private skillBanner = "";
   private selectedRegiment?: string;
-  private shopOpen = true;
-  private boardWing = "left";
+  private shopOpen = false;
+  private boardWing = window.innerWidth >= 1200 ? "all" : "left";
+  private boardCellSize: number = boardLayout.defaultCell;
   private selectedRoute?: string;
   private selectedEmptySlot?: number;
   private dragRegiment?: string;
@@ -96,17 +103,20 @@ export class GameController {
     private readonly root: HTMLElement,
     storage: StoragePort,
     labCount = 0,
+    private readonly trial?: DecisionCampaign,
   ) {
     this.preferences = new PresentationPreferenceStore(storage, labCount > 0);
     const preferences = this.preferences.load();
     this.audio.enabled = preferences.sound;
     this.shake = preferences.shake;
     this.damageNumbers = preferences.damageNumbers;
-    this.repository = new SaveRepository(storage);
+    this.repository = new SaveRepository(storage, trial?.rewardPolicy);
     this.progress = this.repository.load();
+    trial?.rememberPreparation(this.progress);
     this.lab = labCount > 0;
     this.screen = this.progress.run?.phase ?? "select";
     if (this.progress.run) this.hero = this.progress.run.hero;
+    else if (trial) this.hero = trial.hero;
     const draft =
       this.progress.run ?? newRun(this.progress.profile, this.hero, "preview");
     if (this.lab) {
@@ -129,7 +139,8 @@ export class GameController {
         enemyScale: 1,
       });
       this.screen = "battle";
-    } else this.engine = new BattleEngine(battleSetup(draft));
+    } else
+      this.engine = new BattleEngine(trial?.setup(draft) ?? battleSetup(draft));
     root.addEventListener("click", this.handleClick);
     root.addEventListener("change", this.handleChange);
     root.addEventListener("dragstart", this.handleDragStart);
@@ -170,6 +181,7 @@ export class GameController {
     };
     return {
       screen: this.screen,
+      decisionTrial: this.trial?.view(this.progress) ?? null,
       sessionId: this.engine.sessionId,
       selectedFormation: this.progress.run?.selectedFormation ?? "standard",
       runUpgrades: { ...this.progress.run?.runUpgrades },
@@ -255,14 +267,19 @@ export class GameController {
       return;
     }
     this.dragRegiment = el.dataset.regimentDrag;
+    el.closest(regimentSelectors.slot)?.classList.add("dragging");
     event.dataTransfer?.setData("text/plain", this.dragRegiment ?? "");
   };
   private readonly handleDragOver = (event: DragEvent): void => {
-    if (
-      this.dragRegiment &&
-      (event.target as Element).closest(regimentSelectors.slot)
-    )
-      event.preventDefault();
+    if (!this.dragRegiment) return;
+    for (const cell of this.root.querySelectorAll(".drop-target"))
+      cell.classList.remove("drop-target");
+    const target = (event.target as Element).closest<HTMLElement>(
+      regimentSelectors.slot,
+    );
+    if (!target || target.classList.contains("locked")) return;
+    event.preventDefault();
+    target.classList.add("drop-target");
   };
   private readonly handleDrop = (event: DragEvent): void => {
     const el = (event.target as Element).closest<HTMLElement>(
@@ -278,16 +295,42 @@ export class GameController {
   };
   private readonly handleDragEnd = (): void => {
     this.dragRegiment = undefined;
+    for (const cell of this.root.querySelectorAll(regimentSelectors.feedback))
+      cell.classList.remove("dragging", "drop-target");
   };
+  private centerBoard(): void {
+    const board = this.root.querySelector<HTMLElement>(regimentSelectors.board);
+    if (!board) return;
+    const bodies = [
+      ...board.querySelectorAll<HTMLElement>(regimentSelectors.drag),
+    ];
+    const target =
+      bodies.find(
+        (el) =>
+          el.dataset.regimentDrag === this.selectedRegiment &&
+          el.getClientRects().length,
+      ) ?? bodies.find((el) => el.getClientRects().length);
+    if (!target) {
+      board.scrollLeft = 0;
+      board.scrollTop = 0;
+      return;
+    }
+    const box = board.getBoundingClientRect(),
+      cell = target.getBoundingClientRect();
+    board.scrollLeft += cell.x + cell.width / 2 - box.x - box.width / 2;
+    board.scrollTop += cell.y + cell.height / 2 - box.y - box.height / 2;
+  }
   private save(): void {
     if (!this.lab) this.repository.save(this.progress);
   }
   private preview(): void {
     const run =
       this.progress.run ?? newRun(this.progress.profile, this.hero, "preview");
-    this.engine = new BattleEngine(battleSetup(run));
+    this.engine = new BattleEngine(this.trial?.setup(run) ?? battleSetup(run));
   }
   private show(): void {
+    const previousMap = this.root.querySelector(".tf-map-scroll");
+    const mapScroll = previousMap?.scrollTop;
     const previousBoard = this.root.querySelector(regimentSelectors.board);
     const boardScroll = previousBoard
       ? { x: previousBoard.scrollLeft, y: previousBoard.scrollTop }
@@ -296,6 +339,8 @@ export class GameController {
     this.skillBanner = "";
     const canvas = renderView(this.root, {
       progress: this.progress,
+      trialMode: !!this.trial,
+      trial: this.trial?.view(this.progress),
       screen: this.screen,
       hero: this.hero,
       tab: this.tab,
@@ -304,6 +349,8 @@ export class GameController {
       selectedRegiment: this.selectedRegiment,
       shopOpen: this.shopOpen,
       boardWing: this.boardWing,
+      boardCellSize: this.boardCellSize,
+      selectedEmptySlot: this.selectedEmptySlot,
       selectedRoute: this.selectedRoute,
       ...(this.engine.result
         ? { cavalryReport: this.engine.statistics.cavalry[0] }
@@ -312,15 +359,22 @@ export class GameController {
     this.renderer = new BattleRenderer(canvas, this.effects);
     const board = this.root.querySelector(regimentSelectors.board);
     if (board) {
-      board.scrollLeft = 0;
+      board.scrollLeft = boardScroll?.x ?? 0;
       board.scrollTop = boardScroll?.y ?? 0;
+      if (!boardScroll) this.centerBoard();
     }
     if (this.screen === "map") {
       const map = this.root.querySelector<HTMLElement>(".tf-map-scroll");
       const current = this.root.querySelector<HTMLElement>(
         '[data-map-current="true"]',
       );
-      if (map && current) map.scrollTop = Math.max(0, current.offsetTop - 80);
+      if (map && current)
+        map.scrollTop =
+          mapScroll ?? Math.max(0, current.offsetTop - map.clientHeight * 0.35);
+      const art = this.root.querySelector<HTMLCanvasElement>(
+        "[data-campaign-art]",
+      );
+      if (art && this.progress.run) drawCampaignMap(art, this.progress.run);
     }
     this.bindings = new Map(
       [...this.root.querySelectorAll<HTMLElement>("[data-bind]")].map((el) => [
@@ -349,6 +403,14 @@ export class GameController {
         -32,
       );
     }
+    for (const preview of this.root.querySelectorAll<HTMLCanvasElement>(
+      regimentSelectors.portrait,
+    )) {
+      const group = this.progress.run?.regiments?.find(
+        (g) => g.regimentId === preview.dataset.leaderPortrait,
+      );
+      if (group) drawLeaderPortrait(preview, group, this.renderer.cache);
+    }
     const terrainIcon = this.root.querySelector<HTMLCanvasElement>(
       selectors.terrainIcon,
     );
@@ -370,7 +432,10 @@ export class GameController {
         art.height * scale,
       );
     }
-    if (this.screen !== "preparation" || !this.progress.run?.regiments)
+    if (
+      this.screen !== "map" &&
+      (this.screen !== "preparation" || !this.progress.run?.regiments)
+    )
       this.renderer.render(
         this.engine.view,
         this.screen !== "battle" && this.screen !== "result",
@@ -384,6 +449,39 @@ export class GameController {
     this.updateHud();
   }
   private dispatch(action: string, data: DOMStringMap): void {
+    if (this.trial && action.startsWith("trial-")) {
+      if (action === "trial-feedback") {
+        this.trial.recordFeedback(
+          this.progress,
+          readDecisionFeedback(this.root),
+        );
+        this.show();
+        return;
+      }
+      if (action === "trial-replay" || action === "trial-rebuild") {
+        const restored = this.trial.restore(action === "trial-rebuild");
+        if (restored) {
+          this.progress = restored;
+          this.screen = "preparation";
+          this.paused = false;
+          this.clock.reset(true);
+          this.selectedRegiment = undefined;
+          this.save();
+          this.preview();
+          this.show();
+        }
+        return;
+      }
+      if (action === "trial-restart") {
+        this.progress = newProgress();
+        this.screen = "select";
+        this.selectedRegiment = undefined;
+        this.save();
+        this.preview();
+        this.show();
+        return;
+      }
+    }
     if (action === "camera-pan") {
       if (this.screen === "battle")
         this.renderer.panCamera(Number(data.dx) || 0, Number(data.dy) || 0);
@@ -421,18 +519,53 @@ export class GameController {
       return;
     }
     const run = this.progress.run;
+    if (action === "board-zoom" && this.screen === "preparation") {
+      const old = this.root.querySelector<HTMLElement>(regimentSelectors.board);
+      const center = old
+        ? {
+            x: (old.scrollLeft + old.clientWidth / 2) / old.scrollWidth,
+            y: (old.scrollTop + old.clientHeight / 2) / old.scrollHeight,
+          }
+        : null;
+      this.boardCellSize = resizeBoardCell(
+        this.boardCellSize,
+        data.direction ?? "",
+      );
+      this.show();
+      const next = this.root.querySelector<HTMLElement>(
+        regimentSelectors.board,
+      );
+      if (data.direction === "reset") this.centerBoard();
+      else if (next && center) {
+        next.scrollLeft = center.x * next.scrollWidth - next.clientWidth / 2;
+        next.scrollTop = center.y * next.scrollHeight - next.clientHeight / 2;
+      }
+      return;
+    }
     if (
       action === "board-wing" &&
       this.screen === "preparation" &&
-      (data.wing === "left" || data.wing === "right")
+      (data.wing === "left" || data.wing === "right" || data.wing === "all")
     ) {
       this.boardWing = data.wing;
       this.selectedEmptySlot = undefined;
       this.show();
+      this.centerBoard();
       return;
     }
     if (run && action.startsWith("regiment-")) {
       if (run.phase !== "preparation" || !run.regiments) return;
+      if (action === "regiment-focus") {
+        const group = regimentById(run, data.regiment ?? "");
+        this.selectedRegiment = group?.regimentId;
+        this.selectedEmptySlot = undefined;
+        if (group && this.boardWing !== "all")
+          this.boardWing = group.slotIndex % 10 < 5 ? "left" : "right";
+        this.shopOpen = false;
+        this.show();
+        this.centerBoard();
+        return;
+      }
       let changed = false;
       if (action === "regiment-slot") {
         const slot = Number(data.slot),
@@ -459,9 +592,11 @@ export class GameController {
           this.selectedEmptySlot,
         );
         if (changed) {
+          this.shopOpen = false;
           this.selectedRegiment = run.regiments.at(-1)?.regimentId;
-          this.boardWing =
-            run.regiments.at(-1)!.slotIndex % 10 < 5 ? "left" : "right";
+          if (this.boardWing !== "all")
+            this.boardWing =
+              run.regiments.at(-1)!.slotIndex % 10 < 5 ? "left" : "right";
           this.selectedEmptySlot = undefined;
         }
       } else if (action === "regiment-add") {
@@ -487,6 +622,7 @@ export class GameController {
         this.preview();
       }
       this.show();
+      if (changed && action === "regiment-buy") this.centerBoard();
       if (changed)
         this.toast(action === "regiment-add" ? "士兵已加入兵團" : "兵團已更新");
       return;
@@ -500,7 +636,18 @@ export class GameController {
       this.show();
       return;
     }
-    if (run && action === "route-enter" && enterRoute(run, data.node ?? "")) {
+    if (action === "route-dismiss" && this.screen === "map") {
+      this.selectedRoute = undefined;
+      this.show();
+      return;
+    }
+    if (
+      run &&
+      action === "route-enter" &&
+      (!this.trial || this.trial.allowsRoute(run, data.node ?? "")) &&
+      enterRoute(run, data.node ?? "")
+    ) {
+      this.trial?.rememberPreparation(this.progress);
       this.selectedRoute = undefined;
       this.selectedRegiment = undefined;
       this.selectedEmptySlot = undefined;
@@ -544,12 +691,11 @@ export class GameController {
       this.screen === "select" &&
       (!run || run.banked)
     ) {
-      this.progress.run = newRegimentRun(
-        this.progress.profile,
-        this.hero,
-        crypto.randomUUID(),
-      );
+      this.progress.run =
+        this.trial?.create(this.hero) ??
+        newRegimentRun(this.progress.profile, this.hero, crypto.randomUUID());
       this.screen = "preparation";
+      this.trial?.rememberPreparation(this.progress);
       this.save();
       this.preview();
       this.show();
@@ -584,8 +730,12 @@ export class GameController {
       return;
     }
     if (action === "fight" && run?.phase === "preparation") {
-      if (!run.roster.length) return;
-      this.engine = new BattleEngine(battleSetup(run));
+      if (!(run.roster.length || run.regiments?.length)) return;
+      this.trial?.beforeBattle(this.progress);
+      this.engine = new BattleEngine(
+        this.trial?.setup(run) ?? battleSetup(run),
+      );
+      this.trial?.attach(this.engine);
       beginBattle(run);
       this.screen = "battle";
       this.paused = false;
@@ -615,7 +765,12 @@ export class GameController {
       this.updateHud();
       return;
     }
-    if (action === "next" && run && nextStage(run)) {
+    if (
+      action === "next" &&
+      run &&
+      (!this.trial || run.stage < 2) &&
+      nextStage(run)
+    ) {
       this.screen = "reward";
       this.save();
       this.show();
@@ -626,8 +781,9 @@ export class GameController {
       run &&
       data.offer &&
       data.upgrade &&
-      selectRunUpgrade(run, data.offer, data.upgrade)
+      selectRunUpgrade(run, data.offer, data.upgrade, this.trial?.rewardPolicy)
     ) {
+      this.trial?.afterReward(this.progress);
       this.screen = run.phase;
       this.save();
       this.preview();
@@ -684,12 +840,16 @@ export class GameController {
   private updateHud(): void {
     const run = this.progress.run,
       battle = this.engine;
+    const windowHint = this.root.querySelector(decisionSelectors.skill);
+    if (windowHint) {
+      windowHint.textContent = skillOpportunity(battle).label;
+    }
     const set = (key: string, value: string | number) => {
       const el = this.bindings.get(key);
       if (el) el.textContent = String(value);
     };
     set("gold", run?.gold ?? 120);
-    set("army", run?.roster.length ?? 40);
+    set("army", run ? run.roster.length + (run.regiments?.length ?? 0) : 40);
     set("friendly", battle.store.alive[0]);
     set("enemy", battle.store.alive[1]);
     set("casualties", battle.store.dead[0]);
@@ -723,7 +883,15 @@ export class GameController {
       run?.result &&
       !battle.result
     ) {
-      set("friendly", run.roster.length - run.result.casualties);
+      set(
+        "friendly",
+        run.regiments
+          ? run.roster.length +
+              run.regiments.length -
+              (run.result.regimentProgress?.filter((g) => g.leaderDied)
+                .length ?? 0)
+          : run.roster.length - run.result.casualties,
+      );
       set("casualties", run.result.casualties);
       set(
         "enemy",
@@ -830,13 +998,19 @@ export class GameController {
         () => {
           const start = performance.now();
           this.engine.step();
+          this.trial?.sample();
           this.simTimes.push(performance.now() - start);
           if (this.simTimes.length > 600) this.simTimes.shift();
           return !this.engine.result;
         },
       );
       if (this.engine.result && !this.lab) {
-        settleBattle(this.progress, this.engine.result);
+        settleBattle(
+          this.progress,
+          this.engine.result,
+          this.trial?.rewardPolicy,
+        );
+        this.trial?.afterBattle(this.progress);
         this.screen = "result";
         this.save();
         this.show();
@@ -874,7 +1048,16 @@ export class GameController {
         feedbackSelectors.readyClass,
         feedback.readyPulse && !this.reducedMotion && !presentationPaused,
       );
-    if (this.screen !== "preparation" || !this.progress.run?.regiments)
+    if (this.screen === "map" && this.progress.run) {
+      const art = this.root.querySelector<HTMLCanvasElement>(
+        "[data-campaign-art]",
+      );
+      if (art) drawCampaignMap(art, this.progress.run);
+    }
+    if (
+      this.screen !== "map" &&
+      (this.screen !== "preparation" || !this.progress.run?.regiments)
+    )
       this.renderer.render(
         this.engine.view,
         this.screen === "preparation" ||

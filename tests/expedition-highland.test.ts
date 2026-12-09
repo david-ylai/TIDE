@@ -51,7 +51,7 @@ function scenario(
   });
 }
 describe("Real highland assault", () => {
-  it("stops the actual piercing projectile at the cliff instead of drawing it through the mountain", () => {
+  it("lobs the actual piercing projectile over a clear cliff while preserving hit order", () => {
     const b = scenario([{ kind: "archer", count: 1 }], "twin-rear", 100, {
         "piercing-arrows": 1,
       }),
@@ -69,12 +69,13 @@ describe("Real highland assault", () => {
     source.cooldown = Infinity;
     for (let t = 1.05; t < 2; t += 0.05) b.combat.tick(t);
     expect(ground.hp).toBeLessThan(10000);
-    expect(guard.hp).toBe(10000);
-    expect(arrow.projectilePath!.hitIds).toEqual([ground.id]);
-    expect(arrow.projectilePath!.travelled).toBeLessThanOrEqual(90.01);
+    expect(guard.hp).toBeLessThan(10000);
+    expect(arrow.projectilePath!.hitIds).toContain(ground.id);
+    expect(arrow.projectilePath!.hitIds).toContain(guard.id);
+    expect(arrow.projectilePath!.travelled).toBeGreaterThan(90);
     expect(b.combat.impacts).toHaveLength(0);
   });
-  it("blocks frontal arrow acquisition and launch, but permits real damage through the rear opening", () => {
+  it("allows frontal lob acquisition, launch and actual uphill damage, and still permits rear shots", () => {
     const b = scenario([{ kind: "archer", count: 1 }]),
       source = b.store.units.find((u) => u.team === 0 && !u.hero)!,
       target = b.store.units.find((u) => u.garrison)!;
@@ -84,10 +85,13 @@ describe("Real highland assault", () => {
     b.index.rebuild(b.store.units);
     const hp = target.hp;
     highlandIntent(source, undefined, b.terrain, b.index, b.store, b.hero);
-    expect(source.target).toBe(-1);
+    expect(source.target).toBeGreaterThanOrEqual(0);
+    expect(
+      b.terrain.canAttack(source, b.store.require(source.target), true),
+    ).toBe(true);
     source.target = target.id;
     b.combat.tick(0);
-    expect(source.attackAt).toBe(-1);
+    expect(source.attackAt).toBeGreaterThanOrEqual(0);
     Object.assign(source, {
       attackAt: 0.1,
       attackTarget: target.id,
@@ -96,7 +100,7 @@ describe("Real highland assault", () => {
     b.combat.tick(1);
     b.combat.tick(2);
     expect(b.combat.impacts).toHaveLength(0);
-    expect(target.hp).toBe(hp);
+    expect(target.hp).toBeLessThan(hp);
     Object.assign(source, { x: 750, y: 250, cooldown: 0 });
     Object.assign(target, { x: 750, y: 340 });
     b.index.rebuild(b.store.units);
@@ -118,7 +122,7 @@ describe("Real highland assault", () => {
     b.combat.tick(0);
     b.combat.tick(1);
     expect(b.combat.impacts.some((i) => i.source === source.id)).toBe(true);
-    Object.assign(target, { x: 730, y: 440 });
+    Object.assign(target, { x: 730, y: 540 });
     source.cooldown = Infinity;
     const hp = target.hp;
     b.combat.tick(1.01);
@@ -193,7 +197,7 @@ describe("Real highland assault", () => {
     b.combat.tick(0);
     b.combat.tick(1);
     expect(b.combat.impacts.some((i) => i.source === source.id)).toBe(true);
-    Object.assign(source, { x: 850, y: 200, cooldown: Infinity, attackAt: -1 });
+    Object.assign(source, { x: 850, y: 280, cooldown: Infinity, attackAt: -1 });
     expect(b.terrain.canAttack(source, target, true)).toBe(false);
     const hp = target.hp;
     b.combat.tick(3);
@@ -253,7 +257,8 @@ describe("Real highland assault", () => {
         expect(t.canMove(points[i - 1], points[i], 16)).toBe(true);
       const b = scenario([{ kind: "infantry", count: 100 }], id);
       const guards = b.store.units.filter((u) => u.garrison);
-      expect(guards).toHaveLength(100);
+      expect(guards.filter((u) => !u.leader)).toHaveLength(100);
+      expect(guards.filter((u) => u.leader)).toHaveLength(2);
       expect(new Set(guards.map((u) => u.garrison!.regimentId)).size).toBe(2);
       for (const [i, u] of guards.entries())
         for (const v of guards.slice(i + 1))
@@ -266,7 +271,7 @@ describe("Real highland assault", () => {
       expect(t.canAttack({ x: 850, y: 700 }, { x: 850, y: 530 }, true)).toBe(
         false,
       );
-      expect(t.canAttack({ x: 850, y: 530 }, { x: 850, y: 700 }, true)).toBe(
+      expect(t.canAttack({ x: 850, y: 520 }, { x: 850, y: 700 }, true)).toBe(
         true,
       );
       expect(t.sample(690, 460).rangeBonus).toBe(160);
@@ -363,6 +368,7 @@ describe("Real highland assault", () => {
     );
     let secondLineDamage = 0,
       secondLineAttacks = 0;
+    const march: unknown[] = [];
     b.events.subscribe((e) => {
       if (e.type !== "damage" || e.observation?.source.kind !== "spearman")
         return;
@@ -383,7 +389,32 @@ describe("Real highland assault", () => {
         secondLineAttacks++;
       }
     });
-    for (let t = 0; t < 3601 && !b.result; t++) b.step();
+    for (let t = 0; t < 3601 && !b.result; t++) {
+      b.step();
+      if (t % 600 === 0)
+        march.push({
+          time: b.time,
+          alive: [...b.store.alive],
+          squads: locateSquads(b.squads, b.store)
+            .filter((p) => p.squad.team === 0)
+            .map((p) => ({
+              kind: p.squad.kind,
+              anchor: [p.squad.x, p.squad.y],
+              actual: [p.x, p.y],
+              top: p.top,
+              count: p.living.length,
+              elevated: p.living.filter((u) => b.terrain.elevation(u) === 1)
+                .length,
+            })),
+          commands: [...b.regimentalFormation.commands]
+            .filter(([id]) => !id.startsWith("enemy"))
+            .map(([id, c]) => ({
+              id,
+              waiting: c.waiting,
+              destination: c.destination,
+            })),
+        });
+    }
     console.info(
       "pike-assault",
       JSON.stringify({
@@ -409,7 +440,7 @@ describe("Real highland assault", () => {
             })),
         ),
       );
-    expect(secondLineDamage).toBeGreaterThan(0);
+    expect(secondLineDamage, JSON.stringify(march.slice(-2))).toBeGreaterThan(0);
     expect(secondLineAttacks).toBeGreaterThan(0);
     expect(b.result?.reason).not.toBe("timeout");
   }, 90000);
