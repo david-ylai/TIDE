@@ -3,9 +3,9 @@ import type {
   Point,
   Team,
   UnitStats,
-} from "../../expedition/model";
-import type { FormationCommandPlanner } from "../../expedition/battle/regiment-formation";
-import type { Squad } from "../../expedition/model";
+  Squad,
+} from "../../battle-core/domain";
+import type { FormationCommandPlanner } from "../../battle-core/regiment-formation";
 import type { ArmyProgress, FormationProgress } from "../progression";
 
 export type UnitRole = "officer" | "soldier";

@@ -53,6 +53,7 @@ test("does not treat an empty or partial list as a formal baseline", () => {
 
 test("adopting the baseline does not create approvals or approve draft task specifications", () => {
   const { master, status } = readWorkspace(root);
+  status.reviews = [];
   status.tasks[0].reviews.CHATGPT = "APPROVED";
   assert.match(validate(master, status).join("\n"), /外部驗收紀錄/);
   master.baseline = "DRAFT";
@@ -88,6 +89,7 @@ function verifyReceipt(scoped) {
   const json = (path, obj) => write(path, JSON.stringify(obj));
   try {
     const { master, status } = readWorkspace(root);
+    status.reviews = [];
     if (scoped) {
       git("init", "-q");
       write("src/verify.ts", "export const smallProof = 1;");
@@ -101,7 +103,11 @@ function verifyReceipt(scoped) {
     master.baseline = "ESTABLISHED"; // Synthetic test only; never used by the real workspace.
     master.source = { path: "docs/source.txt", sha256: digest("test source"), version: "test fixture" };
     for (const t of master.tasks) t.specificationStatus = "CONFIRMED";
-    for (const s of status.tasks) { s.files = []; s.evidence = []; }
+    for (const s of status.tasks) {
+      s.files = [];
+      s.evidence = [];
+      s.reviews = { CHATGPT: "NOT_REVIEWED", MANUAL: "NOT_REVIEWED" };
+    }
     entry.files = [{ path: "src/verify.ts", symbols: ["smallProof"] }];
     const proof = scoped ? "docs/dev-control/proof.txt" : "docs/proof.txt";
     if (scoped) master.source.path = "docs/dev-control/source.txt";

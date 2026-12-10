@@ -1,0 +1,69 @@
+import type { Point, Soldier } from "./domain";
+import type { SpatialIndex } from "./spatial-index";
+import type { BattleTerrain } from "./terrain";
+import type { BattleRules } from "./rules";
+
+export function createMovementRecovery(
+  rules: BattleRules,
+) {
+  const { balance: B } = rules;
+
+  /** Recovery is a bounded local detour request, not a speed boost or collision bypass. */
+  function recoverBlockedMovement(
+    unit: Soldier,
+    goal: Point,
+    index: SpatialIndex,
+    terrain: BattleTerrain,
+    time: number,
+  ): boolean {
+    if (
+      unit.stats.speed <= 0 ||
+      Math.hypot(goal.x - unit.x, goal.y - unit.y) <= B.slotResume ||
+      !terrain.isFree(goal, unit.stats.radius)
+    ) {
+      unit.stuck = undefined;
+      return false;
+    }
+    const progress = unit.stuck;
+    if (
+      !progress ||
+      Math.hypot(unit.x - progress.x, unit.y - progress.y) >= B.stuckProgress ||
+      Math.hypot(goal.x - progress.goal.x, goal.y - progress.goal.y) >
+        B.steeringDetourCap
+    ) {
+      unit.stuck = {
+        x: unit.x,
+        y: unit.y,
+        since: time,
+        retryAt: time + B.stuckSeconds,
+        attempts: 0,
+        goal: { ...goal },
+      };
+      return false;
+    }
+    if (time < progress.retryAt) return false;
+    // The extra neighborhood query is paid only at a recovery deadline, not by
+    // every marching soldier on every simulation tick.
+    const enemy = index.nearest(
+      unit,
+      unit.stats.radius * 2 + B.steeringQueryPadding,
+    );
+    if (
+      enemy &&
+      Math.hypot(enemy.x - unit.x, enemy.y - unit.y) <=
+        unit.stats.radius + enemy.stats.radius + B.steeringClearance
+    ) {
+      unit.stuck = undefined;
+      return false;
+    }
+    progress.attempts = Math.min(B.stuckMaxAttempts, progress.attempts + 1);
+    // A crowded lane may open much later; exhausting quick retries is not a permanent stop.
+    progress.retryAt =
+      time +
+      (progress.attempts >= B.stuckMaxAttempts ? B.stuckSeconds : B.stuckRetry);
+    unit.avoidance = undefined;
+    return true;
+  }
+
+  return { recoverBlockedMovement };
+}

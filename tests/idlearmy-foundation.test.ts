@@ -7,13 +7,14 @@ import {
 } from "../src/idlearmy/progression";
 import { sandboxSetup } from "../src/idlearmy/data/sandbox";
 import { idleArmyRules } from "../src/idlearmy/data/foundation";
-import { expeditionBalance } from "../src/expedition/data/balance";
-import { resolveCollisions } from "../src/expedition/battle/collision";
+import { prototypeBattleHz } from "../src/idlearmy/data/prototype-battle-rules";
+import { idleArmyRuntime } from "../src/idlearmy/battle/runtime";
 import { formationQuality } from "../src/idlearmy/progression";
 import { BattleRenderer } from "../src/expedition/rendering/renderer";
 import { simulatedCanvas } from "./fixtures/simulated-canvas";
 
-const limit = idleArmyRules.battleSeconds * expeditionBalance.hz;
+const limit = idleArmyRules.battleSeconds * prototypeBattleHz;
+const { resolveCollisions } = idleArmyRuntime.kernel.collision;
 function withLine(patch: Partial<FormationProgress>): ArmyBattleSetup {
   const setup = sandboxSetup("contact");
   const [blue, red] = setup.armies;

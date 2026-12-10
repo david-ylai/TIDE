@@ -12,6 +12,7 @@ import { formations } from "../data/formations";
 import { RunEffects } from "./run-effects";
 import { RegimentGrowth } from "./regiment-growth";
 import { BattleSimulation } from "./simulation";
+import { expeditionKernel } from "./expedition-kernel";
 
 /** V3 compatibility entry: the campaign keeps its own hero, growth and settlement rules. */
 export class BattleEngine extends BattleSimulation<
@@ -31,7 +32,8 @@ export class BattleEngine extends BattleSimulation<
     super(
       setup,
       (store) => deploy(setup, store),
-      new RunEffects(setup.runUpgrades),
+      { kernel: expeditionKernel },
+      { effects: new RunEffects(setup.runUpgrades) },
     );
     if (observeDamage) this.events.subscribe(observeDamageFacts(observeDamage));
     this.growth = new RegimentGrowth(setup, this.store);

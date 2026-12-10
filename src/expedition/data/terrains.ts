@@ -1,21 +1,7 @@
 import type { TerrainKind } from "../model";
 import { highlandRangeBonus } from "./highlands";
-export interface TerrainZone {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  speed: number;
-  range: number;
-  rangeBonus?: number;
-  charge: boolean;
-}
-export interface Obstacle {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+export type { TerrainZone, Obstacle } from "../../battle-core/domain";
+import type { TerrainZone, Obstacle } from "../../battle-core/domain";
 export const terrains: Record<
   TerrainKind,
   {

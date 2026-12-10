@@ -1,0 +1,47 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 --reporter=default tests/idlearmy-foundation.test.ts tests/idlearmy-melee-terrain.test.ts tests/r002-boundaries.test.ts tests/expedition-battle.test.ts tests/expedition-collision-equivalence.test.ts tests/expedition-highland.test.ts tests/expedition-charge.test.ts tests/expedition-tactics.test.ts tests/expedition-skills.test.ts tests/expedition-run-effects.test.ts tests/expedition-rendering.test.ts
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/expedition-highland.test.ts > Real highland assault > infantry really goes behind, ascends and kills a defender
+assault {"kind":"infantry","behind":85,"ascended":85,"damage":589.8239999999994,"kills":102,"throughWall":0,"result":"victory","alive":[74,0],"searches":18}
+
+stdout | tests/expedition-highland.test.ts > Real highland assault > cavalry really goes behind, ascends and kills a defender
+assault {"kind":"cavalry","behind":68,"ascended":68,"damage":589.8239999999994,"kills":102,"throughWall":0,"result":"victory","alive":[77,0],"searches":26}
+
+stdout | tests/expedition-highland.test.ts > Real highland assault > pikes support the assault before all infantry die and never strike through a cliff
+pike-assault {"secondLineDamage":46.07999999999999,"secondLineAttacks":8,"result":"victory"}
+
+ ✓ tests/expedition-highland.test.ts (13 tests) 16674ms
+   ✓ Real highland assault > infantry really goes behind, ascends and kills a defender  5208ms
+   ✓ Real highland assault > cavalry really goes behind, ascends and kills a defender  3585ms
+   ✓ Real highland assault > pikes support the assault before all infantry die and never strike through a cliff  7554ms
+ ✓ tests/expedition-collision-equivalence.test.ts (8 tests) 4995ms
+   ✓ Collision optimization preserves ordered physics > plains has identical movement, damage, casualties and result at every fixed step  1556ms
+   ✓ Collision optimization preserves ordered physics > bridge has identical movement, damage, casualties and result at every fixed step  1196ms
+   ✓ Collision optimization preserves ordered physics > swamp has identical movement, damage, casualties and result at every fixed step  1070ms
+   ✓ Collision optimization preserves ordered physics > forest has identical movement, damage, casualties and result at every fixed step  1134ms
+ ✓ tests/expedition-skills.test.ts (16 tests) 4055ms
+   ✓ Step 5 skill timing, feedback and target ownership > replays warrior skills identically at equal ticks under 1/2/4x  1349ms
+   ✓ Step 5 skill timing, feedback and target ownership > replays ranger skills identically at equal ticks under 1/2/4x  1141ms
+   ✓ Step 5 skill timing, feedback and target ownership > replays mage skills identically at equal ticks under 1/2/4x  1108ms
+   ✓ Step 5 trial fairness, tempo and lifecycle > shows real pike stops in the separate bridge showcase with unmodified enemy AI and damage  432ms
+ ✓ tests/expedition-charge.test.ts (18 tests) 2158ms
+   ✓ Step 4 natural battle acceptance > B: at least 25% of 16 real riders damage moving archers within 20 seconds behind a fighting screen  554ms
+   ✓ Step 4 natural battle acceptance > uses identical real impacts at the same simulation tick for 1/2/4x  1387ms
+ ✓ tests/idlearmy-foundation.test.ts (17 tests) 825ms
+   ✓ IDLEARMY V4 combat foundation > evaluates weighted HP and stops at precisely 120 simulation seconds  365ms
+ ✓ tests/r002-boundaries.test.ts (4 tests) 654ms
+ ✓ tests/expedition-tactics.test.ts (12 tests) 351ms
+ ✓ tests/expedition-run-effects.test.ts (17 tests) 315ms
+ ✓ tests/expedition-battle.test.ts (7 tests) 165ms
+ ✓ tests/expedition-rendering.test.ts (7 tests) 76ms
+ ✓ tests/idlearmy-melee-terrain.test.ts (4 tests) 29ms
+
+ Test Files  11 passed (11)
+      Tests  123 passed (123)
+   Start at  09:55:09
+   Duration  37.05s (transform 925ms, setup 0ms, collect 3.95s, tests 30.30s, environment 2ms, prepare 1.10s)
+

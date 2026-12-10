@@ -1,4 +1,4 @@
-import type { UnitKind } from "../expedition/model";
+import type { UnitKind } from "../battle-core/domain";
 import { idleArmyRules as rules } from "./data/foundation";
 
 export type FormationTier = keyof typeof rules.tiers;

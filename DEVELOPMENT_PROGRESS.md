@@ -1,5 +1,10 @@
 # IDLEARMY V4.0 第一階段交接
 
+## R002｜戰鬥核心解耦（2026-12-10）
+
+- 兩版共用 `src/battle-core/simulation.ts`；V3.1 注入 Expedition adapter，V4 由 `src/idlearmy/battle/runtime.ts` 注入自己的暫用設定。Sandbox 只需唯讀視圖和渲染介面。
+- [實作對照與測試證據](docs/dev-control/R002_IMPLEMENTATION.md)：靜態與傳遞依賴、無畫面戰鬥、唯讀單兵／事件，以及重構前後三場逐 tick 完整對照。R002 等待外部驗收，不啟動 R003。
+
 ## 目前狀態
 
 - 套件版本：`4.0.0-alpha.1`。V4 入口為 `/?version=4`，只啟動 Debug Battle Sandbox；首頁仍走 V3.1，`?version=2` 仍走 V2。

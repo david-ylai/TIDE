@@ -3,11 +3,10 @@ import {
   type Point,
   type Squad,
   type Team,
-} from "../../expedition/model";
-import { assignSlots } from "../../expedition/battle/formation-slots";
-import { SpatialIndex } from "../../expedition/battle/spatial-index";
-import type { SoldierStore } from "../../expedition/battle/soldier-store";
-import type { BattleTerrain } from "../../expedition/battle/terrain";
+} from "../../battle-core/domain";
+import type { SoldierStore } from "../../battle-core/soldier-store";
+import type { BattleTerrain } from "../../battle-core/terrain";
+import { idleArmyRuntime } from "./runtime";
 import { idleArmyRules as rules } from "../data/foundation";
 import { BattleFormation, type BattleSoldier } from "./formation";
 import type { ArmyBattleSetup, UnitRole } from "./contracts";
@@ -117,7 +116,7 @@ export function deployArmies(
       const soldiers = Object.freeze(
         slots.slice(1).map((slot) => spawn(slot, "soldier")),
       );
-      assignSlots(squad, store);
+      idleArmyRuntime.kernel.formationSlots.assignSlots(squad, store);
       squads.push(squad);
       return new BattleFormation(formation, leader, soldiers, squad);
     });
@@ -133,7 +132,7 @@ export function deployArmies(
 }
 
 function assertNoOverlap(units: SoldierStore["units"]): void {
-  const index = new SpatialIndex();
+  const index = new idleArmyRuntime.kernel.spatialIndex.SpatialIndex();
   index.rebuild(units);
   const near: (typeof units)[number][] = [];
   for (const unit of units)

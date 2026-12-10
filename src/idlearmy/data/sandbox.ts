@@ -1,4 +1,4 @@
-import { troops } from "../../expedition/data/balance";
+import { prototypeUnitProfiles } from "./prototype-battle-rules";
 import type { ArmyBattleSetup } from "../battle/contracts";
 import { initialFormation } from "../progression";
 
@@ -47,7 +47,7 @@ export function sandboxSetup(scenario: SandboxScenario): ArmyBattleSetup {
     policies: {
       stopOnElimination: true,
       unitProfile: (formation) => {
-        const stats = troops[formation.kind];
+        const stats = prototypeUnitProfiles[formation.kind];
         return {
           stats: timeout ? { ...stats, speed: 0, range: 0 } : stats,
           basePower: 1,

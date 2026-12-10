@@ -1,0 +1,15 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 --reporter=default tests/r002-boundaries.test.ts tests/expedition-run-effects.test.ts
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+ ✓ tests/r002-boundaries.test.ts (4 tests) 562ms
+ ✓ tests/expedition-run-effects.test.ts (17 tests) 290ms
+
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  09:53:24
+   Duration  3.32s (transform 559ms, setup 0ms, collect 2.00s, tests 852ms, environment 0ms, prepare 177ms)
+

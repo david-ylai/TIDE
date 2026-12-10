@@ -1,4 +1,4 @@
-import { expeditionBalance } from "../../expedition/data/balance";
+import { idleArmyPrototypeRules } from "./prototype-battle-rules";
 
 export const idleArmyRules = {
   playerFormationLimit: 40,
@@ -12,4 +12,4 @@ export const idleArmyRules = {
 } as const;
 
 /** Reuse prototype contact spacing; not a finalized separation or push-force value. */
-export const prototypeOpposingContactScale = expeditionBalance.softCollision;
+export const prototypeOpposingContactScale = idleArmyPrototypeRules.balance.softCollision;

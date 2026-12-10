@@ -1,11 +1,11 @@
 import type { BattleView } from "../model";
 import { presentationRules as P, effectPriority } from "../data/presentation";
-import { PresentationCursor } from "../battle/events";
+import { PresentationCursor } from "../../battle-core/presentation-cursor";
 import { ParticlePool } from "./particles";
 import { TraumaShake } from "./shake";
 import { feelRules as F } from "../data/feel-rules";
 import type { SkillPresentationFrame } from "../app/skill-presentation";
-import { arrowArcHeight } from "../battle/arrow-trajectory";
+import { arrowArcHeightFor } from "../../battle-core/arrow-trajectory";
 import { highlandNavigationRules as H } from "../data/highlands";
 
 export interface PresentationOptions {
@@ -95,7 +95,7 @@ export class BattleEffects {
             4 *
               progress *
               (1 - progress) *
-              arrowArcHeight({ x: impact.originX, y: impact.originY }, impact) *
+              arrowArcHeightFor({ x: impact.originX, y: impact.originY }, impact, H) *
               H.heightPixels;
         const angle = impact.skill
           ? Math.PI / 2

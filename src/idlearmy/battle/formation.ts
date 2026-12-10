@@ -1,5 +1,5 @@
-import type { Point, Soldier, Squad } from "../../expedition/model";
-import type { RegimentCommand } from "../../expedition/battle/regiment-formation";
+import type { Point, Soldier, Squad } from "../../battle-core/domain";
+import type { RegimentCommand } from "../../battle-core/regiment-formation";
 import { formationQuality, type FormationProgress } from "../progression";
 import type { UnitRole } from "./contracts";
 

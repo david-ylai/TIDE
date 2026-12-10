@@ -3,7 +3,6 @@ import { expeditionBalance as B } from "../data/balance";
 import type { HeroKind, Impact, Soldier, SkillStatus } from "../model";
 import type { SpatialIndex } from "./spatial-index";
 import type { BattleTerrain } from "./terrain";
-import { isControlled } from "./charge";
 
 export function skillStatus(
   hero: Soldier,
@@ -11,7 +10,7 @@ export function skillStatus(
   time: number,
 ): SkillStatus | null {
   if (hero.hp <= 0) return "wounded";
-  if (isControlled(hero, time)) return "controlled";
+  if ((hero.control?.untilTick ?? 0) > Math.round(time * B.hz)) return "controlled";
   if (time < readyAt) return "cooldown";
   return null;
 }

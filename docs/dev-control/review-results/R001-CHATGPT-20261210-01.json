@@ -1,0 +1,42 @@
+{
+  "id": "R001-CHATGPT-20261210-01",
+  "taskId": "R001",
+  "channel": "CHATGPT",
+  "reviewer": "ChatGPT",
+  "source": "IDLEARMY 專案對話 2026-12-10；前次 REVIEW_PACKAGE.zip 與本次 REVIEW_PACKAGE-task-2026-12-10T01-17-22-642Z.md",
+  "date": "2026-12-10",
+  "version": {
+    "label": "4.0.0-alpha.1",
+    "commit": "a52759b2c928462bf2cca3c75512a5d80e0db099",
+    "digest": "cb58bfbcba26972827f5f563a8f2638feef0ca9dd2aebb937eb52282f1662a14"
+  },
+  "result": "APPROVED",
+  "summary": "R001 既有架構盤點正式通過。R001-A 四類處置及 R001-B 分支、程式基準、V3/V4 入口與共享核心對照符合既有確認規格。本次比對新資料包與前次 ZIP 中九份盤點、程式及測例內容一致（正規化換行）；21 項局部測試依附原始輸出核對，未在本次重跑。僅驗收 R001，不認定其他節點或正式遊戲品質通過。GitHub 遠端狀態未獨立核對；R002 方案尚未提供全文，需獨立審查及開工授權。",
+  "criteria": [
+    {
+      "id": "R001-A",
+      "result": "PASS",
+      "note": "四類處置完整，區分共用模擬、須修改之 AI/碰撞/渲染、需新增之 V4 功能及應排除之舊版規則；盤點與所附程式一致，保留原型限制。",
+      "evidence": [
+        "docs/dev-control/R001_ARCHITECTURE.md",
+        "docs/dev-control/INITIAL_INVENTORY.md"
+      ]
+    },
+    {
+      "id": "R001-B",
+      "result": "PASS",
+      "note": "已對照原程式基準 a52759b、V3.1 預設入口、V4 Sandbox 入口及兩版共用 BattleSimulation 的依賴；附型別檢查及兩檔 21 項局部測試紀錄。",
+      "evidence": [
+        "docs/dev-control/R001_ARCHITECTURE.md",
+        "src/main.ts",
+        "src/expedition/battle/engine.ts",
+        "src/expedition/battle/simulation.ts",
+        "src/idlearmy/battle/army-battle.ts",
+        "docs/dev-control/evidence/R001-typecheck.stdout.txt",
+        "docs/dev-control/evidence/R001-v4-focused.stdout.txt"
+      ]
+    }
+  ],
+  "fixes": [],
+  "allowNext": false
+}

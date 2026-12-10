@@ -1,13 +1,14 @@
 import type { Squad } from "../model";
 import type { SoldierStore } from "./soldier-store";
 import type { BattleTerrain } from "./terrain";
+import { highlands } from "../data/highlands";
 
 export function deployHighlandGuards(
   squads: Squad[],
   store: SoldierStore,
   terrain: BattleTerrain,
 ): void {
-  const highland = terrain.highland;
+  const highland = terrain.highland && highlands[terrain.highland.id];
   if (!highland) return;
   if (squads.some((s) => s.team === 1 && s.regimentId)) {
     const groups = [

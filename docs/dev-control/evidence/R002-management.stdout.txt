@@ -1,0 +1,16 @@
+✔ the adopted baseline preserves the supplied order and requires recorded adoption (333.1607ms)
+✔ checks missing IDs, duplicate IDs, illegal states, unknown and cyclic dependencies (319.7318ms)
+✔ does not treat an empty or partial list as a formal baseline (0.6975ms)
+✔ adopting the baseline does not create approvals or approve draft task specifications (309.067ms)
+✔ offline dashboard encodes user data, without executable markup from a name (303.3042ms)
+✔ value and file controls reject secrets and escapes (0.3298ms)
+✔ task export, strict HEAD receipt, stale review and retained history (678.5937ms)
+✔ scoped receipt spans management commits but detects source and evidence drift (3993.9965ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6027.2288

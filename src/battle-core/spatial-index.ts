@@ -1,0 +1,107 @@
+import RBush from "rbush";
+import type { Soldier, Team, UnitKind } from "./domain";
+import type { BattleRules } from "./rules";
+
+export function createSpatialIndex(
+  rules: BattleRules,
+) {
+  const { balance: B } = rules;
+
+  interface Item {
+    minX: number;
+    minY: number;
+    maxX: number;
+    maxY: number;
+    unit: Soldier;
+  }
+
+  class SpatialIndex {
+    private readonly claims = new Uint16Array(B.capacity * 2 + 1);
+    prepareTargetClaims(units: readonly Soldier[]): void {
+      this.claims.fill(0);
+      for (const u of units)
+        if (u.hp > 0 && u.target >= 0) this.claims[u.target]++;
+    }
+    targetClaims(id: number): number {
+      return this.claims[id] ?? 0;
+    }
+    changeTarget(unit: Soldier, target: number): void {
+      if (unit.target === target) return;
+      if (unit.target >= 0 && this.claims[unit.target] > 0)
+        this.claims[unit.target]--;
+      if (target >= 0) this.claims[target]++;
+      unit.target = target;
+    }
+    private readonly trees = [new RBush<Item>(16), new RBush<Item>(16)];
+    private readonly entries: Item[] = [];
+    rebuild(units: readonly Soldier[]): void {
+      const sides: [Item[], Item[]] = [[], []];
+      for (const u of units) {
+        if (u.hp <= 0) continue;
+        const item = (this.entries[u.id] ??= {
+          minX: 0,
+          minY: 0,
+          maxX: 0,
+          maxY: 0,
+          unit: u,
+        });
+        item.minX = u.x - u.stats.radius;
+        item.maxX = u.x + u.stats.radius;
+        item.minY = u.y - u.stats.radius;
+        item.maxY = u.y + u.stats.radius;
+        sides[u.team].push(item);
+      }
+      for (const team of [0, 1] as const)
+        this.trees[team].clear().load(sides[team]);
+    }
+    nearby(
+      x: number,
+      y: number,
+      radius: number,
+      team: Team,
+      output: Soldier[] = [],
+    ): Soldier[] {
+      output.length = 0;
+      for (const item of this.trees[team].search({
+        minX: x - radius,
+        maxX: x + radius,
+        minY: y - radius,
+        maxY: y + radius,
+      }))
+        output.push(item.unit);
+      return output;
+    }
+    nearest(
+      unit: Soldier,
+      radius: number,
+      preferArchers = false,
+      onlyKind?: UnitKind,
+    ): Soldier | undefined {
+      let best: Soldier | undefined;
+      let score = Infinity;
+      for (const item of this.trees[unit.team === 0 ? 1 : 0].search({
+        minX: unit.x - radius,
+        maxX: unit.x + radius,
+        minY: unit.y - radius,
+        maxY: unit.y + radius,
+      })) {
+        const other = item.unit;
+        if (other.hp <= 0 || (onlyKind && other.kind !== onlyKind)) continue;
+        const dx = other.x - unit.x,
+          dy = other.y - unit.y;
+        const squaredDistance = dx * dx + dy * dy;
+        const weight = preferArchers && other.kind === "archer" ? 0.75 : 1;
+        const candidate = squaredDistance * weight * weight;
+        if (squaredDistance <= radius * radius && candidate < score) {
+          best = other;
+          score = candidate;
+        }
+      }
+      return best;
+    }
+  }
+
+  return { SpatialIndex };
+}
+
+export type SpatialIndex = InstanceType<ReturnType<typeof createSpatialIndex>["SpatialIndex"]>;

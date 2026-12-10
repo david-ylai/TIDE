@@ -1,0 +1,116 @@
+{
+  "expedition": {
+    "ticks": 295,
+    "strikes": [
+      208,
+      161
+    ],
+    "counts": {
+      "chargeReady": 29,
+      "damage": 260,
+      "knockback": 260,
+      "impactScheduled": 90,
+      "projectileLaunched": 90,
+      "impactResolved": 90,
+      "death": 51,
+      "controlApplied": 1,
+      "chargeImpact": 1
+    },
+    "damage": 2084.710000000005,
+    "alive": [
+      26,
+      0
+    ],
+    "dead": [
+      14,
+      37
+    ],
+    "outcome": {
+      "victory": true,
+      "reason": "victory",
+      "deadRosterIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        14,
+        33
+      ],
+      "kills": 37,
+      "casualties": 14,
+      "seconds": 14.750000000000075
+    },
+    "traceSha256": "1c8ded8fc08994cdf1fc1a644ecc4728946f49f2313de44498639b123e522480"
+  },
+  "idlearmy": {
+    "ticks": 464,
+    "strikes": [
+      138,
+      143
+    ],
+    "counts": {
+      "impactScheduled": 166,
+      "projectileLaunched": 166,
+      "damage": 162,
+      "knockback": 162,
+      "impactResolved": 164,
+      "death": 39
+    },
+    "damage": 1387.7599999999993,
+    "alive": [
+      5,
+      0
+    ],
+    "dead": [
+      17,
+      22
+    ],
+    "outcome": {
+      "reason": "elimination",
+      "resolution": "winner",
+      "winnerArmyId": "blue",
+      "remainingPower": [
+        4.51,
+        0
+      ],
+      "seconds": 23.2
+    },
+    "traceSha256": "640aeb504eadbe354b88cad058faa07d69575f6e2408d90e1d735f89f8419954"
+  },
+  "timeLimit": {
+    "ticks": 2400,
+    "strikes": [
+      0,
+      0
+    ],
+    "counts": {},
+    "damage": 0,
+    "alive": [
+      22,
+      11
+    ],
+    "dead": [
+      0,
+      0
+    ],
+    "outcome": {
+      "reason": "timeLimit",
+      "resolution": "winner",
+      "winnerArmyId": "blue",
+      "remainingPower": [
+        22,
+        11
+      ],
+      "seconds": 120
+    },
+    "traceSha256": "62e2cb6fc6bc781c6a648753a40d2e8d128c98726976577348a67bcddecc58f3"
+  }
+}

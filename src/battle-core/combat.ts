@@ -1,0 +1,664 @@
+import type {
+  BattleEvent,
+  HeroKind,
+  Impact,
+  Point,
+  Soldier,
+  SkillStatus,
+} from "./domain";
+import type { SoldierStore } from "./soldier-store";
+import type { SpatialIndex } from "./spatial-index";
+import type { BattleTerrain } from "./terrain";
+import type { DamageObserver } from "./observation";
+import { noCombatEffects, type CombatEffectSource } from "./combat-effects";
+import type { createEvents } from "./events";
+import type { createTiming } from "./timing";
+import type { createMotion } from "./motion";
+import type { createRunGuards } from "./run-guards";
+import type { RunGuards as BattleGuards } from "./run-guards";
+import type { createRunProjectiles } from "./run-projectiles";
+import type { createRunTactics } from "./run-tactics";
+import type { createCharge } from "./charge";
+import type { BattleRules } from "./rules";
+import type { HeroCombatPolicy } from "./hero-policy";
+
+export function createCombat(
+  rules: BattleRules,
+  events: ReturnType<typeof createEvents>,
+  timing: ReturnType<typeof createTiming>,
+  motion: ReturnType<typeof createMotion>,
+  runGuards: ReturnType<typeof createRunGuards>,
+  runProjectiles: ReturnType<typeof createRunProjectiles>,
+  runTactics: ReturnType<typeof createRunTactics>,
+  charge: ReturnType<typeof createCharge>,
+  heroPolicy?: HeroCombatPolicy,
+) {
+  const { balance: B, charge: R, modifiers: rewardRules } = rules;
+  const { BattleEvents, observeDamageFacts } = events;
+  const { createBattleSessionId, dueTick, tickAtTime } = timing;
+  const { displaceFrom, resetChargeDistance } = motion;
+  const { RunGuards } = runGuards;
+  const { piercingPath, stepPiercing } = runProjectiles;
+  const { braceExtension, chargeOptions, reformRider, skillDamageMultiplier } = runTactics;
+  const { canCharge, chargeTargets, finishRaidImpact, isBracedAgainst, isControlled, stagger } = charge;
+
+  class CombatSystem {
+    observeAttackStart?: (
+      source: Readonly<Soldier>,
+      target: Readonly<Soldier>,
+      distance: number,
+      reach: number,
+    ) => void;
+    readonly impacts: Impact[] = [];
+    get events(): readonly BattleEvent[] {
+      return this.journal.presentation;
+    }
+    private nextImpact = 0;
+    skillReadyAt = 0;
+    readonly guards: BattleGuards;
+    private readonly retaliationReady = new Map<number, number>();
+    private readonly shots = new Map<number, number>();
+    constructor(
+      private readonly store: SoldierStore,
+      private readonly index: SpatialIndex,
+      private readonly terrain: BattleTerrain,
+      private readonly heroKind: HeroKind | undefined,
+      observeDamage?: DamageObserver,
+      readonly journal = new BattleEvents(createBattleSessionId()),
+      readonly runEffects: CombatEffectSource = noCombatEffects,
+    ) {
+      this.guards = new RunGuards(runEffects, store, index);
+      journal.subscribe((event) => {
+        if (
+          event.type === "knockback" &&
+          event.amount > 0 &&
+          event.targetId !== null
+        )
+          this.guards.resetHold(event.targetId);
+      });
+      store.observeHealth((change) =>
+        this.journal.recordHealth(change, store, heroKind),
+      );
+      if (observeDamage)
+        this.journal.subscribe(observeDamageFacts(observeDamage));
+    }
+    private damage(
+      source: Soldier,
+      target: Soldier,
+      damage: number,
+      time: number,
+      charge = false,
+      knockbackAmount?: number,
+      attackOrigin: Point = source,
+    ): number {
+      if (
+        target.hp <= 0 ||
+        !this.terrain.canAttack(attackOrigin, target, source.kind === "archer")
+      )
+        return 0;
+      const dealt =
+        damage *
+        (1 - target.stats.armor) *
+        (1 - (this.terrain.sample(target.x, target.y).cover ?? 0)) *
+        (1 - this.guards.reduction(target, time));
+      const previousHp = target.hp;
+      this.store.hurt(target, dealt, time, { sourceId: source.id, charge });
+      const knockback =
+        knockbackAmount ?? (charge ? B.chargeKnockback : B.meleeKnockback);
+      const distance = displaceFrom(
+        source,
+        target,
+        knockback,
+        this.terrain,
+        this.index,
+      );
+      this.journal.publish(
+        { type: "knockback", amount: distance },
+        time,
+        source.id,
+        target.id,
+        target,
+      );
+      this.journal.present(
+        charge ? "charge" : target.stats.armor >= 0.3 ? "block" : "hit",
+        previousHp - target.hp,
+        time,
+        source.id,
+        target.id,
+        target,
+      );
+      return previousHp - target.hp;
+    }
+    private schedule(
+      impact: Omit<Impact, "sessionId" | "createdTick" | "dueTick">,
+    ): void {
+      const complete = {
+        ...impact,
+        sessionId: this.journal.sessionId,
+        createdTick: tickAtTime(impact.created),
+        dueTick: dueTick(impact.at, impact.created),
+      };
+      this.impacts.push(complete);
+      this.journal.publish(
+        {
+          type: "impactScheduled",
+          amount: 0,
+          impactId: impact.id,
+          dueTick: complete.dueTick,
+        },
+        impact.created,
+        impact.source,
+        impact.target,
+        impact,
+      );
+    }
+    tick(time: number, simulationTick?: number): void {
+      this.store.setTime(time);
+      this.guards.tick(time);
+      for (const u of this.store.units) {
+        if (u.hp <= 0) continue;
+        if (isControlled(u, time)) continue;
+        if (time < (u.castUntil ?? 0)) continue;
+        if (u.recharge) continue;
+        // Pikes must face the rider: a flank hit is not magically countered.
+        if (canCharge(u, time, this.terrain)) {
+          const pike = this.index
+            .nearby(
+              u.x,
+              u.y,
+              B.pikeStopDistance +
+                (u.team === 1 && this.runEffects.get("braceRule", "steady")
+                  ? rewardRules.frontalBraceExtensionCap
+                  : 0),
+              u.team === 0 ? 1 : 0,
+            )
+            .find(
+              (v) =>
+                Math.hypot(v.x - u.x, v.y - u.y) <=
+                  B.pikeStopDistance + braceExtension(v, this.runEffects) &&
+                this.terrain.canAttack(v, u, false) &&
+                isBracedAgainst(v, u, time, braceExtension(v, this.runEffects)),
+            );
+          if (pike) {
+            this.damage(
+              pike,
+              u,
+              pike.stats.damage * B.pikeCounterMultiplier,
+              time,
+            );
+            const retaliation = this.runEffects.get("braceRule", "retaliate");
+            if (
+              retaliation &&
+              pike.team === 0 &&
+              !pike.hero &&
+              u.hp > 0 &&
+              time >= (this.retaliationReady.get(pike.id) ?? 0)
+            ) {
+              this.retaliationReady.set(pike.id, time + retaliation.cooldown);
+              this.damage(pike, u, pike.stats.damage * retaliation.amount, time);
+            }
+            resetChargeDistance(u);
+            u.chargeReadyAt = time + B.chargeCooldown;
+            u.attackAt = -1;
+            stagger(pike, u, R.pikeStopSeconds, time, this.journal);
+            finishRaidImpact(u, time);
+            this.journal.publish(
+              { type: "chargeBlocked", amount: 1, team: u.team },
+              time,
+              pike.id,
+              u.id,
+              u,
+            );
+            this.journal.present(
+              "brace",
+              B.pikeStopDistance,
+              time,
+              pike.id,
+              u.id,
+              pike,
+            );
+            continue;
+          }
+        }
+        if (u.attackAt >= 0 && time >= u.attackAt) {
+          const target = this.store.get(u.attackTarget);
+          u.attackAt = -1;
+          if (!target || target.hp <= 0) continue;
+          const d = Math.hypot(target.x - u.x, target.y - u.y);
+          if (u.kind === "archer") {
+            if (!this.terrain.canAttack(u, target, true)) continue;
+            const spell = u.hero && this.heroKind
+              ? heroPolicy?.rangedSpell?.(this.heroKind)
+              : undefined;
+            const path = !spell
+              ? piercingPath(u, target, this.runEffects)
+              : undefined;
+            this.schedule({
+              id: this.nextImpact++,
+              source: u.id,
+              target: target.id,
+              x: path?.endX ?? target.x,
+              y: path?.endY ?? target.y,
+              originX: u.x,
+              originY: u.y,
+              damage: u.stats.damage,
+              radius: spell?.radius ?? 0,
+              created: time,
+              at:
+                time +
+                (spell
+                  ? spell.delay
+                  : (path ? Math.hypot(path.endX - u.x, path.endY - u.y) : d) /
+                    B.projectileSpeed),
+              kind: spell ? "spell" : "arrow",
+              team: u.team,
+              ...(path
+                ? {
+                    projectilePath: path,
+                    piercing: true,
+                    upgradeId: "piercing-arrows",
+                  }
+                : {}),
+            });
+            const volley = this.runEffects.get("projectileRule", "volley");
+            if (volley && !u.team && !u.hero) {
+              const count = (this.shots.get(u.id) ?? 0) + 1;
+              this.shots.set(u.id, count);
+              if (count % volley.every === 0) {
+                const launchAt =
+                  (Math.floor(time / rewardRules.volleyBeatSeconds) + 1) *
+                  rewardRules.volleyBeatSeconds;
+                this.schedule({
+                  id: this.nextImpact++,
+                  source: u.id,
+                  target: target.id,
+                  x: target.x,
+                  y: target.y,
+                  originX: u.x,
+                  originY: u.y,
+                  damage: u.stats.damage * volley.multiplier,
+                  radius: 0,
+                  created: time,
+                  launchAt,
+                  at: launchAt + d / B.projectileSpeed,
+                  kind: "arrow",
+                  team: u.team,
+                  upgradeId: volley.upgradeId,
+                });
+              }
+            }
+          } else if (
+            d <=
+            u.stats.range + target.stats.radius + B.meleeImpactTolerance
+          ) {
+            const targets = canCharge(u, time, this.terrain)
+              ? chargeTargets(
+                  u,
+                  target,
+                  this.index,
+                  this.terrain,
+                  chargeOptions(u, this.runEffects),
+                )
+              : [];
+            if (targets.length) {
+              if (u.raid) u.raid.phase = "impact";
+              const heading = u.heading;
+              // Snapshot the cone before knockback moves its occupants. Each ID is resolved once.
+              for (const [i, victim] of targets.entries()) {
+                const dx = victim.x - u.x,
+                  dy = victim.y - u.y;
+                const dot =
+                  (Math.sin(heading) * dx - Math.cos(heading) * dy) /
+                  (Math.hypot(dx, dy) || 1);
+                const falloff =
+                  i === 0
+                    ? 1
+                    : R.secondaryDamage *
+                      Math.max(R.frontalDot, dot) *
+                      Math.max(
+                        R.secondaryDistanceFloor,
+                        1 - Math.hypot(dx, dy) / R.splashReach,
+                      );
+                this.damage(
+                  u,
+                  victim,
+                  u.stats.damage * B.chargeMultiplier * falloff,
+                  time,
+                  true,
+                );
+                stagger(u, victim, R.staggerSeconds, time, this.journal);
+              }
+              this.journal.publish(
+                { type: "chargeImpact", amount: targets.length, team: u.team },
+                time,
+                u.id,
+                target.id,
+                u,
+              );
+              resetChargeDistance(u);
+              u.chargeReadyAt = time + B.chargeCooldown;
+              finishRaidImpact(u, time);
+              reformRider(u, time, this.runEffects, this.terrain);
+            } else
+              this.damage(
+                u,
+                target,
+                u.stats.damage * this.guards.heldStrike(u, time),
+                time,
+              );
+          }
+        }
+        if (
+          u.attackAt >= 0 ||
+          time < u.cooldown ||
+          u.ranged?.mode === "retreating"
+        )
+          continue;
+        const target = this.store.get(u.target);
+        if (!target || target.hp <= 0) continue;
+        if (!this.terrain.canAttack(u, target, u.kind === "archer")) continue;
+        const range = this.terrain.attackRange(u);
+        if (
+          Math.hypot(target.x - u.x, target.y - u.y) >
+          range + target.stats.radius
+        )
+          continue;
+        u.attackStarted = time;
+        this.observeAttackStart?.(
+          u,
+          target,
+          Math.hypot(target.x - u.x, target.y - u.y),
+          range + target.stats.radius,
+        );
+        u.attackAt = time + u.stats.windup;
+        u.attackTarget = target.id;
+        u.cooldown = time + u.stats.interval;
+        u.moving = false;
+      }
+      for (let i = this.impacts.length - 1; i >= 0; i--) {
+        const impact = this.impacts[i];
+        const source = this.store.get(impact.source);
+        if (
+          impact.sessionId !== this.journal.sessionId ||
+          !source ||
+          (impact.kind === "slash" && source.hp <= 0) ||
+          ((impact.skill || impact.upgradeId === "focused-volley") &&
+            !impact.launched &&
+            source.hp <= 0)
+        ) {
+          this.journal.publish(
+            {
+              type: "impactCancelled",
+              amount: 0,
+              impactId: impact.id,
+              dueTick: impact.dueTick,
+            },
+            time,
+            impact.source,
+            impact.target,
+            impact,
+          );
+          this.impacts.splice(i, 1);
+          continue;
+        }
+        if (!impact.launched && time >= (impact.launchAt ?? impact.created)) {
+          impact.launched = true;
+          this.journal.publish(
+            {
+              type: "projectileLaunched",
+              amount: 0,
+              impactId: impact.id,
+              dueTick: impact.dueTick,
+            },
+            time,
+            impact.source,
+            impact.target,
+            impact,
+          );
+        }
+        // A melee skill belongs to its caster, never to a distant ground target.
+        if (impact.kind === "slash") {
+          impact.x = source.x;
+          impact.y = source.y;
+        }
+        if (
+          (impact.kind === "arrow" || impact.kind === "volley") &&
+          !impact.projectilePath
+        ) {
+          const target = this.store.get(impact.target);
+          if (target && target.hp > 0) {
+            impact.x = target.x;
+            impact.y = target.y;
+          }
+          if (
+            !this.terrain.canAttack(
+              { x: impact.originX, y: impact.originY },
+              impact,
+              true,
+            )
+          ) {
+            this.journal.publish(
+              {
+                type: "impactCancelled",
+                amount: 0,
+                impactId: impact.id,
+                dueTick: impact.dueTick,
+              },
+              time,
+              impact.source,
+              impact.target,
+              impact,
+            );
+            this.impacts.splice(i, 1);
+            continue;
+          }
+        }
+        if (impact.projectilePath && impact.launched) {
+          const finished = stepPiercing(
+            impact,
+            time,
+            this.index,
+            (target, multiplier) =>
+              this.damage(
+                source,
+                target,
+                impact.damage * multiplier,
+                time,
+                false,
+                undefined,
+                { x: impact.originX, y: impact.originY },
+              ),
+            (point) =>
+              this.terrain.canArrowTravel(
+                { x: impact.originX, y: impact.originY },
+                {
+                  x: impact.projectilePath!.endX,
+                  y: impact.projectilePath!.endY,
+                },
+                Math.hypot(point.x - impact.originX, point.y - impact.originY) /
+                  Math.max(
+                    1,
+                    Math.hypot(
+                      impact.projectilePath!.endX - impact.originX,
+                      impact.projectilePath!.endY - impact.originY,
+                    ),
+                  ),
+              ),
+          );
+          if (!finished) continue;
+        } else {
+          if (
+            simulationTick === undefined
+              ? impact.at > time
+              : impact.dueTick > simulationTick
+          )
+            continue;
+          const targets =
+            impact.radius > 0
+              ? this.index
+                  .nearby(
+                    impact.x,
+                    impact.y,
+                    impact.radius,
+                    impact.team === 0 ? 1 : 0,
+                  )
+                  .filter(
+                    (u) =>
+                      u.hp > 0 &&
+                      Math.hypot(u.x - impact.x, u.y - impact.y) <= impact.radius,
+                  )
+                  .sort(
+                    (a, b) =>
+                      Math.hypot(a.x - impact.x, a.y - impact.y) -
+                        Math.hypot(b.x - impact.x, b.y - impact.y) || a.id - b.id,
+                  )
+                  .slice(0, impact.maxTargets ?? Infinity)
+              : [this.store.get(impact.target)].filter((u): u is Soldier =>
+                  Boolean(u && u.hp > 0),
+                );
+          for (const target of targets) {
+            const damage = this.damage(
+              source,
+              target,
+              impact.damage *
+                skillDamageMultiplier(
+                  impact,
+                  target,
+                  time,
+                  this.runEffects,
+                  this.index,
+                ),
+              time,
+              false,
+              impact.knockback,
+              impact.kind === "slash"
+                ? source
+                : { x: impact.originX, y: impact.originY },
+            );
+            if (impact.skill && damage > 0) {
+              this.journal.publish(
+                {
+                  type: "skillHit",
+                  skill: impact.skill,
+                  castId: impact.castId!,
+                  amount: damage,
+                  killed: target.hp <= 0,
+                },
+                time,
+                source.id,
+                target.id,
+                target,
+              );
+              if (impact.controlSeconds)
+                stagger(
+                  source,
+                  target,
+                  impact.controlSeconds,
+                  time,
+                  this.journal,
+                );
+            }
+          }
+        }
+        const aftershock = this.runEffects.get("skillRule", "aftershock");
+        if (
+          aftershock &&
+          impact.team === 0 &&
+          impact.skill === "mage" &&
+          !impact.aftershock
+        ) {
+          this.schedule({
+            ...impact,
+            id: this.nextImpact++,
+            created: time,
+            launchAt: time,
+            at: time + aftershock.seconds,
+            radius: aftershock.radius,
+            telegraphRadius: aftershock.radius,
+            damage: impact.damage * aftershock.multiplier,
+            maxTargets: aftershock.targets,
+            aftershock: true,
+            launched: true,
+            controlSeconds: 0,
+            upgradeId: aftershock.upgradeId,
+          });
+        }
+        if (impact.kind !== "arrow")
+          this.journal.present(
+            impact.kind,
+            impact.radius || 12,
+            time,
+            impact.source,
+            impact.target,
+            impact,
+          );
+        this.journal.publish(
+          {
+            type: "impactResolved",
+            amount: 0,
+            impactId: impact.id,
+            dueTick: impact.dueTick,
+          },
+          time,
+          impact.source,
+          impact.target,
+          impact,
+        );
+        this.impacts.splice(i, 1);
+      }
+      this.journal.expire(time);
+    }
+    useSkill(hero: Soldier, time: number): boolean {
+      return this.requestSkill(hero, time) === "cast";
+    }
+    requestSkill(hero: Soldier, time: number): SkillStatus {
+      if (this.heroKind === undefined || !heroPolicy) return "noTarget";
+      const unavailable = heroPolicy.status(hero, this.skillReadyAt, time);
+      if (unavailable) return unavailable;
+      const plans = heroPolicy.plan(
+        hero,
+        this.heroKind,
+        time,
+        this.index,
+        this.terrain,
+      );
+      if (!plans.length) return "noTarget";
+      const castId = this.nextImpact;
+      for (const plan of plans)
+        this.schedule({ ...plan, castId, id: this.nextImpact++ });
+      const rule = heroPolicy.skills[this.heroKind];
+      hero.attackStarted = time;
+      hero.attackAt = -1;
+      hero.castUntil = time + rule.windup;
+      hero.cooldown = Math.max(hero.cooldown, hero.castUntil);
+      const drill = this.runEffects.get("skillRule", "cooldown");
+      this.skillReadyAt =
+        time +
+        rule.cooldown *
+          (1 -
+            Math.min(
+              rewardRules.skillCooldownReductionCap,
+              (drill?.multiplier ?? 0) * (drill?.stacks ?? 0),
+            ));
+      this.guards.guard(hero, time);
+      this.journal.publish(
+        {
+          type: "skillCast",
+          amount: 0,
+          skill: this.heroKind,
+          castId,
+          killed: false,
+        },
+        time,
+        hero.id,
+        plans[0].target,
+        plans[0],
+      );
+      return "cast";
+    }
+  }
+
+  return { CombatSystem };
+}
+
+export type CombatSystem = InstanceType<ReturnType<typeof createCombat>["CombatSystem"]>;

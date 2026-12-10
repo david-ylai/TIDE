@@ -1,6 +1,5 @@
-import { expeditionBalance } from "../../expedition/data/balance";
-import { BattleSimulation } from "../../expedition/battle/simulation";
-import { RegimentFormation } from "../../expedition/battle/regiment-formation";
+import { BattleSimulation } from "../../battle-core/simulation";
+import { idleArmyRuntime } from "./runtime";
 import {
   idleArmyRules as rules,
   prototypeOpposingContactScale,
@@ -31,21 +30,22 @@ export class ArmyBattle extends BattleSimulation<
     super(
       scene,
       (store, terrain) => deployArmies(setup, store, terrain),
-      undefined,
-      (squads, { armies }) => {
-        const groups = new Map(
-          armies.flatMap((army) =>
-            army.formations.map((f) => [f.officer.regimentId!, f] as const),
-          ),
-        );
-        const hasOfficerCommand = (id: string) =>
-          groups.get(id)?.commandMode === "officer";
-        return (
-          setup.policies.createPlanner?.(squads, hasOfficerCommand) ??
-          new RegimentFormation(squads, hasOfficerCommand)
-        );
-      },
+      idleArmyRuntime,
       {
+        createPlanner: (squads, { armies }) => {
+          const groups = new Map(
+            armies.flatMap((army) =>
+              army.formations.map((f) => [f.officer.regimentId!, f] as const),
+            ),
+          );
+          const hasOfficerCommand = (id: string) =>
+            groups.get(id)?.commandMode === "officer";
+          const { RegimentFormation } = idleArmyRuntime.kernel.regimentFormation;
+          return (
+            setup.policies.createPlanner?.(squads, hasOfficerCommand) ??
+            new RegimentFormation(squads, hasOfficerCommand)
+          );
+        },
         opposingContactScale: prototypeOpposingContactScale,
         blockMeleeThroughObstacles: true,
       },
@@ -71,8 +71,8 @@ export class ArmyBattle extends BattleSimulation<
     return settleArmyBattle(
       this.armies,
       this.store.alive,
-      this.tick / expeditionBalance.hz,
-      this.tick >= rules.battleSeconds * expeditionBalance.hz,
+      this.tick / this.hz,
+      this.tick >= rules.battleSeconds * this.hz,
       this.policies,
     );
   }

@@ -1,11 +1,5 @@
-export interface BattlefieldGeometry {
-  width: number;
-  height: number;
-  frontY: number;
-  friendlyOriginY: number;
-  enemyFrontY: number;
-  maxZoom: number;
-}
+export type { BattlefieldGeometry } from "../../battle-core/domain";
+import type { BattlefieldGeometry } from "../../battle-core/domain";
 export const battlefields = {
   legacy: {
     width: 960,

@@ -1,0 +1,139 @@
+import type { BattleView, Soldier, Squad } from "./domain";
+import type { BattleKernel } from "./kernel";
+import type { SoldierStore } from "./soldier-store";
+import type { SpatialIndex } from "./spatial-index";
+import type { BattleTerrain } from "./terrain";
+import type { CombatSystem } from "./combat";
+import type { BattleStepObserver } from "./observation";
+import { BattleStatistics, type BattleEvents } from "./events";
+import { createBattleSessionId } from "./timing";
+import { createBattleView } from "./view";
+import type { FormationMarch } from "./formation-march";
+import type { CombatEffectSource } from "./combat-effects";
+import type { FormationCommandPlanner } from "./regiment-formation";
+
+export interface BattleRuntime {
+  readonly kernel: BattleKernel;
+}
+
+export interface SimulationDeployment {
+  squads: Squad[];
+  hero?: Soldier;
+}
+
+/** One scheduler for expedition and IDLEARMY; deployment and settlement belong to the mode. */
+export abstract class BattleSimulation<D extends SimulationDeployment, R> {
+  readonly sessionId = createBattleSessionId();
+  readonly events: BattleEvents;
+  readonly statistics = new BattleStatistics();
+  readonly store: SoldierStore;
+  readonly index: SpatialIndex;
+  readonly terrain: BattleTerrain;
+  readonly squads: Squad[];
+  readonly combat: CombatSystem;
+  readonly view: BattleView;
+  readonly formation: FormationMarch;
+  readonly regimentalFormation: FormationCommandPlanner;
+  protected readonly deployment: D;
+  tick = 0;
+  time = 0;
+  result: R | null = null;
+  private measuredAI = 0;
+  readonly hz: number;
+
+  get lastAIMilliseconds(): number {
+    return this.measuredAI;
+  }
+
+  protected constructor(
+    scene: BattleView["setup"],
+    deploy: (store: SoldierStore, terrain: BattleTerrain) => D,
+    private readonly runtime: BattleRuntime,
+    private readonly options: {
+      readonly effects?: CombatEffectSource;
+      readonly createPlanner?: (squads: readonly Squad[], deployment: D) => FormationCommandPlanner;
+      readonly opposingContactScale?: number;
+      readonly blockMeleeThroughObstacles?: boolean;
+    } = {},
+  ) {
+    const { kernel } = runtime;
+    this.hz = kernel.hz;
+    this.events = new kernel.events.BattleEvents(this.sessionId);
+    this.store = new kernel.soldierStore.SoldierStore();
+    this.index = new kernel.spatialIndex.SpatialIndex();
+    this.events.subscribe((event) => this.statistics.consume(event));
+    this.terrain = new kernel.terrain.BattleTerrain(
+      scene.terrain,
+      scene.world,
+      scene.highlandId,
+      options.blockMeleeThroughObstacles,
+    );
+    this.deployment = deploy(this.store, this.terrain);
+    this.squads = this.deployment.squads;
+    this.regimentalFormation = options.createPlanner
+      ? options.createPlanner(this.squads, this.deployment)
+      : new kernel.regimentFormation.RegimentFormation(this.squads);
+    this.formation = new kernel.formationMarch.FormationMarch(
+      this.squads,
+      this.store,
+      this.terrain.world,
+    );
+    this.store.sealDeployment();
+    this.index.rebuild(this.store.units);
+    this.combat = new kernel.combat.CombatSystem(
+      this.store,
+      this.index,
+      this.terrain,
+      scene.hero,
+      undefined,
+      this.events,
+      options.effects,
+    );
+    this.view = createBattleView(this, scene);
+  }
+
+  protected abstract resolveResult(): R | null;
+
+  step(measureAI = false, observer?: BattleStepObserver): void {
+    if (this.result) return;
+    observer?.begin("result");
+    const dt = 1 / this.hz;
+    const { kernel } = this.runtime;
+    this.time += dt;
+    this.tick++;
+    this.events.beginTick();
+    this.store.setTime(this.time);
+    observer?.begin("spatial");
+    this.index.rebuild(this.store.units);
+    observer?.begin("movement");
+    const aiStarted = measureAI ? performance.now() : 0;
+    kernel.movement.moveArmy(
+      this.store,
+      this.squads,
+      this.deployment.hero,
+      this.index,
+      this.terrain,
+      this.time,
+      dt,
+      this.formation,
+      this.regimentalFormation,
+    );
+    if (measureAI) this.measuredAI = performance.now() - aiStarted;
+    observer?.begin("collision");
+    kernel.collision.resolveCollisions(
+      this.store,
+      this.index,
+      this.terrain,
+      this.options.opposingContactScale,
+    );
+    observer?.begin("motion");
+    kernel.motion.settleMotion(this.store.units, this.terrain, dt, this.time, this.events);
+    observer?.begin("spatial");
+    this.index.rebuild(this.store.units);
+    observer?.begin("combat");
+    this.combat.tick(this.time, this.tick);
+    observer?.begin("result");
+    this.result = this.resolveResult();
+    observer?.end();
+  }
+}

@@ -1,26 +1,9 @@
-import type { Point } from "../model";
-export type HighlandId = "single-rear" | "twin-rear" | "narrow-rear";
-export interface Rect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-export interface HighlandDefinition {
-  id: HighlandId;
-  name: string;
-  platform: Rect;
-  height: number;
-  wallHeight: number;
-  walls: Rect[];
-  ramps: (Rect & { entry: Point; exit: Point })[];
+export type { Rect, HighlandId } from "../../battle-core/domain";
+import type { HighlandId, HighlandDefinition as HighlandGeometry, Point } from "../../battle-core/domain";
+export interface HighlandDefinition extends HighlandGeometry {
   guardCenters: Point[];
   maxRegiments: number;
   regimentSize: number;
-  rangeBonus: number;
-  cover: number;
-  rampSpeed: number;
-  hint: string;
 }
 export const highlandRangeBonus = 160;
 const common = {

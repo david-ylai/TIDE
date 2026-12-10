@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { GameplayEvent } from "../src/expedition/battle/events";
-import { expeditionBalance, troops } from "../src/expedition/data/balance";
-import type { Point, TerrainKind } from "../src/expedition/model";
+import type { GameplayEvent } from "../src/battle-core/events";
+import type { Point, TerrainKind } from "../src/battle-core/domain";
+import { prototypeUnitProfiles as troops } from "../src/idlearmy/data/prototype-battle-rules";
 import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { sandboxSetup } from "../src/idlearmy/data/sandbox";
 import { initialFormation } from "../src/idlearmy/progression";
@@ -57,7 +57,7 @@ function pikeBattle(
     if (event.type === "damage" && event.sourceId === pike.id) hits.push(event);
   });
   const advancePastWindup = () => {
-    const ticks = Math.ceil(pike.stats.windup * expeditionBalance.hz) + 2;
+    const ticks = Math.ceil(pike.stats.windup * battle.hz) + 2;
     for (let i = 0; i < ticks; i++) battle.step();
   };
   return { battle, pike, front, enemy, hits, advancePastWindup };

@@ -1,5 +1,5 @@
-import { BattleClock } from "../../expedition/app/battle-clock";
-import { BattleRenderer } from "../../expedition/rendering/renderer";
+import { FixedStepClock } from "../../battle-core/clock";
+import type { CreateSandboxRenderer, SandboxRenderer } from "./renderer-port";
 import { ArmyBattle } from "../battle/army-battle";
 import {
   sandboxScenarios,
@@ -20,14 +20,14 @@ type SandboxAction = "load" | "play" | "tick" | "finish" | "officer";
 
 export class SandboxGameController {
   private battle = new ArmyBattle(sandboxSetup("contact"));
-  private readonly renderer: BattleRenderer;
-  private readonly clock = new BattleClock();
+  private readonly renderer: SandboxRenderer;
+  private readonly clock = new FixedStepClock(this.battle.hz);
   private playing = false;
   private fast = false;
   private last = 0;
   private hudTime = -1;
 
-  constructor(private readonly root: HTMLElement) {
+  constructor(private readonly root: HTMLElement, createRenderer: CreateSandboxRenderer) {
     document.title = "IDLEARMY V4.0 · Debug Battle Sandbox";
     root.innerHTML = `<main class="ia-sandbox"><header><h1>IDLEARMY V4.0</h1><a href="?version=3">返回 V3.1</a></header>
       <canvas aria-label="測試戰場"></canvas>
@@ -40,7 +40,7 @@ export class SandboxGameController {
       <button data-action="tick">單步</button><button data-action="finish">快進至結算</button>
       <button data-action="officer">擊倒我方士官</button></div>
       <output data-status></output></footer></main>`;
-    this.renderer = new BattleRenderer(this.root.querySelector(ui.canvas)!);
+    this.renderer = createRenderer(this.root.querySelector<HTMLCanvasElement>(ui.canvas)!);
     this.root.addEventListener("click", (event) => {
       const button = (event.target as Element).closest<HTMLButtonElement>(
         ui.buttons,
@@ -97,7 +97,7 @@ export class SandboxGameController {
       }
       if (this.battle.result) this.playing = this.fast = false;
     }
-    this.renderer.render(this.battle.view, false, undefined, { shake: false });
+    this.renderer.draw(this.battle.view);
     if (
       (this.battle.result && this.hudTime !== this.battle.time) ||
       Math.abs(this.battle.time - this.hudTime) >= 0.2
@@ -107,7 +107,7 @@ export class SandboxGameController {
   };
 
   private render(): void {
-    this.renderer.render(this.battle.view, false, undefined, { shake: false });
+    this.renderer.draw(this.battle.view);
     this.updateStatus();
   }
 
@@ -124,7 +124,7 @@ export class SandboxGameController {
       ? `｜${end.reason === "timeLimit" ? "達時限" : "一方陣亡"}：${end.resolution === "unresolved" ? "平手規則未定" : end.resolution === "draw" ? "平手" : end.winnerArmyId === battle.armies[0].id ? "我方勝利" : "敵方勝利"}`
       : "";
     this.root.querySelector(ui.status)!.textContent =
-      `${(end?.seconds ?? Math.min(rules.battleSeconds, battle.time)).toFixed(1)} / ${rules.battleSeconds} 秒${verdict}｜${sides.join("｜")}｜單兵暫用戰力：1｜繪製 ${this.renderer.audit.drawnSoldiers} 人`;
+      `${(end?.seconds ?? Math.min(rules.battleSeconds, battle.time)).toFixed(1)} / ${rules.battleSeconds} 秒${verdict}｜${sides.join("｜")}｜單兵暫用戰力：1｜繪製 ${this.renderer.drawnSoldiers} 人`;
     this.root.querySelector(ui.play)!.textContent = this.playing
       ? "暫停"
       : "開始";

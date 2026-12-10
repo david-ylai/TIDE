@@ -1,0 +1,208 @@
+import type {
+  BattleView,
+  BattleImpactView,
+  Impact,
+  Soldier,
+  BattleUnitView,
+  UnitStats,
+} from "./domain";
+import type { BattleSimulation, SimulationDeployment } from "./simulation";
+
+function readonlyFields<T extends object, K extends keyof T>(
+  source: T,
+  keys: readonly K[],
+): Readonly<Pick<T, K>> {
+  const view = {};
+  for (const key of keys)
+    Object.defineProperty(view, key, {
+      enumerable: true,
+      get: () => source[key],
+    });
+  return Object.freeze(view) as Readonly<Pick<T, K>>;
+}
+class VisualStats implements Readonly<UnitStats> {
+  readonly #source: UnitStats;
+  constructor(source: UnitStats) {
+    this.#source = source;
+    Object.freeze(this);
+  }
+  get hp() {
+    return this.#source.hp;
+  }
+  get armor() {
+    return this.#source.armor;
+  }
+  get damage() {
+    return this.#source.damage;
+  }
+  get speed() {
+    return this.#source.speed;
+  }
+  get range() {
+    return this.#source.range;
+  }
+  get radius() {
+    return this.#source.radius;
+  }
+  get interval() {
+    return this.#source.interval;
+  }
+  get windup() {
+    return this.#source.windup;
+  }
+}
+class VisualSoldier implements BattleUnitView {
+  readonly #source: Soldier;
+  readonly stats: Readonly<UnitStats>;
+  constructor(source: Soldier) {
+    this.#source = source;
+    this.stats = new VisualStats(source.stats);
+    Object.freeze(this);
+  }
+  get id() {
+    return this.#source.id;
+  }
+  get armyId() {
+    return this.#source.armyId;
+  }
+  get formationId() {
+    return this.#source.formationId;
+  }
+  get role() {
+    return this.#source.role ?? (this.#source.hero ? "hero" : this.#source.leader ? "officer" : "soldier");
+  }
+  get kind() {
+    return this.#source.kind;
+  }
+  get team() {
+    return this.#source.team;
+  }
+  get hero() {
+    return this.#source.hero;
+  }
+  get leader() {
+    return this.#source.leader;
+  }
+  get regimentId() {
+    return this.#source.regimentId;
+  }
+  get x() {
+    return this.#source.x;
+  }
+  get y() {
+    return this.#source.y;
+  }
+  get hp() {
+    return this.#source.hp;
+  }
+  get heading() {
+    return this.#source.heading;
+  }
+  get hitUntil() {
+    return this.#source.hitUntil;
+  }
+  get attackStarted() {
+    return this.#source.attackStarted;
+  }
+  get castUntil() {
+    return this.#source.castUntil;
+  }
+  get deathAt() {
+    return this.#source.deathAt;
+  }
+  get moving() {
+    return this.#source.moving;
+  }
+  get state() {
+    return this.#source.state;
+  }
+  get visualTier() {
+    return this.#source.visualTier;
+  }
+}
+const impactFields: readonly (keyof Omit<Impact, "projectilePath">)[] = [
+  "id",
+  "source",
+  "target",
+  "at",
+  "created",
+  "originX",
+  "originY",
+  "damage",
+  "radius",
+  "kind",
+  "team",
+  "sessionId",
+  "createdTick",
+  "dueTick",
+  "x",
+  "y",
+  "skill",
+  "castId",
+  "launchAt",
+  "launched",
+  "telegraphRadius",
+  "maxTargets",
+  "knockback",
+  "controlSeconds",
+  "piercing",
+  "upgradeId",
+  "aftershock",
+];
+
+// Stable getter facades avoid cloning thousands of soldiers each animation frame.
+export function createBattleView(
+  engine: Pick<BattleSimulation<SimulationDeployment, unknown>, "sessionId" | "time" | "tick" | "store" | "combat" | "events">,
+  scene: BattleView["setup"],
+): BattleView {
+  const units: readonly BattleUnitView[] = Object.freeze(
+    engine.store.units.map((unit) => new VisualSoldier(unit)),
+  );
+  const impactViews = new WeakMap<Impact, BattleImpactView>();
+  const alive = readonlyFields(engine.store.alive, [0, 1]);
+  const setup = readonlyFields(scene, [
+    "terrain",
+    "hero",
+    "highlandId",
+  ]);
+  const world = scene.world ? Object.freeze({ ...scene.world }) : undefined;
+  return Object.freeze({
+    projection: "battle-view" as const,
+    get sessionId() {
+      return engine.sessionId;
+    },
+    get tick() {
+      return engine.tick;
+    },
+    get time() {
+      return engine.time;
+    },
+    setup: Object.freeze({ ...setup, world }),
+    get events() {
+      return Object.freeze([...engine.events.gameplay]);
+    },
+    store: Object.freeze({
+      units,
+      get alive() {
+        return Object.freeze([alive[0], alive[1]]);
+      },
+    }),
+    combat: Object.freeze({
+      get impacts() {
+        return Object.freeze(
+          engine.combat.impacts.map((impact) => {
+            let view = impactViews.get(impact);
+            if (!view) {
+              view = readonlyFields(impact, impactFields);
+              impactViews.set(impact, view);
+            }
+            return view;
+          }),
+        );
+      },
+      get events() {
+        return Object.freeze([...engine.events.presentation]);
+      },
+    }),
+  });
+}
