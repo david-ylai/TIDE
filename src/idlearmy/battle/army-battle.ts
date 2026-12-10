@@ -1,9 +1,9 @@
 import { BattleSimulation } from "../../battle-core/simulation";
-import { idleArmyRuntime } from "./runtime";
 import {
-  idleArmyRules as rules,
-  prototypeOpposingContactScale,
-} from "../data/foundation";
+  defaultBattleConfiguration, idleArmyRuntime, snapshotBattleConfiguration,
+} from "./runtime";
+import { createBattleKernel } from "../../battle-core/kernel";
+import { rngAlgorithmVersion, SeededRng } from "../../battle-core/seeded-rng";
 import { deployArmies } from "./deployment";
 import { remainingPower, settleArmyBattle } from "./outcome";
 import type {
@@ -11,6 +11,7 @@ import type {
   ArmySkillOrder,
   BattleOutcome,
   BattlePolicies,
+  ArmyBattleConfiguration,
 } from "./contracts";
 
 /** Match-level coordination only. Unit movement, damage and timing are shared with V3. */
@@ -19,8 +20,20 @@ export class ArmyBattle extends BattleSimulation<
   BattleOutcome
 > {
   private readonly policies: BattlePolicies;
+  readonly configuration: ArmyBattleConfiguration;
+  private readonly rng: SeededRng;
+  private nextArmyCastId = 0;
+  readonly rngVersion = rngAlgorithmVersion;
 
   constructor(setup: ArmyBattleSetup) {
+    const custom = setup.configuration && setup.configuration !== defaultBattleConfiguration;
+    const configuration = custom && setup.configuration
+      ? snapshotBattleConfiguration(setup.configuration)
+      : defaultBattleConfiguration;
+    const runtime = custom
+      ? { kernel: createBattleKernel(configuration.rules) }
+      : idleArmyRuntime;
+    const rng = new SeededRng(setup.seed ?? 0);
     const { terrain, highlandId, world } = setup.scene;
     const scene = Object.freeze({
       terrain,
@@ -29,8 +42,8 @@ export class ArmyBattle extends BattleSimulation<
     });
     super(
       scene,
-      (store, terrain) => deployArmies(setup, store, terrain),
-      idleArmyRuntime,
+      (store, terrain) => deployArmies(setup, store, terrain, configuration, runtime.kernel),
+      runtime,
       {
         createPlanner: (squads, { armies }) => {
           const groups = new Map(
@@ -40,19 +53,24 @@ export class ArmyBattle extends BattleSimulation<
           );
           const hasOfficerCommand = (id: string) =>
             groups.get(id)?.commandMode === "officer";
-          const { RegimentFormation } = idleArmyRuntime.kernel.regimentFormation;
+          const { RegimentFormation } = runtime.kernel.regimentFormation;
           return (
             setup.policies.createPlanner?.(squads, hasOfficerCommand) ??
             new RegimentFormation(squads, hasOfficerCommand)
           );
         },
-        opposingContactScale: prototypeOpposingContactScale,
+        opposingContactScale: configuration.rules.balance.softCollision,
         blockMeleeThroughObstacles: true,
-        decisionIntervals: setup.decisionIntervals,
+        decisionIntervals: setup.decisionIntervals ?? configuration.decisionIntervals,
+        detailedAttackFacts: true,
       },
     );
     this.policies = { ...setup.policies };
+    this.configuration = configuration;
+    this.rng = rng;
   }
+
+  get seed(): number { return this.rng.seed; }
 
   get armies() {
     return this.deployment.armies;
@@ -61,8 +79,8 @@ export class ArmyBattle extends BattleSimulation<
   get powers(): readonly [number, number] {
     return (
       this.result?.remainingPower ?? [
-        remainingPower(this.armies[0]),
-        remainingPower(this.armies[1]),
+        remainingPower(this.armies[0], this.policies.remainingUnitPower),
+        remainingPower(this.armies[1], this.policies.remainingUnitPower),
       ]
     );
   }
@@ -73,14 +91,37 @@ export class ArmyBattle extends BattleSimulation<
       this.armies,
       this.store.alive,
       this.tick / this.hz,
-      this.tick >= rules.battleSeconds * this.hz,
+      this.tick >= this.configuration.limits.battleSeconds * this.hz,
       this.policies,
     );
   }
 
+  protected onSettled(result: BattleOutcome): void {
+    this.events.publish({
+      type: "battleSettled", reason: result.reason, resolution: result.resolution,
+      winnerArmyId: result.winnerArmyId, remainingPower: result.remainingPower,
+      amount: 0,
+    }, this.time, null, null, { x: 0, y: 0 });
+  }
+
   requestArmySkill(order: ArmySkillOrder): boolean {
-    if (this.result || !this.armies.some((army) => army.id === order.armyId))
+    const skills = this.configuration.skills;
+    if (this.result || !skills || !Object.hasOwn(skills, order.skillId) ||
+        !this.armies.some((army) => army.id === order.armyId))
       return false;
-    return this.policies.requestArmySkill?.(order, this.view) ?? false;
+    const accepted = this.policies.requestArmySkill?.(order, this.view, {
+      skill: skills[order.skillId],
+      nextUint32: () => this.rng.nextUint32(),
+    });
+    if (!accepted) return false;
+    const castId = ++this.nextArmyCastId;
+    const fact = { armyId: order.armyId, skillId: order.skillId, castId, amount: 0 as const };
+    this.events.publish({ type: "armySkillCast", ...fact }, this.time, null, null, order.target ?? { x: 0, y: 0 });
+    for (const id of new Set(accepted.hitIds)) {
+      const target = this.store.get(id);
+      if (target)
+        this.events.publish({ type: "armySkillHit", ...fact }, this.time, null, id, target);
+    }
+    return true;
   }
 }

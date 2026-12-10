@@ -80,15 +80,18 @@ describe("IDLEARMY V4 combat foundation", () => {
       expect(battle.armies[0].formations[0].units).toHaveLength(
         progress.soldierCount + 1,
       );
+      const baseStats = battle.configuration.rules.unitProfiles.infantry;
       expect(policy).toHaveBeenCalledWith(
         expect.objectContaining(progress),
         "officer",
         0,
+        baseStats,
       );
       expect(policy).toHaveBeenCalledWith(
         expect.objectContaining(progress),
         "soldier",
         0,
+        baseStats,
       );
     },
   );

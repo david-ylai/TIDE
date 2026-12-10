@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "battle:headless": "vite-node scripts/idlearmy-headless.ts",
     "audit:playability": "vite-node scripts/run-playability-audit.ts",
     "audit:v3": "vitest run tests/expedition-smoke.test.ts tests/expedition-performance.test.ts",
     "audit:v3:ui": "node scripts/audit-v31-ui.mjs",

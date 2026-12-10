@@ -108,7 +108,7 @@ describe("R002 version boundaries", () => {
 
   it("R007 keeps browser globals and renderer dependencies out of the headless entry graph", () => {
     const graph = localGraph(
-      ["src/idlearmy/battle/army-battle.ts", "src/battle-core/clock.ts"],
+      ["src/idlearmy/battle/headless.ts", "src/battle-core/clock.ts"],
       (path) => path.startsWith("src/battle-core/") ||
         path.startsWith("src/idlearmy/battle/") ||
         path.startsWith("src/idlearmy/data/") || path === "src/idlearmy/progression.ts",

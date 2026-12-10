@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BattleView } from "../src/battle-core/domain";
 import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
-import { sandboxSetup } from "../src/idlearmy/data/sandbox";
+import { sandboxScenario, sandboxSetup } from "../src/idlearmy/data/sandbox";
+import { runHeadless } from "../src/idlearmy/battle/headless";
+import type { BattleScenario } from "../src/idlearmy/battle/scenario";
+import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 import { SandboxGameController } from "../src/idlearmy/sandbox/game-controller";
 import { compareSnapshot, snapshot } from "./fixtures/idlearmy-contact";
 
@@ -9,7 +12,7 @@ const actions = ["load", "play", "speed", "tick", "finish", "officer"] as const;
 type Action = (typeof actions)[number];
 
 // Drive the actual delegated click handler and frame loop with a deterministic host.
-function mount() {
+function mount(input?: BattleScenario) {
   const buttons = Object.fromEntries(actions.map((action) => [action, {
     dataset: { action }, disabled: false, textContent: "", setAttribute: vi.fn(),
   }])) as Record<Action, {
@@ -41,7 +44,7 @@ function mount() {
   const resetCamera = vi.fn();
   new SandboxGameController(root as unknown as HTMLElement, () => ({
     draw, resetCamera, drawnSoldiers: 44,
-  }));
+  }), input);
   return {
     buttons, status, scenario, draw, resetCamera,
     get view() { return latest; },
@@ -176,5 +179,39 @@ describe("R014 Sandbox speed", () => {
     for (let i = 0; i < 700 && !ui.buttons.play.disabled; i++) ui.frame(50);
     expect(ui.view.tick).toBe(464);
     expect(ticks).toEqual(Array.from({ length: 464 }, (_, i) => i + 1));
+  });
+});
+
+describe("R017/R018 Sandbox and headless share scene execution", () => {
+  it("switches presets and matches headless settlement and scripted commands through the controller", () => {
+    const input = sandboxScenario("seedProbe");
+    const expected = runHeadless(input);
+    const original = ScenarioBattle.prototype.advance;
+    const sessions = new Set<ScenarioBattle>();
+    vi.spyOn(ScenarioBattle.prototype, "advance").mockImplementation(function (this: ScenarioBattle) {
+      sessions.add(this);
+      return original.call(this);
+    });
+    const ui = mount();
+    const contact = ui.view.sessionId;
+    ui.scenario.value = "timeLimit";
+    ui.click("load");
+    expect(ui.view.sessionId).not.toBe(contact);
+    expect(ui.view.store.alive).toEqual([22, 11]);
+    ui.click("finish");
+    for (let i = 0; i < 65 && !ui.buttons.play.disabled; i++) ui.frame(16);
+    expect(ui.view.tick).toBe(2400);
+    expect(ui.status.textContent).toContain("達時限：我方勝利");
+    const timedOut = ui.view.sessionId;
+    ui.scenario.value = "seedProbe";
+    ui.click("load");
+    expect(ui.view.sessionId).not.toBe(timedOut);
+    expect(ui.view.store.alive).toEqual([22, 22]);
+    expect(ui.view.tick).toBe(0);
+    ui.click("finish");
+    ui.frame(16);
+    const probe = [...sessions].find(s => s.battle.sessionId === ui.view.sessionId)!;
+    for (let i = 0; i < 30 && !ui.buttons.play.disabled; i++) ui.frame(16);
+    expect(probe.summary()).toEqual(expected);
   });
 });

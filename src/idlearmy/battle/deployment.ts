@@ -6,10 +6,9 @@ import {
 } from "../../battle-core/domain";
 import type { SoldierStore } from "../../battle-core/soldier-store";
 import type { BattleTerrain } from "../../battle-core/terrain";
-import { idleArmyRuntime } from "./runtime";
-import { idleArmyRules as rules } from "../data/foundation";
+import type { BattleKernel } from "../../battle-core/kernel";
 import { BattleFormation, type BattleSoldier } from "./formation";
-import type { ArmyBattleSetup, UnitRole } from "./contracts";
+import type { ArmyBattleConfiguration, ArmyBattleSetup, UnitRole } from "./contracts";
 
 export interface BattleArmy {
   readonly id: string;
@@ -21,7 +20,10 @@ export function deployArmies(
   setup: ArmyBattleSetup,
   store: SoldierStore,
   terrain: BattleTerrain,
+  configuration: ArmyBattleConfiguration,
+  kernel: BattleKernel,
 ) {
+  const rules = configuration.limits;
   const squads: Squad[] = [];
   const armyIds = new Set<string>();
   const build = (side: Team): BattleArmy => {
@@ -70,8 +72,9 @@ export function deployArmies(
         reformAt: 0,
         formation: "standard",
       };
-      const member = setup.policies.unitProfile(formation, "soldier", side);
-      const officer = setup.policies.unitProfile(formation, "officer", side);
+      const baseStats = configuration.rules.unitProfiles[formation.kind];
+      const member = setup.policies.unitProfile(formation, "soldier", side, baseStats);
+      const officer = setup.policies.unitProfile(formation, "officer", side, baseStats);
       const count = formation.soldierCount + 1;
       const columns = Math.ceil(Math.sqrt(count));
       const pitch = Math.max(member.stats.radius, officer.stats.radius) * 2 + 2;
@@ -116,7 +119,7 @@ export function deployArmies(
       const soldiers = Object.freeze(
         slots.slice(1).map((slot) => spawn(slot, "soldier")),
       );
-      idleArmyRuntime.kernel.formationSlots.assignSlots(squad, store);
+      kernel.formationSlots.assignSlots(squad, store);
       squads.push(squad);
       return new BattleFormation(formation, leader, soldiers, squad);
     });
@@ -127,12 +130,12 @@ export function deployArmies(
     });
   };
   const armies = Object.freeze([build(0), build(1)] as const);
-  assertNoOverlap(store.units);
+  assertNoOverlap(store.units, kernel);
   return { squads, armies };
 }
 
-function assertNoOverlap(units: SoldierStore["units"]): void {
-  const index = new idleArmyRuntime.kernel.spatialIndex.SpatialIndex();
+function assertNoOverlap(units: SoldierStore["units"], kernel: BattleKernel): void {
+  const index = new kernel.spatialIndex.SpatialIndex();
   index.rebuild(units);
   const near: (typeof units)[number][] = [];
   for (const unit of units)

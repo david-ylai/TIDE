@@ -21,6 +21,7 @@ import type { createRunTactics } from "./run-tactics";
 import type { createCharge } from "./charge";
 import type { BattleRules } from "./rules";
 import type { HeroCombatPolicy } from "./hero-policy";
+import { AttackFacts } from "./attack-facts";
 
 export function createCombat(
   rules: BattleRules,
@@ -58,6 +59,7 @@ export function createCombat(
     readonly guards: BattleGuards;
     private readonly retaliationReady = new Map<number, number>();
     private readonly shots = new Map<number, number>();
+    private readonly attackFacts?: AttackFacts;
     constructor(
       private readonly store: SoldierStore,
       private readonly index: SpatialIndex,
@@ -66,7 +68,9 @@ export function createCombat(
       observeDamage?: DamageObserver,
       readonly journal = new BattleEvents(createBattleSessionId()),
       readonly runEffects: CombatEffectSource = noCombatEffects,
+      detailedAttackFacts = false,
     ) {
+      if (detailedAttackFacts) this.attackFacts = new AttackFacts(journal);
       this.guards = new RunGuards(runEffects, store, index);
       journal.subscribe((event) => {
         if (
@@ -76,9 +80,10 @@ export function createCombat(
         )
           this.guards.resetHold(event.targetId);
       });
-      store.observeHealth((change) =>
-        this.journal.recordHealth(change, store, heroKind),
-      );
+      store.observeHealth((change) => {
+        this.journal.recordHealth(change, store, heroKind);
+        if (change.killed) this.attackFacts?.interrupt(change.unit, change.time);
+      });
       if (observeDamage)
         this.journal.subscribe(observeDamageFacts(observeDamage));
     }
@@ -90,12 +95,17 @@ export function createCombat(
       charge = false,
       knockbackAmount?: number,
       attackOrigin: Point = source,
+      attackId?: number,
+      impactId?: number,
     ): number {
       if (
         target.hp <= 0 ||
         !this.terrain.canAttack(attackOrigin, target, source.kind === "archer")
-      )
+      ) {
+        if (attackId !== undefined)
+          this.attackFacts?.cancel(source.id, target.id, target, time, attackId, impactId);
         return 0;
+      }
       const dealt =
         damage *
         (1 - target.stats.armor) *
@@ -103,6 +113,8 @@ export function createCombat(
         (1 - this.guards.reduction(target, time));
       const previousHp = target.hp;
       this.store.hurt(target, dealt, time, { sourceId: source.id, charge });
+      const actual = previousHp - target.hp;
+      this.attackFacts?.hit(source, target, time, actual, attackId, impactId);
       const knockback =
         knockbackAmount ?? (charge ? B.chargeKnockback : B.meleeKnockback);
       const distance = displaceFrom(
@@ -127,7 +139,7 @@ export function createCombat(
         target.id,
         target,
       );
-      return previousHp - target.hp;
+      return actual;
     }
     private schedule(
       impact: Omit<Impact, "sessionId" | "createdTick" | "dueTick">,
@@ -156,6 +168,8 @@ export function createCombat(
       this.store.setTime(time);
       this.guards.tick(time);
       for (const u of this.store.units) {
+        if (this.attackFacts && (u.hp <= 0 || u.attackAt < 0))
+          this.attackFacts.interrupt(u, time);
         if (u.hp <= 0) continue;
         if (isControlled(u, time)) continue;
         if (time < (u.castUntil ?? 0)) continue;
@@ -200,6 +214,7 @@ export function createCombat(
             resetChargeDistance(u);
             u.chargeReadyAt = time + B.chargeCooldown;
             u.attackAt = -1;
+            this.attackFacts?.interrupt(u, time);
             stagger(pike, u, R.pikeStopSeconds, time, this.journal);
             finishRaidImpact(u, time);
             this.journal.publish(
@@ -222,11 +237,18 @@ export function createCombat(
         }
         if (u.attackAt >= 0 && time >= u.attackAt) {
           const target = this.store.get(u.attackTarget);
+          const attackId = this.attackFacts?.take(u.id);
           u.attackAt = -1;
-          if (!target || target.hp <= 0) continue;
+          if (!target || target.hp <= 0) {
+            this.attackFacts?.cancel(u.id, u.attackTarget, u, time, attackId);
+            continue;
+          }
           const d = Math.hypot(target.x - u.x, target.y - u.y);
           if (u.kind === "archer") {
-            if (!this.terrain.canAttack(u, target, true)) continue;
+            if (!this.terrain.canAttack(u, target, true)) {
+              this.attackFacts?.cancel(u.id, target.id, target, time, attackId);
+              continue;
+            }
             const spell = u.hero && this.heroKind
               ? heroPolicy?.rangedSpell?.(this.heroKind)
               : undefined;
@@ -235,6 +257,7 @@ export function createCombat(
               : undefined;
             this.schedule({
               id: this.nextImpact++,
+              ...(attackId !== undefined ? { attackId } : {}),
               source: u.id,
               target: target.id,
               x: path?.endX ?? target.x,
@@ -270,6 +293,7 @@ export function createCombat(
                   rewardRules.volleyBeatSeconds;
                 this.schedule({
                   id: this.nextImpact++,
+                  ...(attackId !== undefined ? { attackId } : {}),
                   source: u.id,
                   target: target.id,
                   x: target.x,
@@ -325,6 +349,9 @@ export function createCombat(
                   u.stats.damage * B.chargeMultiplier * falloff,
                   time,
                   true,
+                  undefined,
+                  u,
+                  attackId,
                 );
                 stagger(u, victim, R.staggerSeconds, time, this.journal);
               }
@@ -345,7 +372,13 @@ export function createCombat(
                 target,
                 u.stats.damage * this.guards.heldStrike(u, time),
                 time,
+                false,
+                undefined,
+                u,
+                attackId,
               );
+          } else {
+            this.attackFacts?.cancel(u.id, target.id, target, time, attackId);
           }
         }
         if (
@@ -364,6 +397,7 @@ export function createCombat(
         )
           continue;
         u.attackStarted = time;
+        this.attackFacts?.start(u, target, time);
         this.observeAttackStart?.(
           u,
           target,
@@ -386,6 +420,8 @@ export function createCombat(
             !impact.launched &&
             source.hp <= 0)
         ) {
+          if (impact.attackId !== undefined)
+            this.attackFacts?.cancel(impact.source, impact.target, impact, time, impact.attackId, impact.id);
           this.journal.publish(
             {
               type: "impactCancelled",
@@ -437,6 +473,8 @@ export function createCombat(
               true,
             )
           ) {
+            if (impact.attackId !== undefined)
+              this.attackFacts?.cancel(impact.source, impact.target, impact, time, impact.attackId, impact.id);
             this.journal.publish(
               {
                 type: "impactCancelled",
@@ -467,6 +505,8 @@ export function createCombat(
                 false,
                 undefined,
                 { x: impact.originX, y: impact.originY },
+                impact.attackId,
+                impact.id,
               ),
             (point) =>
               this.terrain.canArrowTravel(
@@ -516,6 +556,8 @@ export function createCombat(
               : [this.store.get(impact.target)].filter((u): u is Soldier =>
                   Boolean(u && u.hp > 0),
                 );
+          if (targets.length === 0 && impact.attackId !== undefined)
+            this.attackFacts?.cancel(impact.source, impact.target, impact, time, impact.attackId, impact.id);
           for (const target of targets) {
             const damage = this.damage(
               source,
@@ -534,6 +576,8 @@ export function createCombat(
               impact.kind === "slash"
                 ? source
                 : { x: impact.originX, y: impact.originY },
+              impact.attackId,
+              impact.id,
             );
             if (impact.skill && damage > 0) {
               this.journal.publish(

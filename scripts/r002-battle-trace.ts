@@ -4,6 +4,10 @@ import type { BattleSetup } from "../src/expedition/model";
 import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { sandboxSetup } from "../src/idlearmy/data/sandbox";
 
+const compareLegacy = process.argv.includes("--compare-legacy-events");
+const additionalFacts = new Set([
+  "attackStarted", "attackHit", "attackCancelled", "battleSettled", "armySkillCast", "armySkillHit",
+]);
 const expedition: BattleSetup = {
   roster: (["infantry", "spearman", "archer", "cavalry"] as const).flatMap((kind, group) =>
     Array.from({ length: 10 }, (_, rank) => ({
@@ -26,8 +30,9 @@ export function trace(battle: BattleEngine | ArmyBattle, limit = 3600) {
   const strikes = [0, 0];
   let damage = 0;
   battle.events.subscribe((fact) => {
+    if (compareLegacy && additionalFacts.has(fact.type)) return;
     const event = Object.fromEntries(Object.entries(fact).filter(([key]) =>
-      key !== "eventId" && key !== "sessionId",
+      key !== "eventId" && key !== "sessionId" && (!compareLegacy || key !== "sequence"),
     ));
     hash.update(JSON.stringify(event) + "\n");
     counts[fact.type] = (counts[fact.type] ?? 0) + 1;
@@ -41,6 +46,11 @@ export function trace(battle: BattleEngine | ArmyBattle, limit = 3600) {
     battle.step();
     hash.update(JSON.stringify(battle.store.units.map((u) =>
       [u.id, u.hp, u.x, u.y, u.heading, u.state, u.target])) + "\n");
+    if (compareLegacy) hash.update(JSON.stringify({
+      attacks: battle.store.units.map((u) => [u.attackAt, u.attackStarted, u.attackTarget, u.cooldown]),
+      impacts: battle.combat.impacts,
+      result: battle.result,
+    }, (key, field) => key === "sessionId" || key === "attackId" ? undefined : field) + "\n");
   }
   return {
     ticks: battle.tick, strikes, counts, damage, alive: battle.store.alive,

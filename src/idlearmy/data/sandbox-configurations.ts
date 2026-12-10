@@ -1,0 +1,75 @@
+import type { UnitKind, UnitStats } from "../../battle-core/domain";
+import type { ArmyBattleConfiguration, BattlePolicies } from "../battle/contracts";
+import { defaultBattleConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
+
+interface SandboxConfiguration {
+  readonly configuration: ArmyBattleConfiguration;
+  readonly policies: BattlePolicies;
+}
+
+function withProfiles(change: (stats: Readonly<UnitStats>, kind: UnitKind) => Readonly<UnitStats>) {
+  const { rules } = defaultBattleConfiguration;
+  return Object.fromEntries(
+    (Object.keys(rules.unitProfiles) as UnitKind[]).map(kind => [
+      kind, change(rules.unitProfiles[kind], kind),
+    ]),
+  ) as Record<UnitKind, Readonly<UnitStats>>;
+}
+
+const basic: BattlePolicies = Object.freeze<BattlePolicies>({
+  stopOnElimination: true, // Debug scenes only; this is not a production outcome policy.
+  unitProfile: (formation, _role, _side, stats) => ({
+    stats: stats ?? defaultBattleConfiguration.rules.unitProfiles[formation.kind],
+    basePower: 1,
+  }),
+});
+
+const frozenTime = snapshotBattleConfiguration({
+  ...defaultBattleConfiguration,
+  version: "prototype-time-limit-v1",
+  rules: { ...defaultBattleConfiguration.rules, unitProfiles: withProfiles(stats => ({ ...stats, speed: 0, range: 0 })) },
+});
+const probe = snapshotBattleConfiguration({
+  ...defaultBattleConfiguration,
+  version: "prototype-seed-probe-v1",
+  skills: { probe: { label: "Seeded diagnostic marker (no combat effect)" } },
+  rules: {
+    ...defaultBattleConfiguration.rules,
+    unitProfiles: withProfiles((stats, kind) => kind === "infantry" ? { ...stats, hp: stats.hp + 8 } : stats),
+  },
+});
+
+const entries: readonly SandboxConfiguration[] = [
+  { configuration: defaultBattleConfiguration, policies: basic },
+  {
+    configuration: frozenTime,
+    policies: Object.freeze<BattlePolicies>({
+      ...basic, unitProfile: (formation, _role, _side, stats) => ({
+        stats: stats ?? frozenTime.rules.unitProfiles[formation.kind], basePower: 1,
+      }),
+    }),
+  },
+  {
+    configuration: probe,
+    policies: Object.freeze<BattlePolicies>({
+      ...basic,
+      remainingUnitPower: ({ basePower }) => basePower,
+      requestArmySkill: (order, view, { nextUint32 }) => {
+        const opponents = view.store.units.filter(u => u.hp > 0 && u.armyId !== order.armyId);
+        if (!opponents.length) return false;
+        // Deliberately exercise randomness in event data, not combat rules.
+        return { hitIds: [opponents[nextUint32() % opponents.length].id] };
+      },
+    }),
+  },
+];
+
+const configurations = new Map(entries.map(entry => [entry.configuration.version, Object.freeze(entry)]));
+
+export function sandboxConfiguration(version: string, rulesVersion: string): SandboxConfiguration {
+  const choice = configurations.get(version);
+  if (!choice) throw new Error(`Unsupported configuration version: ${version}`);
+  if (choice.configuration.rulesVersion !== rulesVersion)
+    throw new Error(`Unsupported rules version for ${version}: ${rulesVersion}`);
+  return choice;
+}

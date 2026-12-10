@@ -1,5 +1,10 @@
 # IDLEARMY V4.0 第一階段交接
 
+## V4.0 最後一批｜設定、事件、種子及場景執行（2026-12-10）
+
+- [R015、R016、R012、R017、R018 驗收資料](docs/dev-control/R012_R018_FOUNDATION_VERIFICATION.md)：Sandbox 和 Headless 共用新場景入口，使用既有 ArmyBattle／BattleSimulation。沒有新增正式技能、隨機傷害或美術資產。
+- 外部進度 14／174，基礎架構 13／18；最後五個節點各自待審。等待 V4.0 里程碑驗收，不開發 V4.1。
+
 ## R010、R011、R013、R014｜決策排程與 Sandbox 時鐘（2026-12-10）
 
 - [局部驗證與證據](docs/dev-control/R010_R014_VERIFICATION.md)：分層決策預設保持原行為，時限仍為 2400 tick。Sandbox 控制按鈕支援暫停與 1x／2x／4x；快進是獨立測試工具。

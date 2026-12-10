@@ -7,6 +7,8 @@ import type {
 } from "../../battle-core/domain";
 import type { FormationCommandPlanner } from "../../battle-core/regiment-formation";
 import type { DecisionIntervals } from "../../battle-core/decision-schedule";
+import type { BattleRules } from "../../battle-core/rules";
+import type { ArmyLimits } from "../data/foundation";
 import type { ArmyProgress, FormationProgress } from "../progression";
 
 export type UnitRole = "officer" | "soldier";
@@ -38,13 +40,34 @@ export interface ArmySkillOrder {
   readonly target?: Readonly<Point>;
 }
 
+export interface ArmyBattleConfiguration {
+  readonly version: string;
+  readonly rulesVersion: string;
+  readonly rules: BattleRules;
+  readonly limits: ArmyLimits;
+  readonly decisionIntervals?: DecisionIntervals;
+  readonly skills?: Readonly<Record<string, ArmySkillDefinition>>;
+}
+
+export interface ArmySkillDefinition {
+  readonly label: string;
+}
+
+export type RemainingUnitPower = (unit: Readonly<{
+  basePower: number;
+  hp: number;
+  maxHp: number;
+}>) => number;
+
 export interface BattlePolicies {
   /** Required injection: there is no production power or progression formula yet. */
   readonly unitProfile: (
     formation: Readonly<FormationProgress>,
     role: UnitRole,
     side: Team,
+    baseStats?: Readonly<UnitStats>,
   ) => UnitProfile;
+  readonly remainingUnitPower?: RemainingUnitPower;
   /** Optional decisions on equal strength or simultaneous elimination. */
   readonly resolveTie?: (
     reason: BattleEndReason,
@@ -56,11 +79,12 @@ export interface BattlePolicies {
     squads: readonly Squad[],
     hasOfficerCommand: (groupId: string) => boolean,
   ) => FormationCommandPlanner;
-  /** Reserved order port only; the foundation supplies no skill handler. */
+  /** Prototype strategy. It only reports an accepted cast and observed targets. */
   readonly requestArmySkill?: (
     order: ArmySkillOrder,
     view: BattleView,
-  ) => boolean;
+    context: { readonly skill: ArmySkillDefinition; readonly nextUint32: () => number },
+  ) => false | { readonly hitIds?: readonly number[] };
 }
 
 export interface ArmyBattleSetup {
@@ -68,4 +92,6 @@ export interface ArmyBattleSetup {
   readonly scene: Omit<BattleView["setup"], "hero">;
   readonly policies: BattlePolicies;
   readonly decisionIntervals?: DecisionIntervals;
+  readonly configuration?: ArmyBattleConfiguration;
+  readonly seed?: number;
 }

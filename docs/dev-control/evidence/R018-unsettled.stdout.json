@@ -1,0 +1,42 @@
+{
+  "status": "incomplete",
+  "outcome": null,
+  "winnerArmyId": null,
+  "reason": null,
+  "tick": 2399,
+  "seconds": 119.95,
+  "hz": 20,
+  "remainingPower": [
+    22,
+    11
+  ],
+  "armies": [
+    {
+      "id": "blue",
+      "alive": 22,
+      "dead": 0
+    },
+    {
+      "id": "red",
+      "alive": 11,
+      "dead": 0
+    }
+  ],
+  "events": {},
+  "commands": {
+    "processed": 0,
+    "rejected": 0,
+    "pending": 0
+  },
+  "configurationVersion": "prototype-time-limit-v1",
+  "rulesVersion": "v4-foundation-v1",
+  "seed": 0,
+  "rngVersion": "mulberry32-v1",
+  "inputSha256": "2e1553f8a7d7fee3ad61bda7115f93107672387617e25e877922f4d30f007d2c",
+  "battleSha256": "c81e9d021c50ef703f3ed5820a7837306a19505f138b028103c8ad67478285f2",
+  "environment": {
+    "runtime": "v24.18.0",
+    "platform": "win32",
+    "arch": "x64"
+  }
+}

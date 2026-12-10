@@ -1,12 +1,12 @@
 import { FixedStepClock } from "../../battle-core/clock";
 import type { CreateSandboxRenderer, SandboxRenderer } from "./renderer-port";
-import { ArmyBattle } from "../battle/army-battle";
+import { ScenarioBattle } from "../battle/scenario-battle";
 import {
   sandboxScenarios,
-  sandboxSetup,
+  sandboxScenario,
   type SandboxScenario,
 } from "../data/sandbox";
-import { idleArmyRules as rules } from "../data/foundation";
+import { parseBattleScenario, type BattleScenario } from "../battle/scenario";
 
 const ui = {
   scenario: "[data-scenario]",
@@ -20,15 +20,23 @@ const ui = {
 type SandboxAction = "load" | "play" | "speed" | "tick" | "finish" | "officer";
 
 export class SandboxGameController {
-  private battle = new ArmyBattle(sandboxSetup("contact"));
+  private session: ScenarioBattle;
+  private get battle() { return this.session.battle; }
   private readonly renderer: SandboxRenderer;
-  private readonly clock = new FixedStepClock(this.battle.hz);
+  private readonly clock: FixedStepClock;
   private playing = false;
   private fast = false;
   private last?: number;
   private hudTime = -1;
+  private readonly initialScenario: BattleScenario;
 
-  constructor(private readonly root: HTMLElement, createRenderer: CreateSandboxRenderer) {
+  constructor(
+    private readonly root: HTMLElement, createRenderer: CreateSandboxRenderer,
+    initialScenario: BattleScenario = sandboxScenario("contact"),
+  ) {
+    this.initialScenario = parseBattleScenario(initialScenario);
+    this.session = new ScenarioBattle(this.initialScenario);
+    this.clock = new FixedStepClock(this.battle.hz);
     document.title = "IDLEARMY V4.0 · Debug Battle Sandbox";
     root.innerHTML = `<main class="ia-sandbox"><header><h1>IDLEARMY V4.0</h1><a href="?version=3">返回 V3.1</a></header>
       <canvas aria-label="測試戰場"></canvas>
@@ -59,9 +67,8 @@ export class SandboxGameController {
       const value = this.root.querySelector<HTMLSelectElement>(
         ui.scenario,
       )!.value;
-      const scenario: SandboxScenario =
-        value === "timeLimit" ? value : "contact";
-      this.battle = new ArmyBattle(sandboxSetup(scenario));
+      const scenario: SandboxScenario = Object.hasOwn(sandboxScenarios, value) ? value as SandboxScenario : "contact";
+      this.session = new ScenarioBattle(scenario === "contact" ? this.initialScenario : sandboxScenario(scenario));
       this.renderer.resetCamera();
       this.playing = this.fast = false;
       this.restartClock(true);
@@ -76,14 +83,15 @@ export class SandboxGameController {
       } else if (action === "tick") {
         this.playing = this.fast = false;
         this.restartClock();
-        this.battle.step();
+        this.session.advance();
       } else if (action === "finish") {
         this.restartClock();
         this.playing = this.fast = true;
       } else if (action === "officer") {
-        const officer = this.battle.armies[0].formations[0]?.officer;
-        if (officer)
-          this.battle.store.hurt(officer, officer.hp, this.battle.time);
+        const [army] = this.battle.armies;
+        const formation = army.formations[0];
+        if (formation)
+          this.session.dispatch({ type: "officerDown", armyId: army.id, formationId: formation.progress.id });
       }
     }
     this.render();
@@ -100,12 +108,9 @@ export class SandboxGameController {
     this.last = stamp;
     if (this.playing) {
       if (this.fast) {
-        for (let i = 0; i < 40 && !this.battle.result; i++) this.battle.step();
+        for (let i = 0; i < 40 && !this.battle.result; i++) this.session.advance();
       } else {
-        this.clock.advance(elapsed, () => {
-          this.battle.step();
-          if (this.battle.result) return false;
-        });
+        this.clock.advance(elapsed, () => this.session.advance());
       }
       if (this.battle.result) this.playing = this.fast = false;
     }
@@ -127,6 +132,7 @@ export class SandboxGameController {
     const { battle } = this,
       end = battle.result,
       powers = battle.powers;
+    const battleSeconds = battle.configuration.limits.battleSeconds;
     this.hudTime = battle.time;
     const sides = battle.armies.map((army) => {
       const officers = army.formations.filter((f) => f.officer.hp > 0).length;
@@ -136,7 +142,7 @@ export class SandboxGameController {
       ? `｜${end.reason === "timeLimit" ? "達時限" : "一方陣亡"}：${end.resolution === "unresolved" ? "平手規則未定" : end.resolution === "draw" ? "平手" : end.winnerArmyId === battle.armies[0].id ? "我方勝利" : "敵方勝利"}`
       : "";
     this.root.querySelector(ui.status)!.textContent =
-      `${(end?.seconds ?? Math.min(rules.battleSeconds, battle.time)).toFixed(1)} / ${rules.battleSeconds} 秒${verdict}｜${sides.join("｜")}｜單兵暫用戰力：1｜繪製 ${this.renderer.drawnSoldiers} 人`;
+      `${(end?.seconds ?? Math.min(battleSeconds, battle.time)).toFixed(1)} / ${battleSeconds} 秒${verdict}｜${sides.join("｜")}｜繪製 ${this.renderer.drawnSoldiers} 人`;
     this.root.querySelector(ui.play)!.textContent = this.playing
       ? "暫停"
       : "開始";

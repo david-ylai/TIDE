@@ -3,13 +3,21 @@ import type {
   BattleEndReason,
   BattleOutcome,
   BattlePolicies,
+  RemainingUnitPower,
 } from "./contracts";
 
-export function remainingPower(army: BattleArmy): number {
+const prototypeRemainingPower: RemainingUnitPower = ({ basePower, hp, maxHp }) =>
+  basePower * (hp / maxHp);
+
+export function remainingPower(army: BattleArmy, evaluate = prototypeRemainingPower): number {
   let power = 0;
   for (const formation of army.formations)
     for (const unit of formation.units)
-      if (unit.hp > 0) power += unit.basePower * (unit.hp / unit.stats.hp);
+      if (unit.hp > 0) {
+        const value = evaluate({ basePower: unit.basePower, hp: unit.hp, maxHp: unit.stats.hp });
+        if (!Number.isFinite(value) || value < 0) throw new Error("Invalid remaining unit power");
+        power += value;
+      }
   return power;
 }
 
@@ -18,7 +26,7 @@ export function settleArmyBattle(
   alive: readonly number[],
   seconds: number,
   timedOut: boolean,
-  policies: Pick<BattlePolicies, "stopOnElimination" | "resolveTie">,
+  policies: Pick<BattlePolicies, "stopOnElimination" | "resolveTie" | "remainingUnitPower">,
 ): BattleOutcome | null {
   const earlyElimination =
     !timedOut &&
@@ -29,8 +37,8 @@ export function settleArmyBattle(
     ? "elimination"
     : "timeLimit";
   const powers = Object.freeze([
-    remainingPower(armies[0]),
-    remainingPower(armies[1]),
+    remainingPower(armies[0], policies.remainingUnitPower),
+    remainingPower(armies[1], policies.remainingUnitPower),
   ] as const);
   const scores = earlyElimination ? alive : powers;
   const decision =

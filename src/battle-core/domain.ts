@@ -186,6 +186,7 @@ export interface SquadOrder {
 
 export interface Impact extends Point {
   id: number;
+  attackId?: number;
   source: number;
   target: number;
   at: number;

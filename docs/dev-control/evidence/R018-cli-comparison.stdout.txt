@@ -1,0 +1,1 @@
+Preset and exported JSON replay are byte-identical; tick 2399 remains incomplete, tick 2400 settles once.

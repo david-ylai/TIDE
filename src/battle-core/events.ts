@@ -35,6 +35,28 @@ export type GameplayEvent = EventIdentity &
         readonly rosterId: number;
       }
     | { readonly type: "knockback"; readonly amount: number }
+    | { readonly type: "attackStarted"; readonly attackId: number; readonly amount: 0 }
+    | {
+        readonly type: "attackHit" | "attackCancelled";
+        readonly attackId: number | null;
+        readonly impactId: number | null;
+        readonly amount: number;
+      }
+    | {
+        readonly type: "armySkillCast" | "armySkillHit";
+        readonly armyId: string;
+        readonly skillId: string;
+        readonly castId: number;
+        readonly amount: 0;
+      }
+    | {
+        readonly type: "battleSettled";
+        readonly reason: "elimination" | "timeLimit";
+        readonly resolution: "winner" | "draw" | "unresolved";
+        readonly winnerArmyId: string | null;
+        readonly remainingPower: readonly [number, number];
+        readonly amount: 0;
+      }
     | {
         readonly type: "skillCast" | "skillHit";
         readonly amount: number;

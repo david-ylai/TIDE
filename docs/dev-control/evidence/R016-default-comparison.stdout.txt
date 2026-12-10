@@ -1,0 +1,1 @@
+Exact legacy projection match: V3.1 contact, V4 contact, V4 time limit; new V4 fact types and session/event identity excluded.

@@ -57,6 +57,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       readonly opposingContactScale?: number;
       readonly blockMeleeThroughObstacles?: boolean;
       readonly decisionIntervals?: DecisionIntervals;
+      readonly detailedAttackFacts?: boolean;
     } = {},
   ) {
     const { kernel } = runtime;
@@ -93,11 +94,13 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       undefined,
       this.events,
       options.effects,
+      options.detailedAttackFacts,
     );
     this.view = createBattleView(this, scene);
   }
 
   protected abstract resolveResult(): R | null;
+  protected onSettled?(result: R): void;
 
   step(measureAI = false, observer?: BattleStepObserver): void {
     if (this.result) return;
@@ -141,6 +144,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
     this.combat.tick(this.time, this.tick);
     observer?.begin("result");
     this.result = this.resolveResult();
+    if (this.result !== null) this.onSettled?.(this.result);
     observer?.end();
   }
 }

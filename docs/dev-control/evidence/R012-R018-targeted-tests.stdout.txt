@@ -1,0 +1,196 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 --reporter=verbose tests/idlearmy-foundation-final.test.ts tests/idlearmy-sandbox-controls.test.ts tests/idlearmy-battle-schedule.test.ts tests/idlearmy-battle-boundaries.test.ts tests/idlearmy-foundation.test.ts tests/r002-boundaries.test.ts tests/idlearmy-melee-terrain.test.ts tests/expedition-contracts.test.ts tests/expedition-highland.test.ts tests/expedition-skills.test.ts
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > deploys two armies, one real officer per formation, and full-health individual soldiers 8ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > accepts cap for 'normal', with an officer outside the soldier count 4ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > accepts cap for 'advanced', with an officer outside the soldier count 1ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"tier":"normal","soldierCount":21}) 1ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"tier":"normal","level":31}) 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"tier":"advanced","soldierCount":26}) 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"tier":"advanced","level":11}) 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"soldierCount":9}) 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects 41 player formations, invalid terrain spawns and overlapping deployments 1ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > an officer and a soldier can die independently; survivors march and deal damage, with full redeployment 37ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > classifies confirmed quality intervals without applying a stat or equipment curve 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > removes participant lane coordination when only that formation loses its officer 3ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > uses prototype soft contact for opposing soldiers without replacing the V3 solver defaults 4ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > evaluates weighted HP and stops at precisely 120 simulation seconds 360ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > allows elimination before the cap, and keeps ties unresolved without an explicit policy 226ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > does not promote the early-elimination draft to a default battle rule 187ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > draws every living individual without a hero at all five LODs 11ms
+ ✓ tests/expedition-highland.test.ts > Real highland assault > lobs the actual piercing projectile over a clear cliff while preserving hit order 15ms
+ ✓ tests/expedition-highland.test.ts > Real highland assault > allows frontal lob acquisition, launch and actual uphill damage, and still permits rear shots 5ms
+ ✓ tests/expedition-highland.test.ts > Real highland assault > cancels an in-flight arrow when its target moves behind the solid mountain 3ms
+ ✓ tests/expedition-highland.test.ts > Real highland assault > retains a rear-ramp route for a lowland straggler when its regiment has already ascended 6ms
+ ✓ tests/expedition-highland.test.ts > Real highland assault > does not permanently cache an unreachable route when a regiment's planning member changes 1ms
+ ✓ tests/expedition-highland.test.ts > Real highland assault > resolves an arrow from its launch position even after the shooter moves behind a cliff 2ms
+ ✓ tests/expedition-highland.test.ts > Real highland assault > highland bowmen hold their homes and add 160 world units exactly once 105ms
+ ✓ tests/expedition-highland.test.ts > Real highland assault > single-rear has an impassable front and connected rear ramp 53ms
+ ✓ tests/expedition-highland.test.ts > Real highland assault > twin-rear has an impassable front and connected rear ramp 47ms
+ ✓ tests/expedition-highland.test.ts > Real highland assault > narrow-rear has an impassable front and connected rear ramp 46ms
+stdout | tests/expedition-highland.test.ts > Real highland assault > infantry really goes behind, ascends and kills a defender
+assault {"kind":"infantry","behind":85,"ascended":85,"damage":589.8239999999994,"kills":102,"throughWall":0,"result":"victory","alive":[74,0],"searches":18}
+
+ ✓ tests/expedition-highland.test.ts > Real highland assault > infantry really goes behind, ascends and kills a defender 5328ms
+stdout | tests/expedition-highland.test.ts > Real highland assault > cavalry really goes behind, ascends and kills a defender
+assault {"kind":"cavalry","behind":68,"ascended":68,"damage":589.8239999999994,"kills":102,"throughWall":0,"result":"victory","alive":[77,0],"searches":26}
+
+ ✓ tests/expedition-highland.test.ts > Real highland assault > cavalry really goes behind, ascends and kills a defender 3912ms
+stdout | tests/expedition-highland.test.ts > Real highland assault > pikes support the assault before all infantry die and never strike through a cliff
+pike-assault {"secondLineDamage":46.07999999999999,"secondLineAttacks":8,"result":"victory"}
+
+ ✓ tests/expedition-highland.test.ts > Real highland assault > pikes support the assault before all infantry die and never strike through a cliff 7563ms
+ ✓ tests/expedition-skills.test.ts > Step 5 skill timing, feedback and target ownership > returns distinct failures, does not spend cooldown without a target and does not bypass control 3ms
+ ✓ tests/expedition-skills.test.ts > Step 5 skill timing, feedback and target ownership > keeps warrior damage local, delayed, bounded and resolves once 4ms
+ ✓ tests/expedition-skills.test.ts > Step 5 skill timing, feedback and target ownership > cancels a warrior windup when its hero falls 0ms
+ ✓ tests/expedition-skills.test.ts > Step 5 skill timing, feedback and target ownership > aims multiple real arrows at a dense ranged group, never damaging before arrival 1ms
+ ✓ tests/expedition-skills.test.ts > Step 5 skill timing, feedback and target ownership > cancels ranger before release, but released shots survive caster death 0ms
+ ✓ tests/expedition-skills.test.ts > Step 5 skill timing, feedback and target ownership > cancels mage before release, but released shots survive caster death 0ms
+ ✓ tests/expedition-skills.test.ts > Step 5 skill timing, feedback and target ownership > selects the same dense mage group deterministically and applies only a bounded stagger 3ms
+ ✓ tests/expedition-skills.test.ts > Step 5 skill timing, feedback and target ownership > replays warrior skills identically at equal ticks under 1/2/4x 1318ms
+ ✓ tests/expedition-skills.test.ts > Step 5 skill timing, feedback and target ownership > replays ranger skills identically at equal ticks under 1/2/4x 1101ms
+ ✓ tests/expedition-skills.test.ts > Step 5 skill timing, feedback and target ownership > replays mage skills identically at equal ticks under 1/2/4x 1032ms
+ ✓ tests/expedition-skills.test.ts > Step 5 trial fairness, tempo and lifecycle > shows real pike stops in the separate bridge showcase with unmodified enemy AI and damage 396ms
+ ✓ tests/expedition-skills.test.ts > Step 5 trial fairness, tempo and lifecycle > resolves simultaneous projectile deaths as one wipe, without duplicate rewards after speed changes 1ms
+ ✓ tests/expedition-skills.test.ts > Step 5 trial fairness, tempo and lifecycle > uses three 1000-gold rosters, stable IDs, exact remaining gold and no extra bonuses 1ms
+ ✓ tests/expedition-skills.test.ts > Step 5 trial fairness, tempo and lifecycle > retains the original trial fixtures when comparison mode is not requested 2ms
+ ✓ tests/expedition-skills.test.ts > Step 5 trial fairness, tempo and lifecycle > measures actual contact-time deaths in the target windows without adjusting troop stats 1ms
+ ✓ tests/expedition-skills.test.ts > Step 5 trial fairness, tempo and lifecycle > keeps the battle running after hero death, settles a final wipe once and restores roster health correctly 4ms
+stdout | tests/idlearmy-battle-boundaries.test.ts > R007 simulation and rendering boundaries > matches headless, view readers and the real Canvas renderer at every combat tick and LOD
+R007 contact: {
+  ticks: 464,
+  commands: 464,
+  arrows: 336,
+  damage: 162,
+  death: 39,
+  dead: [ 17, 22 ],
+  result: {
+    reason: 'elimination',
+    resolution: 'winner',
+    winnerArmyId: 'blue',
+    remainingPower: [ 4.51, 0 ],
+    seconds: 23.2
+  }
+}
+
+ ✓ tests/idlearmy-battle-boundaries.test.ts > R007 simulation and rendering boundaries > matches headless, view readers and the real Canvas renderer at every combat tick and LOD 1318ms
+stdout | tests/idlearmy-battle-boundaries.test.ts > R008 permanent progress isolation > keeps both frozen armies intact through actual deaths and creates a fresh deployment
+R008 redeployment: { oldDead: [ 17, 22 ], nextDeployed: 44 }
+
+ ✓ tests/idlearmy-battle-boundaries.test.ts > R007 simulation and rendering boundaries > rejects render-side writes to nested unit, world, projectile and event data 345ms
+stdout | tests/idlearmy-battle-boundaries.test.ts > R009 fixed simulation ticks > matches direct steps at 30, 60, 120 FPS and irregular frame slices through settlement
+R009 slices: {
+  label: '30 FPS',
+  frames: 696,
+  wallSeconds: 23.2,
+  ticks: 464,
+  simulatedSeconds: 23.2
+}
+R009 slices: {
+  label: '60 FPS',
+  frames: 1392,
+  wallSeconds: 23.2,
+  ticks: 464,
+  simulatedSeconds: 23.2
+}
+R009 slices: {
+  label: '120 FPS',
+  frames: 2784,
+  wallSeconds: 23.2,
+  ticks: 464,
+  simulatedSeconds: 23.2
+}
+R009 slices: {
+  label: 'irregular',
+  frames: 359,
+  wallSeconds: 23.246,
+  ticks: 464,
+  simulatedSeconds: 23.2
+}
+
+ ✓ tests/idlearmy-battle-boundaries.test.ts > R008 permanent progress isolation > keeps both frozen armies intact through actual deaths and creates a fresh deployment 340ms
+ ✓ tests/idlearmy-battle-boundaries.test.ts > R009 fixed simulation ticks > matches direct steps at 30, 60, 120 FPS and irregular frame slices through settlement 1672ms
+ ✓ tests/idlearmy-battle-boundaries.test.ts > R009 fixed simulation ticks > bounds elapsed input, accumulated debt and per-frame catch-up without altering dt 1ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 stable identity and lifecycle > never removes or reorders a dead soldier and does not reuse IDs 3ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 stable identity and lifecycle > emits actual damage, one death and one wound ID under repeated lethal hits 7ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 stable identity and lifecycle > rejects illegal damage NaN without changing HP 0ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 stable identity and lifecycle > rejects illegal damage Infinity without changing HP 0ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 stable identity and lifecycle > rejects illegal damage -1 without changing HP 0ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 stable identity and lifecycle > rejects duplicate roster IDs and invalid individual stats 1ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 stable identity and lifecycle > army wipe wins priority over simultaneous victory even with a living hero 7ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 stable identity and lifecycle > state derives from attack timers; cooldown does not freeze movement 2ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 stable identity and lifecycle > live battle state transitions and squad orders honor the contracts 463ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 stable identity and lifecycle > engine impacts become effective at their due tick, not at rendering time 16ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 gameplay vs presentation contracts > critical facts survive cosmetic saturation, expiry, and frame rebuilding 4ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 gameplay vs presentation contracts > cursors deduplicate one-shot effects across UI rebuild and reset only for a new session 0ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 gameplay vs presentation contracts > scheduled impacts resolve once in their session and stale-session impacts cannot deal damage 4ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 gameplay vs presentation contracts > buff/control expiry is end-exclusive and never crosses battle sessions 0ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 gameplay vs presentation contracts > BattleView exposes frozen, live visual facades without damage or AI APIs 4ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > standard changes setup geometry, not roster, stats or population 4ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > shieldWall changes setup geometry, not roster, stats or population 3ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > archerGuard changes setup geometry, not roster, stats or population 3ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > shield wall puts armored infantry ahead of pikes and archer guard puts infantry on the sides 2ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > v1 defaults missing safe fields, preserves roster and resources, and does not mutate input 2ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > interrupted v1 battle restores preparation without rewards or settlement 1ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > rejects illegal save numbers NaN 0ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > rejects illegal save numbers Infinity 0ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > rejects illegal save numbers -1 0ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > rejects illegal save numbers 1.5 0ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > rejects duplicate IDs, invalid formation and missing required v2 fields 1ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > preserves unreadable raw saves {"version":999} 0ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > preserves unreadable raw saves {"version": 0ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > preserves unreadable raw saves {"version":2,"profile":{}} 0ms
+ ✓ tests/expedition-contracts.test.ts > Step 2 formations and save migration > validates before saving; battle serialization is not silently changed to preparation 1ms
+ ✓ tests/expedition-contracts.test.ts > Step 3 preserves archived inputs and deterministic replay, not obsolete movement outputs > A retains baseline inputs and population; new movement replays exactly 751ms
+ ✓ tests/expedition-contracts.test.ts > Step 3 preserves archived inputs and deterministic replay, not obsolete movement outputs > B retains baseline inputs and population; new movement replays exactly 745ms
+ ✓ tests/expedition-contracts.test.ts > Step 3 preserves archived inputs and deterministic replay, not obsolete movement outputs > C retains baseline inputs and population; new movement replays exactly 806ms
+ ✓ tests/idlearmy-sandbox-controls.test.ts > R013 Sandbox pause and resume > freezes in-flight combat with no paused-time catch-up and keeps drawing 44ms
+ ✓ tests/idlearmy-sandbox-controls.test.ts > R013 Sandbox pause and resume > keeps finish separate and cannot restart a settled session except by loading a new one 110ms
+ ✓ tests/idlearmy-sandbox-controls.test.ts > R014 Sandbox speed > keeps all same-tick state across 1x, 2x, 4x and mid-battle changes with pause 1989ms
+ ✓ tests/idlearmy-sandbox-controls.test.ts > R017/R018 Sandbox and headless share scene execution > switches presets and matches headless settlement and scripted commands through the controller 579ms
+ ✓ tests/idlearmy-foundation-final.test.ts > R015 versioned battle settings > injects alternate profiles, terrain, capacity and power without mutating other battles 12ms
+ ✓ tests/idlearmy-foundation-final.test.ts > R016 battle event lifecycle > correlates a single attack, launch, hit, death and settlement and isolates subscribers 16ms
+ ✓ tests/idlearmy-foundation-final.test.ts > R016 battle event lifecycle > reports one windup cancellation without damaging a dead target 2ms
+ ✓ tests/idlearmy-foundation-final.test.ts > R016 battle event lifecycle > reports one flight cancellation without damaging a dead target 5ms
+ ✓ tests/idlearmy-foundation-final.test.ts > R016 battle event lifecycle > preserves all logic facts under a zero visual budget 228ms
+stdout | tests/idlearmy-foundation-final.test.ts > R012 reproducible seed > pins the RNG algorithm and reproduces every tick including same-tick skill ordering
+R012 probe targets: {
+  sameSeed: [ [ 0, 34 ], [ 7, 40 ], [ 7, 38 ], [ 18, 39 ], [ 30, 40 ] ],
+  differentSeed: [ [ 0, 27 ], [ 7, 41 ], [ 7, 40 ], [ 18, 41 ], [ 30, 41 ] ]
+}
+
+ ✓ tests/idlearmy-foundation-final.test.ts > R012 reproducible seed > pins the RNG algorithm and reproduces every tick including same-tick skill ordering 1100ms
+ ✓ tests/idlearmy-foundation-final.test.ts > R017 sandbox scene input > builds distinct configurable armies and rejects invalid inputs before a battle is used 3ms
+ ✓ tests/idlearmy-foundation-final.test.ts > R018 headless scenario summary > returns a real time-limit settlement, but never adjudicates a partial run 765ms
+ ✓ tests/idlearmy-battle-schedule.test.ts > R010 layered decision scheduling > preserves every default tick with explicit one-tick decision windows 712ms
+stdout | tests/idlearmy-battle-schedule.test.ts > R010 layered decision scheduling > uses independently configurable windows and reduces decision calls without dropping combat ticks
+R010 calls across 100 fixed ticks: {
+  regular: { targeting: 835, formationTactics: 28, pathPlanning: 28 },
+  slowed: { targeting: 425, formationTactics: 8, pathPlanning: 12 }
+}
+
+ ✓ tests/idlearmy-battle-schedule.test.ts > R010 layered decision scheduling > uses independently configurable windows and reduces decision calls without dropping combat ticks 71ms
+ ✓ tests/idlearmy-battle-schedule.test.ts > R010 layered decision scheduling > reacquires a dead unit and extinct formation before the next window 2ms
+ ✓ tests/idlearmy-battle-schedule.test.ts > R010 layered decision scheduling > defers valid highland routes but replans a blocked segment or changed target immediately 2ms
+ ✓ tests/idlearmy-battle-schedule.test.ts > R010 layered decision scheduling > keeps a highland target on off-window ticks and immediately replaces it if killed 3ms
+ ✓ tests/idlearmy-battle-schedule.test.ts > R011 120-second battle limit > resolves the last tick's hit before comparing absolute remaining power 359ms
+ ✓ tests/idlearmy-battle-schedule.test.ts > R011 120-second battle limit > calls the injected tie policy exactly once without changing the default rule 367ms
+ ✓ tests/r002-boundaries.test.ts > R002 version boundaries > keeps every core file and the entire V4 tree free of V3.1 imports 227ms
+ ✓ tests/r002-boundaries.test.ts > R002 version boundaries > executes both versions headlessly on the same fixed-step simulation 168ms
+ ✓ tests/r002-boundaries.test.ts > R002 version boundaries > R007 keeps browser globals and renderer dependencies out of the headless entry graph 213ms
+ ✓ tests/r002-boundaries.test.ts > R002 version boundaries > does not change V4 combat when V3.1 unit settings change 168ms
+ ✓ tests/r002-boundaries.test.ts > R002 version boundaries > exposes live, frozen units, world and events without mutable references 19ms
+ ✓ tests/idlearmy-melee-terrain.test.ts > IDLEARMY V4 melee terrain and pike support > allows a rear pike to hit an enemy across a living front-rank ally 16ms
+ ✓ tests/idlearmy-melee-terrain.test.ts > IDLEARMY V4 melee terrain and pike support > cannot start a pike attack outside its existing reach 4ms
+ ✓ tests/idlearmy-melee-terrain.test.ts > IDLEARMY V4 melee terrain and pike support > blocks windup across a bridge obstacle while allowing the same reach on a clear line 6ms
+ ✓ tests/idlearmy-melee-terrain.test.ts > IDLEARMY V4 melee terrain and pike support > rechecks a bridge obstacle when a started pike attack reaches impact 2ms
+
+ Test Files  10 passed (10)
+      Tests  112 passed (112)
+   Start at  18:07:55
+   Duration  41.06s (transform 848ms, setup 0ms, collect 3.22s, tests 35.51s, environment 2ms, prepare 877ms)
+
