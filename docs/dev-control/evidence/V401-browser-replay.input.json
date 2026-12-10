@@ -1,0 +1,145 @@
+{
+  "input": {
+    "schemaVersion": 1,
+    "configurationVersion": "prototype-v1",
+    "rulesVersion": "v4-foundation-v1",
+    "seed": 0,
+    "armies": [
+      {
+        "progress": {
+          "id": "blue",
+          "formations": [
+            {
+              "id": "line",
+              "kind": "infantry",
+              "tier": "normal",
+              "level": 1,
+              "soldierCount": 10
+            },
+            {
+              "id": "support",
+              "kind": "archer",
+              "tier": "normal",
+              "level": 1,
+              "soldierCount": 10
+            }
+          ]
+        },
+        "positions": {
+          "line": {
+            "x": 480,
+            "y": 650
+          },
+          "support": {
+            "x": 480,
+            "y": 775
+          }
+        }
+      },
+      {
+        "progress": {
+          "id": "red",
+          "formations": [
+            {
+              "id": "line",
+              "kind": "spearman",
+              "tier": "normal",
+              "level": 1,
+              "soldierCount": 10
+            },
+            {
+              "id": "support",
+              "kind": "archer",
+              "tier": "normal",
+              "level": 1,
+              "soldierCount": 10
+            }
+          ]
+        },
+        "positions": {
+          "line": {
+            "x": 475,
+            "y": 445
+          },
+          "support": {
+            "x": 525,
+            "y": 345
+          }
+        }
+      }
+    ],
+    "scene": {
+      "terrain": "plains"
+    },
+    "commands": [
+      {
+        "type": "officerDown",
+        "armyId": "blue",
+        "formationId": "line",
+        "tick": 1,
+        "expectedAccepted": true
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "command": {
+        "type": "officerDown",
+        "armyId": "blue",
+        "formationId": "line",
+        "tick": 1
+      },
+      "source": "manual",
+      "order": 1,
+      "accepted": true
+    }
+  ],
+  "pendingCommands": [],
+  "program": {
+    "commit": "cd3e5db1d37dc3acf93f087f9129f361a84ec63e",
+    "dirty": false
+  },
+  "configurationContent": "{\"limits\":{\"battleSeconds\":120,\"initialSoldiers\":10,\"normalQualityBreakpoints\":[11,21],\"playerFormationLimit\":40,\"tiers\":{\"advanced\":{\"levelLimit\":10,\"soldierLimit\":25},\"normal\":{\"levelLimit\":30,\"soldierLimit\":20}}},\"rules\":{\"ai\":{\"archer\":{\"blockedSeconds\":1.5,\"decisionInterval\":0.15,\"maxRetreat\":80,\"minimumSafeRange\":46,\"preferredRangeRatio\":0.82,\"rearBias\":0.8,\"resumeFireRange\":74,\"retrySeconds\":1,\"switchCooldown\":0.6},\"cavalry\":{\"fallbackSeconds\":8,\"laneClaimPenalty\":24,\"maxRouteAttempts\":2,\"maxRouteSeconds\":18,\"pikeLanePenalty\":5,\"routeTimeAllowance\":2},\"formationPaceQuantile\":0.25,\"meleeStopInset\":0.5,\"reserveLaneWidth\":30,\"reserveLossFraction\":0.4,\"targetBehindPenalty\":24,\"targetClaimPenalty\":12,\"targetHoldSeconds\":0.6,\"targetLanePenalty\":0.35},\"balance\":{\"anchorLead\":20,\"archerRetreatDistance\":46,\"arrivalEpsilon\":0.05,\"capacity\":8000,\"chargeCooldown\":5,\"chargeKnockback\":10,\"chargeMultiplier\":2.8,\"chargeRunup\":58,\"collisionBroadphaseRadius\":32,\"collisionIterations\":3,\"collisionRebuildPush\":4,\"facingTurnRate\":9,\"flankArrival\":24,\"flankClearance\":66,\"flankEdgeInset\":40,\"formationContactFraction\":0.35,\"formationInset\":30,\"formationLargeArmyCount\":600,\"formationLargeMainRatio\":0.8,\"formationMaxWidthRatio\":0.94,\"formationMinRearGap\":15,\"formationMinRowSpacing\":52,\"formationMinSquadGap\":4,\"formationRangedContactFraction\":0.9,\"formationRearGap\":75,\"formationRefresh\":0.7,\"formationSquadGap\":16,\"formationTransition\":0.75,\"formationWidthStep\":0.04,\"height\":1120,\"heroMaxAheadDistance\":80,\"hitFlashSeconds\":0.12,\"hz\":20,\"localEngage\":115,\"maxEffects\":100,\"maxSeconds\":180,\"meleeHoldRange\":36,\"meleeImpactTolerance\":8,\"meleeKnockback\":1.3,\"motionThreshold\":0.35,\"pikeCounterMultiplier\":2.8,\"pikeFrontalDot\":0.35,\"pikeStopDistance\":25,\"pikeSupportDeadband\":3,\"pikeSupportMaxLane\":80,\"pikeSupportOffset\":16,\"projectileSpeed\":430,\"raidEngage\":180,\"retreatSpeedScale\":0.65,\"slotArrival\":3,\"slotLeash\":80,\"slotResume\":7,\"slotSpacing\":15,\"softCollision\":0.86,\"squadAdvance\":43,\"squadSize\":16,\"squadSpacingY\":66,\"steeringAngles\":[0.65,1.1,1.5707963267948966],\"steeringArrival\":2,\"steeringClearance\":2,\"steeringCommit\":0.45,\"steeringDetourCap\":55,\"steeringFlowDot\":0.85,\"steeringFlowSpeedRatio\":1.15,\"steeringLookahead\":20,\"steeringMaxHold\":2.5,\"steeringQueryPadding\":14,\"steeringRetry\":0.2,\"stuckMaxAttempts\":3,\"stuckProgress\":4,\"stuckRetry\":0.75,\"stuckSeconds\":1.5,\"tacticalRefresh\":0.7,\"targetCrowdingCost\":24,\"targetRetention\":1.2,\"thinkInterval\":0.2,\"width\":960},\"charge\":{\"displacementStep\":1,\"frontalDot\":0.5,\"interruptKnockback\":4,\"maxControlSeconds\":0.35,\"maxTargets\":3,\"maxTurn\":0.7853981633974483,\"pikeMoveReset\":1.5,\"pikePrepareSeconds\":0.35,\"pikeStopSeconds\":0.35,\"pikeTurnReset\":0.5235987755982988,\"raidProgress\":8,\"raidReplanSeconds\":6,\"reformSeconds\":0.65,\"secondaryDamage\":0.55,\"secondaryDistanceFloor\":0.5,\"splashReach\":30,\"staggerImmunitySeconds\":1.2,\"staggerSeconds\":0.25,\"stoppedResetSeconds\":0.5},\"effectPriority\":{\"block\":0,\"brace\":2,\"charge\":2,\"death\":1,\"hit\":0,\"skill\":3,\"slash\":3,\"spell\":3,\"volley\":3},\"formations\":{\"archerGuard\":{\"columnSpacing\":15,\"columns\":4,\"hero\":{\"mage\":{\"escortY\":110,\"initialY\":185},\"ranger\":{\"escortY\":100,\"initialY\":175},\"warrior\":{\"escortY\":38,\"initialY\":110}},\"id\":\"archerGuard\",\"name\":\"弓兵保護陣型\",\"order\":[\"spearman\",\"infantry\",\"cavalry\",\"archer\"],\"rowSpacing\":15,\"shortName\":\"護弓\",\"squadRowSpacing\":66,\"widthRatio\":0.6,\"zones\":{\"archer\":\"rear\",\"cavalry\":\"wings\",\"infantry\":\"wings\",\"spearman\":\"front\"}},\"shieldWall\":{\"columnSpacing\":15,\"columns\":4,\"hero\":{\"mage\":{\"escortY\":105,\"initialY\":180},\"ranger\":{\"escortY\":95,\"initialY\":170},\"warrior\":{\"escortY\":28,\"initialY\":100}},\"id\":\"shieldWall\",\"name\":\"盾牆陣型\",\"order\":[\"infantry\",\"spearman\",\"cavalry\",\"archer\"],\"rowSpacing\":15,\"shortName\":\"盾牆\",\"squadRowSpacing\":66,\"widthRatio\":0.45,\"zones\":{\"archer\":\"rear\",\"cavalry\":\"wings\",\"infantry\":\"front\",\"spearman\":\"second\"}},\"standard\":{\"columnSpacing\":15,\"columns\":4,\"hero\":{\"mage\":{\"escortY\":85,\"initialY\":160},\"ranger\":{\"escortY\":85,\"initialY\":160},\"warrior\":{\"escortY\":12,\"initialY\":75}},\"id\":\"standard\",\"name\":\"標準陣型\",\"order\":[\"infantry\",\"spearman\",\"cavalry\",\"archer\"],\"rowSpacing\":15,\"shortName\":\"標準\",\"squadRowSpacing\":66,\"widthRatio\":0.55,\"zones\":{\"archer\":\"rear\",\"cavalry\":\"wings\",\"infantry\":\"front\",\"spearman\":\"second\"}}},\"highlandNav\":{\"archerEyeHeight\":1.4,\"arrowArcDistance\":180,\"arrowArcHeight\":1.25,\"meleeHeightTolerance\":0.35,\"targetDrift\":70,\"targetHeight\":0.6},\"highlands\":{\"narrow-rear\":{\"cover\":0.08,\"height\":1,\"hint\":\"敵方弓兵占據高地，正面無法攀登，需從側後方坡道進攻。\",\"id\":\"narrow-rear\",\"name\":\"隘坡山城\",\"platform\":{\"height\":220,\"width\":400,\"x\":650,\"y\":310},\"rampSpeed\":0.72,\"ramps\":[{\"entry\":{\"x\":850,\"y\":240},\"exit\":{\"x\":850,\"y\":340},\"height\":102,\"width\":70,\"x\":815,\"y\":220}],\"rangeBonus\":160,\"wallHeight\":1.6,\"walls\":[{\"height\":260,\"width\":20,\"x\":630,\"y\":290},{\"height\":260,\"width\":20,\"x\":1050,\"y\":290},{\"height\":20,\"width\":440,\"x\":630,\"y\":530},{\"height\":20,\"width\":185,\"x\":630,\"y\":290},{\"height\":20,\"width\":185,\"x\":885,\"y\":290}]},\"single-rear\":{\"cover\":0.08,\"height\":1,\"hint\":\"敵方弓兵占據高地，正面無法攀登，需從側後方坡道進攻。\",\"id\":\"single-rear\",\"name\":\"後坡石寨\",\"platform\":{\"height\":220,\"width\":400,\"x\":650,\"y\":310},\"rampSpeed\":0.72,\"ramps\":[{\"entry\":{\"x\":750,\"y\":240},\"exit\":{\"x\":750,\"y\":340},\"height\":102,\"width\":100,\"x\":700,\"y\":220}],\"rangeBonus\":160,\"wallHeight\":1.6,\"walls\":[{\"height\":260,\"width\":20,\"x\":630,\"y\":290},{\"height\":260,\"width\":20,\"x\":1050,\"y\":290},{\"height\":20,\"width\":440,\"x\":630,\"y\":530},{\"height\":20,\"width\":70,\"x\":630,\"y\":290},{\"height\":20,\"width\":270,\"x\":800,\"y\":290}]},\"twin-rear\":{\"cover\":0.08,\"height\":1,\"hint\":\"敵方弓兵占據高地，正面無法攀登，需從側後方坡道進攻。\",\"id\":\"twin-rear\",\"name\":\"雙坡高堡\",\"platform\":{\"height\":220,\"width\":400,\"x\":650,\"y\":310},\"rampSpeed\":0.72,\"ramps\":[{\"entry\":{\"x\":750,\"y\":240},\"exit\":{\"x\":750,\"y\":340},\"height\":102,\"width\":100,\"x\":700,\"y\":220},{\"entry\":{\"x\":950,\"y\":240},\"exit\":{\"x\":950,\"y\":340},\"height\":102,\"width\":100,\"x\":900,\"y\":220}],\"rangeBonus\":160,\"wallHeight\":1.6,\"walls\":[{\"height\":260,\"width\":20,\"x\":630,\"y\":290},{\"height\":260,\"width\":20,\"x\":1050,\"y\":290},{\"height\":20,\"width\":440,\"x\":630,\"y\":530},{\"height\":20,\"width\":70,\"x\":630,\"y\":290},{\"height\":20,\"width\":100,\"x\":800,\"y\":290},{\"height\":20,\"width\":70,\"x\":1000,\"y\":290}]}},\"maps\":{\"legacy\":{\"enemyFrontY\":485,\"friendlyOriginY\":590,\"frontY\":650,\"height\":1120,\"maxZoom\":1.75,\"width\":960}},\"modifiers\":{\"auraNeighbors\":48,\"auraQueriesPerTick\":256,\"auraRefreshSeconds\":0.3,\"chargeRadiusCap\":44,\"chargeTargetsCap\":5,\"damageReductionCap\":0.3,\"frontalBraceExtensionCap\":6,\"holdMultiplierCap\":1.7,\"piercingExtension\":70,\"projectileTargetsCap\":2,\"reformArrival\":6,\"reformTimeout\":5,\"skillCooldownReductionCap\":0.3,\"volleyBeatSeconds\":0.4},\"presentation\":{\"importantSeconds\":0.8,\"maxDeathPerTick\":8,\"maxNormalPerTick\":12,\"normalSeconds\":0.6},\"regiment\":{\"formation\":{\"commandRefresh\":0.75,\"contactRadius\":90,\"engageLeash\":70,\"laneSpacing\":85,\"lanesPerFront\":5,\"maxLaneOffset\":255,\"regroupDistance\":110,\"squadDrift\":52,\"targetCrowding\":100,\"waitDepth\":65}},\"terrains\":{\"bridge\":{\"color\":\"#3c4540\",\"effect\":\"實體窄口限制通行，前排與長槍更重要。\",\"name\":\"峽谷石橋\",\"obstacles\":[{\"height\":150,\"width\":395,\"x\":0,\"y\":485},{\"height\":150,\"width\":395,\"x\":565,\"y\":485}],\"zones\":[]},\"forest\":{\"color\":\"#2b4035\",\"effect\":\"林地內射程縮短，重裝步兵更容易接敵。\",\"name\":\"霧林邊界\",\"obstacles\":[],\"zones\":[{\"charge\":false,\"height\":550,\"range\":0.6,\"speed\":0.86,\"width\":370,\"x\":50,\"y\":220},{\"charge\":false,\"height\":550,\"range\":0.6,\"speed\":0.86,\"width\":370,\"x\":540,\"y\":220}]},\"highland\":{\"color\":\"#46504a\",\"effect\":\"站上石台後射程提升，爭奪射擊位置。\",\"name\":\"風脊高地\",\"obstacles\":[],\"zones\":[{\"charge\":true,\"height\":170,\"range\":1,\"rangeBonus\":160,\"speed\":1,\"width\":280,\"x\":160,\"y\":620},{\"charge\":true,\"height\":170,\"range\":1,\"rangeBonus\":160,\"speed\":1,\"width\":280,\"x\":520,\"y\":330}]},\"plains\":{\"color\":\"#34483c\",\"effect\":\"兩翼可展開，留意騎兵繞後。\",\"name\":\"開闊草原\",\"obstacles\":[],\"zones\":[]},\"swamp\":{\"color\":\"#324643\",\"effect\":\"泥地內移速降低，騎兵無法累積衝鋒。\",\"name\":\"沉水沼澤\",\"obstacles\":[],\"zones\":[{\"charge\":false,\"height\":260,\"range\":1,\"speed\":0.52,\"width\":740,\"x\":110,\"y\":420}]}},\"unitProfiles\":{\"archer\":{\"armor\":0.02,\"damage\":12,\"hp\":24,\"interval\":1.3,\"radius\":4,\"range\":185,\"speed\":42,\"windup\":0.42},\"cavalry\":{\"armor\":0.15,\"damage\":17,\"hp\":46,\"interval\":1.15,\"radius\":6.2,\"range\":17,\"speed\":76,\"windup\":0.22},\"infantry\":{\"armor\":0.32,\"damage\":15,\"hp\":54,\"interval\":0.82,\"radius\":4.6,\"range\":14,\"speed\":45,\"windup\":0.24},\"spearman\":{\"armor\":0.12,\"damage\":12,\"hp\":34,\"interval\":0.95,\"radius\":4.4,\"range\":27,\"speed\":43,\"windup\":0.3}},\"unitTransitions\":{\"dead\":[],\"engaging\":[\"marching\",\"holding\",\"repositioning\",\"windingUp\",\"recovering\",\"dead\"],\"holding\":[\"marching\",\"engaging\",\"repositioning\",\"windingUp\",\"recovering\",\"dead\"],\"marching\":[\"engaging\",\"holding\",\"repositioning\",\"windingUp\",\"recovering\",\"dead\"],\"recovering\":[\"marching\",\"engaging\",\"holding\",\"repositioning\",\"windingUp\",\"dead\"],\"repositioning\":[\"marching\",\"engaging\",\"holding\",\"windingUp\",\"recovering\",\"dead\"],\"windingUp\":[\"recovering\",\"marching\",\"engaging\",\"holding\",\"repositioning\",\"dead\"]}},\"rulesVersion\":\"v4-foundation-v1\",\"version\":\"prototype-v1\"}",
+  "strategyVersion": "debug-basic-v1",
+  "rngVersion": "mulberry32-v1",
+  "observedTick": 1,
+  "hz": 20,
+  "summary": {
+    "status": "incomplete",
+    "outcome": null,
+    "winnerArmyId": null,
+    "reason": null,
+    "tick": 1,
+    "seconds": 0.05,
+    "hz": 20,
+    "remainingPower": [
+      21,
+      22
+    ],
+    "armies": [
+      {
+        "id": "blue",
+        "alive": 21,
+        "dead": 1
+      },
+      {
+        "id": "red",
+        "alive": 22,
+        "dead": 0
+      }
+    ],
+    "events": {
+      "damage": 1,
+      "death": 1
+    },
+    "commands": {
+      "processed": 1,
+      "rejected": 0,
+      "pending": 0
+    },
+    "configurationVersion": "prototype-v1",
+    "rulesVersion": "v4-foundation-v1",
+    "seed": 0,
+    "rngVersion": "mulberry32-v1"
+  }
+}

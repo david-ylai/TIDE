@@ -1,0 +1,64 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 --reporter=dot tests/idlearmy-battle-boundaries.test.ts
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/idlearmy-battle-boundaries.test.ts > R007 simulation and rendering boundaries > matches headless, view readers and the real Canvas renderer at every combat tick and LOD
+R007 contact: {
+  ticks: 464,
+  commands: 464,
+  arrows: 336,
+  damage: 162,
+  death: 39,
+  dead: [ 17, 22 ],
+  result: {
+    reason: 'elimination',
+    resolution: 'winner',
+    winnerArmyId: 'blue',
+    remainingPower: [ 4.51, 0 ],
+    seconds: 23.2
+  }
+}
+
+·stdout | tests/idlearmy-battle-boundaries.test.ts > R008 permanent progress isolation > keeps both frozen armies intact through actual deaths and creates a fresh deployment
+R008 redeployment: { oldDead: [ 17, 22 ], nextDeployed: 44 }
+
+·stdout | tests/idlearmy-battle-boundaries.test.ts > R009 fixed simulation ticks > matches direct steps at 30, 60, 120 FPS and irregular frame slices through settlement
+R009 slices: {
+  label: '30 FPS',
+  frames: 696,
+  wallSeconds: 23.2,
+  ticks: 464,
+  simulatedSeconds: 23.2
+}
+R009 slices: {
+  label: '60 FPS',
+  frames: 1392,
+  wallSeconds: 23.2,
+  ticks: 464,
+  simulatedSeconds: 23.2
+}
+R009 slices: {
+  label: '120 FPS',
+  frames: 2784,
+  wallSeconds: 23.2,
+  ticks: 464,
+  simulatedSeconds: 23.2
+}
+R009 slices: {
+  label: 'irregular',
+  frames: 359,
+  wallSeconds: 23.246,
+  ticks: 464,
+  simulatedSeconds: 23.2
+}
+
+···
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  21:29:10
+   Duration  5.13s (transform 364ms, setup 0ms, collect 1.07s, tests 3.80s, environment 0ms, prepare 91ms)
+

@@ -1,0 +1,6 @@
+src/battle-core/kernel.ts runtime relative TypeScript modules: 32 DFS cycles: 0
+src/idlearmy/battle/headless.ts runtime relative TypeScript modules: 53 DFS cycles: 0
+src/idlearmy/main.ts runtime relative TypeScript modules: 57 DFS cycles: 0
+src/expedition/main.ts runtime relative TypeScript modules: 136 DFS cycles: 0
+src/v2-entry.ts runtime relative TypeScript modules: 84 DFS cycles: 0
+src/main.ts runtime relative TypeScript modules: 237 DFS cycles: 0

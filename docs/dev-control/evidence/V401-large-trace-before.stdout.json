@@ -1,0 +1,121 @@
+{
+  "contact": [
+    {
+      "actual": 500,
+      "ticks": 240,
+      "damage": [
+        4897.059999999968,
+        5042.035755481031
+      ],
+      "hits": [
+        529,
+        548
+      ],
+      "firstHitTick": 18,
+      "alive": [
+        155,
+        160
+      ],
+      "dead": [
+        95,
+        90
+      ],
+      "power": [
+        142.09642456352157,
+        145.12963626030123
+      ],
+      "outcome": null,
+      "sha256": "709629a6994eccc8171d3e8169b65895271e2b1e0e29a9dcfc1835460160b969"
+    },
+    {
+      "actual": 1000,
+      "ticks": 240,
+      "damage": [
+        8828.34872266772,
+        8769.679999999944
+      ],
+      "hits": [
+        964,
+        945
+      ],
+      "firstHitTick": 19,
+      "alive": [
+        341,
+        337
+      ],
+      "dead": [
+        159,
+        163
+      ],
+      "power": [
+        316.49733447001984,
+        314.57559611137094
+      ],
+      "outcome": null,
+      "sha256": "34395ab974d8ae62339d4c66130a9688d2cef14331471c18fc801bc620c9aea4"
+    },
+    {
+      "actual": 2000,
+      "ticks": 240,
+      "damage": [
+        15678.310000000012,
+        15168.230643809982
+      ],
+      "hits": [
+        1749,
+        1687
+      ],
+      "firstHitTick": 18,
+      "alive": [
+        703,
+        687
+      ],
+      "dead": [
+        297,
+        313
+      ],
+      "power": [
+        671.1618460864975,
+        656.5444629156011
+      ],
+      "outcome": null,
+      "sha256": "ac3fb4c22859e45746579a419fd04bc6e060d8510734dbad26b37cb1a434aebd"
+    }
+  ],
+  "settlementControl": {
+    "actual": 44,
+    "ticks": 464,
+    "damage": [
+      638,
+      749.76
+    ],
+    "hits": [
+      66,
+      96
+    ],
+    "firstHitTick": 47,
+    "alive": [
+      5,
+      0
+    ],
+    "dead": [
+      17,
+      22
+    ],
+    "power": [
+      4.51,
+      0
+    ],
+    "outcome": {
+      "reason": "elimination",
+      "resolution": "winner",
+      "winnerArmyId": "blue",
+      "remainingPower": [
+        4.51,
+        0
+      ],
+      "seconds": 23.2
+    },
+    "sha256": "73d53cd665fc96bda04283757385b71dfdefe23f49978015ec375f24d04b421e"
+  }
+}

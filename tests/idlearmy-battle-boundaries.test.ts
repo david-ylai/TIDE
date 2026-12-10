@@ -62,9 +62,18 @@ describe("R007 simulation and rendering boundaries", () => {
     const readTrace = recordContact(reading, (view) => {
       expect(view.tick).toBe(reading.tick);
       expect(view.store.units.filter((u) => u.hp > 0).length).toBe(view.store.alive[0] + view.store.alive[1]);
-      expect(view.combat.impacts.map((i) => [i.id, i.x, i.y])).toEqual(
-        reading.combat.impacts.map((i) => [i.id, i.x, i.y]),
-      );
+      if (reading.result) {
+        // The renderer must not draw cancelled in-flight attacks on the final
+        // frame. The raw trace still compares every impact's final coordinates.
+        expect(view.combat.impacts).toEqual([]);
+        const cancelled = view.events.flatMap(e =>
+          e.type === "impactCancelled" && e.reason === "battleSettled" ? [e.impactId] : []);
+        expect(cancelled).toEqual(reading.combat.impacts.map(i => i.id));
+      } else {
+        expect(view.combat.impacts.map((i) => [i.id, i.x, i.y])).toEqual(
+          reading.combat.impacts.map((i) => [i.id, i.x, i.y]),
+        );
+      }
       expect(view.events).toEqual(reading.events.gameplay);
       expect(view.combat.events).toEqual(reading.events.presentation);
     });

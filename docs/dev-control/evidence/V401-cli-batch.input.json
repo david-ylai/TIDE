@@ -1,0 +1,215 @@
+[
+  {
+    "schemaVersion": 1,
+    "configurationVersion": "prototype-seed-probe-v1",
+    "rulesVersion": "v4-foundation-v1",
+    "seed": 42,
+    "armies": [
+      {
+        "progress": {
+          "id": "blue",
+          "formations": [
+            {
+              "id": "line",
+              "kind": "infantry",
+              "tier": "normal",
+              "level": 1,
+              "soldierCount": 10
+            },
+            {
+              "id": "support",
+              "kind": "archer",
+              "tier": "normal",
+              "level": 1,
+              "soldierCount": 10
+            }
+          ]
+        },
+        "positions": {
+          "line": {
+            "x": 480,
+            "y": 650
+          },
+          "support": {
+            "x": 480,
+            "y": 775
+          }
+        }
+      },
+      {
+        "progress": {
+          "id": "red",
+          "formations": [
+            {
+              "id": "line",
+              "kind": "spearman",
+              "tier": "normal",
+              "level": 1,
+              "soldierCount": 10
+            },
+            {
+              "id": "support",
+              "kind": "archer",
+              "tier": "normal",
+              "level": 1,
+              "soldierCount": 10
+            }
+          ]
+        },
+        "positions": {
+          "line": {
+            "x": 475,
+            "y": 445
+          },
+          "support": {
+            "x": 525,
+            "y": 345
+          }
+        }
+      }
+    ],
+    "scene": {
+      "terrain": "plains"
+    },
+    "commands": [
+      {
+        "tick": 0,
+        "type": "skill",
+        "armyId": "blue",
+        "skillId": "probe"
+      },
+      {
+        "tick": 7,
+        "type": "skill",
+        "armyId": "blue",
+        "skillId": "probe"
+      },
+      {
+        "tick": 7,
+        "type": "skill",
+        "armyId": "blue",
+        "skillId": "probe"
+      },
+      {
+        "tick": 18,
+        "type": "skill",
+        "armyId": "blue",
+        "skillId": "probe"
+      },
+      {
+        "tick": 30,
+        "type": "skill",
+        "armyId": "blue",
+        "skillId": "probe"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 0
+  },
+  {
+    "schemaVersion": 1,
+    "configurationVersion": "prototype-seed-probe-v1",
+    "rulesVersion": "v4-foundation-v1",
+    "seed": 43,
+    "armies": [
+      {
+        "progress": {
+          "id": "blue",
+          "formations": [
+            {
+              "id": "line",
+              "kind": "infantry",
+              "tier": "normal",
+              "level": 1,
+              "soldierCount": 10
+            },
+            {
+              "id": "support",
+              "kind": "archer",
+              "tier": "normal",
+              "level": 1,
+              "soldierCount": 10
+            }
+          ]
+        },
+        "positions": {
+          "line": {
+            "x": 480,
+            "y": 650
+          },
+          "support": {
+            "x": 480,
+            "y": 775
+          }
+        }
+      },
+      {
+        "progress": {
+          "id": "red",
+          "formations": [
+            {
+              "id": "line",
+              "kind": "spearman",
+              "tier": "normal",
+              "level": 1,
+              "soldierCount": 10
+            },
+            {
+              "id": "support",
+              "kind": "archer",
+              "tier": "normal",
+              "level": 1,
+              "soldierCount": 10
+            }
+          ]
+        },
+        "positions": {
+          "line": {
+            "x": 475,
+            "y": 445
+          },
+          "support": {
+            "x": 525,
+            "y": 345
+          }
+        }
+      }
+    ],
+    "scene": {
+      "terrain": "plains"
+    },
+    "commands": [
+      {
+        "tick": 0,
+        "type": "skill",
+        "armyId": "blue",
+        "skillId": "probe"
+      },
+      {
+        "tick": 7,
+        "type": "skill",
+        "armyId": "blue",
+        "skillId": "probe"
+      },
+      {
+        "tick": 7,
+        "type": "skill",
+        "armyId": "blue",
+        "skillId": "probe"
+      },
+      {
+        "tick": 18,
+        "type": "skill",
+        "armyId": "blue",
+        "skillId": "probe"
+      },
+      {
+        "tick": 30,
+        "type": "skill",
+        "armyId": "blue",
+        "skillId": "probe"
+      }
+    ]
+  }
+]

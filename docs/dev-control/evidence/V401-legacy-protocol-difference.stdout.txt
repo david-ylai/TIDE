@@ -1,0 +1,23 @@
+diff --git a/docs/dev-control/evidence/V401-legacy-before.stdout.txt b/docs/dev-control/evidence/V401-legacy-after.stdout.txt
+index 9471fd0..2d45e03 100644
+--- a/docs/dev-control/evidence/V401-legacy-before.stdout.txt
++++ b/docs/dev-control/evidence/V401-legacy-after.stdout.txt
+@@ -62,7 +62,8 @@
+       "damage": 162,
+       "knockback": 162,
+       "impactResolved": 164,
+-      "death": 39
++      "death": 39,
++      "impactCancelled": 2
+     },
+     "damage": 1387.7599999999993,
+     "alive": [
+@@ -83,7 +84,7 @@
+       ],
+       "seconds": 23.2
+     },
+-    "traceSha256": "919fd7b0a90522db2aa10b4fe6df4bd68318f36b4eadfe86d3f6dd77a46506fa"
++    "traceSha256": "dfb1e188833f3a291d38e4904d4b2373761fae5f52459d53f04a1237719983c2"
+   },
+   "timeLimit": {
+     "ticks": 2400,
