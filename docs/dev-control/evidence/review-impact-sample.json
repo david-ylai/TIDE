@@ -1,0 +1,144 @@
+{
+  "mode": "SHADOW_ONLY",
+  "candidate": "ce705df4abb4d1f2314d4ba2ed2820e21d062d56",
+  "officialWorkspaceHead": "ce705df4abb4d1f2314d4ba2ed2820e21d062d56",
+  "worktreeDirty": true,
+  "tasks": [
+    {
+      "id": "R001",
+      "baseline": "4aefffb167205a8101a212396af3b881ea19e3e8",
+      "basis": "MANUAL_COMPARISON",
+      "history": [
+        {
+          "id": "R001-CHATGPT-20261210-01",
+          "channel": "CHATGPT",
+          "date": "2026-12-10",
+          "version": {
+            "label": "4.0.0-alpha.1",
+            "commit": "a52759b2c928462bf2cca3c75512a5d80e0db099",
+            "digest": "cb58bfbcba26972827f5f563a8f2638feef0ca9dd2aebb937eb52282f1662a14"
+          },
+          "result": "APPROVED"
+        }
+      ],
+      "officialWorkspaceStatus": {
+        "CHATGPT": "REVALIDATION_REQUIRED",
+        "MANUAL": "NOT_REVIEWED"
+      },
+      "workflowDependencies": [],
+      "criteria": [
+        {
+          "id": "R001-A",
+          "outcome": "DIRECT_CHANGE",
+          "changeCount": 3,
+          "changes": [
+            {
+              "path": "docs/dev-control/R001_POST_R002_REVIEW.md",
+              "change": "ADDED",
+              "via": [
+                "docs/dev-control/R001_POST_R002_REVIEW.md"
+              ]
+            },
+            {
+              "path": "docs/dev-control/evidence/R001-post-r002.stdout.txt",
+              "change": "ADDED",
+              "via": [
+                "docs/dev-control/evidence/R001-post-r002.stdout.txt"
+              ]
+            },
+            {
+              "path": "DEV_STATUS.json",
+              "change": "REVIEW_INPUT_CHANGED",
+              "via": [
+                "R001-A"
+              ]
+            }
+          ],
+          "warningCount": 1,
+          "warnings": [
+            "tests/r002-boundaries.test.ts：import.meta.glob 未解析"
+          ],
+          "technicalDependencies": []
+        },
+        {
+          "id": "R001-B",
+          "outcome": "DIRECT_CHANGE",
+          "changeCount": 3,
+          "changes": [
+            {
+              "path": "docs/dev-control/R001_POST_R002_REVIEW.md",
+              "change": "ADDED",
+              "via": [
+                "docs/dev-control/R001_POST_R002_REVIEW.md"
+              ]
+            },
+            {
+              "path": "docs/dev-control/evidence/R001-post-r002.stdout.txt",
+              "change": "ADDED",
+              "via": [
+                "docs/dev-control/evidence/R001-post-r002.stdout.txt"
+              ]
+            },
+            {
+              "path": "DEV_STATUS.json",
+              "change": "REVIEW_INPUT_CHANGED",
+              "via": [
+                "R001-B"
+              ]
+            }
+          ],
+          "warningCount": 1,
+          "warnings": [
+            "tests/r002-boundaries.test.ts：import.meta.glob 未解析"
+          ],
+          "technicalDependencies": []
+        }
+      ]
+    },
+    {
+      "id": "R002",
+      "baseline": "4aefffb167205a8101a212396af3b881ea19e3e8",
+      "basis": "MANUAL_COMPARISON",
+      "history": [],
+      "officialWorkspaceStatus": {
+        "CHATGPT": "PENDING_REVIEW",
+        "MANUAL": "NOT_REVIEWED"
+      },
+      "workflowDependencies": [
+        "R001"
+      ],
+      "criteria": [
+        {
+          "id": "R002-A",
+          "outcome": "UNKNOWN_REVALIDATION",
+          "changeCount": 0,
+          "changes": [],
+          "warningCount": 1,
+          "warnings": [
+            "tests/r002-boundaries.test.ts：import.meta.glob 未解析"
+          ],
+          "technicalDependencies": []
+        },
+        {
+          "id": "R002-B",
+          "outcome": "UNKNOWN_REVALIDATION",
+          "changeCount": 0,
+          "changes": [],
+          "warningCount": 1,
+          "warnings": [
+            "tests/r002-boundaries.test.ts：import.meta.glob 未解析"
+          ],
+          "technicalDependencies": [
+            {
+              "from": "R001-B",
+              "changeCount": 0,
+              "changes": [],
+              "warningCount": 0,
+              "warnings": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

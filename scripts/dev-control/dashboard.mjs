@@ -16,6 +16,28 @@ function mount() {
     return node;
   };
   const all = data.rows;
+  const shadow = data.impact;
+  if (shadow) {
+    const box = document.getElementById("impact");
+    box.hidden = false;
+    const labels = {
+      DIRECT_CHANGE: "直接變更",
+      TECHNICAL_DEPENDENCY_CHANGE: "技術依賴變更",
+      UNKNOWN_REVALIDATION: "範圍未確認，需複驗",
+      NO_CHANGE_DETECTED: "試行範圍未偵測變更",
+    };
+    const list = document.getElementById("impact-rows");
+    document.getElementById("impact-scope").textContent = shadow.unavailable
+      ? "無法核對 Git 來源。正式驗收欄與開工閘門不受影響。"
+      : "候選 " + shadow.candidate.slice(0, 8) + "。只比較已提交內容，不影響正式驗收或開工閘門。" +
+        (shadow.worktreeDirty ? "生成快照時另有未提交內容，不在影子比較範圍。" : "");
+    for (const row of shadow.tasks) {
+      const approvals = row.history.filter((r) => r.result === "APPROVED")
+        .map((r) => r.version.commit.slice(0, 8));
+      list.append(el("li", row.id + "｜歷史通過：" + (approvals.join("、") || "無") +
+        "｜" + row.criteria.map((c) => c.id + "：" + labels[c.outcome]).join("；")));
+    }
+  }
   const count = (f) => all.filter(f).length;
   const tests = (row) => row.testing === "PASSED";
   const implemented = (row) => row.implementation === "IMPLEMENTED";
@@ -128,8 +150,8 @@ function mount() {
   render();
 }
 
-export function makeDashboard(master, status) {
-  const json = JSON.stringify(dashboardData(master, status)).replaceAll("<", "\\u003c");
+export function makeDashboard(master, status, impact) {
+  const json = JSON.stringify({ ...dashboardData(master, status), impact }).replaceAll("<", "\\u003c");
   return `<!doctype html>
 <html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IDLEARMY 開發總控</title>
@@ -149,6 +171,8 @@ details{margin:10px 0}#detail{overflow-wrap:anywhere}
 <header><h1>IDLEARMY 開發總控</h1><p id="baseline" role="status"></p></header>
 <main>
 <section aria-label="總體進度"><dl id="metrics"></dl></section>
+<section id="impact" hidden><details><summary>驗收影響影子試行 · R001／R002</summary>
+<p id="impact-scope"></p><ul id="impact-rows"></ul></details></section>
 <section><details open><summary>各階段／版本／模組</summary><ul id="groups"></ul></details>
 <details open><summary>開發風險</summary><ul id="risks"></ul></details></section>
 <section><h2>正式節點</h2><label>Task ID 或名稱 <input id="query" type="search"></label><div id="filters"></div>

@@ -1,5 +1,11 @@
 # 外部驗收報告與紀錄
 
+## 影子試行｜R001／R002（2026-12-10）
+
+- 使用者轉述 GitHub `ce705df4` 審查同意兩項正式驗收、影響範圍技術方向與 R003～R005 批次方案。未收到 `R001-CHATGPT-20261210-02.json` 與 `R002-CHATGPT-20261210-01.json` 原檔；本機與 GitHub 指定目錄未找到。未偽造回執或調整其內容、版本或 digest，正式登錄仍待兩份檔案。
+- 已提供 [影子判斷與操作說明](docs/dev-control/REVIEW_IMPACT_PROPOSAL.md)，儀表板另列試行狀態。正式匯入、驗證、歷史、開工閘門及進度統計不使用影子結果。只執行[管理工具局部測試](docs/dev-control/evidence/review-impact-management.stdout.txt)，不跑遊戲測試。
+- 不開始 R003～R005；本輪同步後等待正式回執、試行驗收及遊戲開工授權。
+
 ## 後續準備｜R001 局部複驗與 R002 回執（2026-12-10）
 
 - R001 原回執及原基準不變。以 `4aefffb167205a8101a212396af3b881ea19e3e8` 更新 [四類處置、程式位置及入口證據](docs/dev-control/R001_POST_R002_REVIEW.md)；本輪只核對 Git 及既有 AST 依賴測例，現行狀態仍為 `REVALIDATION_REQUIRED`。外部請引用 [R001 新驗收版本](docs/dev-control/R001_REVIEW_IDENTITY.json)。

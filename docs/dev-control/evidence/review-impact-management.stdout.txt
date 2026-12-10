@@ -1,0 +1,24 @@
+Management lint passed.
+✔ the adopted baseline preserves the supplied order and requires recorded adoption (371.9346ms)
+✔ checks missing IDs, duplicate IDs, illegal states, unknown and cyclic dependencies (339.575ms)
+✔ does not treat an empty or partial list as a formal baseline (0.7587ms)
+✔ adopting the baseline does not create approvals or approve draft task specifications (343.2328ms)
+✔ offline dashboard encodes user data, without executable markup from a name (346.639ms)
+✔ value and file controls reject secrets and escapes (0.4311ms)
+✔ task export, strict HEAD receipt, stale review and retained history (748.4864ms)
+✔ scoped receipt spans management commits but detects source and evidence drift (3922.9803ms)
+✔ shadow keeps even a green-test historical approval separate, and never rewrites managed state (1357.5858ms)
+✔ a transitive type import change is direct scope impact with a concrete path (1519.9907ms)
+✔ only a changed consumed contract propagates; the workflow edge does not (2038.5357ms)
+✔ unresolved runtime imports are conservative even on identical trees (1470.6762ms)
+✔ a moved module reports deleted and added paths; a dirty file is not a committed candidate (1739.2761ms)
+✔ dashboard renders shadow labels separately from official totals (338.0461ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8748.4009
+一致性檢查通過；ESTABLISHED，清單匯入 174/174

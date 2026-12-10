@@ -14,6 +14,7 @@ node scripts/dev-control.mjs export task R001
 node scripts/dev-control.mjs export phase 'PHASE 01'
 node scripts/dev-control.mjs history R001
 node scripts/dev-control.mjs revalidate
+node scripts/dev-control.mjs impact
 ```
 
 儀表板生成後可直接離線開啟；每次資料更新後重跑生成，不維護另一份進度。正式基準頁以 174 為分母各自計算實作、測試及驗收比率；DRAFT 模式不計正式比率。測試通過數只計 `PASSED`，不將人工驗收或不適用混入測試通過率。
@@ -39,3 +40,7 @@ node scripts/dev-control.mjs import-review docs/dev-control/review-results/actua
 工具會比對登錄版號、受審 Git 基準、規格、明列檔案與證據的 SHA-256；DRAFT 不允許匯入正式通過。預設受審 commit 必須等於 HEAD。R001 明列 `NON_MANAGEMENT_V1`：受審 commit 必須為當前 HEAD 的祖先；只有明列的管理路徑可在本機或後續管理提交變更，其餘已追蹤來源、暫存區及非忽略的未追蹤檔案須與基準一致。即使證據位於管理路徑，規格、子條件、測試清單、明列原始碼及證據仍綁定 digest。
 
 正式回執引用資料包的 `label`、`commit`、`digest`，不得改用檔頭的打包 HEAD。具 scoped 規則的程式摘錄統一以 LF 計算摘要；原始證據及重建原文保留位元組。日後已核准的節點如出現來源、規格或證據漂移，儀表板顯示需重新驗收；`revalidate` 改寫現況但保留原報告。匯入通過不會改寫 `NEXT_TASK.md`，也不等同下一輪開發授權。
+
+## 影子試行
+
+使用 `impact` 查看 R001／R002 的歷史驗收、工作區正式欄、已提交樹的直接差異及技術依賴。可以用 `--base <完整 SHA>` 和 `--candidate <完整 SHA>` 固定比較對象。儀表板另列「影子試行」，不計入正式總數或開工依賴。尚無外部回執、來源無法確認時不會被轉成通過；僅在舊制度規定下匯入正式回執。

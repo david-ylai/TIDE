@@ -11,13 +11,17 @@ const root = realpathSync(fileURLToPath(new URL("..", import.meta.url)));
 try {
   const { positionals: [command, ...args], values } = parseArgs({
     allowPositionals: true,
-    options: { base: { type: "string" }, "confirm-external": { type: "boolean" } },
+    options: { base: { type: "string" }, candidate: { type: "string" }, "confirm-external": { type: "boolean" } },
   });
-  const workspace = readWorkspace(root, { allowStale: ["revalidate", "dashboard", "status", "history"].includes(command) });
+  if (values.candidate !== undefined && command !== "impact") throw new Error("--candidate 僅供 impact 使用");
+  const workspace = readWorkspace(root, { allowStale: ["revalidate", "dashboard", "status", "history", "impact"].includes(command) });
   const { master, status, stale } = workspace;
   if (command === "check" && !args.length) {
     const label = master.baseline === "DRAFT" ? "候選匯入" : "清單匯入";
     console.info(`一致性檢查通過；${master.baseline}，${label} ${master.tasks.length}/${master.expectedCount}${master.baseline === "ESTABLISHED" ? "" : "，正式基準未建立"}`);
+  } else if (command === "impact" && !args.length) {
+    const { assessReviewImpact } = await import("./dev-control/review-impact.mjs");
+    console.info(JSON.stringify(assessReviewImpact(root, workspace, values), null, 2));
   } else if (["status", "dashboard"].includes(command) && !args.length) {
     for (const { id, channel } of stale)
       status.tasks.find((s) => s.id === id).reviews[channel] = "REVALIDATION_REQUIRED";
@@ -25,7 +29,14 @@ try {
     else {
       const path = join(root, "DEV_DASHBOARD.html");
       if (existsSync(path) && lstatSync(path).isSymbolicLink()) throw new Error("儀表板不可寫入連結");
-      writeFileSync(path, makeDashboard(master, status), "utf8");
+      let impact;
+      try {
+        const { assessReviewImpact } = await import("./dev-control/review-impact.mjs");
+        impact = assessReviewImpact(root, workspace);
+      } catch {
+        impact = { mode: "SHADOW_ONLY", tasks: [], unavailable: true };
+      }
+      writeFileSync(path, makeDashboard(master, status, impact), "utf8");
       console.info(path);
     }
     if (stale.length) console.info("顯示為需重新驗收；執行 revalidate 後才寫入狀態。");
@@ -43,7 +54,7 @@ try {
     console.info("# 外部驗收紀錄");
     if (!rows.length) console.info("\n目前沒有符合條件的外部驗收。");
     for (const r of rows) console.info("\n## " + r.id + " · " + r.taskId + "\n\n" + JSON.stringify(r, null, 2));
-  } else throw new Error("用法：check | status | dashboard | export management | export candidate | export baseline | export task <ID> | export phase <階段> [--base <commit>] | import-review <專案內JSON> --confirm-external | revalidate | history [ID]");
+  } else throw new Error("用法：check | status | dashboard | impact [--base <SHA> --candidate <SHA>] | export management | export candidate | export baseline | export task <ID> | export phase <階段> [--base <commit>] | import-review <專案內JSON> --confirm-external | revalidate | history [ID]");
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
