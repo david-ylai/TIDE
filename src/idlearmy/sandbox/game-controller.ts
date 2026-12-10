@@ -7,6 +7,8 @@ import {
   type SandboxScenario,
 } from "../data/sandbox";
 import { parseBattleScenario, type BattleScenario } from "../battle/scenario";
+import { describeBattle } from "../battle/diagnostics";
+import type { BattleEventCursor } from "../../battle-core/event-window";
 
 const ui = {
   scenario: "[data-scenario]",
@@ -15,9 +17,10 @@ const ui = {
   speed: '[data-action="speed"]',
   buttons: "button[data-action]",
   canvas: "canvas",
+  diagnostics: "[data-diagnostics]",
 };
 
-type SandboxAction = "load" | "play" | "speed" | "tick" | "finish" | "officer";
+type SandboxAction = "load" | "play" | "speed" | "tick" | "finish" | "officer" | "replay";
 
 export class SandboxGameController {
   private session: ScenarioBattle;
@@ -29,6 +32,16 @@ export class SandboxGameController {
   private last?: number;
   private hudTime = -1;
   private readonly initialScenario: BattleScenario;
+  private frameId = 0;
+  private disposed = false;
+  private cursor?: BattleEventCursor;
+  private debugWasOpen = false;
+  private consumerFailure?: string;
+  private rendererFailure?: string;
+  private readonly click = (event: Event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>(ui.buttons);
+    if (button && !button.disabled) this.dispatch(button.dataset.action as SandboxAction);
+  };
 
   constructor(
     private readonly root: HTMLElement, createRenderer: CreateSandboxRenderer,
@@ -48,27 +61,40 @@ export class SandboxGameController {
       <button data-action="load">載入／重置</button><button data-action="play">開始</button>
       <button data-action="speed" aria-label="戰鬥倍速：1×">1×</button>
       <button data-action="tick">單步</button><button data-action="finish">快進至結算</button>
-      <button data-action="officer">擊倒我方士官</button></div>
-      <output data-status></output></footer></main>`;
+      <button data-action="officer">擊倒我方士官</button>
+      <button data-action="replay">匯出測試紀錄</button></div>
+      <output data-status></output>
+      <details data-diagnostics><summary>除錯資訊</summary><pre></pre></details></footer></main>`;
     this.renderer = createRenderer(this.root.querySelector<HTMLCanvasElement>(ui.canvas)!);
-    this.root.addEventListener("click", (event) => {
-      const button = (event.target as Element).closest<HTMLButtonElement>(
-        ui.buttons,
-      );
-      if (button && !button.disabled)
-        this.dispatch(button.dataset.action as SandboxAction);
-    });
+    this.root.addEventListener("click", this.click);
     this.render();
-    requestAnimationFrame(this.frame);
+    this.frameId = requestAnimationFrame(this.frame);
   }
 
   private dispatch(action: SandboxAction): void {
+    if (this.disposed) return;
+    if (action === "replay") {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(this.session.replayRecord(), null, 2)], { type: "application/json" }));
+      try {
+        const download = document.createElement("a");
+        download.href = url;
+        download.download = "idlearmy-replay.json";
+        download.click();
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      return;
+    }
     if (action === "load") {
       const value = this.root.querySelector<HTMLSelectElement>(
         ui.scenario,
       )!.value;
       const scenario: SandboxScenario = Object.hasOwn(sandboxScenarios, value) ? value as SandboxScenario : "contact";
-      this.session = new ScenarioBattle(scenario === "contact" ? this.initialScenario : sandboxScenario(scenario));
+      const next = new ScenarioBattle(scenario === "contact" ? this.initialScenario : sandboxScenario(scenario));
+      this.session.dispose();
+      this.session = next;
+      this.consumerFailure = undefined;
+      this.rendererFailure = undefined;
       this.renderer.resetCamera();
       this.playing = this.fast = false;
       this.restartClock(true);
@@ -83,7 +109,7 @@ export class SandboxGameController {
       } else if (action === "tick") {
         this.playing = this.fast = false;
         this.restartClock();
-        this.session.advance();
+        this.session.advance(this.debugOpen);
       } else if (action === "finish") {
         this.restartClock();
         this.playing = this.fast = true;
@@ -97,6 +123,39 @@ export class SandboxGameController {
     this.render();
   }
 
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    cancelAnimationFrame(this.frameId);
+    this.root.removeEventListener("click", this.click);
+    this.session.dispose();
+    this.renderer.dispose?.();
+  }
+
+  private get debugOpen(): boolean {
+    return this.root.querySelector<HTMLDetailsElement>(ui.diagnostics)?.open ?? false;
+  }
+
+  private draw(): void {
+    const { view } = this.battle;
+    if (this.renderer.consumeEvents && view.readEvents) {
+      const page = view.readEvents(this.cursor, 4096);
+      this.cursor = page.cursor;
+      if (page.events.length || page.dropped || page.sessionChanged) {
+        try {
+          this.renderer.consumeEvents(page);
+        } catch (error) {
+          this.consumerFailure = error instanceof Error ? error.message : "Renderer event consumer failed";
+        }
+      }
+    }
+    try {
+      this.renderer.draw(view);
+    } catch (error) {
+      this.rendererFailure = error instanceof Error ? error.message : "Renderer draw failed";
+    }
+  }
+
   private restartClock(resetSpeed = false): void {
     this.clock.reset(resetSpeed);
     // A frame interval that straddles pause/resume or a speed switch is not playable time.
@@ -104,27 +163,29 @@ export class SandboxGameController {
   }
 
   private readonly frame = (stamp: number) => {
+    if (this.disposed) return;
     const elapsed = this.last === undefined ? 0 : (stamp - this.last) / 1000;
     this.last = stamp;
+    const measure = this.debugOpen;
     if (this.playing) {
       if (this.fast) {
-        for (let i = 0; i < 40 && !this.battle.result; i++) this.session.advance();
+        for (let i = 0; i < 40 && !this.battle.result; i++) this.session.advance(measure);
       } else {
-        this.clock.advance(elapsed, () => this.session.advance());
+        this.clock.advance(elapsed, () => this.session.advance(measure));
       }
       if (this.battle.result) this.playing = this.fast = false;
     }
-    this.renderer.draw(this.battle.view);
+    this.draw();
     if (
-      (this.battle.result && this.hudTime !== this.battle.time) ||
+      measure !== this.debugWasOpen || (this.battle.result && this.hudTime !== this.battle.time) ||
       Math.abs(this.battle.time - this.hudTime) >= 0.2
     )
       this.updateStatus();
-    requestAnimationFrame(this.frame);
+    this.frameId = requestAnimationFrame(this.frame);
   };
 
   private render(): void {
-    this.renderer.draw(this.battle.view);
+    this.draw();
     this.updateStatus();
   }
 
@@ -149,11 +210,18 @@ export class SandboxGameController {
     const speed = this.root.querySelector<HTMLButtonElement>(ui.speed)!;
     speed.textContent = `${this.clock.speed}×`;
     speed.setAttribute("aria-label", `戰鬥倍速：${speed.textContent}`);
+    const debug = this.root.querySelector<HTMLDetailsElement>(ui.diagnostics);
+    this.debugWasOpen = debug?.open ?? false;
+    if (debug?.open) debug.querySelector("pre")!.textContent = JSON.stringify({
+      ...describeBattle(battle), clock: this.clock.diagnostics,
+      tickMs: this.session.lastTickMs, events: battle.events.diagnostics,
+      consumerFailure: this.consumerFailure, rendererFailure: this.rendererFailure,
+    }, null, 2);
     for (const button of this.root.querySelectorAll<HTMLButtonElement>(
       ui.buttons,
     ))
       button.disabled =
-        button.dataset.action !== "load" &&
+        button.dataset.action !== "load" && button.dataset.action !== "replay" &&
         (!!end ||
           (button.dataset.action === "officer" &&
             !(battle.armies[0].formations[0]?.officer.hp > 0)));

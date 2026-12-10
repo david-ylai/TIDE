@@ -61,3 +61,8 @@ body {
   margin-top: 6px;
   line-height: 1.5;
 }
+.ia-sandbox details pre {
+  overflow: auto;
+  max-height: min(20dvh, 10rem);
+  margin: 4px 0 0;
+}

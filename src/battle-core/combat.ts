@@ -72,7 +72,7 @@ export function createCombat(
     ) {
       if (detailedAttackFacts) this.attackFacts = new AttackFacts(journal);
       this.guards = new RunGuards(runEffects, store, index);
-      journal.subscribe((event) => {
+      journal.subscribeCore((event) => {
         if (
           event.type === "knockback" &&
           event.amount > 0 &&
@@ -157,6 +157,7 @@ export function createCombat(
           amount: 0,
           impactId: impact.id,
           dueTick: complete.dueTick,
+          ...(impact.attackId === undefined ? {} : { attackId: impact.attackId }),
         },
         impact.created,
         impact.source,
@@ -164,7 +165,27 @@ export function createCombat(
         impact,
       );
     }
+    private finished = false;
+    finish(time: number): void {
+      this.journal.assertWritable();
+      if (this.finished) return;
+      this.finished = true;
+      this.attackFacts?.finish(this.store.units, time);
+      // Terminal projectiles are cancelled, not resolved. Keep their final
+      // positions available to the low-level trace, but not to the renderer.
+      for (const impact of this.impacts) {
+        if (impact.attackId !== undefined)
+          this.attackFacts?.cancel(impact.source, impact.target, impact, time, impact.attackId, impact.id, "battleSettled");
+        this.journal.publish({
+          type: "impactCancelled", amount: 0, impactId: impact.id, dueTick: impact.dueTick,
+          reason: "battleSettled",
+          ...(impact.attackId === undefined ? {} : { attackId: impact.attackId }),
+        }, time, impact.source, impact.target, impact);
+      }
+    }
     tick(time: number, simulationTick?: number): void {
+      this.journal.assertWritable();
+      if (this.finished) return;
       this.store.setTime(time);
       this.guards.tick(time);
       for (const u of this.store.units) {
@@ -428,6 +449,7 @@ export function createCombat(
               amount: 0,
               impactId: impact.id,
               dueTick: impact.dueTick,
+              ...(impact.attackId === undefined ? {} : { attackId: impact.attackId }),
             },
             time,
             impact.source,
@@ -445,6 +467,7 @@ export function createCombat(
               amount: 0,
               impactId: impact.id,
               dueTick: impact.dueTick,
+              ...(impact.attackId === undefined ? {} : { attackId: impact.attackId }),
             },
             time,
             impact.source,
@@ -481,6 +504,7 @@ export function createCombat(
                 amount: 0,
                 impactId: impact.id,
                 dueTick: impact.dueTick,
+                ...(impact.attackId === undefined ? {} : { attackId: impact.attackId }),
               },
               time,
               impact.source,
@@ -642,6 +666,7 @@ export function createCombat(
             amount: 0,
             impactId: impact.id,
             dueTick: impact.dueTick,
+            ...(impact.attackId === undefined ? {} : { attackId: impact.attackId }),
           },
           time,
           impact.source,
@@ -656,6 +681,8 @@ export function createCombat(
       return this.requestSkill(hero, time) === "cast";
     }
     requestSkill(hero: Soldier, time: number): SkillStatus {
+      this.journal.assertWritable();
+      if (this.finished) return "noTarget";
       if (this.heroKind === undefined || !heroPolicy) return "noTarget";
       const unavailable = heroPolicy.status(hero, this.skillReadyAt, time);
       if (unavailable) return unavailable;

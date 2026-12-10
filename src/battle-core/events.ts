@@ -9,6 +9,7 @@ import type { DamageObservation, DamageObserver } from "./observation";
 import type { SoldierStore, HealthChange } from "./soldier-store";
 import type { createTiming } from "./timing";
 import type { BattleRules } from "./rules";
+import { BattleEventWindow, type BattleEventCursor } from "./event-window";
 
 interface EventIdentity {
   readonly eventId: string;
@@ -40,6 +41,7 @@ export type GameplayEvent = EventIdentity &
         readonly type: "attackHit" | "attackCancelled";
         readonly attackId: number | null;
         readonly impactId: number | null;
+        readonly reason?: "battleSettled";
         readonly amount: number;
       }
     | {
@@ -79,6 +81,8 @@ export type GameplayEvent = EventIdentity &
         readonly amount: 0;
         readonly impactId: number;
         readonly dueTick: number;
+        readonly attackId?: number;
+        readonly reason?: "battleSettled";
       }
   );
 type Fact = GameplayEvent extends infer E
@@ -97,32 +101,64 @@ export function createEvents(
   // Facts are delivered synchronously and never share the cosmetic budget.
   class BattleEvents {
     private sequence = 0;
+    private visualSequence = 0;
+    private locked = false;
+    private failures = 0;
+    private lastFailure: string | undefined;
+    private readonly eventWindow?: BattleEventWindow;
     private readonly facts: GameplayEvent[] = [];
     private readonly visuals: PresentationEvent[] = [];
     private readonly listeners = new Set<(event: GameplayEvent) => void>();
-    constructor(readonly sessionId: string) {}
+    private readonly coreListeners = new Set<(event: GameplayEvent) => void>();
+    constructor(readonly sessionId: string, private readonly separateStreams = false) {
+      if (separateStreams) this.eventWindow = new BattleEventWindow(sessionId);
+    }
+    get diagnostics() {
+      return Object.freeze({ failures: this.failures, lastFailure: this.lastFailure });
+    }
+    get hasEventWindow(): boolean {
+      return this.eventWindow !== undefined;
+    }
+    read(cursor?: BattleEventCursor, limit?: number) {
+      if (!this.eventWindow) throw new Error("Battle event history is unavailable");
+      return this.eventWindow.read(cursor, limit);
+    }
+    assertWritable(): void {
+      if (this.locked) throw new Error("Battle mutation during external event delivery");
+    }
     get gameplay(): readonly GameplayEvent[] {
-      return this.facts;
+      return this.eventWindow ? Object.freeze(this.facts.slice()) : this.facts;
     }
     get presentation(): readonly PresentationEvent[] {
-      return this.visuals;
+      return this.eventWindow ? Object.freeze(this.visuals.slice()) : this.visuals;
     }
     beginTick(): void {
+      this.assertWritable();
       this.facts.length = 0;
     }
+    subscribeCore(listener: (event: GameplayEvent) => void): void {
+      this.assertWritable();
+      this.coreListeners.add(listener);
+    }
     subscribe(listener: (event: GameplayEvent) => void): () => void {
+      this.assertWritable();
       this.listeners.add(listener);
-      return () => this.listeners.delete(listener);
+      return () => {
+        this.assertWritable();
+        this.listeners.delete(listener);
+      };
     }
     private identity(
       time: number,
       sourceId: number | null,
       targetId: number | null,
       position: Point,
+      visual = false,
     ): EventIdentity {
-      const sequence = ++this.sequence;
+      const sequence = this.separateStreams && visual ? ++this.visualSequence : ++this.sequence;
+      const stream = this.separateStreams ? (visual ? ":fx" : ":logic") : "";
       return {
-        eventId: `${this.sessionId}:${sequence}`,
+        eventId: `${this.sessionId}${stream}:${sequence}`,
         sessionId: this.sessionId,
         sequence,
         tick: tickAtTime(time),
@@ -139,12 +175,31 @@ export function createEvents(
       targetId: number | null,
       position: Point,
     ): void {
+      this.assertWritable();
       const event = Object.freeze({
         ...this.identity(time, sourceId, targetId, position),
         ...fact,
       }) as GameplayEvent;
       this.facts.push(event);
-      for (const listener of this.listeners) listener(event);
+      this.eventWindow?.push(event);
+      for (const listener of this.coreListeners) listener(event);
+      if (!this.separateStreams) {
+        for (const listener of this.listeners) listener(event);
+      } else if (this.listeners.size) {
+        this.locked = true;
+        try {
+          for (const listener of this.listeners) {
+            try {
+              listener(event);
+            } catch (error) {
+              this.failures++;
+              this.lastFailure = error instanceof Error ? error.message : "External event handler failed";
+            }
+          }
+        } finally {
+          this.locked = false;
+        }
+      }
     }
     present(
       kind: PresentationEvent["kind"],
@@ -154,6 +209,7 @@ export function createEvents(
       targetId: number | null,
       position: Point,
     ): void {
+      this.assertWritable();
       const priority = effectPriority[kind];
       if (
         priority < 2 &&
@@ -168,7 +224,7 @@ export function createEvents(
         return;
       this.visuals.push(
         Object.freeze({
-          ...this.identity(time, sourceId, targetId, position),
+          ...this.identity(time, sourceId, targetId, position, true),
           x: position.x,
           y: position.y,
           type: kind,
@@ -180,6 +236,7 @@ export function createEvents(
       this.expire(time);
     }
     expire(time: number): void {
+      this.assertWritable();
       for (let i = this.visuals.length - 1; i >= 0; i--)
         if (
           time - this.visuals[i].at >

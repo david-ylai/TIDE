@@ -283,6 +283,7 @@ export interface BattleView {
   readonly tick: number;
   readonly setup: BattleScene;
   readonly events: readonly GameplayEvent[];
+  readonly readEvents?: (cursor?: import("./event-window").BattleEventCursor, limit?: number) => import("./event-window").BattleEventPage;
   readonly time: number;
   readonly store: {
     readonly units: readonly BattleUnitView[];

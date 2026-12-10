@@ -2,6 +2,7 @@ import { createBattleKernel } from "../../battle-core/kernel";
 import { idleArmyPrototypeRules } from "../data/prototype-battle-rules";
 import { idleArmyRules } from "../data/foundation";
 import type { ArmyBattleConfiguration } from "./contracts";
+import { validateConfiguration } from "./validation";
 
 function freezeData<T>(value: T): T {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
@@ -12,11 +13,9 @@ function freezeData<T>(value: T): T {
 }
 
 export function snapshotBattleConfiguration(configuration: ArmyBattleConfiguration): ArmyBattleConfiguration {
-  if (!configuration.version.trim() || !configuration.rulesVersion.trim())
-    throw new Error("Battle configuration and rules require versions");
-  if (configuration.rules.balance.hz !== idleArmyPrototypeRules.balance.hz)
-    throw new Error("V4 foundation requires the standard battle tick rate");
-  return freezeData(structuredClone(configuration));
+  const clone = structuredClone(configuration);
+  validateConfiguration(clone);
+  return freezeData(clone);
 }
 
 export const foundationBattleConfiguration = snapshotBattleConfiguration({

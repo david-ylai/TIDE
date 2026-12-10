@@ -7,6 +7,7 @@ import { rngAlgorithmVersion, SeededRng } from "../../battle-core/seeded-rng";
 import { deployArmies } from "./deployment";
 import { createFormationRegroup } from "./formation-pace";
 import { remainingPower, settleArmyBattle } from "./outcome";
+import { validateScene } from "./validation";
 import type {
   ArmyBattleSetup,
   ArmySkillOrder,
@@ -35,6 +36,7 @@ export class ArmyBattle extends BattleSimulation<
       ? { kernel: createBattleKernel(configuration.rules) }
       : idleArmyRuntime;
     const rng = new SeededRng(setup.seed ?? 0);
+    validateScene(setup.scene, configuration.rules);
     const { terrain, highlandId, world } = setup.scene;
     const scene = Object.freeze({
       terrain,
@@ -73,6 +75,7 @@ export class ArmyBattle extends BattleSimulation<
     this.policies = { ...setup.policies };
     this.configuration = configuration;
     this.rng = rng;
+    if (this.policies.remainingUnitPower) void this.powers;
   }
 
   get seed(): number { return this.rng.seed; }
@@ -102,6 +105,7 @@ export class ArmyBattle extends BattleSimulation<
   }
 
   protected onSettled(result: BattleOutcome): void {
+    this.combat.finish(this.time);
     this.events.publish({
       type: "battleSettled", reason: result.reason, resolution: result.resolution,
       winnerArmyId: result.winnerArmyId, remainingPower: result.remainingPower,
@@ -110,8 +114,10 @@ export class ArmyBattle extends BattleSimulation<
   }
 
   requestArmySkill(order: ArmySkillOrder): boolean {
+    this.events.assertWritable();
     const skills = this.configuration.skills;
     if (this.result || !skills || !Object.hasOwn(skills, order.skillId) ||
+        (order.target && (!Number.isFinite(order.target.x) || !Number.isFinite(order.target.y))) ||
         !this.armies.some((army) => army.id === order.armyId))
       return false;
     const accepted = this.policies.requestArmySkill?.(order, this.view, {

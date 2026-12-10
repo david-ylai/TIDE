@@ -9,6 +9,7 @@ import type { BattleTerrain } from "../../battle-core/terrain";
 import type { BattleKernel } from "../../battle-core/kernel";
 import { BattleFormation, type BattleSoldier } from "./formation";
 import type { ArmyBattleConfiguration, ArmyBattleSetup, UnitRole } from "./contracts";
+import { validateUnitProfile } from "./validation";
 
 export interface BattleArmy {
   readonly id: string;
@@ -24,6 +25,10 @@ export function deployArmies(
   kernel: BattleKernel,
 ) {
   const rules = configuration.limits;
+  const unitCount = setup.armies.flatMap(a => a.progress.formations)
+    .reduce((sum, f) => sum + f.soldierCount + 1, 0);
+  if (unitCount > configuration.rules.balance.capacity * 2 + 1)
+    throw new Error("Technical soldier capacity exceeded");
   const squads: Squad[] = [];
   const armyIds = new Set<string>();
   const build = (side: Team): BattleArmy => {
@@ -75,6 +80,8 @@ export function deployArmies(
       const baseStats = configuration.rules.unitProfiles[formation.kind];
       const member = setup.policies.unitProfile(formation, "soldier", side, baseStats);
       const officer = setup.policies.unitProfile(formation, "officer", side, baseStats);
+      validateUnitProfile(member.stats, member.basePower);
+      validateUnitProfile(officer.stats, officer.basePower);
       const count = formation.soldierCount + 1;
       const columns = Math.ceil(Math.sqrt(count));
       const pitch = Math.max(member.stats.radius, officer.stats.radius) * 2 + 2;
@@ -96,8 +103,6 @@ export function deployArmies(
       squad.deploymentSlots = slots;
       const spawn = (slot: Point, role: UnitRole): BattleSoldier => {
         const { stats, basePower } = role === "officer" ? officer : member;
-        if (!Number.isFinite(basePower) || basePower < 0)
-          throw new Error("Invalid unit base power");
         const location = { x: point.x + slot.x, y: point.y + slot.y };
         if (!terrain.isFree(location, stats.radius))
           throw new Error(`Blocked formation deployment: ${formation.id}`);

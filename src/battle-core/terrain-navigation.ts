@@ -35,6 +35,12 @@ export function createTerrainNavigation(
 
   /** Small visibility graph, cached per regiment. Never invoked by individual steering. */
   class TerrainNavigation {
+    debugRoutes() {
+      return [...this.routes].map(([key, route]) => ({
+        key, targetId: route.targetId, target: { ...route.target },
+        points: route.points.map(point => ({ ...point })),
+      }));
+    }
     searches = 0;
     private readonly routes = new Map<
       string,

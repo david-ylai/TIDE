@@ -25,6 +25,7 @@ export function createSoldierStore(
     private readonly rosterIds = new Set<number>();
     private time = 0;
     private readonly healthListeners = new Set<(change: HealthChange) => void>();
+    constructor(private readonly assertWritable?: () => void) {}
     get units(): readonly Soldier[] {
       return this.soldiers;
     }
@@ -40,6 +41,7 @@ export function createSoldierStore(
       return unit;
     }
     setTime(time: number): void {
+      this.assertWritable?.();
       this.time = time;
     }
     deadRosterIds(): number[] {
@@ -161,6 +163,7 @@ export function createSoldierStore(
       time: number,
       context: { sourceId?: number; charge?: boolean } = {},
     ): boolean {
+      this.assertWritable?.();
       if (this.get(unit.id) !== unit) throw new Error("Foreign soldier");
       if (
         !Number.isFinite(amount) ||

@@ -2,11 +2,12 @@ import type { ArmyDeployment, ArmySkillOrder, ArmyBattleSetup } from "./contract
 import type { FormationProgress } from "../progression";
 import { unitKinds, type Point } from "../../battle-core/domain";
 import { sandboxConfiguration } from "../data/sandbox-configurations";
+import { validateScene } from "./validation";
 
 export type ScenarioAction =
   | ({ readonly type: "skill" } & ArmySkillOrder)
   | { readonly type: "officerDown"; readonly armyId: string; readonly formationId: string };
-export type ScenarioCommand = ScenarioAction & { readonly tick: number };
+export type ScenarioCommand = ScenarioAction & { readonly tick: number; readonly expectedAccepted?: boolean };
 
 export interface BattleScenario {
   readonly schemaVersion: 1;
@@ -85,15 +86,14 @@ function readScene(value: unknown, setup: ReturnType<typeof sandboxConfiguration
       frontY: finite(w.frontY, "world.frontY"), friendlyOriginY: finite(w.friendlyOriginY, "world.friendlyOriginY"),
       enemyFrontY: finite(w.enemyFrontY, "world.enemyFrontY"), maxZoom: finite(w.maxZoom, "world.maxZoom"),
     };
-    if (geometry.width <= 0 || geometry.height <= 0 || geometry.maxZoom <= 0 ||
-        [geometry.frontY, geometry.friendlyOriginY, geometry.enemyFrontY].some(y => y < 0 || y > geometry!.height))
-      throw new Error("Invalid battlefield geometry");
   }
-  return {
+  const scene = {
     terrain: terrain as BattleScenario["scene"]["terrain"],
     ...(highlandId !== undefined ? { highlandId: highlandId as BattleScenario["scene"]["highlandId"] } : {}),
     ...(geometry ? { world: geometry } : {}),
   };
+  validateScene(scene, rules);
+  return scene;
 }
 
 export function parseBattleScenario(value: unknown): BattleScenario {
@@ -113,6 +113,9 @@ export function parseBattleScenario(value: unknown): BattleScenario {
   for (const input of raw.commands ?? []) {
     const c = object(input, "command");
     const tick = integer(c.tick, "command.tick", lastTick);
+    if (c.expectedAccepted !== undefined && typeof c.expectedAccepted !== "boolean")
+      throw new Error("Invalid command.expectedAccepted");
+    const timing = { tick, ...(c.expectedAccepted === undefined ? {} : { expectedAccepted: c.expectedAccepted }) };
     if (tick < (commands.at(-1)?.tick ?? 0)) throw new Error("Commands must be sorted by tick");
     const armyId = name(c.armyId, "command.armyId");
     const army = armies.find(a => a.progress.id === armyId);
@@ -121,13 +124,13 @@ export function parseBattleScenario(value: unknown): BattleScenario {
       const skillId = name(c.skillId, "command.skillId");
       if (!setup.configuration.skills || !Object.hasOwn(setup.configuration.skills, skillId))
         throw new Error("Unknown skill in command");
-      commands.push({ tick, type: "skill", armyId, skillId,
+      commands.push({ ...timing, type: "skill", armyId, skillId,
         ...(c.target === undefined ? {} : { target: point(c.target, "command.target") }) });
     } else if (c.type === "officerDown") {
       const formationId = name(c.formationId, "command.formationId");
       if (!army.progress.formations.some(f => f.id === formationId))
         throw new Error("Unknown formation in command");
-      commands.push({ tick, type: "officerDown", armyId, formationId });
+      commands.push({ ...timing, type: "officerDown", armyId, formationId });
     } else throw new Error("Unknown command");
   }
   return { schemaVersion: 1, configurationVersion, rulesVersion, seed, armies, scene, commands };

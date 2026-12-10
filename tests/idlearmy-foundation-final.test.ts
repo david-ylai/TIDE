@@ -130,9 +130,10 @@ describe("R016 battle event lifecycle", () => {
   it("preserves all logic facts under a zero visual budget", () => {
     const base = sandboxSetup("contact");
     const vanilla = new ArmyBattle(base);
-    const rules = defaultBattleConfiguration.rules;
+    const configuration = vanilla.configuration;
+    const rules = configuration.rules;
     const silent = new ArmyBattle({ ...base, configuration: {
-      ...defaultBattleConfiguration, version: "test-zero-visual-budget",
+      ...configuration, version: "test-zero-visual-budget",
       rules: { ...rules, balance: { ...rules.balance, maxEffects: 0 } },
     } });
     const first = record(vanilla), second = record(silent);
@@ -141,10 +142,11 @@ describe("R016 battle event lifecycle", () => {
       silent.step();
       expect(silent.view.combat.events).toHaveLength(0);
     }
-    const facts = (events: GameplayEvent[]) => events.map(({ eventId: _id, sessionId: _sid, sequence: _seq, ...fact }) => fact);
+    const facts = (events: GameplayEvent[]) => events.map(({ eventId: _id, sessionId: _sid, ...fact }) => fact);
     expect(first.events.some(e => e.type === "attackHit")).toBe(true);
     expect(facts(second.events)).toEqual(facts(first.events));
     expect(silent.result).toEqual(vanilla.result);
+    expect(silent.store.units).toEqual(vanilla.store.units);
   });
 });
 

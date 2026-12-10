@@ -5,6 +5,7 @@ import { defaultBattleConfiguration, foundationBattleConfiguration, snapshotBatt
 interface SandboxConfiguration {
   readonly configuration: ArmyBattleConfiguration;
   readonly policies: BattlePolicies;
+  readonly strategyVersion: string;
 }
 
 function withProfiles(change: (stats: Readonly<UnitStats>, kind: UnitKind) => Readonly<UnitStats>) {
@@ -40,10 +41,11 @@ const probe = snapshotBattleConfiguration({
 });
 
 const entries: readonly SandboxConfiguration[] = [
-  { configuration: foundationBattleConfiguration, policies: basic },
-  { configuration: defaultBattleConfiguration, policies: basic },
+  { configuration: foundationBattleConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
+  { configuration: defaultBattleConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   {
     configuration: frozenTime,
+    strategyVersion: "debug-stationary-v1",
     policies: Object.freeze<BattlePolicies>({
       ...basic, unitProfile: (formation, _role, _side, stats) => ({
         stats: stats ?? frozenTime.rules.unitProfiles[formation.kind], basePower: 1,
@@ -52,6 +54,7 @@ const entries: readonly SandboxConfiguration[] = [
   },
   {
     configuration: probe,
+    strategyVersion: "debug-seed-probe-v1",
     policies: Object.freeze<BattlePolicies>({
       ...basic,
       remainingUnitPower: ({ basePower }) => basePower,

@@ -5,7 +5,8 @@ import { sandboxScenario, sandboxSetup } from "../src/idlearmy/data/sandbox";
 import { runHeadless } from "../src/idlearmy/battle/headless";
 import type { BattleScenario } from "../src/idlearmy/battle/scenario";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
-import { SandboxGameController } from "../src/idlearmy/sandbox/game-controller";
+import { mountSandbox } from "../src/idlearmy/main";
+import type { BattleEventPage } from "../src/battle-core/event-window";
 import { compareSnapshot, snapshot } from "./fixtures/idlearmy-contact";
 
 const actions = ["load", "play", "speed", "tick", "finish", "officer"] as const;
@@ -23,6 +24,8 @@ function mount(input?: BattleScenario) {
   let stamp = 0, latest: BattleView;
   const status = { textContent: "" };
   const scenario = { value: "contact" };
+  const cancelFrame = vi.fn();
+  const removeListener = vi.fn();
   const root = {
     innerHTML: "",
     querySelector(selector: string) {
@@ -34,19 +37,26 @@ function mount(input?: BattleScenario) {
     },
     querySelectorAll: () => Object.values(buttons),
     addEventListener: (_type: string, callback: typeof listener) => { listener = callback; },
+    removeEventListener: removeListener,
   };
   vi.stubGlobal("document", { title: "" });
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
     scheduled = callback;
     return 1;
   });
+  vi.stubGlobal("cancelAnimationFrame", cancelFrame);
   const draw = vi.fn((view: BattleView) => { latest = view; });
   const resetCamera = vi.fn();
-  new SandboxGameController(root as unknown as HTMLElement, () => ({
-    draw, resetCamera, drawnSoldiers: 44,
+  const consumeEvents = vi.fn<(page: BattleEventPage) => void>();
+  const disposeRenderer = vi.fn();
+  const remount = () => mountSandbox(root as unknown as HTMLElement, () => ({
+    draw, resetCamera, drawnSoldiers: 44, consumeEvents, dispose: disposeRenderer,
   }), input);
+  const cleanup = remount();
   return {
     buttons, status, scenario, draw, resetCamera,
+    consumeEvents, cleanup, remount, cancelFrame, removeListener, disposeRenderer,
+    get scheduled() { return scheduled; },
     get view() { return latest; },
     get markup() { return root.innerHTML; },
     click(action: Action) { listener({ target: { closest: () => buttons[action] } }); },
@@ -57,6 +67,32 @@ function mount(input?: BattleScenario) {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it("consumes render events once, separates sessions and releases RAF/listeners on remount", () => {
+  const ui = mount(sandboxScenario("seedProbe"));
+  ui.consumeEvents.mockImplementationOnce(() => { throw new Error("camera consumer error"); });
+  ui.click("tick");
+  expect(ui.view.tick).toBe(1);
+  expect(ui.consumeEvents).toHaveBeenCalledOnce();
+  expect(ui.consumeEvents.mock.calls[0][0].events.map(e => e.type)).toEqual(["armySkillCast", "armySkillHit"]);
+  ui.frame(300);
+  ui.frame(300);
+  expect(ui.consumeEvents).toHaveBeenCalledOnce();
+  ui.click("load");
+  expect(ui.consumeEvents).toHaveBeenLastCalledWith(expect.objectContaining({ sessionChanged: true, events: [] }));
+  const oldFrame = ui.scheduled;
+  const nextCleanup = ui.remount();
+  expect(ui.cancelFrame).toHaveBeenCalledOnce();
+  expect(ui.removeListener).toHaveBeenCalledOnce();
+  expect(ui.disposeRenderer).toHaveBeenCalledOnce();
+  const draws = ui.draw.mock.calls.length;
+  oldFrame(20000);
+  ui.cleanup();
+  expect(ui.draw).toHaveBeenCalledTimes(draws);
+  expect(ui.cancelFrame).toHaveBeenCalledOnce();
+  nextCleanup();
+  expect(ui.cancelFrame).toHaveBeenCalledTimes(2);
 });
 
 describe("R013 Sandbox pause and resume", () => {

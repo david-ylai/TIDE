@@ -40,6 +40,8 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   time = 0;
   result: R | null = null;
   private measuredAI = 0;
+  private stepping = false;
+  private failed = false;
   private readonly decisions?: DecisionSchedule;
   readonly hz: number;
 
@@ -66,10 +68,15 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
     this.hz = kernel.hz;
     if (options.decisionIntervals)
       this.decisions = new DecisionSchedule(options.decisionIntervals);
-    this.events = new kernel.events.BattleEvents(this.sessionId);
-    this.store = new kernel.soldierStore.SoldierStore();
+    this.events = new kernel.events.BattleEvents(this.sessionId, options.detailedAttackFacts);
+    this.store = new kernel.soldierStore.SoldierStore(
+      options.detailedAttackFacts ? () => {
+        this.events.assertWritable();
+        if (this.result !== null || this.failed) throw new Error("Cannot mutate a closed battle");
+      } : undefined,
+    );
     this.index = new kernel.spatialIndex.SpatialIndex();
-    this.events.subscribe((event) => this.statistics.consume(event));
+    this.events.subscribeCore((event) => this.statistics.consume(event));
     this.terrain = new kernel.terrain.BattleTerrain(
       scene.terrain,
       scene.world,
@@ -106,7 +113,21 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   protected onSettled?(result: R): void;
 
   step(measureAI = false, observer?: BattleStepObserver): void {
+    this.events.assertWritable();
+    if (this.stepping || this.failed) throw new Error("Cannot step an active or failed battle");
     if (this.result) return;
+    this.stepping = true;
+    try {
+      this.fixedTick(measureAI, observer);
+    } catch (error) {
+      this.failed = true;
+      throw error;
+    } finally {
+      this.stepping = false;
+    }
+  }
+
+  private fixedTick(measureAI: boolean, observer?: BattleStepObserver): void {
     observer?.begin("result");
     const dt = 1 / this.hz;
     const { kernel } = this.runtime;

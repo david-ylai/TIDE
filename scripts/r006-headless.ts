@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { arch, cpus, platform, release, totalmem } from "node:os";
 import { parseArgs } from "node:util";
+import { PerformanceObserver } from "node:perf_hooks";
+import { setImmediate } from "node:timers/promises";
 import type { BattlePhase, BattleStepObserver } from "../src/battle-core/observation";
 import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import type { ArmyDeployment } from "../src/idlearmy/battle/contracts";
@@ -13,7 +15,10 @@ const ranks = ["infantry", "infantry", "spearman", "archer", "infantry", "cavalr
 const seconds = 12;
 const { values } = parseArgs({
   args: process.argv.slice(2).filter((arg) => arg !== "--"),
-  options: { trace: { type: "boolean", default: false }, repeats: { type: "string", default: "3" } },
+  options: {
+    trace: { type: "boolean", default: false }, repeats: { type: "string", default: "3" },
+    "behavior-only": { type: "boolean", default: false }, profile: { type: "boolean", default: false },
+  },
 });
 const repeats = Number(values.repeats);
 if (!Number.isInteger(repeats) || repeats < 1 || repeats > 5) throw new Error("Choose 1 to 5 repeats");
@@ -72,6 +77,7 @@ function summarize(values: number[]) {
   return {
     meanMs: values.reduce((sum, n) => sum + n, 0) / values.length,
     p95Ms: sorted[Math.ceil(values.length * 0.95) - 1],
+    maxMs: sorted.at(-1),
   };
 }
 
@@ -107,11 +113,41 @@ function runMeasured(total: number) {
     if (phase === "collision") inCollision += used;
     rebuildCalls++;
   };
+  let formationAI = 0, logicEvents = 0, presentationEvents = 0, visualDepth = 0;
+  if (values.profile) {
+    const update = battle.regimentalFormation.update.bind(battle.regimentalFormation);
+    battle.regimentalFormation.update = (...args) => {
+      const start = performance.now();
+      update(...args);
+      formationAI += performance.now() - start;
+    };
+    const publish = battle.events.publish.bind(battle.events);
+    battle.events.publish = (...args) => {
+      const start = performance.now();
+      publish(...args);
+      logicEvents += performance.now() - start;
+    };
+    const present = battle.events.present.bind(battle.events), expire = battle.events.expire.bind(battle.events);
+    battle.events.present = (...args) => {
+      const start = performance.now();
+      visualDepth++;
+      present(...args);
+      visualDepth--;
+      presentationEvents += performance.now() - start;
+    };
+    battle.events.expire = (...args) => {
+      if (visualDepth) return expire(...args);
+      const start = performance.now();
+      expire(...args);
+      presentationEvents += performance.now() - start;
+    };
+  }
   const timings = [];
   let peakHeapUsed = afterDeployment.heapUsed, peakRss = afterDeployment.rss;
   for (let i = 0; i < battle.hz * seconds && !battle.result; i++) {
     for (const key of Object.keys(phases) as BattlePhase[]) phases[key] = 0;
     indexRebuild = inCollision = 0;
+    formationAI = logicEvents = presentationEvents = 0;
     const begin = performance.now();
     battle.step(false, observer);
     const totalMs = performance.now() - begin;
@@ -120,6 +156,8 @@ function runMeasured(total: number) {
       // Collision can rebuild its broadphase internally. Allocate that time only to the index.
       collision: Math.max(0, phases.collision - inCollision), combat: phases.combat,
       motion: phases.motion, result: phases.result,
+      formationAI, movementExcludingFormationAI: Math.max(0, phases.movement - formationAI),
+      logicEvents, presentationEvents,
     });
     if (battle.tick % battle.hz === 0) {
       const sample = memorySample();
@@ -146,8 +184,10 @@ function runMeasured(total: number) {
 }
 
 function timingSummary(rows: ReturnType<typeof runMeasured>["timings"]) {
+  const phases = ["total", "movement", "spatialRebuild", "collision", "combat", "motion", "result"] as const;
+  const profile = ["formationAI", "movementExcludingFormationAI", "logicEvents", "presentationEvents"] as const;
   return Object.fromEntries(
-    (["total", "movement", "spatialRebuild", "collision", "combat", "motion", "result"] as const)
+    [...phases, ...(values.profile ? profile : [])]
       .map((key) => [key, summarize(rows.map((row) => row[key]))]),
   );
 }
@@ -159,7 +199,15 @@ function trace(battle: ArmyBattle, maxTicks: number) {
     key === "sessionId" || key === "eventId" ? undefined : item instanceof Map || item instanceof Set
       ? [...item] : item,
   ) + "\n");
-  battle.events.subscribe(digestEvent);
+  battle.events.subscribe(event => {
+    if (!values["behavior-only"]) return digestEvent(event);
+    // Compare every original combat fact and physical field; ignore only the
+    // changed event namespace, correlation fields and newly emitted terminal notices.
+    if ("reason" in event && event.reason === "battleSettled") return;
+    const fact = Object.fromEntries(Object.entries(event).filter(([key]) =>
+      key !== "sequence" && !(key === "attackId" && "dueTick" in event)));
+    digestEvent(fact);
+  });
   battle.combat.observeAttackStart = (source, target, distance, reach) =>
     digestEvent([battle.tick, source.id, target.id, distance, reach]);
   const actual = battle.store.units.length;
@@ -187,6 +235,11 @@ if (values.trace) {
   if (!settlementControl.outcome) throw new Error("Settlement control did not finish");
   console.log(JSON.stringify({ contact, settlementControl }, null, 2));
 } else {
+  const gc: number[] = [];
+  const observer = values.profile ? new PerformanceObserver(list => {
+    for (const entry of list.getEntries()) gc.push(entry.duration);
+  }) : undefined;
+  observer?.observe({ entryTypes: ["gc"] });
   const warmup = setupBattle(totals[0]);
   for (let i = 0; i < 140 && !warmup.result; i++) warmup.step();
   const scenarios = totals.map((total) => {
@@ -200,10 +253,20 @@ if (values.trace) {
       })),
     };
   });
+  if (observer) {
+    await setImmediate();
+    await setImmediate();
+    observer.disconnect();
+  }
   console.log(JSON.stringify({
     environment: { node: process.version, platform: platform(), release: release(), arch: arch(),
       cpu: cpus()[0]?.model, logicalCpus: cpus().length, totalMemoryBytes: totalmem(),
       gcExposed: "gc" in globalThis },
-    repeats, simulatedSecondsPerRun: seconds, warmupTicks: warmup.tick, scenarios,
+    repeats, simulatedSecondsPerRun: seconds, warmupTicks: warmup.tick,
+    ...(values.profile ? {
+      profile: "Inclusive combat/movement subphases; GC process-wide including warmup and explicit collection",
+      gc: { count: gc.length, totalMs: gc.reduce((sum, n) => sum + n, 0), maxMs: Math.max(0, ...gc) },
+    } : {}),
+    scenarios,
   }, null, 2));
 }

@@ -17,6 +17,7 @@ export function remainingPower(army: BattleArmy, evaluate = prototypeRemainingPo
         const value = evaluate({ basePower: unit.basePower, hp: unit.hp, maxHp: unit.stats.hp });
         if (!Number.isFinite(value) || value < 0) throw new Error("Invalid remaining unit power");
         power += value;
+        if (!Number.isFinite(power)) throw new Error("Invalid total remaining power");
       }
   return power;
 }
@@ -47,6 +48,8 @@ export function settleArmyBattle(
       : scores[0] > scores[1]
         ? 0
         : 1;
+  if (decision !== 0 && decision !== 1 && decision !== "draw" && decision !== "unresolved")
+    throw new Error("Invalid battle tie resolution");
   return Object.freeze({
     reason,
     resolution: typeof decision === "number" ? "winner" : decision,

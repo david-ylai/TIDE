@@ -1,0 +1,159 @@
+import type { BattlefieldGeometry, Point, Rect, UnitStats } from "../../battle-core/domain";
+import { validateDecisionIntervals } from "../../battle-core/decision-schedule";
+import { idleArmyRules } from "../data/foundation";
+import { idleArmyPrototypeRules } from "../data/prototype-battle-rules";
+import type { ArmyBattleConfiguration, ArmyBattleSetup } from "./contracts";
+
+function invalid(path: string): never { throw new Error(`Invalid battle configuration: ${path}`); }
+function number(value: number, path: string, min = 0, max = Infinity): void {
+  if (!Number.isFinite(value) || value < min || value > max) invalid(path);
+}
+function positive(value: number, path: string): void {
+  if (!Number.isFinite(value) || value <= 0) invalid(path);
+}
+function integer(value: number, path: string, min: number, max = Number.MAX_SAFE_INTEGER): void {
+  number(value, path, min, max);
+  if (!Number.isSafeInteger(value)) invalid(path);
+}
+function label(value: string, path: string): void {
+  if (typeof value !== "string" || !value.trim()) invalid(path);
+}
+function shape(sample: unknown, value: unknown, path: string): void {
+  if (typeof sample !== typeof value) invalid(path);
+  if (typeof sample === "number") {
+    // Direction cosines are signed; other scalar defaults are nonnegative.
+    const dot = path.endsWith("Dot");
+    number(value as number, path, dot ? -1 : 0, dot ? 1 : Infinity);
+  } else if (Array.isArray(sample)) {
+    if (!Array.isArray(value)) invalid(path);
+  } else if (sample && typeof sample === "object") {
+    if (!value || Array.isArray(value)) invalid(path);
+    for (const [key, child] of Object.entries(sample))
+      shape(child, (value as Record<string, unknown>)[key], `${path}.${key}`);
+  }
+}
+function rect(r: Rect, path: string): void {
+  number(r.x, `${path}.x`);
+  number(r.y, `${path}.y`);
+  positive(r.width, `${path}.width`);
+  positive(r.height, `${path}.height`);
+  number(r.x + r.width, `${path}.right`);
+  number(r.y + r.height, `${path}.bottom`);
+}
+function contains(r: Rect, p: Point): boolean {
+  return p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
+}
+function geometry(w: BattlefieldGeometry): void {
+  positive(w.width, "world.width");
+  positive(w.height, "world.height");
+  positive(w.maxZoom, "world.maxZoom");
+  for (const key of ["frontY", "friendlyOriginY", "enemyFrontY"] as const)
+    number(w[key], `world.${key}`, 0, w.height);
+}
+
+export function validateUnitProfile(stats: Readonly<UnitStats>, basePower: number): void {
+  for (const key of ["hp", "radius", "interval"] as const) positive(stats[key], `unit.${key}`);
+  for (const key of ["damage", "speed", "range", "windup"] as const) number(stats[key], `unit.${key}`);
+  number(stats.armor, "unit.armor", 0, 1);
+  number(basePower, "unit.basePower");
+}
+
+export function validateConfiguration(config: ArmyBattleConfiguration): void {
+  label(config.version, "version");
+  label(config.rulesVersion, "rulesVersion");
+  const { rules, limits, movement } = config;
+  shape(idleArmyPrototypeRules, rules, "rules");
+  const { balance: b, charge, ai } = rules;
+  if (b.hz !== idleArmyPrototypeRules.balance.hz) throw new Error("V4 foundation requires the standard battle tick rate");
+  if (limits.initialSoldiers !== idleArmyRules.initialSoldiers ||
+      limits.battleSeconds !== idleArmyRules.battleSeconds) invalid("limits: initial soldiers or time cap");
+  integer(limits.playerFormationLimit, "limits.playerFormationLimit", 1, idleArmyRules.playerFormationLimit);
+  for (const tier of ["normal", "advanced"] as const) {
+    integer(limits.tiers[tier].soldierLimit, `limits.${tier}.soldierLimit`, limits.initialSoldiers, idleArmyRules.tiers[tier].soldierLimit);
+    integer(limits.tiers[tier].levelLimit, `limits.${tier}.levelLimit`, 1, idleArmyRules.tiers[tier].levelLimit);
+  }
+  integer(b.capacity, "balance.capacity", 1, idleArmyPrototypeRules.balance.capacity);
+  for (const key of ["collisionIterations", "squadSize", "formationLargeArmyCount"] as const)
+    integer(b[key], `balance.${key}`, 1);
+  for (const key of ["maxEffects", "stuckMaxAttempts"] as const) integer(b[key], `balance.${key}`, 0);
+  for (const key of ["width", "height", "maxSeconds", "projectileSpeed", "collisionBroadphaseRadius",
+    "formationTransition", "formationWidthStep", "slotSpacing"] as const)
+    positive(b[key], `balance.${key}`);
+  if (b.slotResume < b.slotArrival) invalid("balance.slotResume");
+  b.steeringAngles.forEach(angle => number(angle, "balance.steeringAngles", 0, Math.PI));
+  for (const key of ["formationContactFraction", "formationRangedContactFraction", "formationLargeMainRatio",
+    "formationMaxWidthRatio", "softCollision"] as const) number(b[key], `balance.${key}`, 0, 1);
+  number(ai.formationPaceQuantile, "ai.formationPaceQuantile", 0, 1);
+  if (ai.formationPaceQuantile === 1) invalid("ai.formationPaceQuantile must be < 1");
+  number(ai.reserveLossFraction, "ai.reserveLossFraction", 0, 1);
+  if (ai.archer.resumeFireRange < ai.archer.minimumSafeRange) invalid("ai.archer.resumeFireRange");
+  integer(ai.cavalry.maxRouteAttempts, "ai.cavalry.maxRouteAttempts", 0);
+  integer(charge.maxTargets, "charge.maxTargets", 1);
+  positive(charge.displacementStep, "charge.displacementStep");
+  positive(rules.highlandNav.arrowArcDistance, "highlandNav.arrowArcDistance");
+  integer(rules.regiment.formation.lanesPerFront, "regiment.lanesPerFront", 1);
+  positive(rules.regiment.formation.laneSpacing, "regiment.laneSpacing");
+  for (const key of ["maxNormalPerTick", "maxDeathPerTick"] as const)
+    integer(rules.presentation[key], `presentation.${key}`, 0);
+  for (const key of ["auraNeighbors", "auraQueriesPerTick", "projectileTargetsCap", "chargeTargetsCap"] as const)
+    integer(rules.modifiers[key], `modifiers.${key}`, 0);
+  geometry(rules.maps.legacy);
+  for (const stats of Object.values(rules.unitProfiles)) validateUnitProfile(stats, 0);
+  for (const [id, formation] of Object.entries(rules.formations)) {
+    if (formation.id !== id || new Set(formation.order).size !== Object.keys(rules.unitProfiles).length ||
+        formation.order.length !== Object.keys(rules.unitProfiles).length ||
+        formation.order.some(kind => !Object.hasOwn(rules.unitProfiles, kind)) ||
+        Object.values(formation.zones).some(zone => !["front", "second", "rear", "wings"].includes(zone)))
+      invalid(`formations.${id}`);
+    integer(formation.columns, `formations.${id}.columns`, 1);
+    number(formation.widthRatio, `formations.${id}.widthRatio`, Number.EPSILON, 1);
+  }
+  for (const transitions of Object.values(rules.unitTransitions)) {
+    if (transitions.some(state => !Object.hasOwn(rules.unitTransitions, state)) ||
+        new Set(transitions).size !== transitions.length) invalid("unitTransitions");
+  }
+  for (const [id, t] of Object.entries(rules.terrains)) {
+    t.obstacles.forEach(r => rect(r, `terrains.${id}.obstacles`));
+    for (const z of t.zones) {
+      rect(z, `terrains.${id}.zones`);
+      number(z.speed, `terrains.${id}.speed`);
+      number(z.range, `terrains.${id}.range`);
+      if (z.rangeBonus !== undefined) number(z.rangeBonus, `terrains.${id}.rangeBonus`);
+      if (typeof z.charge !== "boolean") invalid(`terrains.${id}.charge`);
+    }
+  }
+  for (const [id, h] of Object.entries(rules.highlands)) {
+    rect(h.platform, `highlands.${id}.platform`);
+    if (h.id !== id || h.wallHeight < h.height || h.ramps.length === 0) invalid(`highlands.${id}`);
+    positive(h.height, `highlands.${id}.height`);
+    number(h.cover, `highlands.${id}.cover`, 0, 1);
+    h.walls.forEach(wall => rect(wall, `highlands.${id}.walls`));
+    for (const ramp of h.ramps) {
+      rect(ramp, `highlands.${id}.ramps`);
+      if (!contains(ramp, ramp.entry) || !contains(h.platform, ramp.exit)) invalid(`highlands.${id}.ramp endpoints`);
+    }
+  }
+  if (config.decisionIntervals) validateDecisionIntervals(config.decisionIntervals);
+  if (config.skills) for (const [id, skill] of Object.entries(config.skills)) {
+    if (!/^[a-z][a-z0-9_-]*$/i.test(id)) invalid("skill ID");
+    label(skill.label, `skills.${id}.label`);
+  }
+  if (movement && typeof movement.keepObstacleExitBounded !== "boolean") invalid("movement.keepObstacleExitBounded");
+  if (movement?.regroup) {
+    const r = movement.regroup;
+    positive(r.startLag, "regroup.startLag");
+    number(r.resumeLag, "regroup.resumeLag", 0, r.startLag);
+    number(r.marchScale, "regroup.marchScale", 0, 1);
+    number(r.maxTrailingFraction, "regroup.maxTrailingFraction", 0, 1);
+    integer(r.maxTicks, "regroup.maxTicks", 1);
+    integer(r.restTicks, "regroup.restTicks", 0);
+  }
+}
+
+export function validateScene(scene: ArmyBattleSetup["scene"], rules: ArmyBattleConfiguration["rules"]): void {
+  if (!Object.hasOwn(rules.terrains, scene.terrain)) throw new Error("Unknown terrain");
+  if (scene.highlandId !== undefined &&
+      !Object.hasOwn(rules.highlands, scene.highlandId))
+    throw new Error("Unknown highland");
+  if (scene.world) geometry(scene.world);
+}

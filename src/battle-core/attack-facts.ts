@@ -28,10 +28,19 @@ export class AttackFacts {
     }
   }
 
-  cancel(sourceId: number, targetId: number, position: Point, time: number, attackId?: number, impactId?: number): void {
+  cancel(sourceId: number, targetId: number, position: Point, time: number, attackId?: number, impactId?: number, reason?: "battleSettled"): void {
     this.events.publish({
       type: "attackCancelled", attackId: attackId ?? null, impactId: impactId ?? null, amount: 0,
+      ...(reason ? { reason } : {}),
     }, time, sourceId, targetId, position);
+  }
+
+  finish(units: readonly Soldier[], time: number): void {
+    for (const unit of units) {
+      const attack = this.windingUp.get(unit.id);
+      if (attack) this.cancel(unit.id, attack.targetId, unit, time, attack.id, undefined, "battleSettled");
+    }
+    this.windingUp.clear();
   }
 
   hit(source: Soldier, target: Soldier, time: number, amount: number, attackId?: number, impactId?: number): void {

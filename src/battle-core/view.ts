@@ -139,6 +139,7 @@ const impactFields: readonly (keyof Omit<Impact, "projectilePath">)[] = [
   "y",
   "skill",
   "castId",
+  "attackId",
   "launchAt",
   "launched",
   "telegraphRadius",
@@ -152,7 +153,7 @@ const impactFields: readonly (keyof Omit<Impact, "projectilePath">)[] = [
 
 // Stable getter facades avoid cloning thousands of soldiers each animation frame.
 export function createBattleView(
-  engine: Pick<BattleSimulation<SimulationDeployment, unknown>, "sessionId" | "time" | "tick" | "store" | "combat" | "events">,
+  engine: Pick<BattleSimulation<SimulationDeployment, unknown>, "sessionId" | "time" | "tick" | "store" | "combat" | "events" | "result">,
   scene: BattleView["setup"],
 ): BattleView {
   const units: readonly BattleUnitView[] = Object.freeze(
@@ -179,8 +180,10 @@ export function createBattleView(
     },
     setup: Object.freeze({ ...setup, world }),
     get events() {
-      return Object.freeze([...engine.events.gameplay]);
+      const events = engine.events.gameplay;
+      return engine.events.hasEventWindow ? events : Object.freeze([...events]);
     },
+    ...(engine.events.hasEventWindow ? { readEvents: engine.events.read.bind(engine.events) } : {}),
     store: Object.freeze({
       units,
       get alive() {
@@ -189,6 +192,7 @@ export function createBattleView(
     }),
     combat: Object.freeze({
       get impacts() {
+        if (engine.events.hasEventWindow && engine.result !== null) return Object.freeze([]);
         return Object.freeze(
           engine.combat.impacts.map((impact) => {
             let view = impactViews.get(impact);
@@ -201,7 +205,8 @@ export function createBattleView(
         );
       },
       get events() {
-        return Object.freeze([...engine.events.presentation]);
+        const events = engine.events.presentation;
+        return engine.events.hasEventWindow ? events : Object.freeze([...events]);
       },
     }),
   });
