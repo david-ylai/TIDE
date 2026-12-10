@@ -1,0 +1,36 @@
+# 外部驗收報告與紀錄
+
+## R001｜規格確認及正式回執交接（2026-12-10，台灣時間）
+
+- 使用者轉述 ChatGPT 獨立審查：R001-A／B 技術通過、既有 21 項局部遊戲測試有原始通過記錄、396 筆雜湊相符、隔離 Git 重跑的 7 項管理工具測試全數通過。這是使用者提供的結論，不是本次重跑，也不是已匯入回執。
+- 使用者已確認 R001-A／B 的原有條件；只將 R001 `specificationStatus` 更新為 `CONFIRMED`。原始條件及程式基準 `a52759b2c928462bf2cca3c75512a5d80e0db099` 不變。原獨立審查 ZIP 的 SHA-256：`9bde11d78d933247367e3a813c7f6c578045a5f256547355af3506b6e7e37b0a`。
+- 開發端驗收狀態仍為 `PENDING_REVIEW`。正式回執請引用新版 R001 資料包的 `label`、`commit`、`digest`，不能用管理同步的 Git HEAD 取代 `commit`。已審規格、程式或證據異動仍會使回執失效。
+- 只準備 [R002 方案](docs/dev-control/R002_IMPLEMENTATION_PLAN.md)；正式回執匯入與明確開工授權皆到位前，不開始修改遊戲程式。
+
+## R001｜盤點提交（2026-12-10，台灣時間）
+
+- 版本 `4.0.0-alpha.1`，程式基準 `a52759b2c928462bf2cca3c75512a5d80e0db099`；本輪未改遊戲程式。
+- R001-A：區分可沿用、修改後沿用、重寫／新增、從 V4 流程排除的模組。R001-B：核對 D 槽分支、Git 基準、V3／V4 入口與共享核心。
+- [R001 盤點與測試證據](docs/dev-control/R001_ARCHITECTURE.md)：型別檢查與兩檔共 21 項短測試通過；未執行完整戰役或全套測試。
+- 開發端證據已提交，ChatGPT **待驗收**；沒有正式通過或下一節點授權。待外部確認盤點分類及 R001 個別規格後，依新授權處理 R002。
+
+## 基準決議｜2026-12-10（台灣時間）
+
+使用者指定採 R001～R174 為正式開發步驟。原始重建文字與 SHA-256 維持不變，核定來源記於 `MASTER_CHECKLIST.md`。這是清單採用決議，不是個別 Task 的 ChatGPT／人工驗收；沒有新增驗收收件、`APPROVED` 或開發授權。下方 2026-12-09 提交紀錄保留為歷史。
+
+## 本次提交：管理工具與 174 節點候選
+
+- 範圍：V4.X 總控、候選清單、依賴與初始盤點；沒有正式遊戲 Task ID 授權。
+- 日期：2026-12-09（台灣時間）；版本依匯出包的 Git HEAD、工作區髒狀態與所附內容為準。
+- 待驗收條件：候選原文和 174 筆完整性、依賴圖、獨立狀態、局部測試、範圍化匯出及版本一致的驗收匯入。
+- 證據：`docs/dev-control/INITIAL_INVENTORY.md`、`docs/dev-control/MANAGEMENT_VALIDATION.md`、管理工具與實際匯出包。
+- **結論未取得**。外部需核對候選文義、依賴是否合理、與原表差異；原表未交付，尚無正式開發放行。
+
+## 驗收收件格式
+
+驗收請提供 JSON，欄位為：`id`（每次驗收獨立 ID）、`taskId`、`channel`（`CHATGPT`／`MANUAL`）、`reviewer`、`source`（可追溯的外部對話或人工交付來源）、`date`（YYYY-MM-DD）、`version`（原樣引用匯出包的 `label`、`commit`、`digest`）、`result`、`summary`（包含未通過原因）、`criteria`、`fixes`（字串陣列）、`allowNext`（布林）。
+
+- `result`：`APPROVED`、`REJECTED`、`NEED_EVIDENCE`、`MANUAL_REVIEW_REQUIRED`。尚未取得結果時不要產生收件檔。
+- `criteria` 逐筆填 `id`、`result`（`PASS`、`FAIL`、`NOT_CHECKED`）、`note`、`evidence`（專案內相對路徑）。必要條件未通過、證據缺漏或來源版本不符會拒絕；混合驗收需分別有 ChatGPT 與人工紀錄。
+- 匯入只由使用者或被明確授權的流程執行。確認旗標證明操作人聲明其來源，**不是**外部身分簽章，也不是自動呼叫 ChatGPT。
+- 每份收件內容另存為 `DEV_STATUS.json` 的獨立歷史項，拒絕重複 ID，不覆寫舊結論。`history [ID]` 會列出按任務分開的報告，包含版號、證據、要求及是否同意下一階段。現況變動時只調降現行狀態，不改歷史。
