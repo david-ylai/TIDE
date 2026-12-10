@@ -185,6 +185,7 @@ describe("V4.0.1 replay and resource ownership", () => {
     for (let i = 0; i < record.observedTick; i++) loaded.advance();
     expect(snapshot(loaded.battle)).toBe(snapshot(session.battle));
     expect(runHeadless(record.input, { maxTicks: record.observedTick }).events).toEqual(session.summary().events);
+    expect(loaded.summary().commands.rejected).toBe(session.summary().commands.rejected);
     expect(record.pendingCommands).toHaveLength(2);
     const corrupted = { ...record.input, commands: record.input.commands.map(c => ({ ...c, expectedAccepted: true })) };
     expect(() => runHeadless(corrupted, { maxTicks: record.observedTick })).toThrow("acceptance mismatch");
@@ -197,5 +198,15 @@ describe("V4.0.1 replay and resource ownership", () => {
     expect(session.dispatch(order)).toBe(false);
     expect(session.battle.tick).toBe(8);
     expect(new ScenarioBattle(scenario).battle.store.units[0].hp).toBeGreaterThan(0);
+  });
+
+  it("reproduces a manual mutation at the captured final tick without inventing another tick", () => {
+    const session = new ScenarioBattle(sandboxScenario("contact"));
+    session.advance();
+    session.dispatch({ type: "officerDown", armyId: "blue", formationId: "line" });
+    const record = session.replayRecord();
+    expect(runHeadless(record.input, {
+      maxTicks: record.observedTick, applyCommandsAtFinalTick: true,
+    })).toEqual(record.summary);
   });
 });

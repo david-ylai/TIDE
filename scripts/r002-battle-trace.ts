@@ -30,9 +30,11 @@ export function trace(battle: BattleEngine | ArmyBattle, limit = 3600) {
   const strikes = [0, 0];
   let damage = 0;
   battle.events.subscribe((fact) => {
-    if (compareLegacy && additionalFacts.has(fact.type)) return;
+    if (compareLegacy && (additionalFacts.has(fact.type) ||
+        ("reason" in fact && fact.reason === "battleSettled"))) return;
     const event = Object.fromEntries(Object.entries(fact).filter(([key]) =>
-      key !== "eventId" && key !== "sessionId" && (!compareLegacy || key !== "sequence"),
+      key !== "eventId" && key !== "sessionId" &&
+        (!compareLegacy || (key !== "sequence" && key !== "attackId")),
     ));
     hash.update(JSON.stringify(event) + "\n");
     counts[fact.type] = (counts[fact.type] ?? 0) + 1;

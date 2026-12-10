@@ -44,6 +44,7 @@ export class ScenarioBattle {
     const command = structuredClone({ ...action, tick: this.battle.tick });
     const accepted = this.apply(command);
     this.attempts.push({ command, source, order: this.attempts.length + 1, accepted });
+    if (!accepted) this.rejected++;
     if ("expectedAccepted" in command && command.expectedAccepted !== accepted)
       throw new Error(`Replay command acceptance mismatch at tick ${command.tick}`);
     return accepted;
@@ -68,12 +69,14 @@ export class ScenarioBattle {
     return !battle.result;
   }
 
-  applyCurrentCommands(): void {
+  applyCurrentCommands(): number {
     this.battle.events.assertWritable();
-    if (this.disposed || this.battle.result) return;
+    if (this.disposed || this.battle.result) return 0;
     // A command at tick N is applied after tick N and before tick N+1.
+    const before = this.nextCommand;
     while (this.commands[this.nextCommand]?.tick === this.battle.tick)
-      if (!this.attempt(this.commands[this.nextCommand++], "scheduled")) this.rejected++;
+      this.attempt(this.commands[this.nextCommand++], "scheduled");
+    return this.nextCommand - before;
   }
 
   dispose(): void {
@@ -114,7 +117,7 @@ export class ScenarioBattle {
         id: a.id, alive: b.store.alive[a.side], dead: b.store.dead[a.side],
       })),
       events: { ...this.eventCounts },
-      commands: { processed: this.nextCommand, rejected: this.rejected, pending: this.commands.length - this.nextCommand },
+      commands: { processed: this.attempts.length, rejected: this.rejected, pending: this.commands.length - this.nextCommand },
       configurationVersion: b.configuration.version,
       rulesVersion: b.configuration.rulesVersion,
       seed: b.seed,
