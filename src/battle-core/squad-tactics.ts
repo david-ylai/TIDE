@@ -4,6 +4,7 @@ import type { BattleTerrain } from "./terrain";
 import type { RegimentCommand } from "./regiment-formation";
 import type { createTiming } from "./timing";
 import type { BattleRules } from "./rules";
+import type { DecisionSchedule } from "./decision-schedule";
 
 export interface SquadPosition extends Point {
   squad: Squad;
@@ -87,6 +88,7 @@ export function createSquadTactics(
     terrain: BattleTerrain,
     time: number,
     commands?: ReadonlyMap<string, RegimentCommand>,
+    decisions?: DecisionSchedule,
   ): Map<number, Point> {
     const routes = new Map<number, Point>();
     const regimentOrders = new Map<string, SquadOrder>();
@@ -154,13 +156,14 @@ export function createSquadTactics(
         (!squad.order ||
           !target ||
           (!flank &&
-            (time >= squad.order!.reconsiderAt ||
+            ((time >= squad.order!.reconsiderAt && (decisions?.due("pathPlanning") ?? true)) ||
               squad.order!.phase !== "advance")) ||
           failed ||
           (flank && squad.order?.phase === "advance") ||
           (flank && backline.length > 0 && target.squad.kind !== "archer") ||
           commandChanged)
       ) {
+        decisions?.record("pathPlanning");
         const candidates = commanded
           ? [commanded]
           : flank && backline.length

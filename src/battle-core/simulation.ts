@@ -11,6 +11,7 @@ import { createBattleView } from "./view";
 import type { FormationMarch } from "./formation-march";
 import type { CombatEffectSource } from "./combat-effects";
 import type { FormationCommandPlanner } from "./regiment-formation";
+import { DecisionSchedule, type DecisionIntervals } from "./decision-schedule";
 
 export interface BattleRuntime {
   readonly kernel: BattleKernel;
@@ -39,6 +40,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   time = 0;
   result: R | null = null;
   private measuredAI = 0;
+  private readonly decisions?: DecisionSchedule;
   readonly hz: number;
 
   get lastAIMilliseconds(): number {
@@ -54,10 +56,13 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       readonly createPlanner?: (squads: readonly Squad[], deployment: D) => FormationCommandPlanner;
       readonly opposingContactScale?: number;
       readonly blockMeleeThroughObstacles?: boolean;
+      readonly decisionIntervals?: DecisionIntervals;
     } = {},
   ) {
     const { kernel } = runtime;
     this.hz = kernel.hz;
+    if (options.decisionIntervals)
+      this.decisions = new DecisionSchedule(options.decisionIntervals);
     this.events = new kernel.events.BattleEvents(this.sessionId);
     this.store = new kernel.soldierStore.SoldierStore();
     this.index = new kernel.spatialIndex.SpatialIndex();
@@ -101,6 +106,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
     const { kernel } = this.runtime;
     this.time += dt;
     this.tick++;
+    this.decisions?.startTick(this.tick, observer?.decision?.bind(observer));
     this.events.beginTick();
     this.store.setTime(this.time);
     observer?.begin("spatial");
@@ -117,6 +123,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       dt,
       this.formation,
       this.regimentalFormation,
+      this.decisions,
     );
     if (measureAI) this.measuredAI = performance.now() - aiStarted;
     observer?.begin("collision");

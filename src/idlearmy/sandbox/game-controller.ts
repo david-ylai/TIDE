@@ -12,11 +12,12 @@ const ui = {
   scenario: "[data-scenario]",
   status: "[data-status]",
   play: '[data-action="play"]',
+  speed: '[data-action="speed"]',
   buttons: "button[data-action]",
   canvas: "canvas",
 };
 
-type SandboxAction = "load" | "play" | "tick" | "finish" | "officer";
+type SandboxAction = "load" | "play" | "speed" | "tick" | "finish" | "officer";
 
 export class SandboxGameController {
   private battle = new ArmyBattle(sandboxSetup("contact"));
@@ -24,7 +25,7 @@ export class SandboxGameController {
   private readonly clock = new FixedStepClock(this.battle.hz);
   private playing = false;
   private fast = false;
-  private last = 0;
+  private last?: number;
   private hudTime = -1;
 
   constructor(private readonly root: HTMLElement, createRenderer: CreateSandboxRenderer) {
@@ -37,6 +38,7 @@ export class SandboxGameController {
         .map(([key, label]) => `<option value="${key}">${label}</option>`)
         .join("")}</select></label>
       <button data-action="load">載入／重置</button><button data-action="play">開始</button>
+      <button data-action="speed" aria-label="戰鬥倍速：1×">1×</button>
       <button data-action="tick">單步</button><button data-action="finish">快進至結算</button>
       <button data-action="officer">擊倒我方士官</button></div>
       <output data-status></output></footer></main>`;
@@ -62,17 +64,21 @@ export class SandboxGameController {
       this.battle = new ArmyBattle(sandboxSetup(scenario));
       this.renderer.resetCamera();
       this.playing = this.fast = false;
-      this.clock.reset();
+      this.restartClock(true);
     } else if (!this.battle.result) {
       if (action === "play") {
         this.playing = !this.playing;
         this.fast = false;
-        this.clock.reset();
+        this.restartClock();
+      } else if (action === "speed") {
+        this.clock.cycleSpeed();
+        this.restartClock();
       } else if (action === "tick") {
         this.playing = this.fast = false;
-        this.clock.reset();
+        this.restartClock();
         this.battle.step();
       } else if (action === "finish") {
+        this.restartClock();
         this.playing = this.fast = true;
       } else if (action === "officer") {
         const officer = this.battle.armies[0].formations[0]?.officer;
@@ -83,8 +89,14 @@ export class SandboxGameController {
     this.render();
   }
 
+  private restartClock(resetSpeed = false): void {
+    this.clock.reset(resetSpeed);
+    // A frame interval that straddles pause/resume or a speed switch is not playable time.
+    this.last = undefined;
+  }
+
   private readonly frame = (stamp: number) => {
-    const elapsed = this.last ? (stamp - this.last) / 1000 : 0;
+    const elapsed = this.last === undefined ? 0 : (stamp - this.last) / 1000;
     this.last = stamp;
     if (this.playing) {
       if (this.fast) {
@@ -128,6 +140,9 @@ export class SandboxGameController {
     this.root.querySelector(ui.play)!.textContent = this.playing
       ? "暫停"
       : "開始";
+    const speed = this.root.querySelector<HTMLButtonElement>(ui.speed)!;
+    speed.textContent = `${this.clock.speed}×`;
+    speed.setAttribute("aria-label", `戰鬥倍速：${speed.textContent}`);
     for (const button of this.root.querySelectorAll<HTMLButtonElement>(
       ui.buttons,
     ))

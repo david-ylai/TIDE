@@ -1,0 +1,180 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { BattleView } from "../src/battle-core/domain";
+import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
+import { sandboxSetup } from "../src/idlearmy/data/sandbox";
+import { SandboxGameController } from "../src/idlearmy/sandbox/game-controller";
+import { compareSnapshot, snapshot } from "./fixtures/idlearmy-contact";
+
+const actions = ["load", "play", "speed", "tick", "finish", "officer"] as const;
+type Action = (typeof actions)[number];
+
+// Drive the actual delegated click handler and frame loop with a deterministic host.
+function mount() {
+  const buttons = Object.fromEntries(actions.map((action) => [action, {
+    dataset: { action }, disabled: false, textContent: "", setAttribute: vi.fn(),
+  }])) as Record<Action, {
+    dataset: { action: Action }; disabled: boolean; textContent: string; setAttribute: ReturnType<typeof vi.fn>;
+  }>;
+  let listener: (event: { target: { closest: () => (typeof buttons)[Action] } }) => void;
+  let scheduled: FrameRequestCallback;
+  let stamp = 0, latest: BattleView;
+  const status = { textContent: "" };
+  const scenario = { value: "contact" };
+  const root = {
+    innerHTML: "",
+    querySelector(selector: string) {
+      if (selector === "[data-scenario]") return scenario;
+      if (selector === "[data-status]") return status;
+      if (selector === "canvas") return {};
+      const action = selector.match(/data-action="([^"]+)"/)?.[1] as Action;
+      return buttons[action];
+    },
+    querySelectorAll: () => Object.values(buttons),
+    addEventListener: (_type: string, callback: typeof listener) => { listener = callback; },
+  };
+  vi.stubGlobal("document", { title: "" });
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+    scheduled = callback;
+    return 1;
+  });
+  const draw = vi.fn((view: BattleView) => { latest = view; });
+  const resetCamera = vi.fn();
+  new SandboxGameController(root as unknown as HTMLElement, () => ({
+    draw, resetCamera, drawnSoldiers: 44,
+  }));
+  return {
+    buttons, status, scenario, draw, resetCamera,
+    get view() { return latest; },
+    get markup() { return root.innerHTML; },
+    click(action: Action) { listener({ target: { closest: () => buttons[action] } }); },
+    frame(elapsedMs = 0) { stamp += elapsedMs; scheduled(stamp); },
+  };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe("R013 Sandbox pause and resume", () => {
+  it("freezes in-flight combat with no paused-time catch-up and keeps drawing", () => {
+    const original = ArmyBattle.prototype.step;
+    const sessions = new Set<ArmyBattle>();
+    const steps = vi.spyOn(ArmyBattle.prototype, "step").mockImplementation(function (this: ArmyBattle, ...args) {
+      sessions.add(this);
+      original.apply(this, args);
+    });
+    const ui = mount();
+    ui.frame(1000);
+    expect(ui.view.tick).toBe(0);
+    ui.click("play");
+    ui.frame(500);
+    expect(ui.view.tick).toBe(0);
+    for (let i = 0; i < 100 && !ui.view.combat.impacts.length; i++) ui.frame(50);
+    expect(ui.view.combat.impacts.length).toBeGreaterThan(0);
+    expect(sessions.size).toBe(1);
+    const [battle] = sessions;
+    expect(battle.store.units.some((u) => u.cooldown > battle.time)).toBe(true);
+    const atPause = snapshot(battle), tick = battle.tick;
+    ui.click("play");
+    expect(ui.buttons.play.textContent).toBe("開始");
+    const drawings = ui.draw.mock.calls.length;
+    for (let i = 0; i < 5; i++) ui.frame(400);
+    expect(ui.draw.mock.calls.length - drawings).toBe(5);
+    compareSnapshot(snapshot(battle), atPause, "paused with live projectiles");
+    expect(steps).toHaveBeenCalledTimes(tick);
+    ui.click("play");
+    ui.frame(2000);
+    ui.frame(49);
+    compareSnapshot(snapshot(battle), atPause, "no catch-up on resume");
+    ui.frame(1);
+    expect(battle.tick).toBe(tick + 1);
+    expect(battle.time).toBeCloseTo((tick + 1) / 20, 9);
+    ui.click("play");
+    ui.click("tick");
+    expect(battle.tick).toBe(tick + 2);
+    ui.frame(5000);
+    expect(battle.tick).toBe(tick + 2);
+  });
+
+  it("keeps finish separate and cannot restart a settled session except by loading a new one", () => {
+    const ui = mount();
+    ui.click("finish");
+    ui.frame();
+    expect(ui.view.tick).toBe(40);
+    expect(ui.buttons.speed.textContent).toBe("1×");
+    for (let i = 0; i < 30 && !ui.buttons.play.disabled; i++) ui.frame(16);
+    expect(ui.view.tick).toBe(464);
+    expect(ui.buttons.play.disabled).toBe(true);
+    const session = ui.view.sessionId;
+    for (const action of ["play", "tick", "speed", "finish"] as const) {
+      expect(ui.buttons[action].disabled).toBe(true);
+      ui.click(action);
+      ui.frame(5000);
+    }
+    expect(ui.view.tick).toBe(464);
+    expect(ui.view.sessionId).toBe(session);
+    ui.click("load");
+    expect(ui.view.sessionId).not.toBe(session);
+    expect(ui.view.tick).toBe(0);
+    expect(ui.resetCamera).toHaveBeenCalledOnce();
+  });
+});
+
+describe("R014 Sandbox speed", () => {
+  it("keeps all same-tick state across 1x, 2x, 4x and mid-battle changes with pause", () => {
+    const baseline = new ArmyBattle(sandboxSetup("contact"));
+    const trace = [snapshot(baseline)];
+    while (!baseline.result && baseline.tick < 650) {
+      baseline.step();
+      trace.push(snapshot(baseline));
+    }
+    expect(baseline.tick).toBe(464);
+    const original = ArmyBattle.prototype.step;
+    let ticks: number[] = [];
+    vi.spyOn(ArmyBattle.prototype, "step").mockImplementation(function (this: ArmyBattle, ...args) {
+      original.apply(this, args);
+      compareSnapshot(snapshot(this), trace[this.tick], `Sandbox tick ${this.tick}`);
+      ticks.push(this.tick);
+    });
+    for (const [cycles, expected] of [[0, 1], [1, 2], [2, 4], [3, 1]] as const) {
+      const ui = mount();
+      ticks = [];
+      expect(ui.markup).toContain('data-action="speed"');
+      for (let i = 0; i < cycles; i++) ui.click("speed");
+      expect(ui.buttons.speed.textContent).toBe(`${expected}×`);
+      ui.click("play");
+      ui.frame();
+      ui.frame(50);
+      expect(ui.view.tick).toBe(expected);
+      for (let i = 0; i < 700 && !ui.buttons.play.disabled; i++) ui.frame(50);
+      expect(ui.view.tick).toBe(464);
+      expect(ticks).toEqual(Array.from({ length: 464 }, (_, i) => i + 1));
+    }
+
+    const ui = mount();
+    ticks = [];
+    ui.click("play");
+    ui.frame();
+    for (let i = 0; i < 24; i++) ui.frame(50);
+    ui.click("speed");
+    ui.frame(200);
+    expect(ui.view.tick).toBe(24);
+    ui.frame(50);
+    expect(ui.view.tick).toBe(26);
+    ui.click("speed");
+    ui.frame();
+    ui.frame(9000);
+    expect(ui.view.tick).toBe(34); // The clock still caps catch-up at 8 ticks per frame.
+    ui.click("play");
+    ui.frame(8000);
+    ui.click("play");
+    ui.frame(1000);
+    expect(ui.view.tick).toBe(34);
+    ui.frame(25);
+    expect(ui.view.tick).toBe(36); // No accumulated debt from the long frame.
+    for (let i = 0; i < 700 && !ui.buttons.play.disabled; i++) ui.frame(50);
+    expect(ui.view.tick).toBe(464);
+    expect(ticks).toEqual(Array.from({ length: 464 }, (_, i) => i + 1));
+  });
+});

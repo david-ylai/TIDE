@@ -1,0 +1,1 @@
+Exact baseline match: V3.1 contact, V4 contact and the V4 120s limit (including per-tick SHA-256).

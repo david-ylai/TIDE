@@ -1,4 +1,5 @@
 import type { HeroKind, Point, Team, UnitKind } from "./domain";
+import type { DecisionLayer } from "./decision-schedule";
 
 export interface CombatantSnapshot extends Readonly<Point> {
   readonly id: number;
@@ -26,4 +27,6 @@ export type BattlePhase =
 export interface BattleStepObserver {
   begin(phase: BattlePhase): void;
   end(): void;
+  /** Actual decision attempts when an explicit decision schedule is supplied. */
+  decision?(layer: DecisionLayer, tick: number): void;
 }

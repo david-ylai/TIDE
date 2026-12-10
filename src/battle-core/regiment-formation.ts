@@ -2,6 +2,7 @@ import type { Point, Soldier, Squad } from "./domain";
 import type { SquadPosition } from "./squad-tactics";
 import type { BattleTerrain } from "./terrain";
 import type { BattleRules } from "./rules";
+import type { DecisionSchedule } from "./decision-schedule";
 
 export interface RegimentCommand {
   center: Point;
@@ -65,6 +66,7 @@ export function createRegimentFormation(
       positions: readonly SquadPosition[],
       terrain: BattleTerrain,
       dt: number,
+      decisions?: DecisionSchedule,
     ): void {
       const groups = new Map<string, SquadPosition[]>();
       const sides = [
@@ -78,7 +80,7 @@ export function createRegimentFormation(
           groups.set(p.squad.regimentId, list);
         }
       this.refresh -= dt;
-      const retarget = this.refresh <= 0;
+      const retarget = this.refresh <= 0 && (decisions?.due("formationTactics") ?? true);
       if (retarget) this.refresh = R.formation.commandRefresh;
       const claims = new Map<string | number, number>();
       for (const [id, group] of groups) {
@@ -107,6 +109,7 @@ export function createRegimentFormation(
             : enemies;
         let enemy = candidates.find((p) => p.squad.id === command.targetSquad);
         if (retarget || !enemy) {
+          decisions?.record("formationTactics");
           const cost = (p: SquadPosition) =>
             Math.hypot(
               (p.left + p.right) / 2 - command.center.x,

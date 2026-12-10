@@ -3,18 +3,12 @@ import { FixedStepClock } from "../src/battle-core/clock";
 import type { BattleView } from "../src/battle-core/domain";
 import { BattleRenderer } from "../src/expedition/rendering/renderer";
 import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
-import { prototypeWorld } from "../src/idlearmy/data/prototype-terrain";
-import { sandboxSetup } from "../src/idlearmy/data/sandbox";
+import { compareSnapshot, contactSetup, snapshot } from "./fixtures/idlearmy-contact";
 import { simulatedCanvas } from "./fixtures/simulated-canvas";
 
 const hz = 20;
 const stepSeconds = 0.05;
 const maxTicks = 650;
-
-function contactSetup() {
-  const setup = sandboxSetup("contact");
-  return { ...setup, scene: { ...setup.scene, world: { ...prototypeWorld } } };
-}
 
 function freezeDeep<T>(value: T): T {
   if (value && typeof value === "object") {
@@ -22,32 +16,6 @@ function freezeDeep<T>(value: T): T {
     Object.freeze(value);
   }
   return value;
-}
-
-function snapshot(battle: ArmyBattle): string {
-  // Exclude only session identity; event order and payloads stay in the comparison.
-  return JSON.stringify({
-    tick: battle.tick,
-    time: battle.time,
-    units: battle.store.units,
-    squads: battle.squads,
-    commands: battle.regimentalFormation.commands,
-    impacts: battle.combat.impacts,
-    gameplay: battle.events.gameplay,
-    presentation: battle.events.presentation,
-    alive: battle.store.alive,
-    dead: battle.store.dead,
-    statistics: battle.statistics,
-    powers: battle.powers,
-    result: battle.result,
-  }, (key, value: unknown) =>
-    key === "sessionId" || key === "eventId" ? undefined :
-      value instanceof Map || value instanceof Set ? [...value] : value);
-}
-
-function compareSnapshot(actual: string, expected: string, label: string): void {
-  // Preserve diagnostic details without diffing every matching tick.
-  if (actual !== expected) expect(JSON.parse(actual), label).toEqual(JSON.parse(expected));
 }
 
 function recordContact(battle: ArmyBattle, onTick?: (view: BattleView) => void) {

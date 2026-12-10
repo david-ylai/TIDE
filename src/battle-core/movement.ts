@@ -16,6 +16,7 @@ import type { createRangedDistance } from "./ranged-distance";
 import type { createLocalTargeting } from "./local-targeting";
 import type { createHighlandTactics } from "./highland-tactics";
 import type { BattleRules } from "./rules";
+import type { DecisionSchedule } from "./decision-schedule";
 
 export function createMovement(
   rules: BattleRules,
@@ -92,6 +93,7 @@ export function createMovement(
     dt: number,
     formation?: FormationMarch,
     regiments?: FormationCommandPlanner,
+    decisions?: DecisionSchedule,
   ): void {
     store.setTime(time);
     index.prepareTargetClaims(store.units);
@@ -103,15 +105,16 @@ export function createMovement(
       }
     }
     const positions = locateSquads(squads, store);
-    regiments?.update(positions, terrain, dt);
+    regiments?.update(positions, terrain, dt, decisions);
     const assaultRoutes = planHighlandRoutes(
       positions,
       terrain,
       regiments?.commands,
+      decisions,
     );
     const routes = terrain.highland
       ? new Map<number, Point>()
-      : planSquadRoutes(positions, terrain, time, regiments?.commands);
+      : planSquadRoutes(positions, terrain, time, regiments?.commands, decisions);
     const bySquad = new Map(positions.map((p) => [p.squad.id, p]));
     const constrained = terrain.definition.obstacles.length > 0;
     const clearances = new Map(
@@ -254,6 +257,7 @@ export function createMovement(
           heroAnchor,
           regiments,
           unit.regimentId ? slot : undefined,
+          decisions,
         );
         if (intent.destination)
           advance(
@@ -309,10 +313,12 @@ export function createMovement(
             );
       const range = terrain.attackRange(unit);
       if (
-        (time >= unit.thinkAt &&
+        ((decisions?.due("targeting") ?? true) &&
+          time >= unit.thinkAt &&
           (unit.attackAt < 0 || (store.get(unit.attackTarget)?.hp ?? 0) <= 0)) ||
         (unit.target >= 0 && (store.get(unit.target)?.hp ?? 0) <= 0)
       ) {
+        decisions?.record("targeting");
         let nearby;
         const locked = store.get(unit.target);
         const searchRange = raidGoal

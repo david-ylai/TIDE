@@ -48,6 +48,7 @@ export class ArmyBattle extends BattleSimulation<
         },
         opposingContactScale: prototypeOpposingContactScale,
         blockMeleeThroughObstacles: true,
+        decisionIntervals: setup.decisionIntervals,
       },
     );
     this.policies = { ...setup.policies };

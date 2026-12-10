@@ -6,6 +6,7 @@ import type { SoldierStore } from "./soldier-store";
 import type { FormationCommandPlanner, RegimentCommand } from "./regiment-formation";
 import type { createLocalTargeting } from "./local-targeting";
 import type { BattleRules } from "./rules";
+import type { DecisionSchedule } from "./decision-schedule";
 
 export interface AssaultRoute {
   points: Point[];
@@ -23,6 +24,7 @@ export function createHighlandTactics(
     positions: readonly SquadPosition[],
     terrain: BattleTerrain,
     commands?: ReadonlyMap<string, RegimentCommand>,
+    decisions?: DecisionSchedule,
   ): Map<number, AssaultRoute> {
     const result = new Map<number, AssaultRoute>();
     if (!terrain.highland) return result;
@@ -119,6 +121,8 @@ export function createHighlandTactics(
         from,
         destination,
         16,
+        decisions,
+        decisions?.throttled("pathPlanning") ? target.id : undefined,
       );
       for (const p of group)
         result.set(p.squad.id, { points, target: target.id });
@@ -136,6 +140,7 @@ export function createHighlandTactics(
     heroAnchor: Point,
     regiments?: FormationCommandPlanner,
     marchingSlot?: Point,
+    decisions?: DecisionSchedule,
   ): { destination?: Point; engaging?: boolean } {
     if (unit.attackAt >= 0) {
       if ((store.get(unit.attackTarget)?.hp ?? 0) > 0) return {};
@@ -143,36 +148,48 @@ export function createHighlandTactics(
       unit.attackTarget = -1;
     }
     const range = terrain.attackRange(unit);
-    const nearby = index.nearby(
-      unit.x,
-      unit.y,
-      unit.kind === "archer" ? range + B.steeringQueryPadding : B.localEngage,
-      unit.team === 0 ? 1 : 0,
-    );
+    const ranged = unit.kind === "archer";
     let target: Soldier | undefined,
       distance = Infinity;
-    for (const candidate of nearby) {
-      if (
-        candidate.hp <= 0 ||
-        !terrain.canAttack(unit, candidate, unit.kind === "archer")
-      )
-        continue;
-      const d = Math.hypot(candidate.x - unit.x, candidate.y - unit.y);
-      if (
-        d < distance &&
-        (unit.kind === "archer"
-          ? d <= range + candidate.stats.radius
-          : terrain.canMove(
-              unit,
-              meleeApproach(unit, candidate, range),
-              unit.stats.radius,
-            ))
-      ) {
-        target = candidate;
-        distance = d;
+    let refresh = decisions?.due("targeting") ?? true;
+    if (!refresh && unit.target >= 0) {
+      const locked = store.get(unit.target);
+      if (locked && locked.hp > 0 && terrain.canAttack(unit, locked, ranged)) {
+        const d = Math.hypot(locked.x - unit.x, locked.y - unit.y);
+        const legal = ranged
+          ? d <= range + locked.stats.radius
+          : d <= B.localEngage + locked.stats.radius &&
+            terrain.canMove(unit, meleeApproach(unit, locked, range), unit.stats.radius);
+        if (legal) {
+          target = locked;
+          distance = d;
+        }
       }
+      refresh = !target;
     }
-    index.changeTarget(unit, target?.id ?? -1);
+    if (refresh) {
+      decisions?.record("targeting");
+      const nearby = index.nearby(
+        unit.x,
+        unit.y,
+        ranged ? range + B.steeringQueryPadding : B.localEngage,
+        unit.team === 0 ? 1 : 0,
+      );
+      for (const candidate of nearby) {
+        if (candidate.hp <= 0 || !terrain.canAttack(unit, candidate, ranged)) continue;
+        const d = Math.hypot(candidate.x - unit.x, candidate.y - unit.y);
+        if (
+          d < distance &&
+          (ranged
+            ? d <= range + candidate.stats.radius
+            : terrain.canMove(unit, meleeApproach(unit, candidate, range), unit.stats.radius))
+        ) {
+          target = candidate;
+          distance = d;
+        }
+      }
+      index.changeTarget(unit, target?.id ?? -1);
+    }
     if (target && distance <= range + target.stats.radius) {
       unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
       if (unit.kind === "archer" && distance < 40) {

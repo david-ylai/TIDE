@@ -6,6 +6,7 @@ import type {
   Squad,
 } from "../../battle-core/domain";
 import type { FormationCommandPlanner } from "../../battle-core/regiment-formation";
+import type { DecisionIntervals } from "../../battle-core/decision-schedule";
 import type { ArmyProgress, FormationProgress } from "../progression";
 
 export type UnitRole = "officer" | "soldier";
@@ -66,4 +67,5 @@ export interface ArmyBattleSetup {
   readonly armies: readonly [ArmyDeployment, ArmyDeployment];
   readonly scene: Omit<BattleView["setup"], "hero">;
   readonly policies: BattlePolicies;
+  readonly decisionIntervals?: DecisionIntervals;
 }

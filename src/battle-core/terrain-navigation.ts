@@ -1,6 +1,7 @@
 import type { Point } from "./domain";
 import type { Rect } from "./domain";
 import type { BattleRules } from "./rules";
+import type { DecisionSchedule } from "./decision-schedule";
 
 export function createTerrainNavigation(
   rules: BattleRules,
@@ -37,7 +38,7 @@ export function createTerrainNavigation(
     searches = 0;
     private readonly routes = new Map<
       string,
-      { target: Point; points: Point[] }
+      { target: Point; points: Point[]; targetId?: number }
     >();
     private readonly graphs = new Map<
       number,
@@ -53,7 +54,14 @@ export function createTerrainNavigation(
         !this.walls.some((r) => segmentInterval(a, b, r, radius))
       );
     }
-    route(key: string, from: Point, to: Point, radius: number): Point[] {
+    route(
+      key: string,
+      from: Point,
+      to: Point,
+      radius: number,
+      decisions?: DecisionSchedule,
+      targetId?: number,
+    ): Point[] {
       const project = (source: Point): Point => {
         let p = { x: source.x, y: source.y };
         for (const r of this.walls)
@@ -83,21 +91,24 @@ export function createTerrainNavigation(
       from = project(from);
       to = project(to);
       const old = this.routes.get(key);
-      if (
-        old?.points.length &&
-        Math.hypot(old.target.x - to.x, old.target.y - to.y) <
-          highlandNavigationRules.targetDrift
-      ) {
+      if (old?.points.length && old.targetId === targetId) {
+        const near = Math.hypot(old.target.x - to.x, old.target.y - to.y) <
+          highlandNavigationRules.targetDrift;
         const previous = old.points.at(-2);
         if (
+          (near || decisions?.due("pathPlanning") === false) &&
           (!previous || this.clear(previous, to, radius)) &&
           old.points.some((p) => this.clear(from, p, radius))
         ) {
-          old.points[old.points.length - 1] = { ...to };
-          old.target = { ...to };
+          // Delay a discretionary route refresh, not an invalid or retargeted route.
+          if (near) {
+            old.points[old.points.length - 1] = { ...to };
+            old.target = { ...to };
+          }
           return old.points;
         }
       }
+      decisions?.record("pathPlanning");
       this.searches++;
       let graph = this.graphs.get(radius);
       if (!graph) {
@@ -152,7 +163,7 @@ export function createTerrainNavigation(
           points.unshift(nodes[i]);
           if (i === 0) break;
         }
-      this.routes.set(key, { target: { ...to }, points });
+      this.routes.set(key, { target: { ...to }, points, targetId });
       return points;
     }
     waypoint(from: Point, points: readonly Point[], radius: number): Point {
