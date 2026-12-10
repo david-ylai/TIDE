@@ -1,0 +1,3 @@
+Exact JSON match: docs/dev-control/evidence/R006-trace-baseline.stdout.txt == docs/dev-control/evidence/R006-trace-steering-trial.stdout.txt
+Exact JSON match: docs/dev-control/evidence/R002-battle-before.stdout.txt == docs/dev-control/evidence/R006-trace-r002-recheck.stdout.txt
+Runtime diff against 83ab818: empty. Trial patch applies cleanly in check mode only.

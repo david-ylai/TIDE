@@ -1,0 +1,60 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 --reporter=verbose tests/idlearmy-spatial-index.test.ts tests/idlearmy-foundation.test.ts tests/idlearmy-melee-terrain.test.ts tests/expedition-collision-equivalence.test.ts tests/expedition-tactics.test.ts
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+ ✓ tests/expedition-collision-equivalence.test.ts > Collision optimization preserves ordered physics > keeps highland segment projection even when the new endpoint is free 10ms
+ ✓ tests/expedition-collision-equivalence.test.ts > Collision optimization preserves ordered physics > plains has identical movement, damage, casualties and result at every fixed step 1165ms
+ ✓ tests/expedition-collision-equivalence.test.ts > Collision optimization preserves ordered physics > bridge has identical movement, damage, casualties and result at every fixed step 1263ms
+ ✓ tests/expedition-collision-equivalence.test.ts > Collision optimization preserves ordered physics > swamp has identical movement, damage, casualties and result at every fixed step 1108ms
+ ✓ tests/expedition-collision-equivalence.test.ts > Collision optimization preserves ordered physics > forest has identical movement, damage, casualties and result at every fixed step 1024ms
+ ✓ tests/expedition-collision-equivalence.test.ts > Collision optimization preserves ordered physics > retains coincident-body, boundary, radius-change and rebuild behavior on plains 6ms
+ ✓ tests/expedition-collision-equivalence.test.ts > Collision optimization preserves ordered physics > retains coincident-body, boundary, radius-change and rebuild behavior on bridge 3ms
+ ✓ tests/expedition-collision-equivalence.test.ts > Collision optimization preserves ordered physics > retains coincident-body, boundary, radius-change and rebuild behavior on highland 5ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > deploys two armies, one real officer per formation, and full-health individual soldiers 12ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > accepts cap for 'normal', with an officer outside the soldier count 7ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > accepts cap for 'advanced', with an officer outside the soldier count 3ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"tier":"normal","soldierCount":21}) 1ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"tier":"normal","level":31}) 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"tier":"advanced","soldierCount":26}) 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"tier":"advanced","level":11}) 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"soldierCount":9}) 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects 41 player formations, invalid terrain spawns and overlapping deployments 2ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > an officer and a soldier can die independently; survivors march and deal damage, with full redeployment 45ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > classifies confirmed quality intervals without applying a stat or equipment curve 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > removes participant lane coordination when only that formation loses its officer 3ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > uses prototype soft contact for opposing soldiers without replacing the V3 solver defaults 3ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > evaluates weighted HP and stops at precisely 120 simulation seconds 390ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > allows elimination before the cap, and keeps ties unresolved without an explicit policy 197ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > does not promote the early-elimination draft to a default battle rule 176ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > draws every living individual without a hero at all five LODs 11ms
+ ✓ tests/expedition-tactics.test.ts > V3 hero skill locality > centers the warrior skill on the live hero through windup and ignores distant clusters 5ms
+ ✓ tests/expedition-tactics.test.ts > V3 hero skill locality > does not spend cooldown when no enemy is inside the hero circle 1ms
+ ✓ tests/expedition-tactics.test.ts > V3 hero skill locality > cancels a pending melee skill if the hero dies 0ms
+ ✓ tests/expedition-tactics.test.ts > V3 hero skill locality > preserves remote cluster targeting for ranger 1ms
+ ✓ tests/expedition-tactics.test.ts > V3 hero skill locality > preserves remote cluster targeting for mage 1ms
+ ✓ tests/expedition-tactics.test.ts > V3 flank routes and crowd steering > abandons a raid when its ranged target squad is eliminated 15ms
+ ✓ tests/expedition-tactics.test.ts > V3 flank routes and crowd steering > also gives enemy cavalry a backline route 2ms
+ ✓ tests/expedition-tactics.test.ts > V3 flank routes and crowd steering > rides around a defended front and reaches ranged enemies without teleporting 183ms
+ ✓ tests/expedition-tactics.test.ts > V3 flank routes and crowd steering > keeps flanking disabled at a solid bridge chokepoint 91ms
+ ✓ tests/expedition-tactics.test.ts > V3 flank routes and crowd steering > selects a free side of an allied blocker without disabling collision 0ms
+ ✓ tests/expedition-tactics.test.ts > V3 flank routes and crowd steering > separates the approach lanes of neighboring infantry squads 11ms
+ ✓ tests/expedition-tactics.test.ts > V3 flank routes and crowd steering > moves a rear soldier around an occupied friendly front rank 6ms
+ ✓ tests/idlearmy-melee-terrain.test.ts > IDLEARMY V4 melee terrain and pike support > allows a rear pike to hit an enemy across a living front-rank ally 15ms
+ ✓ tests/idlearmy-melee-terrain.test.ts > IDLEARMY V4 melee terrain and pike support > cannot start a pike attack outside its existing reach 3ms
+ ✓ tests/idlearmy-melee-terrain.test.ts > IDLEARMY V4 melee terrain and pike support > blocks windup across a bridge obstacle while allowing the same reach on a clear line 5ms
+ ✓ tests/idlearmy-melee-terrain.test.ts > IDLEARMY V4 melee terrain and pike support > rechecks a bridge obstacle when a started pike attack reaches impact 2ms
+ ✓ tests/idlearmy-spatial-index.test.ts > R031 RBush and linear reference > R031-A/B: side 0 has inclusive AABB candidates but exact circular nearest 8ms
+ ✓ tests/idlearmy-spatial-index.test.ts > R031 RBush and linear reference > R031-A/B: side 1 has inclusive AABB candidates but exact circular nearest 4ms
+ ✓ tests/idlearmy-spatial-index.test.ts > R031 RBush and linear reference > R031-B: archer preference changes the score, not circular eligibility or equal-score rules 1ms
+ ✓ tests/idlearmy-spatial-index.test.ts > R031 RBush and linear reference > R031-B: rebuild refreshes moved bodies and drops deaths; nearest ignores stale dead candidates 0ms
+ ✓ tests/idlearmy-spatial-index.test.ts > R031 RBush and linear reference > R031-B: melee targeting matches the linear score and updates target claims 1ms
+ ✓ tests/idlearmy-spatial-index.test.ts > R031 RBush and linear reference > R031-B: actual ranged movement acquires and reacquires the linear nearest live target 12ms
+
+ Test Files  5 passed (5)
+      Tests  47 passed (47)
+   Start at  15:10:50
+   Duration  8.65s (transform 513ms, setup 0ms, collect 1.70s, tests 5.81s, environment 1ms, prepare 434ms)
+

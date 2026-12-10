@@ -1,0 +1,19 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 --reporter=verbose tests/idlearmy-spatial-index.test.ts
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+ ✓ tests/idlearmy-spatial-index.test.ts > R031 RBush and linear reference > R031-A/B: side 0 has inclusive AABB candidates but exact circular nearest 8ms
+ ✓ tests/idlearmy-spatial-index.test.ts > R031 RBush and linear reference > R031-A/B: side 1 has inclusive AABB candidates but exact circular nearest 3ms
+ ✓ tests/idlearmy-spatial-index.test.ts > R031 RBush and linear reference > R031-B: archer preference changes the score, not circular eligibility or equal-score rules 1ms
+ ✓ tests/idlearmy-spatial-index.test.ts > R031 RBush and linear reference > R031-B: rebuild refreshes moved bodies and drops deaths; nearest ignores stale dead candidates 0ms
+ ✓ tests/idlearmy-spatial-index.test.ts > R031 RBush and linear reference > R031-B: melee targeting matches the linear score and updates target claims 1ms
+ ✓ tests/idlearmy-spatial-index.test.ts > R031 RBush and linear reference > R031-B: actual ranged movement acquires and reacquires the linear nearest live target 11ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  15:05:16
+   Duration  1.38s (transform 504ms, setup 0ms, collect 888ms, tests 25ms, environment 0ms, prepare 289ms)
+

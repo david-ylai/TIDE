@@ -1,0 +1,104 @@
+diff --git a/src/battle-core/steering.ts b/src/battle-core/steering.ts
+index 30321d9..0ee7c39 100644
+--- a/src/battle-core/steering.ts
++++ b/src/battle-core/steering.ts
+@@ -7,6 +7,8 @@ export function createSteering(
+   rules: BattleRules,
+ ) {
+   const { balance: B } = rules;
++  // A steering call finishes synchronously; no returned waypoint retains these per-battle buffers.
++  const workspaces = new WeakMap<SpatialIndex, { neighbors: Soldier[]; blockedRank: Soldier[] }>();
+ 
+   function steerAroundAllies(
+     unit: Soldier,
+@@ -65,14 +67,22 @@ export function createSteering(
+     );
+     const nx = dx / distance,
+       ny = dy / distance;
+-    const nearby = index
+-      .nearby(
+-        unit.x,
+-        unit.y,
+-        B.steeringLookahead + B.steeringQueryPadding,
+-        unit.team,
+-      )
+-      .filter((u) => u.id !== unit.id && u.hp > 0);
++    let workspace = workspaces.get(index);
++    if (!workspace) {
++      workspace = { neighbors: [], blockedRank: [] };
++      workspaces.set(index, workspace);
++    }
++    const nearby = index.nearby(
++      unit.x,
++      unit.y,
++      B.steeringLookahead + B.steeringQueryPadding,
++      unit.team,
++      workspace.neighbors,
++    );
++    let count = 0;
++    for (const ally of nearby)
++      if (ally.id !== unit.id && ally.hp > 0) nearby[count++] = ally;
++    nearby.length = count;
+     const clearance = (vx: number, vy: number): number => {
+       if (approachesThreat(unit.x + vx, unit.y + vy)) return -1;
+       for (const ally of nearby) {
+@@ -105,43 +115,28 @@ export function createSteering(
+     if (clearance(nx, ny) >= 0) return destination;
+     // A stable side preference prevents alternating left/right jitter in a packed rear rank.
+     const side = unit.slotX < 0 ? -1 : unit.slotX > 0 ? 1 : unit.id % 2 ? 1 : -1;
+-    const blockedRank = nearby.filter((ally) => {
+-      const along = (ally.x - unit.x) * nx + (ally.y - unit.y) * ny;
+-      return along > 0 && along < length + ally.stats.radius;
+-    });
+-    if (allowDetour && blockedRank.length > 1) {
++    const blockedRank = workspace.blockedRank;
++    blockedRank.length = 0;
++    if (allowDetour)
++      for (const ally of nearby) {
++        const along = (ally.x - unit.x) * nx + (ally.y - unit.y) * ny;
++        if (along > 0 && along < length + ally.stats.radius) blockedRank.push(ally);
++      }
++    if (blockedRank.length > 1) {
+       // Commit to the corner of an occupied rank before turning forward again.
+       // Greedy per-frame angle changes otherwise oscillate beneath a wide friendly wall.
+       for (const sign of [side, -side]) {
+         const px = -ny * sign,
+           py = nx * sign;
+         if (clearance(px, py) < 0) continue;
+-        const lateral = Math.min(
+-          B.steeringDetourCap,
+-          Math.max(
+-            ...blockedRank.map(
+-              (ally) =>
+-                (ally.x - unit.x) * px +
+-                (ally.y - unit.y) * py +
+-                ally.stats.radius,
+-            ),
+-          ) +
+-            unit.stats.radius +
+-            B.steeringClearance,
+-        );
+-        const forward = Math.min(
+-          B.steeringDetourCap,
+-          Math.max(
+-            ...blockedRank.map(
+-              (ally) =>
+-                (ally.x - unit.x) * nx +
+-                (ally.y - unit.y) * ny +
+-                ally.stats.radius,
+-            ),
+-          ) +
+-            unit.stats.radius +
+-            B.steeringClearance,
+-        );
++        let lateralEdge = -Infinity, forwardEdge = -Infinity;
++        for (const ally of blockedRank) {
++          const ax = ally.x - unit.x, ay = ally.y - unit.y;
++          lateralEdge = Math.max(lateralEdge, ax * px + ay * py + ally.stats.radius);
++          forwardEdge = Math.max(forwardEdge, ax * nx + ay * ny + ally.stats.radius);
++        }
++        const lateral = Math.min(B.steeringDetourCap, lateralEdge + unit.stats.radius + B.steeringClearance);
++        const forward = Math.min(B.steeringDetourCap, forwardEdge + unit.stats.radius + B.steeringClearance);
+         const corner = { x: unit.x + px * lateral, y: unit.y + py * lateral };
+         const next = { x: corner.x + nx * forward, y: corner.y + ny * forward };
+         if (

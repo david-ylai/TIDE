@@ -1,0 +1,887 @@
+{
+  "environment": {
+    "node": "v24.18.0",
+    "platform": "win32",
+    "release": "10.0.19045",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-10700 CPU @ 2.90GHz",
+    "logicalCpus": 16,
+    "totalMemoryBytes": 16967008256,
+    "gcExposed": true
+  },
+  "repeats": 3,
+  "simulatedSecondsPerRun": 12,
+  "warmupTicks": 140,
+  "scenarios": [
+    {
+      "total": 500,
+      "allTicks": {
+        "total": {
+          "meanMs": 4.130031111111113,
+          "p95Ms": 4.996499999999742
+        },
+        "movement": {
+          "meanMs": 1.7566294444444421,
+          "p95Ms": 2.377799999999297
+        },
+        "spatialRebuild": {
+          "meanMs": 0.37433430555556696,
+          "p95Ms": 0.5546999999996842
+        },
+        "collision": {
+          "meanMs": 1.6539711111111188,
+          "p95Ms": 1.9805999999998676
+        },
+        "combat": {
+          "meanMs": 0.187490277777772,
+          "p95Ms": 0.311500000000251
+        },
+        "motion": {
+          "meanMs": 0.15093194444443694,
+          "p95Ms": 0.18919999999980064
+        },
+        "result": {
+          "meanMs": 0.003625833333347828,
+          "p95Ms": 0.005500000000211003
+        }
+      },
+      "afterFirstDamage": {
+        "total": {
+          "meanMs": 4.1151911808669706,
+          "p95Ms": 4.9474999999997635
+        },
+        "movement": {
+          "meanMs": 1.7495058295964068,
+          "p95Ms": 2.3768999999997504
+        },
+        "spatialRebuild": {
+          "meanMs": 0.3601962630792345,
+          "p95Ms": 0.43360000000029686
+        },
+        "collision": {
+          "meanMs": 1.6569282511210888,
+          "p95Ms": 1.9230999999999767
+        },
+        "combat": {
+          "meanMs": 0.19217922272047222,
+          "p95Ms": 0.3191999999999098
+        },
+        "motion": {
+          "meanMs": 0.1501663677129969,
+          "p95Ms": 0.18910000000005311
+        },
+        "result": {
+          "meanMs": 0.003384454409580222,
+          "p95Ms": 0.005200000000058935
+        }
+      },
+      "runs": [
+        {
+          "actual": 500,
+          "hz": 20,
+          "formations": [
+            10,
+            10
+          ],
+          "officers": [
+            10,
+            10
+          ],
+          "ordinary": [
+            240,
+            240
+          ],
+          "world": {
+            "width": 960,
+            "height": 1120,
+            "frontY": 650,
+            "friendlyOriginY": 590,
+            "enemyFrontY": 485,
+            "maxZoom": 1.75
+          },
+          "ticks": 240,
+          "firstHitTick": 18,
+          "hits": [
+            529,
+            548
+          ],
+          "damage": [
+            4897.059999999968,
+            5042.035755481031
+          ],
+          "alive": [
+            155,
+            160
+          ],
+          "dead": [
+            95,
+            90
+          ],
+          "outcome": null,
+          "rebuildCalls": 720,
+          "contactTicks": 223,
+          "memoryBytes": {
+            "beforeDeployment": {
+              "heapUsed": 24457760,
+              "heapTotal": 104747008,
+              "rss": 168935424,
+              "arrayBuffers": 416701
+            },
+            "afterDeployment": {
+              "heapUsed": 28121696,
+              "heapTotal": 104747008,
+              "rss": 167104512,
+              "arrayBuffers": 480705
+            },
+            "afterBattle": {
+              "heapUsed": 38931904,
+              "heapTotal": 105009152,
+              "rss": 171393024,
+              "arrayBuffers": 448703
+            },
+            "peakHeapUsed": 64218584,
+            "peakRss": 175312896
+          },
+          "totalTick": {
+            "meanMs": 4.217454583333342,
+            "p95Ms": 5.177900000000136
+          },
+          "contactTick": {
+            "meanMs": 4.209528699551576,
+            "p95Ms": 5.0569000000000415
+          }
+        },
+        {
+          "actual": 500,
+          "hz": 20,
+          "formations": [
+            10,
+            10
+          ],
+          "officers": [
+            10,
+            10
+          ],
+          "ordinary": [
+            240,
+            240
+          ],
+          "world": {
+            "width": 960,
+            "height": 1120,
+            "frontY": 650,
+            "friendlyOriginY": 590,
+            "enemyFrontY": 485,
+            "maxZoom": 1.75
+          },
+          "ticks": 240,
+          "firstHitTick": 18,
+          "hits": [
+            529,
+            548
+          ],
+          "damage": [
+            4897.059999999968,
+            5042.035755481031
+          ],
+          "alive": [
+            155,
+            160
+          ],
+          "dead": [
+            95,
+            90
+          ],
+          "outcome": null,
+          "rebuildCalls": 720,
+          "contactTicks": 223,
+          "memoryBytes": {
+            "beforeDeployment": {
+              "heapUsed": 24417088,
+              "heapTotal": 104222720,
+              "rss": 170971136,
+              "arrayBuffers": 416701
+            },
+            "afterDeployment": {
+              "heapUsed": 28000344,
+              "heapTotal": 104222720,
+              "rss": 173637632,
+              "arrayBuffers": 480705
+            },
+            "afterBattle": {
+              "heapUsed": 42775384,
+              "heapTotal": 104222720,
+              "rss": 175669248,
+              "arrayBuffers": 448703
+            },
+            "peakHeapUsed": 65110344,
+            "peakRss": 175669248
+          },
+          "totalTick": {
+            "meanMs": 4.132547916666654,
+            "p95Ms": 5.021799999999985
+          },
+          "contactTick": {
+            "meanMs": 4.110143497757843,
+            "p95Ms": 4.962800000000243
+          }
+        },
+        {
+          "actual": 500,
+          "hz": 20,
+          "formations": [
+            10,
+            10
+          ],
+          "officers": [
+            10,
+            10
+          ],
+          "ordinary": [
+            240,
+            240
+          ],
+          "world": {
+            "width": 960,
+            "height": 1120,
+            "frontY": 650,
+            "friendlyOriginY": 590,
+            "enemyFrontY": 485,
+            "maxZoom": 1.75
+          },
+          "ticks": 240,
+          "firstHitTick": 18,
+          "hits": [
+            529,
+            548
+          ],
+          "damage": [
+            4897.059999999968,
+            5042.035755481031
+          ],
+          "alive": [
+            155,
+            160
+          ],
+          "dead": [
+            95,
+            90
+          ],
+          "outcome": null,
+          "rebuildCalls": 720,
+          "contactTicks": 223,
+          "memoryBytes": {
+            "beforeDeployment": {
+              "heapUsed": 24621560,
+              "heapTotal": 102387712,
+              "rss": 175149056,
+              "arrayBuffers": 416701
+            },
+            "afterDeployment": {
+              "heapUsed": 28235528,
+              "heapTotal": 102387712,
+              "rss": 175149056,
+              "arrayBuffers": 480705
+            },
+            "afterBattle": {
+              "heapUsed": 39203808,
+              "heapTotal": 102912000,
+              "rss": 170221568,
+              "arrayBuffers": 448703
+            },
+            "peakHeapUsed": 63913760,
+            "peakRss": 177106944
+          },
+          "totalTick": {
+            "meanMs": 4.040090833333342,
+            "p95Ms": 4.810599999999795
+          },
+          "contactTick": {
+            "meanMs": 4.025901345291492,
+            "p95Ms": 4.740099999999984
+          }
+        }
+      ]
+    },
+    {
+      "total": 1000,
+      "allTicks": {
+        "total": {
+          "meanMs": 8.353755833333343,
+          "p95Ms": 10.040500000000065
+        },
+        "movement": {
+          "meanMs": 3.474826944444486,
+          "p95Ms": 4.326399999999921
+        },
+        "spatialRebuild": {
+          "meanMs": 0.8314551388888415,
+          "p95Ms": 1.1130000000011933
+        },
+        "collision": {
+          "meanMs": 3.3981126388888674,
+          "p95Ms": 4.026199999999335
+        },
+        "combat": {
+          "meanMs": 0.3383587500000077,
+          "p95Ms": 0.4936999999990803
+        },
+        "motion": {
+          "meanMs": 0.30499888888889093,
+          "p95Ms": 0.3680000000003929
+        },
+        "result": {
+          "meanMs": 0.003196111111182947,
+          "p95Ms": 0.004599999998390558
+        }
+      },
+      "afterFirstDamage": {
+        "total": {
+          "meanMs": 8.356625375375385,
+          "p95Ms": 10.012700000000223
+        },
+        "movement": {
+          "meanMs": 3.455075675675718,
+          "p95Ms": 4.314300000000003
+        },
+        "spatialRebuild": {
+          "meanMs": 0.8143888888888422,
+          "p95Ms": 1.007300000000214
+        },
+        "collision": {
+          "meanMs": 3.4307863363363063,
+          "p95Ms": 4.026199999999335
+        },
+        "combat": {
+          "meanMs": 0.3454453453453564,
+          "p95Ms": 0.4955000000009022
+        },
+        "motion": {
+          "meanMs": 0.30504639639640163,
+          "p95Ms": 0.3703000000004977
+        },
+        "result": {
+          "meanMs": 0.0031240240241035768,
+          "p95Ms": 0.004399999999805004
+        }
+      },
+      "runs": [
+        {
+          "actual": 1000,
+          "hz": 20,
+          "formations": [
+            20,
+            20
+          ],
+          "officers": [
+            20,
+            20
+          ],
+          "ordinary": [
+            480,
+            480
+          ],
+          "world": {
+            "width": 960,
+            "height": 1120,
+            "frontY": 650,
+            "friendlyOriginY": 590,
+            "enemyFrontY": 485,
+            "maxZoom": 1.75
+          },
+          "ticks": 240,
+          "firstHitTick": 19,
+          "hits": [
+            964,
+            945
+          ],
+          "damage": [
+            8828.34872266772,
+            8769.679999999944
+          ],
+          "alive": [
+            341,
+            337
+          ],
+          "dead": [
+            159,
+            163
+          ],
+          "outcome": null,
+          "rebuildCalls": 723,
+          "contactTicks": 222,
+          "memoryBytes": {
+            "beforeDeployment": {
+              "heapUsed": 24544080,
+              "heapTotal": 102125568,
+              "rss": 170266624,
+              "arrayBuffers": 416701
+            },
+            "afterDeployment": {
+              "heapUsed": 31794856,
+              "heapTotal": 102125568,
+              "rss": 170295296,
+              "arrayBuffers": 480705
+            },
+            "afterBattle": {
+              "heapUsed": 60303288,
+              "heapTotal": 174936064,
+              "rss": 242315264,
+              "arrayBuffers": 448703
+            },
+            "peakHeapUsed": 102989816,
+            "peakRss": 245862400
+          },
+          "totalTick": {
+            "meanMs": 8.558141666666636,
+            "p95Ms": 10.229499999999462
+          },
+          "contactTick": {
+            "meanMs": 8.555480630630596,
+            "p95Ms": 10.229499999999462
+          }
+        },
+        {
+          "actual": 1000,
+          "hz": 20,
+          "formations": [
+            20,
+            20
+          ],
+          "officers": [
+            20,
+            20
+          ],
+          "ordinary": [
+            480,
+            480
+          ],
+          "world": {
+            "width": 960,
+            "height": 1120,
+            "frontY": 650,
+            "friendlyOriginY": 590,
+            "enemyFrontY": 485,
+            "maxZoom": 1.75
+          },
+          "ticks": 240,
+          "firstHitTick": 19,
+          "hits": [
+            964,
+            945
+          ],
+          "damage": [
+            8828.34872266772,
+            8769.679999999944
+          ],
+          "alive": [
+            341,
+            337
+          ],
+          "dead": [
+            159,
+            163
+          ],
+          "outcome": null,
+          "rebuildCalls": 723,
+          "contactTicks": 222,
+          "memoryBytes": {
+            "beforeDeployment": {
+              "heapUsed": 24727416,
+              "heapTotal": 173428736,
+              "rss": 241926144,
+              "arrayBuffers": 416701
+            },
+            "afterDeployment": {
+              "heapUsed": 31844600,
+              "heapTotal": 173428736,
+              "rss": 238866432,
+              "arrayBuffers": 480705
+            },
+            "afterBattle": {
+              "heapUsed": 80453760,
+              "heapTotal": 174673920,
+              "rss": 243515392,
+              "arrayBuffers": 448703
+            },
+            "peakHeapUsed": 81982800,
+            "peakRss": 246468608
+          },
+          "totalTick": {
+            "meanMs": 8.190111250000026,
+            "p95Ms": 9.669200000000274
+          },
+          "contactTick": {
+            "meanMs": 8.185797297297324,
+            "p95Ms": 9.669200000000274
+          }
+        },
+        {
+          "actual": 1000,
+          "hz": 20,
+          "formations": [
+            20,
+            20
+          ],
+          "officers": [
+            20,
+            20
+          ],
+          "ordinary": [
+            480,
+            480
+          ],
+          "world": {
+            "width": 960,
+            "height": 1120,
+            "frontY": 650,
+            "friendlyOriginY": 590,
+            "enemyFrontY": 485,
+            "maxZoom": 1.75
+          },
+          "ticks": 240,
+          "firstHitTick": 19,
+          "hits": [
+            964,
+            945
+          ],
+          "damage": [
+            8828.34872266772,
+            8769.679999999944
+          ],
+          "alive": [
+            341,
+            337
+          ],
+          "dead": [
+            159,
+            163
+          ],
+          "outcome": null,
+          "rebuildCalls": 723,
+          "contactTicks": 222,
+          "memoryBytes": {
+            "beforeDeployment": {
+              "heapUsed": 24917000,
+              "heapTotal": 174215168,
+              "rss": 243064832,
+              "arrayBuffers": 416701
+            },
+            "afterDeployment": {
+              "heapUsed": 32010600,
+              "heapTotal": 174215168,
+              "rss": 243064832,
+              "arrayBuffers": 480705
+            },
+            "afterBattle": {
+              "heapUsed": 79997696,
+              "heapTotal": 174673920,
+              "rss": 249221120,
+              "arrayBuffers": 448703
+            },
+            "peakHeapUsed": 81441784,
+            "peakRss": 249221120
+          },
+          "totalTick": {
+            "meanMs": 8.31301458333337,
+            "p95Ms": 9.98569999999927
+          },
+          "contactTick": {
+            "meanMs": 8.32859819819824,
+            "p95Ms": 9.98569999999927
+          }
+        }
+      ]
+    },
+    {
+      "total": 2000,
+      "allTicks": {
+        "total": {
+          "meanMs": 17.93430291666664,
+          "p95Ms": 21.365999999998166
+        },
+        "movement": {
+          "meanMs": 7.4091393055556205,
+          "p95Ms": 9.169200000000274
+        },
+        "spatialRebuild": {
+          "meanMs": 1.9709454166667253,
+          "p95Ms": 2.78349999999773
+        },
+        "collision": {
+          "meanMs": 7.1361826388887675,
+          "p95Ms": 8.728900000001886
+        },
+        "combat": {
+          "meanMs": 0.688257361111035,
+          "p95Ms": 0.9616000000005442
+        },
+        "motion": {
+          "meanMs": 0.7211163888888703,
+          "p95Ms": 0.9189000000005763
+        },
+        "result": {
+          "meanMs": 0.004585277777866597,
+          "p95Ms": 0.006000000001222361
+        }
+      },
+      "afterFirstDamage": {
+        "total": {
+          "meanMs": 17.971696711509694,
+          "p95Ms": 21.267799999999625
+        },
+        "movement": {
+          "meanMs": 7.43203811659199,
+          "p95Ms": 9.121000000001004
+        },
+        "spatialRebuild": {
+          "meanMs": 1.9360182361734644,
+          "p95Ms": 2.57799999999952
+        },
+        "collision": {
+          "meanMs": 7.171255455904199,
+          "p95Ms": 8.197299999996176
+        },
+        "combat": {
+          "meanMs": 0.7042576980567306,
+          "p95Ms": 0.9732999999996537
+        },
+        "motion": {
+          "meanMs": 0.7196286995515503,
+          "p95Ms": 0.9192000000002736
+        },
+        "result": {
+          "meanMs": 0.004499850523232981,
+          "p95Ms": 0.0059000000001105946
+        }
+      },
+      "runs": [
+        {
+          "actual": 2000,
+          "hz": 20,
+          "formations": [
+            39,
+            39
+          ],
+          "officers": [
+            39,
+            39
+          ],
+          "ordinary": [
+            961,
+            961
+          ],
+          "world": {
+            "width": 1288,
+            "height": 1120,
+            "frontY": 650,
+            "friendlyOriginY": 590,
+            "enemyFrontY": 485,
+            "maxZoom": 1.75
+          },
+          "ticks": 240,
+          "firstHitTick": 18,
+          "hits": [
+            1749,
+            1687
+          ],
+          "damage": [
+            15678.310000000012,
+            15168.230643809982
+          ],
+          "alive": [
+            703,
+            687
+          ],
+          "dead": [
+            297,
+            313
+          ],
+          "outcome": null,
+          "rebuildCalls": 728,
+          "contactTicks": 223,
+          "memoryBytes": {
+            "beforeDeployment": {
+              "heapUsed": 24816360,
+              "heapTotal": 173953024,
+              "rss": 248799232,
+              "arrayBuffers": 416701
+            },
+            "afterDeployment": {
+              "heapUsed": 39287984,
+              "heapTotal": 173953024,
+              "rss": 248799232,
+              "arrayBuffers": 480705
+            },
+            "afterBattle": {
+              "heapUsed": 56583480,
+              "heapTotal": 190377984,
+              "rss": 263942144,
+              "arrayBuffers": 448703
+            },
+            "peakHeapUsed": 116217104,
+            "peakRss": 263942144
+          },
+          "totalTick": {
+            "meanMs": 18.244270416666577,
+            "p95Ms": 22.084600000000137
+          },
+          "contactTick": {
+            "meanMs": 18.30306502242144,
+            "p95Ms": 21.858299999999872
+          }
+        },
+        {
+          "actual": 2000,
+          "hz": 20,
+          "formations": [
+            39,
+            39
+          ],
+          "officers": [
+            39,
+            39
+          ],
+          "ordinary": [
+            961,
+            961
+          ],
+          "world": {
+            "width": 1288,
+            "height": 1120,
+            "frontY": 650,
+            "friendlyOriginY": 590,
+            "enemyFrontY": 485,
+            "maxZoom": 1.75
+          },
+          "ticks": 240,
+          "firstHitTick": 18,
+          "hits": [
+            1749,
+            1687
+          ],
+          "damage": [
+            15678.310000000012,
+            15168.230643809982
+          ],
+          "alive": [
+            703,
+            687
+          ],
+          "dead": [
+            297,
+            313
+          ],
+          "outcome": null,
+          "rebuildCalls": 728,
+          "contactTicks": 223,
+          "memoryBytes": {
+            "beforeDeployment": {
+              "heapUsed": 24911568,
+              "heapTotal": 184963072,
+              "rss": 262361088,
+              "arrayBuffers": 416701
+            },
+            "afterDeployment": {
+              "heapUsed": 39399656,
+              "heapTotal": 184963072,
+              "rss": 262373376,
+              "arrayBuffers": 480705
+            },
+            "afterBattle": {
+              "heapUsed": 53918760,
+              "heapTotal": 190640128,
+              "rss": 265138176,
+              "arrayBuffers": 448703
+            },
+            "peakHeapUsed": 113572944,
+            "peakRss": 265138176
+          },
+          "totalTick": {
+            "meanMs": 17.780004166666693,
+            "p95Ms": 20.993999999998778
+          },
+          "contactTick": {
+            "meanMs": 17.8047816143498,
+            "p95Ms": 20.94510000000082
+          }
+        },
+        {
+          "actual": 2000,
+          "hz": 20,
+          "formations": [
+            39,
+            39
+          ],
+          "officers": [
+            39,
+            39
+          ],
+          "ordinary": [
+            961,
+            961
+          ],
+          "world": {
+            "width": 1288,
+            "height": 1120,
+            "frontY": 650,
+            "friendlyOriginY": 590,
+            "enemyFrontY": 485,
+            "maxZoom": 1.75
+          },
+          "ticks": 240,
+          "firstHitTick": 18,
+          "hits": [
+            1749,
+            1687
+          ],
+          "damage": [
+            15678.310000000012,
+            15168.230643809982
+          ],
+          "alive": [
+            703,
+            687
+          ],
+          "dead": [
+            297,
+            313
+          ],
+          "outcome": null,
+          "rebuildCalls": 728,
+          "contactTicks": 223,
+          "memoryBytes": {
+            "beforeDeployment": {
+              "heapUsed": 25016688,
+              "heapTotal": 185225216,
+              "rss": 263282688,
+              "arrayBuffers": 416701
+            },
+            "afterDeployment": {
+              "heapUsed": 39479128,
+              "heapTotal": 185225216,
+              "rss": 263290880,
+              "arrayBuffers": 480705
+            },
+            "afterBattle": {
+              "heapUsed": 119420576,
+              "heapTotal": 189329408,
+              "rss": 265179136,
+              "arrayBuffers": 448703
+            },
+            "peakHeapUsed": 119415808,
+            "peakRss": 265179136
+          },
+          "totalTick": {
+            "meanMs": 17.77863416666664,
+            "p95Ms": 20.2583999999988
+          },
+          "contactTick": {
+            "meanMs": 17.807243497757845,
+            "p95Ms": 19.809300000000803
+          }
+        }
+      ]
+    }
+  ]
+}
