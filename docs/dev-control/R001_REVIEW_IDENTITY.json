@@ -1,0 +1,11 @@
+{
+  "taskId": "R001",
+  "reviewStatus": "REVALIDATION_REQUIRED",
+  "baseCommit": "a52759b2c928462bf2cca3c75512a5d80e0db099",
+  "version": {
+    "label": "4.0.0-alpha.1",
+    "commit": "4aefffb167205a8101a212396af3b881ea19e3e8",
+    "digest": "df37c9eaac02325b571fb5ed1ff6c3d2436c2953ceaa7ee23a4abe5f37d9c0fb"
+  },
+  "evidence": "docs/dev-control/R001_POST_R002_REVIEW.md"
+}

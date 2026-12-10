@@ -1,5 +1,11 @@
 # 外部驗收報告與紀錄
 
+## 後續準備｜R001 局部複驗與 R002 回執（2026-12-10）
+
+- R001 原回執及原基準不變。以 `4aefffb167205a8101a212396af3b881ea19e3e8` 更新 [四類處置、程式位置及入口證據](docs/dev-control/R001_POST_R002_REVIEW.md)；本輪只核對 Git 及既有 AST 依賴測例，現行狀態仍為 `REVALIDATION_REQUIRED`。外部請引用 [R001 新驗收版本](docs/dev-control/R001_REVIEW_IDENTITY.json)。
+- 使用者轉述 R002-A／B 均通過，受審程式為 `a929b95f792d3df7483ee7a8a8d5ddf8b6a2ad60`。依使用者指示，已查 GitHub 分支檔案樹、回執路徑及 R002 的 issue／PR；僅確認 [R002 的驗收識別資料](docs/dev-control/R002_REVIEW_IDENTITY.json)，未找到 `R002-CHATGPT-20261210-01.json` 正式原檔。未自行生成或匯入回執，維持 `PENDING_REVIEW`。
+- [驗收影響範圍提案](docs/dev-control/REVIEW_IMPACT_PROPOSAL.md) 只供審議，不改工具；[R003～R005 批次方案](docs/dev-control/R003_R005_BATCH_PLAN.md) 只有靜態盤點，沒有遊戲或開工狀態變更。
+
 ## R002｜戰鬥核心解耦，等待外部驗收（2026-12-10）
 
 - [R002 實作對照及驗收證據](docs/dev-control/R002_IMPLEMENTATION.md) 記錄原始及新版依賴、共用核心、唯讀視圖、程式位置、測試輸出及未驗證項目；施工前基準為 `68d17a0588804d8ea41f0f8e6391cabcded89f17`。

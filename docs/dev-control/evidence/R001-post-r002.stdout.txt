@@ -1,0 +1,29 @@
+R001 focused revalidation: Git and import-boundary evidence only
+nightly/idlearmy-v4-v01
+4aefffb167205a8101a212396af3b881ea19e3e8
+Sources and tests match the R002 code anchor.
+src/battle-core/simulation.ts:25:export abstract class BattleSimulation<D extends SimulationDeployment, R> {
+src/idlearmy/battle/army-battle.ts:17:export class ArmyBattle extends BattleSimulation<
+src/idlearmy/main.ts:5:export function mountSandbox(root: HTMLElement, createRenderer: CreateSandboxRenderer): void {
+src/expedition/battle/engine.ts:18:export class BattleEngine extends BattleSimulation<
+src/battle-core/kernel.ts:33:export function createBattleKernel(rules: BattleRules, heroPolicy?: HeroCombatPolicy) {
+src/main.ts:3:if (version === "2") await import("./v2-entry");
+src/main.ts:4:else if (version === "4") {
+src/main.ts:5:  const [{ mountSandbox }, { BattleRenderer }] = await Promise.all([
+src/main.ts:9:  mountSandbox(document.querySelector<HTMLElement>("#app")!, (canvas) => {
+src/battle-core/view.ts:154:export function createBattleView(
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 tests/r002-boundaries.test.ts -t keeps every core file and the entire V4 tree free of V3.1 imports
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+ ✓ tests/r002-boundaries.test.ts (4 tests | 3 skipped) 208ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  11:51:04
+   Duration  3.15s (transform 949ms, setup 0ms, collect 2.32s, tests 208ms, environment 0ms, prepare 306ms)
+
+一致性檢查通過；ESTABLISHED，清單匯入 174/174
