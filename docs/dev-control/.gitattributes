@@ -2,3 +2,4 @@
 RECONSTRUCTED_174.txt -text
 evidence/*.stdout.txt -text whitespace=-blank-at-eof,cr-at-eol
 evidence/R006-steering-trial.diff.txt -text whitespace=-blank-at-eol
+evidence/V40-milestone-regression.stdout.txt -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol

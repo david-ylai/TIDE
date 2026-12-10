@@ -1,6 +1,6 @@
 import type { UnitKind, UnitStats } from "../../battle-core/domain";
 import type { ArmyBattleConfiguration, BattlePolicies } from "../battle/contracts";
-import { defaultBattleConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
+import { defaultBattleConfiguration, foundationBattleConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
 
 interface SandboxConfiguration {
   readonly configuration: ArmyBattleConfiguration;
@@ -8,7 +8,7 @@ interface SandboxConfiguration {
 }
 
 function withProfiles(change: (stats: Readonly<UnitStats>, kind: UnitKind) => Readonly<UnitStats>) {
-  const { rules } = defaultBattleConfiguration;
+  const { rules } = foundationBattleConfiguration;
   return Object.fromEntries(
     (Object.keys(rules.unitProfiles) as UnitKind[]).map(kind => [
       kind, change(rules.unitProfiles[kind], kind),
@@ -19,27 +19,28 @@ function withProfiles(change: (stats: Readonly<UnitStats>, kind: UnitKind) => Re
 const basic: BattlePolicies = Object.freeze<BattlePolicies>({
   stopOnElimination: true, // Debug scenes only; this is not a production outcome policy.
   unitProfile: (formation, _role, _side, stats) => ({
-    stats: stats ?? defaultBattleConfiguration.rules.unitProfiles[formation.kind],
+    stats: stats ?? foundationBattleConfiguration.rules.unitProfiles[formation.kind],
     basePower: 1,
   }),
 });
 
 const frozenTime = snapshotBattleConfiguration({
-  ...defaultBattleConfiguration,
+  ...foundationBattleConfiguration,
   version: "prototype-time-limit-v1",
-  rules: { ...defaultBattleConfiguration.rules, unitProfiles: withProfiles(stats => ({ ...stats, speed: 0, range: 0 })) },
+  rules: { ...foundationBattleConfiguration.rules, unitProfiles: withProfiles(stats => ({ ...stats, speed: 0, range: 0 })) },
 });
 const probe = snapshotBattleConfiguration({
-  ...defaultBattleConfiguration,
+  ...foundationBattleConfiguration,
   version: "prototype-seed-probe-v1",
   skills: { probe: { label: "Seeded diagnostic marker (no combat effect)" } },
   rules: {
-    ...defaultBattleConfiguration.rules,
+    ...foundationBattleConfiguration.rules,
     unitProfiles: withProfiles((stats, kind) => kind === "infantry" ? { ...stats, hp: stats.hp + 8 } : stats),
   },
 });
 
 const entries: readonly SandboxConfiguration[] = [
+  { configuration: foundationBattleConfiguration, policies: basic },
   { configuration: defaultBattleConfiguration, policies: basic },
   {
     configuration: frozenTime,

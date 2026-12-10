@@ -23,6 +23,7 @@ export function createTerrain(
       readonly world: BattlefieldGeometry = battlefields.legacy,
       highlandId?: HighlandId,
       private readonly blockMeleeThroughObstacles = false,
+      private readonly keepObstacleExitBounded = false,
     ) {
       const original = terrains[kind],
         sx = world.width / B.width,
@@ -172,12 +173,17 @@ export function createTerrain(
         return hit && !clears(hit, this.highland!.wallHeight);
       });
     }
-    isFree(point: Point, radius: number): boolean {
+    private inWorld(point: Point, radius: number): boolean {
       return (
         point.x >= radius + 10 &&
         point.x <= this.world.width - radius - 10 &&
         point.y >= radius + 10 &&
-        point.y <= this.world.height - radius - 10 &&
+        point.y <= this.world.height - radius - 10
+      );
+    }
+    isFree(point: Point, radius: number): boolean {
+      return (
+        this.inWorld(point, radius) &&
         !this.definition.obstacles.some(
           (o) =>
             point.x > o.x - radius &&
@@ -246,31 +252,30 @@ export function createTerrain(
       const center = this.slot({ x: point.x - slotX, y: point.y }, clearance);
       return this.slot({ x: center.x + slotX, y: point.y }, radius);
     }
+    private stopAtClearEdge(unit: Soldier, from: Point): void {
+      const to = { x: unit.x, y: unit.y };
+      let low = 0, high = 1;
+      for (let i = 0; i < 12; i++) {
+        const t = (low + high) / 2;
+        const p = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+        if (this.canMove(from, p, unit.stats.radius)) low = t;
+        else high = t;
+      }
+      unit.x = from.x + (to.x - from.x) * low;
+      unit.y = from.y + (to.y - from.y) * low;
+    }
     constrain(unit: Soldier): void {
       if (
         this.highland &&
         this.isFree({ x: unit.prevX, y: unit.prevY }, unit.stats.radius) &&
         !this.canMove({ x: unit.prevX, y: unit.prevY }, unit, unit.stats.radius)
       ) {
-        const from = { x: unit.prevX, y: unit.prevY },
-          to = { x: unit.x, y: unit.y };
-        let low = 0,
-          high = 1;
-        for (let i = 0; i < 12; i++) {
-          const t = (low + high) / 2,
-            p = {
-              x: from.x + (to.x - from.x) * t,
-              y: from.y + (to.y - from.y) * t,
-            };
-          if (this.canMove(from, p, unit.stats.radius)) low = t;
-          else high = t;
-        }
-        unit.x = from.x + (to.x - from.x) * low;
-        unit.y = from.y + (to.y - from.y) * low;
+        this.stopAtClearEdge(unit, { x: unit.prevX, y: unit.prevY });
       }
       const r = unit.stats.radius;
       unit.x = Math.max(r + 10, Math.min(this.world.width - r - 10, unit.x));
       unit.y = Math.max(r + 10, Math.min(this.world.height - r - 10, unit.y));
+      let projected = false;
       for (const o of this.definition.obstacles) {
         if (
           unit.x <= o.x - r ||
@@ -286,10 +291,17 @@ export function createTerrain(
           o.y + o.height + r - unit.y,
         ];
         const edge = distances.indexOf(Math.min(...distances));
-        if (edge === 0) unit.x = o.x - r;
-        if (edge === 1) unit.x = o.x + o.width + r;
-        if (edge === 2) unit.y = o.y - r;
-        if (edge === 3) unit.y = o.y + o.height + r;
+        const x = edge === 0 ? o.x - r : edge === 1 ? o.x + o.width + r : unit.x;
+        const y = edge === 2 ? o.y - r : edge === 3 ? o.y + o.height + r : unit.y;
+        projected = true;
+        if (this.keepObstacleExitBounded && !this.inWorld({ x, y }, r)) break;
+        unit.x = x;
+        unit.y = y;
+      }
+      if (this.keepObstacleExitBounded && projected && !this.isFree(unit, r)) {
+        // An edge joined to the wall is not an exit. Use only this tick's legal segment.
+        const origin = { x: unit.prevX, y: unit.prevY };
+        if (this.isFree(origin, r)) this.stopAtClearEdge(unit, origin);
       }
     }
   }

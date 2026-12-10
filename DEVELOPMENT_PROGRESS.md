@@ -1,5 +1,10 @@
 # IDLEARMY V4.0 第一階段交接
 
+## V4.0 驗收與 V4.1 第一批（2026-12-10）
+
+- V4.0 外部驗收 18／18，整體 19／174；[整合檢查](docs/dev-control/V40_MILESTONE_INTEGRATION.md)保留受審 commits、正式 Web Build 及已核對重播。
+- [V4.1 首批](docs/dev-control/V41_MOVEMENT_VERIFICATION.md)：修正牆面擠出與受阻後靠攏；R021、R022、R025 沿用實作、補測及資料。五項各自待審；R019 延後正式 3D 技術檢查。
+
 ## V4.0 最後一批｜設定、事件、種子及場景執行（2026-12-10）
 
 - [R015、R016、R012、R017、R018 驗收資料](docs/dev-control/R012_R018_FOUNDATION_VERIFICATION.md)：Sandbox 和 Headless 共用新場景入口，使用既有 ArmyBattle／BattleSimulation。沒有新增正式技能、隨機傷害或美術資產。

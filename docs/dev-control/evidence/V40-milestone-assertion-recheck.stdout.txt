@@ -1,0 +1,21 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 --reporter=verbose tests/idlearmy-data-model.test.ts -t preserves per-formation tier
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+ ↓ tests/idlearmy-data-model.test.ts > R003 army data > R003-A/B: deploys player 40 and enemy 41 independently without counting off-roster units
+ ↓ tests/idlearmy-data-model.test.ts > R003 army data > R003-B: rejects duplicate or blank army IDs ("blue")
+ ↓ tests/idlearmy-data-model.test.ts > R003 army data > R003-B: rejects duplicate or blank army IDs ("   ")
+ ↓ tests/idlearmy-data-model.test.ts > R003 army data > R003-A: casualties stay in the battle and both armies rebuild from unchanged inputs
+ ✓ tests/idlearmy-data-model.test.ts > R004 formation data > R004-A/B: preserves per-formation tier, level, capacity and distinct officer ownership 10ms
+ ↓ tests/idlearmy-data-model.test.ts > R004 formation data > R004-B: rejects a duplicated formation ID inside one army
+ ↓ tests/idlearmy-data-model.test.ts > R005 soldier data > R005-A/B: one soldier's HP, stats, position, targets and timing cannot overwrite any other unit
+ ↓ tests/idlearmy-data-model.test.ts > R005 soldier data > R005-B: the store rejects the same numeric ID from another battle
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 7 skipped (8)
+   Start at  18:36:39
+   Duration  920ms (transform 244ms, setup 0ms, collect 651ms, tests 11ms, environment 0ms, prepare 97ms)
+

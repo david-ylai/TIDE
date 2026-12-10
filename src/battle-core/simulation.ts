@@ -8,7 +8,7 @@ import type { BattleStepObserver } from "./observation";
 import { BattleStatistics, type BattleEvents } from "./events";
 import { createBattleSessionId } from "./timing";
 import { createBattleView } from "./view";
-import type { FormationMarch } from "./formation-march";
+import type { FormationMarch, FormationPacePolicy } from "./formation-march";
 import type { CombatEffectSource } from "./combat-effects";
 import type { FormationCommandPlanner } from "./regiment-formation";
 import { DecisionSchedule, type DecisionIntervals } from "./decision-schedule";
@@ -58,6 +58,8 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       readonly blockMeleeThroughObstacles?: boolean;
       readonly decisionIntervals?: DecisionIntervals;
       readonly detailedAttackFacts?: boolean;
+      readonly keepObstacleExitBounded?: boolean;
+      readonly marchPace?: FormationPacePolicy;
     } = {},
   ) {
     const { kernel } = runtime;
@@ -73,6 +75,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       scene.world,
       scene.highlandId,
       options.blockMeleeThroughObstacles,
+      options.keepObstacleExitBounded,
     );
     this.deployment = deploy(this.store, this.terrain);
     this.squads = this.deployment.squads;
@@ -127,6 +130,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       this.formation,
       this.regimentalFormation,
       this.decisions,
+      this.options.marchPace,
     );
     if (measureAI) this.measuredAI = performance.now() - aiStarted;
     observer?.begin("collision");

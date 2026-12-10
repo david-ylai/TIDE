@@ -1,0 +1,2 @@
+Sandbox 1366x768: 1×/2×/4×, pause/resume, 120s settlement and V4.1 movement preset passed
+Sandbox 390x844: 1×/2×/4×, pause/resume, 120s settlement and V4.1 movement preset passed

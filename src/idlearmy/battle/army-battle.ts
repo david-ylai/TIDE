@@ -5,6 +5,7 @@ import {
 import { createBattleKernel } from "../../battle-core/kernel";
 import { rngAlgorithmVersion, SeededRng } from "../../battle-core/seeded-rng";
 import { deployArmies } from "./deployment";
+import { createFormationRegroup } from "./formation-pace";
 import { remainingPower, settleArmyBattle } from "./outcome";
 import type {
   ArmyBattleSetup,
@@ -63,6 +64,10 @@ export class ArmyBattle extends BattleSimulation<
         blockMeleeThroughObstacles: true,
         decisionIntervals: setup.decisionIntervals ?? configuration.decisionIntervals,
         detailedAttackFacts: true,
+        keepObstacleExitBounded: configuration.movement?.keepObstacleExitBounded,
+        marchPace: configuration.movement?.regroup
+          ? createFormationRegroup(configuration.movement.regroup, configuration.rules.balance.localEngage)
+          : undefined,
       },
     );
     this.policies = { ...setup.policies };

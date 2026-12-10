@@ -1,0 +1,1 @@
+Exact baseline match for V3.1 contact, V4.0 contact/time limit, and archived V4.0 seeded JSON. V4.1 preset uses separate rule version.

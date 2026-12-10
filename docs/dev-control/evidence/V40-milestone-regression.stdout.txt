@@ -1,0 +1,267 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 --reporter=dot tests/expedition-ai-task05.test.ts tests/expedition-archer-support.test.ts tests/expedition-battle-flow.test.ts tests/expedition-battle.test.ts tests/expedition-charge.test.ts tests/expedition-clock.test.ts tests/expedition-collision-equivalence.test.ts tests/expedition-command.test.ts tests/expedition-contracts.test.ts tests/expedition-formation-march.test.ts tests/expedition-highland.test.ts tests/expedition-leader-combat.test.ts tests/expedition-movement.test.ts tests/expedition-regiment-leaders.test.ts tests/expedition-rendering.test.ts tests/expedition-run-effects.test.ts tests/expedition-skills.test.ts tests/expedition-step-profile.test.ts tests/expedition-tactics.test.ts tests/expedition-terrain.test.ts tests/expedition-trials.test.ts tests/idlearmy-battle-boundaries.test.ts tests/idlearmy-battle-schedule.test.ts tests/idlearmy-data-model.test.ts tests/idlearmy-foundation-final.test.ts tests/idlearmy-foundation.test.ts tests/idlearmy-melee-terrain.test.ts tests/idlearmy-sandbox-controls.test.ts tests/idlearmy-spatial-index.test.ts tests/r002-boundaries.test.ts
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+·············································stdout | tests/expedition-highland.test.ts > Real highland assault > infantry really goes behind, ascends and kills a defender
+assault {"kind":"infantry","behind":85,"ascended":85,"damage":589.8239999999994,"kills":102,"throughWall":0,"result":"victory","alive":[74,0],"searches":18}
+
+··stdout | tests/expedition-highland.test.ts > Real highland assault > cavalry really goes behind, ascends and kills a defender
+assault {"kind":"cavalry","behind":68,"ascended":68,"damage":589.8239999999994,"kills":102,"throughWall":0,"result":"victory","alive":[77,0],"searches":26}
+
+·stdout | tests/expedition-highland.test.ts > Real highland assault > pikes support the assault before all infantry die and never strike through a cliff
+pike-assault {"secondLineDamage":46.07999999999999,"secondLineAttacks":8,"result":"victory"}
+
+···············································································stdout | tests/idlearmy-battle-boundaries.test.ts > R007 simulation and rendering boundaries > matches headless, view readers and the real Canvas renderer at every combat tick and LOD
+R007 contact: {
+  ticks: 464,
+  commands: 464,
+  arrows: 336,
+  damage: 162,
+  death: 39,
+  dead: [ 17, 22 ],
+  result: {
+    reason: 'elimination',
+    resolution: 'winner',
+    winnerArmyId: 'blue',
+    remainingPower: [ 4.51, 0 ],
+    seconds: 23.2
+  }
+}
+
+·stdout | tests/idlearmy-battle-boundaries.test.ts > R008 permanent progress isolation > keeps both frozen armies intact through actual deaths and creates a fresh deployment
+R008 redeployment: { oldDead: [ 17, 22 ], nextDeployed: 44 }
+
+·stdout | tests/idlearmy-battle-boundaries.test.ts > R009 fixed simulation ticks > matches direct steps at 30, 60, 120 FPS and irregular frame slices through settlement
+R009 slices: {
+  label: '30 FPS',
+  frames: 696,
+  wallSeconds: 23.2,
+  ticks: 464,
+  simulatedSeconds: 23.2
+}
+R009 slices: {
+  label: '60 FPS',
+  frames: 1392,
+  wallSeconds: 23.2,
+  ticks: 464,
+  simulatedSeconds: 23.2
+}
+R009 slices: {
+  label: '120 FPS',
+  frames: 2784,
+  wallSeconds: 23.2,
+  ticks: 464,
+  simulatedSeconds: 23.2
+}
+R009 slices: {
+  label: 'irregular',
+  frames: 359,
+  wallSeconds: 23.246,
+  ticks: 464,
+  simulatedSeconds: 23.2
+}
+
+·····························································································stdout | tests/idlearmy-foundation-final.test.ts > R012 reproducible seed > pins the RNG algorithm and reproduces every tick including same-tick skill ordering
+R012 probe targets: {
+  sameSeed: [ [ 0, 34 ], [ 7, 40 ], [ 7, 38 ], [ 18, 39 ], [ 30, 40 ] ],
+  differentSeed: [ [ 0, 27 ], [ 7, 41 ], [ 7, 40 ], [ 18, 41 ], [ 30, 41 ] ]
+}
+
+····stdout | tests/idlearmy-battle-schedule.test.ts > R010 layered decision scheduling > uses independently configurable windows and reduces decision calls without dropping combat ticks
+R010 calls across 100 fixed ticks: {
+  regular: { targeting: 835, formationTactics: 28, pathPlanning: 28 },
+  slowed: { targeting: 425, formationTactics: 8, pathPlanning: 12 }
+}
+
+····························stdout | tests/expedition-leader-combat.test.ts > small actual combat: leader initially dead=false, formation moves, fills and deals damage
+{"scenario":"normal","hits":10,"soldierDamage":111.77999999999999,"advance":202.313618649629,"maxSpread":73.9099930962944,"casualties":0,"leaderId":43}
+
+stdout | tests/expedition-leader-combat.test.ts > small actual combat: leader initially dead=true, formation moves, fills and deals damage
+{"scenario":"leader-dead","hits":10,"soldierDamage":111.77999999999997,"advance":216.157345103907,"maxSpread":61.72757791045986,"casualties":1,"leaderId":43}
+
+·····························································x··················
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/idlearmy-data-model.test.ts > R004 formation data > R004-A/B: preserves per-formation tier, level, capacity and distinct officer ownership
+AssertionError: expected "unitProfile" to be called with arguments: [ { id: 'line', …(4) }, 'officer', +0 ]
+
+Received: 
+
+  1st unitProfile call:
+
+@@ -4,8 +4,18 @@
+      "kind": "infantry",
+      "level": 1,
+      "soldierCount": 10,
+      "tier": "normal",
+    },
+-   "officer",
++   "soldier",
+    0,
++   {
++     "armor": 0.32,
++     "damage": 15,
++     "hp": 54,
++     "interval": 0.82,
++     "radius": 4.6,
++     "range": 14,
++     "speed": 45,
++     "windup": 0.24,
++   },
+  ]
+
+  2nd unitProfile call:
+
+@@ -6,6 +6,16 @@
+      "soldierCount": 10,
+      "tier": "normal",
+    },
+    "officer",
+    0,
++   {
++     "armor": 0.32,
++     "damage": 15,
++     "hp": 54,
++     "interval": 0.82,
++     "radius": 4.6,
++     "range": 14,
++     "speed": 45,
++     "windup": 0.24,
++   },
+  ]
+
+  3rd unitProfile call:
+
+  [
+    {
+-     "id": "line",
++     "id": "support",
+      "kind": "infantry",
+-     "level": 1,
+-     "soldierCount": 10,
++     "level": 30,
++     "soldierCount": 20,
+      "tier": "normal",
+    },
+-   "officer",
++   "soldier",
+    0,
++   {
++     "armor": 0.32,
++     "damage": 15,
++     "hp": 54,
++     "interval": 0.82,
++     "radius": 4.6,
++     "range": 14,
++     "speed": 45,
++     "windup": 0.24,
++   },
+  ]
+
+  4th unitProfile call:
+
+  [
+    {
+-     "id": "line",
++     "id": "support",
+      "kind": "infantry",
+-     "level": 1,
+-     "soldierCount": 10,
++     "level": 30,
++     "soldierCount": 20,
+      "tier": "normal",
+    },
+    "officer",
+    0,
++   {
++     "armor": 0.32,
++     "damage": 15,
++     "hp": 54,
++     "interval": 0.82,
++     "radius": 4.6,
++     "range": 14,
++     "speed": 45,
++     "windup": 0.24,
++   },
+  ]
+
+  5th unitProfile call:
+
+  [
+    {
+      "id": "line",
+      "kind": "infantry",
+-     "level": 1,
+-     "soldierCount": 10,
+-     "tier": "normal",
++     "level": 10,
++     "soldierCount": 25,
++     "tier": "advanced",
+    },
+-   "officer",
+-   0,
++   "soldier",
++   1,
++   {
++     "armor": 0.32,
++     "damage": 15,
++     "hp": 54,
++     "interval": 0.82,
++     "radius": 4.6,
++     "range": 14,
++     "speed": 45,
++     "windup": 0.24,
++   },
+  ]
+
+  6th unitProfile call:
+
+  [
+    {
+      "id": "line",
+      "kind": "infantry",
+-     "level": 1,
+-     "soldierCount": 10,
+-     "tier": "normal",
++     "level": 10,
++     "soldierCount": 25,
++     "tier": "advanced",
+    },
+    "officer",
+-   0,
++   1,
++   {
++     "armor": 0.32,
++     "damage": 15,
++     "hp": 54,
++     "interval": 0.82,
++     "radius": 4.6,
++     "range": 14,
++     "speed": 45,
++     "windup": 0.24,
++   },
+  ]
+
+
+Number of calls: 6
+
+ ❯ tests/idlearmy-data-model.test.ts:88:23
+     86|     for (const [index, group] of groups.entries()) {
+     87|       const side = index < 2 ? 0 : 1;
+     88|       expect(profile).toHaveBeenCalledWith(group.progress, "officer", …
+       |                       ^
+     89|       expect(profile).toHaveBeenCalledWith(group.progress, "soldier", …
+     90|       expect(group.units.filter((unit) => unit.role === "officer")).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 29 passed (30)
+      Tests  1 failed | 333 passed (334)
+   Start at  18:34:02
+   Duration  74.78s (transform 1.14s, setup 0ms, collect 5.69s, tests 62.33s, environment 4ms, prepare 2.61s)
+

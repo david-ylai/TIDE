@@ -1,25 +1,28 @@
 import type { ArmyBattleSetup } from "../battle/contracts";
 import { scenarioSetup, type BattleScenario } from "../battle/scenario";
-import { defaultBattleConfiguration } from "../battle/runtime";
+import { defaultBattleConfiguration, foundationBattleConfiguration } from "../battle/runtime";
 import { initialFormation } from "../progression";
 
-export type SandboxScenario = "contact" | "timeLimit" | "seedProbe";
+export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement";
 
 export const sandboxScenarios: Record<SandboxScenario, string> = {
   contact: "小規模接戰",
   timeLimit: "120 秒戰力判定",
   seedProbe: "種子事件測試",
+  movement: "V4.1 方陣行軍",
 };
 
 /** Temporary debug profiles, not V4 unit balance or a production power formula. */
 export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
   const timeout = scenario === "timeLimit";
   const probe = scenario === "seedProbe";
+  const movement = scenario === "movement";
+  const base = movement ? defaultBattleConfiguration : foundationBattleConfiguration;
   return {
     schemaVersion: 1,
     configurationVersion: timeout ? "prototype-time-limit-v1" :
-      probe ? "prototype-seed-probe-v1" : defaultBattleConfiguration.version,
-    rulesVersion: defaultBattleConfiguration.rulesVersion,
+      probe ? "prototype-seed-probe-v1" : base.version,
+    rulesVersion: base.rulesVersion,
     seed: probe ? 42 : 0,
     ...(probe ? {
       commands: [0, 7, 7, 18, 30].map(tick => ({
@@ -37,8 +40,8 @@ export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
           ],
         },
         positions: {
-          line: { x: 480, y: 650 },
-          support: { x: 480, y: 775 },
+          line: { x: 480, y: movement ? 830 : 650 },
+          support: { x: 480, y: movement ? 955 : 775 },
         },
       },
       {
@@ -52,8 +55,8 @@ export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
               ],
         },
         positions: {
-          line: { x: 475, y: 445 },
-          ...(timeout ? {} : { support: { x: 525, y: 345 } }),
+          line: { x: 475, y: movement ? 345 : 445 },
+          ...(timeout ? {} : { support: { x: 525, y: movement ? 245 : 345 } }),
         },
       },
     ],

@@ -47,6 +47,19 @@ export interface ArmyBattleConfiguration {
   readonly limits: ArmyLimits;
   readonly decisionIntervals?: DecisionIntervals;
   readonly skills?: Readonly<Record<string, ArmySkillDefinition>>;
+  readonly movement?: {
+    readonly keepObstacleExitBounded: boolean;
+    readonly regroup?: FormationRegroupParameters;
+  };
+}
+
+export interface FormationRegroupParameters {
+  readonly startLag: number;
+  readonly resumeLag: number;
+  readonly marchScale: number;
+  readonly maxTicks: number;
+  readonly restTicks: number;
+  readonly maxTrailingFraction: number;
 }
 
 export interface ArmySkillDefinition {

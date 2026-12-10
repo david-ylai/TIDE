@@ -85,8 +85,9 @@ describe("R004 formation data", () => {
     expect(new Set(groups.flatMap((group) => group.units.map((u) => u.id))).size).toBe(58);
     for (const [index, group] of groups.entries()) {
       const side = index < 2 ? 0 : 1;
-      expect(profile).toHaveBeenCalledWith(group.progress, "officer", side);
-      expect(profile).toHaveBeenCalledWith(group.progress, "soldier", side);
+      const baseStats = battle.configuration.rules.unitProfiles[group.progress.kind];
+      expect(profile).toHaveBeenCalledWith(group.progress, "officer", side, baseStats);
+      expect(profile).toHaveBeenCalledWith(group.progress, "soldier", side, baseStats);
       expect(group.units.filter((unit) => unit.role === "officer")).toEqual([group.officer]);
       expect(group.soldiers.every((unit) => unit.role === "soldier" && !unit.leader)).toBe(true);
       expect(new Set(group.units.map((unit) => unit.slotIndex)).size).toBe(group.units.length);

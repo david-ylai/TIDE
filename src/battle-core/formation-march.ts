@@ -11,6 +11,14 @@ import type { createFormationLayout } from "./formation-layout";
 import type { createFormationSlots } from "./formation-slots";
 import type { BattleRules } from "./rules";
 
+export type FormationPacePolicy = (context: {
+  readonly squad: Readonly<Squad>;
+  readonly living: readonly Readonly<SquadPosition["living"][number]>[];
+  readonly terrain: BattleTerrain;
+  readonly goal: Point;
+  readonly tick: number;
+}) => number;
+
 export function createFormationMarch(
   rules: BattleRules,
   squadTactics: ReturnType<typeof createSquadTactics>,
@@ -30,6 +38,8 @@ export function createFormationMarch(
     dt: number,
     routes: ReadonlyMap<number, Point>,
     assaults: ReadonlyMap<number, AssaultRoute>,
+    tick = 0,
+    marchPace?: FormationPacePolicy,
   ): void {
     for (const p of positions) {
       const { squad, living } = p;
@@ -79,10 +89,10 @@ export function createFormationMarch(
       const dx = goal.x - squad.x,
         dy = goal.y - squad.y,
         d = Math.hypot(dx, dy);
-      const travel = Math.min(
-        d,
-        speed * terrain.sample(origin.x, origin.y).speed * dt,
-      );
+      const paceScale = marchPace && !hold && !flank && !assault
+        ? marchPace({ squad, living, terrain, goal, tick })
+        : 1;
+      const travel = Math.min(d, speed * terrain.sample(origin.x, origin.y).speed * dt * paceScale);
       const next = {
         x: squad.x + (dx / (d || 1)) * travel,
         y: squad.y + (dy / (d || 1)) * travel,

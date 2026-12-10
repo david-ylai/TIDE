@@ -56,6 +56,13 @@ try {
     assert.match(await status.textContent(), /120\.0 \/ 120 秒.*戰力 22\.00.*戰力 11\.00/);
     assert.equal(await page.locator('[data-action="play"]').isDisabled(), true);
     assert.equal(await speed.isDisabled(), true);
+    await page.locator("[data-scenario]").selectOption("movement");
+    await click("load");
+    assert.match(await status.textContent(), /繪製 44 人/);
+    assert.equal(await page.locator('[data-action="play"]').isEnabled(), true);
+    await click("play");
+    await status.filter({ hasNotText: /^0\.0 \/ / }).waitFor();
+    await click("play");
     const untouched = await page.evaluate(() => ({
       save: localStorage.getItem("tidefront.expedition.v3"),
       entries: localStorage.length,
@@ -63,7 +70,7 @@ try {
     }));
     assert.deepEqual(untouched, { save: "preserved", entries: 1, overflow: false });
     assert.deepEqual(errors, []);
-    log(`Sandbox ${viewport.width}x${viewport.height}: 1×/2×/4×, pause/resume, new session, 120s settlement and Canvas passed`);
+    log(`Sandbox ${viewport.width}x${viewport.height}: 1×/2×/4×, pause/resume, 120s settlement and V4.1 movement preset passed`);
     await context.close();
   }
 } finally {

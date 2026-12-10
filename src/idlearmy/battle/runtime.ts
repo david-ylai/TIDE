@@ -19,11 +19,21 @@ export function snapshotBattleConfiguration(configuration: ArmyBattleConfigurati
   return freezeData(structuredClone(configuration));
 }
 
-export const defaultBattleConfiguration = snapshotBattleConfiguration({
+export const foundationBattleConfiguration = snapshotBattleConfiguration({
   version: "prototype-v1",
   rulesVersion: "v4-foundation-v1",
   rules: idleArmyPrototypeRules,
   limits: idleArmyRules,
+});
+export const defaultBattleConfiguration = snapshotBattleConfiguration({
+  ...foundationBattleConfiguration,
+  version: "prototype-v41-v1",
+  rulesVersion: "v4-movement-v1",
+  movement: {
+    keepObstacleExitBounded: true,
+    // Local, pre-contact catch-up only. Not a formal narrow-terrain or reserve rule.
+    regroup: { startLag: 24, resumeLag: 7, marchScale: 0.45, maxTicks: 64, restTicks: 24, maxTrailingFraction: 0.25 },
+  },
 });
 export const idleArmyRuntime = Object.freeze({
   kernel: createBattleKernel(defaultBattleConfiguration.rules),

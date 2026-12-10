@@ -2,7 +2,7 @@ import type { Point, Soldier, Squad, Team } from "./domain";
 import type { SoldierStore } from "./soldier-store";
 import type { SpatialIndex } from "./spatial-index";
 import type { BattleTerrain } from "./terrain";
-import type { FormationMarch } from "./formation-march";
+import type { FormationMarch, FormationPacePolicy } from "./formation-march";
 import type { FormationCommandPlanner } from "./regiment-formation";
 import type { createFormationSlots } from "./formation-slots";
 import type { createSquadTactics } from "./squad-tactics";
@@ -94,6 +94,7 @@ export function createMovement(
     formation?: FormationMarch,
     regiments?: FormationCommandPlanner,
     decisions?: DecisionSchedule,
+    marchPace?: FormationPacePolicy,
   ): void {
     store.setTime(time);
     index.prepareTargetClaims(store.units);
@@ -175,6 +176,8 @@ export function createMovement(
         dt,
         routes,
         assaultRoutes,
+        marchPace ? Math.round(time * B.hz) : 0,
+        marchPace,
       );
     const front = hero ? store.units.filter(
       (u) =>
