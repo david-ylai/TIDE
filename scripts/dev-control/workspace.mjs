@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { TextDecoder } from "node:util";
-import { CHANNELS, readChecklist, reviewErrors, SOURCE_SCOPE, validate } from "./model.mjs";
+import { readChecklist, reviewErrors, SOURCE_SCOPE, validate } from "./model.mjs";
 
 const maxFileBytes = 192 * 1024;
 const maxBundleBytes = 1024 * 1024;
@@ -86,7 +86,7 @@ function fail(errors) {
   if (errors.length) throw new Error(errors.join("\n"));
 }
 
-export function readWorkspace(root, { allowStale = false } = {}) {
+export function readWorkspace(root) {
   const master = readChecklist(readFileSync(pathFor(root, "MASTER_CHECKLIST.md"), "utf8"));
   const status = JSON.parse(readFileSync(pathFor(root, "DEV_STATUS.json"), "utf8"));
   fail(validate(master, status));
@@ -103,9 +103,7 @@ export function readWorkspace(root, { allowStale = false } = {}) {
   }
   for (const review of status.reviews)
     for (const path of review.criteria.flatMap((c) => c.evidence)) pathFor(root, path);
-  const stale = staleApprovals(root, master, status);
-  if (!allowStale) fail(stale.map((s) => s.id + "/" + s.channel + "：" + s.reason + "；請先執行 revalidate"));
-  return { master, status, stale };
+  return { master, status };
 }
 
 export function verifyCandidate(master, raw) {
@@ -160,30 +158,6 @@ function externalPaths(review) {
   return review.criteria.flatMap((c) => c.evidence);
 }
 
-export function staleApprovals(root, master, status) {
-  const entries = new Map(status.tasks.map((s) => [s.id, s]));
-  const out = [];
-  for (const task of master.tasks) {
-    const entry = entries.get(task.id);
-    for (const channel of CHANNELS) {
-      if (entry.reviews[channel] !== "APPROVED") continue;
-      const review = status.reviews.findLast((r) => r.taskId === task.id && r.channel === channel);
-      try {
-        if (entry.version?.sourceScope && (entry.version.commit !== review.version.commit ||
-            !sourceMatches(root, entry.version))) {
-          out.push({ id: task.id, channel, reason: "受審原始碼已變更或無法核對" });
-          continue;
-        }
-        if (snapshot(root, task, entry, externalPaths(review)).signature === review.reviewedDigest) continue;
-        out.push({ id: task.id, channel, reason: "規格、程式或證據已變更" });
-      } catch {
-        out.push({ id: task.id, channel, reason: "原驗收的程式或證據已無法核對" });
-      }
-    }
-  }
-  return out;
-}
-
 function atomicWrite(path, text) {
   const temp = path + "." + process.pid + ".tmp";
   writeFileSync(temp, text, { encoding: "utf8", flag: "wx" });
@@ -195,18 +169,10 @@ function writeStatus(root, status) {
   atomicWrite(join(root, "DEV_STATUS.json"), JSON.stringify(status, null, 2) + "\n");
 }
 
-export function revalidate(root, workspace) {
-  for (const { id, channel } of workspace.stale) {
-    const entry = workspace.status.tasks.find((s) => s.id === id);
-    entry.reviews[channel] = "REVALIDATION_REQUIRED";
-    entry.updatedAt = today();
-  }
-  if (workspace.stale.length) writeStatus(root, workspace.status);
-  return workspace.stale;
-}
-
 export function importReview(root, workspace, receiptPath) {
   const receipt = JSON.parse(readArtifact(root, receiptPath));
+  if (receipt?.sourceType !== undefined)
+    throw new Error("對話驗收直接登錄來源與結果，不使用可選的 JSON 回執匯入");
   const task = workspace.master.tasks.find((t) => t.id === receipt?.taskId);
   if (!task) throw new Error("驗收指定的 Task ID 不在正式清單");
   const entry = workspace.status.tasks.find((s) => s.id === task.id);

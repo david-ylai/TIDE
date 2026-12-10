@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { isBuiltin } from "node:module";
 import { posix } from "node:path";
 import ts from "typescript";
-import { CHANNELS, readChecklist } from "./model.mjs";
+import { readChecklist } from "./model.mjs";
 
 const probes = {
   "R001-A": ["src/battle-core/simulation.ts", "src/expedition/battle/simulation.ts", "src/idlearmy/battle/deployment.ts"],
@@ -207,7 +207,7 @@ function criterionImpact(id, key, before, after, reviews, importsCache) {
     warningCount: warnings.length, warnings: warnings.slice(0, reportLimit), technicalDependencies: dependencies };
 }
 
-export function assessReviewImpact(root, { master, status, stale = [] }, { base, candidate } = {}) {
+export function assessReviewImpact(root, { master, status }, { base, candidate } = {}) {
   const head = resolveCommit(root);
   const target = resolveCommit(root, candidate);
   const explicitBase = base === undefined ? undefined : resolveCommit(root, base);
@@ -224,9 +224,7 @@ export function assessReviewImpact(root, { master, status, stale = [] }, { base,
     const historical = reviews.map(({ id, channel, date, version, result }) => ({ id, channel, date, version, result }));
     const approved = reviews.findLast((r) => r.channel === task.reviewType && r.result === "APPROVED");
     const selected = explicitBase ?? approved?.version.commit ?? entry.version?.commit;
-    const officialWorkspaceStatus = Object.fromEntries(CHANNELS.map((channel) => [channel,
-      stale.some((s) => s.id === id && s.channel === channel) ? "REVALIDATION_REQUIRED" : entry.reviews[channel],
-    ]));
+    const officialWorkspaceStatus = { ...entry.reviews };
     let criteria;
     try {
       if (!selected) throw new Error("無受審基準");

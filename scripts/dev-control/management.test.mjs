@@ -7,7 +7,7 @@ import { fileURLToPath, URL } from "node:url";
 import { test } from "node:test";
 import { dashboardData, SOURCE_SCOPE, validate } from "./model.mjs";
 import { checkText, digest, exportReview, head, importReview, readArtifact, readWorkspace,
-  revalidate, verifyCandidate } from "./workspace.mjs";
+  verifyCandidate } from "./workspace.mjs";
 import { makeDashboard } from "./dashboard.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
@@ -59,6 +59,32 @@ test("adopting the baseline does not create approvals or approve draft task spec
   master.baseline = "DRAFT";
   master.tasks[0].specificationStatus = "DRAFT";
   assert.match(validate(master, status).join("\n"), /不得正式通過/);
+});
+
+test("a user-confirmed dialogue needs a review source and commit, not a digest or allowNext", () => {
+  const { master, status } = readWorkspace(root);
+  const entry = status.tasks[0];
+  const record = {
+    id: "synthetic-dialogue", taskId: entry.id, channel: "CHATGPT", reviewer: "ChatGPT",
+    sourceType: "CONVERSATION", confirmedBy: "USER", date: "2026-12-10",
+    source: "fixture: explicit ChatGPT pass relayed by the user",
+    version: { label: entry.version.label, commit: entry.version.commit },
+    result: "APPROVED", summary: "User confirmed the external pass", fixes: [],
+    criteria: entry.criteria.map((c) => ({ id: c.id, result: "PASS", note: "fixture", evidence: c.evidence })),
+  };
+  status.reviews.push(record);
+  entry.reviews.CHATGPT = "APPROVED";
+  assert.deepEqual(validate(master, status), []);
+  assert.equal(dashboardData(master, status).rows[0].approved, true);
+  const missingConfirmation = structuredClone(status);
+  delete missingConfirmation.reviews.at(-1).confirmedBy;
+  assert.match(validate(master, missingConfirmation).join("\n"), /驗收來源、版本/);
+  const noCommit = structuredClone(status);
+  delete noCommit.reviews.at(-1).version.commit;
+  assert.match(validate(master, noCommit).join("\n"), /驗收來源、版本/);
+  const noEvidence = structuredClone(status);
+  noEvidence.reviews.at(-1).criteria[0].evidence = [];
+  assert.match(validate(master, noEvidence).join("\n"), /無效驗收子條件/);
 });
 
 test("offline dashboard encodes user data, without executable markup from a name", () => {
@@ -172,18 +198,16 @@ function verifyReceipt(scoped) {
       write("src/irrelevant.ts", "committed change");
       git("add", "src/irrelevant.ts");
       git("commit", "-qm", "Change previously tested source");
-      assert.throws(() => readWorkspace(dir), /受審原始碼已變更/);
     } else write("src/verify.ts", "export const smallProof = 2;");
-    assert.throws(() => readWorkspace(dir), /已變更/);
-    assert.equal(revalidate(dir, readWorkspace(dir, { allowStale: true })).length, 1);
     const after = readWorkspace(dir).status;
-    assert.equal(after.tasks[0].reviews.CHATGPT, "REVALIDATION_REQUIRED");
+    assert.equal(after.tasks[0].reviews.CHATGPT, "APPROVED");
     assert.equal(after.reviews[0].result, "APPROVED");
+    assert.deepEqual(after.reviews[0].version, version);
   } finally {
     assert.ok(resolve(dir).startsWith(resolve(root, "scripts", "dev-control") + sep + ".test-control-"));
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
-test("task export, strict HEAD receipt, stale review and retained history", () => verifyReceipt(false));
-test("scoped receipt spans management commits but detects source and evidence drift", () => verifyReceipt(true));
+test("legacy optional import validates the digest but later edits do not cancel approval", () => verifyReceipt(false));
+test("legacy optional import rejects drift before registration without later invalidating the recorded result", () => verifyReceipt(true));

@@ -1,5 +1,10 @@
 # IDLEARMY V4.0 第一階段交接
 
+## R003～R005｜資料模型批次（2026-12-10）
+
+- [獨立子條件及測試證據](docs/dev-control/R003_R005_VERIFICATION.md) 已完成。只補測試，驗證兩軍的部署限制及養成隔離、方陣容量／士官備援、逐人狀態與跨場 ID 隔離。
+- R001 含局部複驗與 R002 均依使用者確認的 ChatGPT 對話正式登錄；既有回執留存。R003～R005 待批次驗收；R006 尚未開工。
+
 ## R002｜戰鬥核心解耦（2026-12-10）
 
 - 兩版共用 `src/battle-core/simulation.ts`；V3.1 注入 Expedition adapter，V4 由 `src/idlearmy/battle/runtime.ts` 注入自己的暫用設定。Sandbox 只需唯讀視圖和渲染介面。

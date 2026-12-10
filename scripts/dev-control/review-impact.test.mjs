@@ -151,7 +151,7 @@ test("a moved module reports deleted and added paths; a dirty file is not a comm
   }));
 
 test("dashboard renders shadow labels separately from official totals", () => {
-  const { master, status } = readWorkspace(repo, { allowStale: true });
+  const { master, status } = readWorkspace(repo);
   const html = makeDashboard(master, status, { mode: "SHADOW_ONLY", candidate: "f".repeat(40), tasks: [] });
   assert.match(html, /驗收影響影子試行/);
   assert.match(html, /正式驗收或開工閘門/);

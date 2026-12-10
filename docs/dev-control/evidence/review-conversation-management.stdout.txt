@@ -1,0 +1,23 @@
+✔ the adopted baseline preserves the supplied order and requires recorded adoption (364.1796ms)
+✔ checks missing IDs, duplicate IDs, illegal states, unknown and cyclic dependencies (350.4024ms)
+✔ does not treat an empty or partial list as a formal baseline (0.7764ms)
+✔ adopting the baseline does not create approvals or approve draft task specifications (342.2663ms)
+✔ a user-confirmed dialogue needs a review source and commit, not a digest or allowNext (350.1447ms)
+✔ offline dashboard encodes user data, without executable markup from a name (341.3014ms)
+✔ value and file controls reject secrets and escapes (0.3739ms)
+✔ legacy optional import validates the digest but later edits do not cancel approval (689.3473ms)
+✔ legacy optional import rejects drift before registration without later invalidating the recorded result (3738.463ms)
+✔ shadow keeps even a green-test historical approval separate, and never rewrites managed state (1291.4691ms)
+✔ a transitive type import change is direct scope impact with a concrete path (1307.7924ms)
+✔ only a changed consumed contract propagates; the workflow edge does not (2590.7784ms)
+✔ unresolved runtime imports are conservative even on identical trees (1775.1821ms)
+✔ a moved module reports deleted and added paths; a dirty file is not a committed candidate (1996.1132ms)
+✔ dashboard renders shadow labels separately from official totals (370.1138ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9610.4998

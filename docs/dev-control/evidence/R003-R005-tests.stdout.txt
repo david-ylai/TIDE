@@ -1,0 +1,38 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 --reporter=verbose tests/idlearmy-data-model.test.ts tests/idlearmy-foundation.test.ts
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > deploys two armies, one real officer per formation, and full-health individual soldiers 7ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > accepts cap for 'normal', with an officer outside the soldier count 3ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > accepts cap for 'advanced', with an officer outside the soldier count 1ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"tier":"normal","soldierCount":21}) 1ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"tier":"normal","level":31}) 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"tier":"advanced","soldierCount":26}) 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"tier":"advanced","level":11}) 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects invalid formation limits ({"soldierCount":9}) 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > rejects 41 player formations, invalid terrain spawns and overlapping deployments 2ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > an officer and a soldier can die independently; survivors march and deal damage, with full redeployment 35ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > classifies confirmed quality intervals without applying a stat or equipment curve 0ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > removes participant lane coordination when only that formation loses its officer 2ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > uses prototype soft contact for opposing soldiers without replacing the V3 solver defaults 2ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > evaluates weighted HP and stops at precisely 120 simulation seconds 339ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > allows elimination before the cap, and keeps ties unresolved without an explicit policy 198ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > does not promote the early-elimination draft to a default battle rule 170ms
+ ✓ tests/idlearmy-foundation.test.ts > IDLEARMY V4 combat foundation > draws every living individual without a hero at all five LODs 11ms
+ ✓ tests/idlearmy-data-model.test.ts > R003 army data > R003-A/B: deploys player 40 and enemy 41 independently without counting off-roster units 35ms
+ ✓ tests/idlearmy-data-model.test.ts > R003 army data > R003-B: rejects duplicate or blank army IDs ("blue") 1ms
+ ✓ tests/idlearmy-data-model.test.ts > R003 army data > R003-B: rejects duplicate or blank army IDs ("   ") 0ms
+ ✓ tests/idlearmy-data-model.test.ts > R003 army data > R003-A: casualties stay in the battle and both armies rebuild from unchanged inputs 3ms
+ ✓ tests/idlearmy-data-model.test.ts > R004 formation data > R004-A/B: preserves per-formation tier, level, capacity and distinct officer ownership 3ms
+ ✓ tests/idlearmy-data-model.test.ts > R004 formation data > R004-B: rejects a duplicated formation ID inside one army 0ms
+ ✓ tests/idlearmy-data-model.test.ts > R005 soldier data > R005-A/B: one soldier's HP, stats, position, targets and timing cannot overwrite any other unit 3ms
+ ✓ tests/idlearmy-data-model.test.ts > R005 soldier data > R005-B: the store rejects the same numeric ID from another battle 1ms
+
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  13:20:16
+   Duration  2.51s (transform 363ms, setup 0ms, collect 1.00s, tests 821ms, environment 0ms, prepare 375ms)
+

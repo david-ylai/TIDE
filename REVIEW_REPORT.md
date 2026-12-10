@@ -1,5 +1,17 @@
 # 外部驗收報告與紀錄
 
+## 對話正式採認｜R001、R002（2026-12-10）
+
+- 來源：使用者轉交並確認 ChatGPT 對 GitHub 開發分支 `ce705df4` 的正式結論，原指令「IDLEARMY V4.0｜驗收制度調整及下一階段開發」。
+- R001 基準 `a52759b2c928462bf2cca3c75512a5d80e0db099` 既有盤點通過，保留原始回執。R001 局部複驗基準 `4aefffb167205a8101a212396af3b881ea19e3e8` 亦為 `APPROVED`，證據見 [R001 差異與原始輸出](docs/dev-control/R001_POST_R002_REVIEW.md)。
+- R002 程式基準 `a929b95f792d3df7483ee7a8a8d5ddf8b6a2ad60` 為 `APPROVED`，證據見 [R002 驗收資料](docs/dev-control/R002_IMPLEMENTATION.md)。兩筆新紀錄為使用者採認的外部對話，不是自行製作或匯入的 JSON 回執。
+- 以下舊制紀錄只供追溯；本節起以 [AGENTS.md](AGENTS.md) 與 [操作說明](docs/dev-control/USAGE.md) 的新制為準。本次只授權 R003～R005 批次，不授權 R006。
+
+## R003～R005｜批次驗證待審
+
+- [六項子條件、程式位置與原始輸出](docs/dev-control/R003_R005_VERIFICATION.md) 已交付。局部遊戲測試 25 項、管理測試 15 項、型別／Lint 及 174／174 一致性檢查均通過。
+- 既有遊戲程式符合本批資料模型條件，只補測試。沒有實質修改牽涉 R001／R002 已驗收行為。R003、R004、R005 分別待外部驗收，不啟動 R006。
+
 ## 影子試行｜R001／R002（2026-12-10）
 
 - 使用者轉述 GitHub `ce705df4` 審查同意兩項正式驗收、影響範圍技術方向與 R003～R005 批次方案。未收到 `R001-CHATGPT-20261210-02.json` 與 `R002-CHATGPT-20261210-01.json` 原檔；本機與 GitHub 指定目錄未找到。未偽造回執或調整其內容、版本或 digest，正式登錄仍待兩份檔案。
@@ -48,11 +60,11 @@
 - 證據：`docs/dev-control/INITIAL_INVENTORY.md`、`docs/dev-control/MANAGEMENT_VALIDATION.md`、管理工具與實際匯出包。
 - **結論未取得**。外部需核對候選文義、依賴是否合理、與原表差異；原表未交付，尚無正式開發放行。
 
-## 驗收收件格式
+## 選用 JSON 回執格式
 
 驗收請提供 JSON，欄位為：`id`（每次驗收獨立 ID）、`taskId`、`channel`（`CHATGPT`／`MANUAL`）、`reviewer`、`source`（可追溯的外部對話或人工交付來源）、`date`（YYYY-MM-DD）、`version`（原樣引用匯出包的 `label`、`commit`、`digest`）、`result`、`summary`（包含未通過原因）、`criteria`、`fixes`（字串陣列）、`allowNext`（布林）。
 
 - `result`：`APPROVED`、`REJECTED`、`NEED_EVIDENCE`、`MANUAL_REVIEW_REQUIRED`。尚未取得結果時不要產生收件檔。
 - `criteria` 逐筆填 `id`、`result`（`PASS`、`FAIL`、`NOT_CHECKED`）、`note`、`evidence`（專案內相對路徑）。必要條件未通過、證據缺漏或來源版本不符會拒絕；混合驗收需分別有 ChatGPT 與人工紀錄。
 - 匯入只由使用者或被明確授權的流程執行。確認旗標證明操作人聲明其來源，**不是**外部身分簽章，也不是自動呼叫 ChatGPT。
-- 每份收件內容另存為 `DEV_STATUS.json` 的獨立歷史項，拒絕重複 ID，不覆寫舊結論。`history [ID]` 會列出按任務分開的報告，包含版號、證據、要求及是否同意下一階段。現況變動時只調降現行狀態，不改歷史。
+- 每份收件內容另存為 `DEV_STATUS.json` 的獨立歷史項，拒絕重複 ID，不覆寫舊結論。`history [ID]` 會列出原始報告。一般程式變更不會自動改動既有驗收狀態。

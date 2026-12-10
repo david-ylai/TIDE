@@ -16,7 +16,15 @@ const sha = (x, size) => typeof x === "string" && x.length === size && /^[a-f0-9
 const dateOk = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) &&
   !Number.isNaN(Date.parse(x)) && new Date(x).toISOString().slice(0, 10) === x;
 export const requiredChannels = (task) => task.reviewType === "MIXED" ? CHANNELS : [task.reviewType];
-const versionOk = (v) => object(v) && isText(v.label) && sha(v.commit, 40) && sha(v.digest, 64);
+const conversation = (review) => review.sourceType === "CONVERSATION" && review.confirmedBy === "USER";
+const versionOk = (review) => {
+  const v = review.version;
+  return object(v) && isText(v.label) && sha(v.commit, 40) &&
+    (sha(v.digest, 64) || (conversation(review) && v.digest === undefined));
+};
+const reviewSourceOk = (review) =>
+  (review.sourceType === undefined && typeof review.allowNext === "boolean") ||
+  (conversation(review) && (review.allowNext === undefined || typeof review.allowNext === "boolean"));
 
 export function readChecklist(markdown) {
   const matches = [...markdown.matchAll(/^\x60{3}json[ \t]*\r?\n([\s\S]*?)^\x60{3}[ \t]*\r?$/gm)];
@@ -39,8 +47,8 @@ export function reviewErrors(review, task, entry) {
   const errors = [];
   if (!idOk(review.id) || review.taskId !== task.id || !requiredChannels(task).includes(review.channel) ||
       !isText(review.reviewer) || !isText(review.source) || !dateOk(review.date) ||
-      !versionOk(review.version) || !EXTERNAL_RESULTS.includes(review.result) ||
-      !textList(review.fixes) || typeof review.allowNext !== "boolean" ||
+      !versionOk(review) || !EXTERNAL_RESULTS.includes(review.result) ||
+      !textList(review.fixes) || !reviewSourceOk(review) ||
       !isText(review.summary) || !Array.isArray(review.criteria)) errors.push("驗收來源、版本、狀態或欄位不完整");
   if (review.result !== "APPROVED" && review.allowNext) errors.push("未通過的驗收不得放行");
   const checks = unique(list(review.criteria), "驗收子條件", errors);
@@ -157,7 +165,7 @@ export function validate(master, status) {
         errors.push(id + "：" + ch + " 無相符的外部驗收紀錄");
       if (state === "APPROVED" && latest && Array.isArray(task.criteria) &&
           Array.isArray(s.files) && Array.isArray(s.evidence) && Array.isArray(s.specConflicts) && Array.isArray(s.criteria))
-        errors.push(...reviewErrors(latest, task, s).map((x) => id + "：" + x));
+        errors.push(...reviewErrors(latest, task).map((x) => id + "：" + x));
     }
   }
   for (const id of states.keys()) if (!tasks.has(id)) errors.push("沒有對應正式節點：" + id);
@@ -165,9 +173,9 @@ export function validate(master, status) {
     const task = tasks.get(review.taskId);
     if (!task) errors.push("驗收紀錄無對應正式節點：" + review.id);
     else if (!Array.isArray(task.criteria) || !requiredChannels(task).includes(review.channel) ||
-             !versionOk(review.version) || !EXTERNAL_RESULTS.includes(review.result) ||
+             !versionOk(review) || !EXTERNAL_RESULTS.includes(review.result) ||
              !isText(review.source) || !isText(review.reviewer) || !dateOk(review.date) ||
-             !Array.isArray(review.criteria) || !textList(review.fixes) || typeof review.allowNext !== "boolean")
+             !Array.isArray(review.criteria) || !textList(review.fixes) || !reviewSourceOk(review))
       errors.push("歷史驗收缺少來源、版本或內容：" + review.id);
   }
   return errors;

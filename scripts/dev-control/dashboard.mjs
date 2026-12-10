@@ -120,6 +120,7 @@ function mount() {
     section("問題與修正", [...row.issues, ...row.specConflicts, ...row.fixes, ...row.risks]);
     section("外部驗收歷程", row.history.map((r) =>
       r.date + " · " + r.channel + " · " + r.reviewer + " · " + r.source + " · " + r.result +
+      (r.sourceType === "CONVERSATION" ? " · 對話採認" : " · 檔案回執") +
       " · " + r.version.label + "/" + r.version.commit.slice(0, 7) + " · " + r.summary + " · " + r.fixes.join("、")));
   }
   function render() {
