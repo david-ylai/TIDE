@@ -1,5 +1,11 @@
 # 外部驗收報告與紀錄
 
+## 對話正式採認｜V4.0.1 封版及 V4.1 首批（2026-12-10）
+
+- 使用者轉交 ChatGPT 對 GitHub `8c7f2348f5c59cc47652f55a4fea0174a6ac6dd9` 的正式結論。[V4.0.1 封版](docs/dev-control/V4.0.1_FOUNDATION_HARDENING.md)為 APPROVED，受審程式為 `cd3e5db1d37dc3acf93f087f9129f361a84ec63e`。接受整合首輪 366／367、一檔終局投射物契約修正後 5／5 的紀錄，不重跑整套。
+- R001～R018、R031 維持 APPROVED；R020、R021、R022、R023、R025 受審程式 `4491a06c7a490fa1a4d777ff77f169f8ca5c0afb` 各 A／B 正式通過。正式進度 24／174，V4.1 6／18。不另產生 JSON 回執。
+- [V4.1 第二批實戰驗證](docs/dev-control/V41_TRAVERSAL_VERIFICATION.md)的七個節點分別待 ChatGPT 驗收。復工僅涵蓋本批，不開發 R019／R033～R036。V4.0.1 舊效能不作為 V4.1 達標證明。
+
 ## V4.0.1 架構強化｜待外部驗收（2026-12-10）
 
 - [強化報告與原始證據](docs/dev-control/V4.0.1_FOUNDATION_HARDENING.md)：設定驗證、V4 事件協定、Sandbox 生命週期、手動指令重播、無畫面輸出及重新量測。影響判讀以報告的 R001～R018／R031 子條件對照為準，本批不自行驗收。
