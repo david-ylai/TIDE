@@ -1,5 +1,15 @@
 # 外部驗收報告與紀錄
 
+## 對話正式採認｜R031、R006（2026-12-10）
+
+- 使用者轉交 ChatGPT 審查 GitHub `d59151e45a85085d36c8994b7ba5e15a8b45863a` 的正式結論：R031、R006 均為 `APPROVED`，各 A／B 通過。受審程式及測試基準為 `a10d5f8c47c8c60c428a4ec58938009ba1c46fa6`。保留對話來源及各自證據，不另要求 JSON 回執。
+- R001～R005 原紀錄不變，正式進度 7／174。保留 RBush、SoldierStore 與 BattleSimulation；2,000 人的 17.97 ms 平均／21.27 ms P95 是桌機無畫面資料。
+
+## R007～R009｜批次驗證待審
+
+- [獨立 A／B 證據與重現方式](docs/dev-control/R007_R009_VERIFICATION.md)：同場逐 tick 比較 Canvas／唯讀視圖／無畫面、戰損後重新部署，以及不同畫面時間切片與長幀界線。三個 Task 分別留待外部驗收，受測版本見 `DEV_STATUS.json`。
+- 只新增測試與證據，未修改已驗收行為。未重新執行完整測試、戰役、大軍效能測試或 R010 以後的工作。
+
 ## 對話正式採認｜R003～R005（2026-12-10）
 
 - 使用者轉交 ChatGPT 對 GitHub `83ab818259dacdb982158995563776eeb9c0bda0` 的正式結論：R003、R004、R005 均為 `APPROVED`，各 A／B 通過。三者受審程式及測例基準為 `b4070c20b677e8fe20f07510b4a8bc85676fa6fe`；[原始證據](docs/dev-control/R003_R005_VERIFICATION.md) 包含 25 項局部遊戲測試、15 項管理工具測試、Typecheck 及 Lint。

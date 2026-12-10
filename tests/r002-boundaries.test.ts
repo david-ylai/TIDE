@@ -106,6 +106,31 @@ describe("R002 version boundaries", () => {
     }
   });
 
+  it("R007 keeps browser globals and renderer dependencies out of the headless entry graph", () => {
+    const graph = localGraph(
+      ["src/idlearmy/battle/army-battle.ts", "src/battle-core/clock.ts"],
+      (path) => path.startsWith("src/battle-core/") ||
+        path.startsWith("src/idlearmy/battle/") ||
+        path.startsWith("src/idlearmy/data/") || path === "src/idlearmy/progression.ts",
+    );
+    const browserNames = new Set([
+      "document", "window", "navigator", "HTMLCanvasElement", "CanvasRenderingContext2D",
+      "OffscreenCanvas", "OffscreenCanvasRenderingContext2D", "WebGLRenderingContext",
+      "WebGL2RenderingContext", "requestAnimationFrame", "Image", "ImageBitmap",
+    ]);
+    for (const path of graph) {
+      expect(importPaths(path).some((specifier) => specifier.endsWith(".css")), path).toBe(false);
+      const file = ts.createSourceFile(path, sourceFiles.get(path)!, ts.ScriptTarget.Latest, true);
+      function visit(node: ts.Node) {
+        if (ts.isIdentifier(node) || ts.isStringLiteralLike(node)) {
+          if (browserNames.has(node.text)) throw new Error(`Browser dependency ${node.text} in ${path}`);
+        }
+        ts.forEachChild(node, visit);
+      }
+      visit(file);
+    }
+  });
+
   it("does not change V4 combat when V3.1 unit settings change", () => {
     const baseline = finish(new ArmyBattle(sandboxSetup("contact")));
     const original = troops.infantry.hp;
