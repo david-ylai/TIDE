@@ -15,11 +15,11 @@ export function runHeadless(input: unknown, options: {
   try {
     if (!Number.isSafeInteger(maxTicks) || maxTicks < 0) throw new Error("Invalid maxTicks");
     options.onTick?.(battle);
-    while (!battle.result && battle.tick < maxTicks) {
+    while (battle.acceptsCommands && battle.tick < maxTicks) {
       session.advance();
       options.onTick?.(battle);
     }
-    if (!battle.result && options.applyCommandsAtFinalTick && session.applyCurrentCommands() > 0)
+    if (battle.acceptsCommands && options.applyCommandsAtFinalTick && session.applyCurrentCommands() > 0)
       options.onTick?.(battle);
     if (options.onEvent && battle.events.diagnostics.failures)
       throw new Error(`Headless event consumer failed: ${battle.events.diagnostics.lastFailure}`);

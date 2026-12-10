@@ -5,6 +5,7 @@ import { prototypeUnitProfiles as troops } from "../src/idlearmy/data/prototype-
 import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { sandboxSetup } from "../src/idlearmy/data/sandbox";
 import { initialFormation } from "../src/idlearmy/progression";
+import { defaultBattleConfiguration, foundationBattleConfiguration } from "../src/idlearmy/battle/runtime";
 
 type DamageEvent = Extract<GameplayEvent, { type: "damage" }>;
 
@@ -13,11 +14,13 @@ function pikeBattle(
   pikePosition: Point,
   enemyPosition: Point,
   frontPosition?: Point,
+  configuration = foundationBattleConfiguration,
 ) {
   const setup = sandboxSetup("contact");
   const [blue, red] = setup.armies;
   const battle = new ArmyBattle({
     ...setup,
+    configuration,
     scene: { terrain },
     armies: [
       {
@@ -127,11 +130,13 @@ describe("IDLEARMY V4 melee terrain and pike support", () => {
     expect(clear.enemy.hp).toBeLessThan(clear.enemy.stats.hp);
   });
 
-  it("rechecks a bridge obstacle when a started pike attack reaches impact", () => {
+  it.each([foundationBattleConfiguration, defaultBattleConfiguration])("rechecks a bridge obstacle at impact ($rulesVersion)", configuration => {
     const { battle, pike, enemy, hits, advancePastWindup } = pikeBattle(
       "bridge",
       bridgePike,
       bridgeClear,
+      undefined,
+      configuration,
     );
     battle.step();
     expect(pike.attackTarget).toBe(enemy.id);

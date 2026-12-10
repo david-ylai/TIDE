@@ -139,6 +139,12 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     label(skill.label, `skills.${id}.label`);
   }
   if (movement && typeof movement.keepObstacleExitBounded !== "boolean") invalid("movement.keepObstacleExitBounded");
+  if (movement?.traversal) {
+    const { sweptTerrain, sharedObstacleRoutes, turnScale } = movement.traversal;
+    if (typeof sweptTerrain !== "boolean" || typeof sharedObstacleRoutes !== "boolean") invalid("movement.traversal");
+    for (const kind of Object.keys(rules.unitProfiles) as (keyof typeof turnScale)[])
+      positive(turnScale[kind], `movement.turnScale.${kind}`);
+  }
   if (movement?.regroup) {
     const r = movement.regroup;
     positive(r.startLag, "regroup.startLag");

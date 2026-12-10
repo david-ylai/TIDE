@@ -24,7 +24,7 @@ export const foundationBattleConfiguration = snapshotBattleConfiguration({
   rules: idleArmyPrototypeRules,
   limits: idleArmyRules,
 });
-export const defaultBattleConfiguration = snapshotBattleConfiguration({
+export const firstMovementConfiguration = snapshotBattleConfiguration({
   ...foundationBattleConfiguration,
   version: "prototype-v41-v1",
   rulesVersion: "v4-movement-v1",
@@ -32,6 +32,20 @@ export const defaultBattleConfiguration = snapshotBattleConfiguration({
     keepObstacleExitBounded: true,
     // Local, pre-contact catch-up only. Not a formal narrow-terrain or reserve rule.
     regroup: { startLag: 24, resumeLag: 7, marchScale: 0.45, maxTicks: 64, restTicks: 24, maxTrailingFraction: 0.25 },
+  },
+});
+export const defaultBattleConfiguration = snapshotBattleConfiguration({
+  ...firstMovementConfiguration,
+  version: "prototype-v41-v2",
+  rulesVersion: "v4-movement-v2",
+  movement: {
+    ...firstMovementConfiguration.movement!,
+    traversal: {
+      sweptTerrain: true,
+      sharedObstacleRoutes: true,
+      // Prototype lane tests, not production unit balance.
+      turnScale: { infantry: 1, spearman: 1, archer: 1, cavalry: 0.65 },
+    },
   },
 });
 export const idleArmyRuntime = Object.freeze({

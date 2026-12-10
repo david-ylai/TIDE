@@ -8,6 +8,7 @@ import type {
 import type { FormationCommandPlanner } from "../../battle-core/regiment-formation";
 import type { DecisionIntervals } from "../../battle-core/decision-schedule";
 import type { BattleRules } from "../../battle-core/rules";
+import type { BattleMovementPolicy } from "../../battle-core/movement-policy";
 import type { ArmyLimits } from "../data/foundation";
 import type { ArmyProgress, FormationProgress } from "../progression";
 
@@ -50,6 +51,7 @@ export interface ArmyBattleConfiguration {
   readonly movement?: {
     readonly keepObstacleExitBounded: boolean;
     readonly regroup?: FormationRegroupParameters;
+    readonly traversal?: BattleMovementPolicy;
   };
 }
 

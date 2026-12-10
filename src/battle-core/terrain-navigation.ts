@@ -37,14 +37,14 @@ export function createTerrainNavigation(
   class TerrainNavigation {
     debugRoutes() {
       return [...this.routes].map(([key, route]) => ({
-        key, targetId: route.targetId, target: { ...route.target },
+        key, targetId: route.targetId, target: { ...route.target }, clearance: route.clearance,
         points: route.points.map(point => ({ ...point })),
       }));
     }
     searches = 0;
     private readonly routes = new Map<
       string,
-      { target: Point; points: Point[]; targetId?: number }
+      { target: Point; points: Point[]; targetId?: number; from?: Point; clearance?: number }
     >();
     private readonly graphs = new Map<
       number,
@@ -67,6 +67,7 @@ export function createTerrainNavigation(
       radius: number,
       decisions?: DecisionSchedule,
       targetId?: number,
+      strict = false,
     ): Point[] {
       const project = (source: Point): Point => {
         let p = { x: source.x, y: source.y };
@@ -94,15 +95,29 @@ export function createTerrainNavigation(
           }
         return p;
       };
-      from = project(from);
-      to = project(to);
+      if (!strict) {
+        from = project(from);
+        to = project(to);
+      } else {
+        from = { x: from.x, y: from.y };
+        to = { x: to.x, y: to.y };
+      }
       const old = this.routes.get(key);
-      if (old?.points.length && old.targetId === targetId) {
+      if (strict) {
+        if (!this.free(from, radius) || !this.free(to, radius)) {
+          this.routes.set(key, { target: { ...to }, points: [], targetId, clearance: radius });
+          return [];
+        }
+        if (old && !old.points.length && old.clearance === radius && old.targetId === targetId &&
+            old.from?.x === from.x && old.from.y === from.y && old.target.x === to.x && old.target.y === to.y)
+          return old.points;
+      }
+      if (old?.points.length && old.targetId === targetId && (!strict || old.clearance === radius)) {
         const near = Math.hypot(old.target.x - to.x, old.target.y - to.y) <
           highlandNavigationRules.targetDrift;
         const previous = old.points.at(-2);
         if (
-          (near || decisions?.due("pathPlanning") === false) &&
+          (near || (!strict && decisions?.due("pathPlanning") === false)) &&
           (!previous || this.clear(previous, to, radius)) &&
           old.points.some((p) => this.clear(from, p, radius))
         ) {
@@ -113,6 +128,11 @@ export function createTerrainNavigation(
           }
           return old.points;
         }
+      }
+      if (strict && this.clear(from, to, radius)) {
+        const points = [{ ...from }, { ...to }];
+        this.routes.set(key, { target: { ...to }, points, targetId, clearance: radius });
+        return points;
       }
       decisions?.record("pathPlanning");
       this.searches++;
@@ -169,7 +189,10 @@ export function createTerrainNavigation(
           points.unshift(nodes[i]);
           if (i === 0) break;
         }
-      this.routes.set(key, { target: { ...to }, points, targetId });
+      this.routes.set(key, {
+        target: { ...to }, points, targetId,
+        ...(strict ? { from: { ...from }, clearance: radius } : {}),
+      });
       return points;
     }
     waypoint(from: Point, points: readonly Point[], radius: number): Point {

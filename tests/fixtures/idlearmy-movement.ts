@@ -1,16 +1,17 @@
 import { expect } from "vitest";
-import type { Point, TerrainKind, UnitKind } from "../../src/battle-core/domain";
+import type { BattleScene, Point, TerrainKind, UnitKind, UnitStats } from "../../src/battle-core/domain";
 import type { ArmyBattleConfiguration, ArmyDeployment } from "../../src/idlearmy/battle/contracts";
 import { ArmyBattle } from "../../src/idlearmy/battle/army-battle";
-import { defaultBattleConfiguration } from "../../src/idlearmy/battle/runtime";
+import { firstMovementConfiguration } from "../../src/idlearmy/battle/runtime";
 import { initialFormation } from "../../src/idlearmy/progression";
 
 export type Form = Point & { kind?: UnitKind; count?: number; advanced?: boolean };
 
 export function makeBattle(
   blue: readonly Form[], red: readonly Form[],
-  { terrain = "plains", configuration = defaultBattleConfiguration, stationaryRed = false }:
-  { terrain?: TerrainKind; configuration?: ArmyBattleConfiguration; stationaryRed?: boolean } = {},
+  { terrain = "plains", scene, configuration = firstMovementConfiguration, stationaryRed = false, profile }:
+  { terrain?: TerrainKind; scene?: Omit<BattleScene, "hero">; configuration?: ArmyBattleConfiguration;
+    stationaryRed?: boolean; profile?: (stats: Readonly<UnitStats>, side: 0 | 1) => Readonly<UnitStats> } = {},
 ) {
   const army = (id: string, forms: readonly Form[]): ArmyDeployment => {
     const formations = forms.map(({ kind = "infantry", count = 10, advanced = false }, i) => ({
@@ -23,10 +24,11 @@ export function makeBattle(
   };
   return new ArmyBattle({
     armies: [army("blue", blue), army("red", red)],
-    scene: { terrain }, configuration,
-    policies: { unitProfile: (f, _, side, stats = configuration.rules.unitProfiles[f.kind]) => ({
-      stats: stationaryRed && side === 1 ? { ...stats, speed: 0 } : stats, basePower: 1,
-    }) },
+    scene: scene ?? { terrain }, configuration,
+    policies: { unitProfile: (f, _, side, base = configuration.rules.unitProfiles[f.kind]) => {
+      const stats = stationaryRed && side === 1 ? { ...base, speed: 0 } : base;
+      return { stats: profile ? profile(stats, side) : stats, basePower: 1 };
+    } },
   });
 }
 

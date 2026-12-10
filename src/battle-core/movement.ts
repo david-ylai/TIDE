@@ -17,6 +17,7 @@ import type { createLocalTargeting } from "./local-targeting";
 import type { createHighlandTactics } from "./highland-tactics";
 import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
+import { angleDelta } from "./movement-policy";
 
 export function createMovement(
   rules: BattleRules,
@@ -72,6 +73,14 @@ export function createMovement(
     const distance = Math.hypot(dx, dy);
     // Arrival tolerance must stay below a slowed squad's per-tick advance.
     if (distance < B.arrivalEpsilon) return;
+    if (terrain.traversal) {
+      const facing = Math.atan2(dx, -dy);
+      if (Math.abs(angleDelta(facing, unit.heading)) > B.facingTurnRate * dt * terrain.traversal.turnScale[unit.kind]) {
+        unit.facing = facing;
+        unit.stuck = undefined;
+        return;
+      }
+    }
     const step = Math.min(
       distance,
       speed * terrain.sample(unit.x, unit.y).speed * dt,
@@ -168,6 +177,8 @@ export function createMovement(
       }
     }
 
+    const sharedPaths = terrain.traversal?.sharedObstacleRoutes && constrained && !terrain.highland
+      ? new Map<number, readonly Point[]>() : undefined;
     if (regiments)
       advanceRegimentSquads(
         positions,
@@ -178,6 +189,8 @@ export function createMovement(
         assaultRoutes,
         marchPace ? Math.round(time * B.hz) : 0,
         marchPace,
+        sharedPaths,
+        decisions,
       );
     const front = hero ? store.units.filter(
       (u) =>
@@ -314,6 +327,9 @@ export function createMovement(
               clearances.get(unit.squad)!,
               unit.stats.radius,
             );
+      const sharedPath = sharedPaths?.get(unit.squad);
+      const marchSlot = sharedPath && !terrain.canMove(unit, slot, unit.stats.radius)
+        ? terrain.navigation.waypoint(unit, sharedPath, unit.stats.radius) : slot;
       const range = terrain.attackRange(unit);
       if (
         ((decisions?.due("targeting") ?? true) &&
@@ -469,6 +485,7 @@ export function createMovement(
         }
         if (
           unit.kind !== "archer" &&
+          (!sharedPath || terrain.canAttack(unit, target, false)) &&
           (!regiments ||
             raidGoal ||
             regiments.allowsPursuit(unit, target, slot)) &&
@@ -498,7 +515,8 @@ export function createMovement(
         unit.movementIntent = "repositioning";
         advance(
           unit,
-          regiments?.regroupGoal(unit, raidGoal, terrain, slot) ?? raidGoal,
+          sharedPath && !terrain.canMove(unit, raidGoal, unit.stats.radius)
+            ? marchSlot : regiments?.regroupGoal(unit, raidGoal, terrain, slot) ?? raidGoal,
           unit.stats.speed,
           dt,
           terrain,
@@ -520,7 +538,7 @@ export function createMovement(
       }
       unit.settling = false;
       unit.movementIntent = squad?.advancing ? "marching" : "repositioning";
-      advance(unit, slot, unit.stats.speed, dt, terrain, index, time);
+      advance(unit, marchSlot, unit.stats.speed, dt, terrain, index, time);
     }
   }
 

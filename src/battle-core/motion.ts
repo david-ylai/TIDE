@@ -4,6 +4,7 @@ import type { SpatialIndex } from "./spatial-index";
 import type { BattleEvents } from "./events";
 import type { createCharge } from "./charge";
 import type { BattleRules } from "./rules";
+import { angleDelta } from "./movement-policy";
 
 export function createMotion(
   rules: BattleRules,
@@ -45,7 +46,9 @@ export function createMotion(
       const travel = Math.min(distance, step);
       const point = { x: x + (dx / d) * travel, y: y + (dy / d) * travel };
       if (
-        !terrain.isFree(point, target.stats.radius) ||
+        (terrain.traversal?.sweptTerrain && terrain.definition.obstacles.length
+          ? !terrain.canMove({ x, y }, point, target.stats.radius)
+          : !terrain.isFree(point, target.stats.radius)) ||
         nearby.some(
           (other) =>
             other.id !== target.id &&
@@ -135,11 +138,8 @@ export function createMotion(
         }
       }
       if (u.facing !== undefined) {
-        const delta = Math.atan2(
-          Math.sin(u.facing - u.heading),
-          Math.cos(u.facing - u.heading),
-        );
-        const turn = B.facingTurnRate * dt;
+        const delta = angleDelta(u.facing, u.heading);
+        const turn = B.facingTurnRate * dt * (terrain.traversal?.turnScale[u.kind] ?? 1);
         u.heading += Math.max(-turn, Math.min(turn, delta));
       }
       if (u.kind === "spearman") {

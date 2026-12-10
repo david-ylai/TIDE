@@ -98,7 +98,7 @@ export class SandboxGameController {
       this.renderer.resetCamera();
       this.playing = this.fast = false;
       this.restartClock(true);
-    } else if (!this.battle.result) {
+    } else if (this.battle.acceptsCommands) {
       if (action === "play") {
         this.playing = !this.playing;
         this.fast = false;
@@ -109,7 +109,7 @@ export class SandboxGameController {
       } else if (action === "tick") {
         this.playing = this.fast = false;
         this.restartClock();
-        this.session.advance(this.debugOpen);
+        this.advanceStep(this.debugOpen);
       } else if (action === "finish") {
         this.restartClock();
         this.playing = this.fast = true;
@@ -121,6 +121,18 @@ export class SandboxGameController {
       }
     }
     this.render();
+  }
+
+  private advanceStep(measure: boolean): boolean {
+    try {
+      return this.session.advance(measure);
+    } catch (error) {
+      if (!this.battle.fault) throw error;
+      this.playing = this.fast = false;
+      this.restartClock();
+      this.updateStatus();
+      return false;
+    }
   }
 
   dispose(): void {
@@ -169,15 +181,15 @@ export class SandboxGameController {
     const measure = this.debugOpen;
     if (this.playing) {
       if (this.fast) {
-        for (let i = 0; i < 40 && !this.battle.result; i++) this.session.advance(measure);
+        for (let i = 0; i < 40 && this.battle.acceptsCommands; i++) this.advanceStep(measure);
       } else {
-        this.clock.advance(elapsed, () => this.session.advance(measure));
+        this.clock.advance(elapsed, () => this.advanceStep(measure));
       }
-      if (this.battle.result) this.playing = this.fast = false;
+      if (!this.battle.acceptsCommands) this.playing = this.fast = false;
     }
     this.draw();
     if (
-      measure !== this.debugWasOpen || (this.battle.result && this.hudTime !== this.battle.time) ||
+      measure !== this.debugWasOpen || (!this.battle.acceptsCommands && this.hudTime !== this.battle.time) ||
       Math.abs(this.battle.time - this.hudTime) >= 0.2
     )
       this.updateStatus();
@@ -192,14 +204,14 @@ export class SandboxGameController {
   private updateStatus(): void {
     const { battle } = this,
       end = battle.result,
-      powers = battle.powers;
+      powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     this.hudTime = battle.time;
     const sides = battle.armies.map((army) => {
       const officers = army.formations.filter((f) => f.officer.hp > 0).length;
-      return `${army.side === 0 ? "我方" : "敵方"}：${army.formations.length} 方陣，${battle.store.alive[army.side] - officers} 士兵＋${officers} 士官，戰力 ${powers[army.side].toFixed(2)}`;
+      return `${army.side === 0 ? "我方" : "敵方"}：${army.formations.length} 方陣，${battle.store.alive[army.side] - officers} 士兵＋${officers} 士官${powers ? `，戰力 ${powers[army.side].toFixed(2)}` : ""}`;
     });
-    const verdict = end
+    const verdict = battle.fault ? `｜故障（tick ${battle.fault.tick}）：${battle.fault.message}` : end
       ? `｜${end.reason === "timeLimit" ? "達時限" : "一方陣亡"}：${end.resolution === "unresolved" ? "平手規則未定" : end.resolution === "draw" ? "平手" : end.winnerArmyId === battle.armies[0].id ? "我方勝利" : "敵方勝利"}`
       : "";
     this.root.querySelector(ui.status)!.textContent =
@@ -222,7 +234,7 @@ export class SandboxGameController {
     ))
       button.disabled =
         button.dataset.action !== "load" && button.dataset.action !== "replay" &&
-        (!!end ||
+        (!battle.acceptsCommands ||
           (button.dataset.action === "officer" &&
             !(battle.armies[0].formations[0]?.officer.hp > 0)));
   }

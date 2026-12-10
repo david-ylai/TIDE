@@ -6,7 +6,7 @@ import { runHeadless } from "../src/idlearmy/battle/headless";
 import { parseBattleScenario } from "../src/idlearmy/battle/scenario";
 import { sandboxScenario, sandboxScenarios, type SandboxScenario } from "../src/idlearmy/data/sandbox";
 import { sandboxConfiguration } from "../src/idlearmy/data/sandbox-configurations";
-import { battleProgram, canonicalBattleData as canonical } from "../src/idlearmy/battle/reproduction";
+import { battleProgram, canonicalBattleData as canonical, compareReplayProgram } from "../src/idlearmy/battle/reproduction";
 import type { GameplayEvent } from "../src/battle-core/events";
 import type { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 
@@ -19,6 +19,7 @@ const problem = (error: unknown) => error instanceof Error ? error.message : Str
 
 function execute(value: unknown, mode: "fast" | "trace", tickLimit?: number) {
   const record = value && typeof value === "object" && "input" in value ? value : undefined;
+  const reproduction = record ? compareReplayProgram("program" in record ? record.program : undefined, battleProgram) : undefined;
   const scenario = parseBattleScenario(record ? record.input : value);
   const { configuration, strategyVersion } = sandboxConfiguration(scenario.configurationVersion, scenario.rulesVersion);
   const content = canonical(configuration);
@@ -47,7 +48,7 @@ function execute(value: unknown, mode: "fast" | "trace", tickLimit?: number) {
     throw new Error("Replay RNG algorithm version mismatch");
   const { commands, ...battle } = summary;
   return {
-    ...summary, mode, program: battleProgram, strategyVersion,
+    ...summary, mode, program: battleProgram, strategyVersion, ...(reproduction ? { reproduction } : {}),
     scenarioVersion: scenario.schemaVersion, seed: scenario.seed,
     configurationSha256: sha(content), inputSha256: sha(canonical(scenario)),
     summarySha256: sha(canonical({ ...battle, rejectedCommands: commands.rejected })),

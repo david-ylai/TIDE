@@ -4,6 +4,7 @@ import type { HighlandId } from "./domain";
 import type { createTerrainNavigation } from "./terrain-navigation";
 import type { createArrowTrajectory } from "./arrow-trajectory";
 import type { BattleRules } from "./rules";
+import type { BattleMovementPolicy } from "./movement-policy";
 
 export function createTerrain(
   rules: BattleRules,
@@ -24,6 +25,7 @@ export function createTerrain(
       highlandId?: HighlandId,
       private readonly blockMeleeThroughObstacles = false,
       private readonly keepObstacleExitBounded = false,
+      readonly traversal?: BattleMovementPolicy,
     ) {
       const original = terrains[kind],
         sx = world.width / B.width,
@@ -264,7 +266,19 @@ export function createTerrain(
       unit.x = from.x + (to.x - from.x) * low;
       unit.y = from.y + (to.y - from.y) * low;
     }
-    constrain(unit: Soldier): void {
+    constrain(unit: Soldier, from?: Point): void {
+      if (this.traversal?.sweptTerrain && this.definition.obstacles.length) {
+        const start = { x: unit.prevX, y: unit.prevY };
+        const origin = from ?? start;
+        const radius = unit.stats.radius;
+        if (this.isFree(origin, radius) && !this.canMove(origin, unit, radius))
+          this.stopAtClearEdge(unit, origin);
+        if (from && this.isFree(start, radius) && !this.canMove(start, unit, radius)) {
+          // Prefer the last valid pose over an across-corner projection.
+          unit.x = origin.x;
+          unit.y = origin.y;
+        }
+      }
       if (
         this.highland &&
         this.isFree({ x: unit.prevX, y: unit.prevY }, unit.stats.radius) &&

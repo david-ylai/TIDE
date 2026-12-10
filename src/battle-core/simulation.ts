@@ -12,6 +12,7 @@ import type { FormationMarch, FormationPacePolicy } from "./formation-march";
 import type { CombatEffectSource } from "./combat-effects";
 import type { FormationCommandPlanner } from "./regiment-formation";
 import { DecisionSchedule, type DecisionIntervals } from "./decision-schedule";
+import type { BattleMovementPolicy } from "./movement-policy";
 
 export interface BattleRuntime {
   readonly kernel: BattleKernel;
@@ -41,13 +42,15 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   result: R | null = null;
   private measuredAI = 0;
   private stepping = false;
-  private failed = false;
+  private failure?: Readonly<{ tick: number; message: string }>;
   private readonly decisions?: DecisionSchedule;
   readonly hz: number;
 
   get lastAIMilliseconds(): number {
     return this.measuredAI;
   }
+  get fault() { return this.failure; }
+  get acceptsCommands(): boolean { return this.result === null && !this.failure; }
 
   protected constructor(
     scene: BattleView["setup"],
@@ -62,6 +65,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       readonly detailedAttackFacts?: boolean;
       readonly keepObstacleExitBounded?: boolean;
       readonly marchPace?: FormationPacePolicy;
+      readonly traversal?: BattleMovementPolicy;
     } = {},
   ) {
     const { kernel } = runtime;
@@ -72,7 +76,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
     this.store = new kernel.soldierStore.SoldierStore(
       options.detailedAttackFacts ? () => {
         this.events.assertWritable();
-        if (this.result !== null || this.failed) throw new Error("Cannot mutate a closed battle");
+        if (!this.acceptsCommands) throw new Error("Cannot mutate a closed battle");
       } : undefined,
     );
     this.index = new kernel.spatialIndex.SpatialIndex();
@@ -83,6 +87,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       scene.highlandId,
       options.blockMeleeThroughObstacles,
       options.keepObstacleExitBounded,
+      options.traversal,
     );
     this.deployment = deploy(this.store, this.terrain);
     this.squads = this.deployment.squads;
@@ -114,13 +119,15 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
 
   step(measureAI = false, observer?: BattleStepObserver): void {
     this.events.assertWritable();
-    if (this.stepping || this.failed) throw new Error("Cannot step an active or failed battle");
+    if (this.stepping || this.failure) throw new Error("Cannot step an active or failed battle");
     if (this.result) return;
     this.stepping = true;
     try {
       this.fixedTick(measureAI, observer);
     } catch (error) {
-      this.failed = true;
+      this.failure = Object.freeze({
+        tick: this.tick, message: error instanceof Error ? error.message : String(error),
+      });
       throw error;
     } finally {
       this.stepping = false;

@@ -34,6 +34,7 @@ export function createCollision(
     let pairCount = 0;
     const openTerrain =
       !terrain.highland && terrain.definition.obstacles.length === 0;
+    const sweep = !openTerrain && terrain.traversal?.sweptTerrain;
     const collect = () => {
       pairCount = 0;
       index.rebuild(store.units);
@@ -77,6 +78,8 @@ export function createCollision(
         }
         const push = (min - distance) / 2;
         maxPush = Math.max(maxPush, push);
+        const fromU = sweep ? { x: u.x, y: u.y } : undefined;
+        const fromV = sweep ? { x: v.x, y: v.y } : undefined;
         u.x -= (dx / distance) * push;
         u.y -= (dy / distance) * push;
         v.x += (dx / distance) * push;
@@ -84,9 +87,9 @@ export function createCollision(
         // On an obstacle-free map an in-bounds projection is an exact no-op.
         // Highland segment constraints always run, even when the endpoint is free.
         if (!openTerrain || !terrain.isFree(u, u.stats.radius))
-          terrain.constrain(u);
+          terrain.constrain(u, fromU);
         if (!openTerrain || !terrain.isFree(v, v.stats.radius))
-          terrain.constrain(v);
+          terrain.constrain(v, fromV);
       }
       if (maxPush > B.collisionRebuildPush && pass < B.collisionIterations - 1)
         collect();

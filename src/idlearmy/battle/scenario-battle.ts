@@ -40,7 +40,7 @@ export class ScenarioBattle {
 
   private attempt(action: ScenarioAction, source: CommandAttempt["source"]): boolean {
     this.battle.events.assertWritable();
-    if (this.disposed || this.battle.result) return false;
+    if (this.disposed || !this.battle.acceptsCommands) return false;
     const command = structuredClone({ ...action, tick: this.battle.tick });
     const accepted = this.apply(command);
     this.attempts.push({ command, source, order: this.attempts.length + 1, accepted });
@@ -61,17 +61,17 @@ export class ScenarioBattle {
   advance(measure = false): boolean {
     const { battle } = this;
     battle.events.assertWritable();
-    if (this.disposed || battle.result) return false;
+    if (this.disposed || !battle.acceptsCommands) return false;
     this.applyCurrentCommands();
     const start = measure ? performance.now() : 0;
     battle.step();
     this.lastTickMs = measure ? performance.now() - start : undefined;
-    return !battle.result;
+    return battle.acceptsCommands;
   }
 
   applyCurrentCommands(): number {
     this.battle.events.assertWritable();
-    if (this.disposed || this.battle.result) return 0;
+    if (this.disposed || !this.battle.acceptsCommands) return 0;
     // A command at tick N is applied after tick N and before tick N+1.
     const before = this.nextCommand;
     while (this.commands[this.nextCommand]?.tick === this.battle.tick)
@@ -106,13 +106,15 @@ export class ScenarioBattle {
 
   summary() {
     const { battle: b } = this;
+    const outcome = b.fault ? null : b.result;
     return {
-      status: b.result ? "settled" as const : "incomplete" as const,
-      outcome: b.result,
-      winnerArmyId: b.result?.winnerArmyId ?? null,
-      reason: b.result?.reason ?? null,
+      status: b.fault ? "faulted" as const : outcome ? "settled" as const : "incomplete" as const,
+      ...(b.fault ? { fault: b.fault } : {}),
+      outcome,
+      winnerArmyId: outcome?.winnerArmyId ?? null,
+      reason: outcome?.reason ?? null,
       tick: b.tick, seconds: b.tick / b.hz, hz: b.hz,
-      remainingPower: b.powers,
+      remainingPower: b.fault ? null : b.powers,
       armies: b.armies.map(a => ({
         id: a.id, alive: b.store.alive[a.side], dead: b.store.dead[a.side],
       })),

@@ -104,12 +104,19 @@ export function createSteering(
     };
     if (clearance(nx, ny) >= 0) return destination;
     // A stable side preference prevents alternating left/right jitter in a packed rear rank.
-    const side = unit.slotX < 0 ? -1 : unit.slotX > 0 ? 1 : unit.id % 2 ? 1 : -1;
+    const counterflow = terrain.traversal && nearby.some(ally =>
+      ally.squad !== unit.squad &&
+      (ally.x - unit.x) * nx + (ally.y - unit.y) * ny > 0 &&
+      Math.sin(ally.heading) * nx - Math.cos(ally.heading) * ny < -0.5,
+    );
+    // Use the same relative passing side for oncoming formations; slot parity
+    // alone directs opposing files into one another.
+    const side = counterflow ? -1 : unit.slotX < 0 ? -1 : unit.slotX > 0 ? 1 : unit.id % 2 ? 1 : -1;
     const blockedRank = nearby.filter((ally) => {
       const along = (ally.x - unit.x) * nx + (ally.y - unit.y) * ny;
       return along > 0 && along < length + ally.stats.radius;
     });
-    if (allowDetour && blockedRank.length > 1) {
+    if ((allowDetour || counterflow) && blockedRank.length > 1) {
       // Commit to the corner of an occupied rank before turning forward again.
       // Greedy per-frame angle changes otherwise oscillate beneath a wide friendly wall.
       for (const sign of [side, -side]) {
@@ -154,6 +161,9 @@ export function createSteering(
           )
         )
           continue;
+        if (terrain.traversal?.sweptTerrain &&
+            (!terrain.canMove(unit, corner, unit.stats.radius) || !terrain.canMove(corner, next, unit.stats.radius)))
+          continue;
         const firstLeg = terrain.waypoint(unit, corner, unit.stats.radius),
           secondLeg = terrain.waypoint(corner, next, unit.stats.radius);
         if (
@@ -188,6 +198,8 @@ export function createSteering(
           continue;
         const path = terrain.waypoint(unit, point, unit.stats.radius);
         if (Math.hypot(path.x - point.x, path.y - point.y) > B.arrivalEpsilon)
+          continue;
+        if (terrain.traversal?.sweptTerrain && !terrain.canMove(unit, point, unit.stats.radius))
           continue;
         const space = clearance(vx, vy);
         if (space < 0) continue;

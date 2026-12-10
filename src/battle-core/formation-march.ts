@@ -10,6 +10,7 @@ import type { createSquadTactics } from "./squad-tactics";
 import type { createFormationLayout } from "./formation-layout";
 import type { createFormationSlots } from "./formation-slots";
 import type { BattleRules } from "./rules";
+import type { DecisionSchedule } from "./decision-schedule";
 
 export type FormationPacePolicy = (context: {
   readonly squad: Readonly<Squad>;
@@ -40,6 +41,8 @@ export function createFormationMarch(
     assaults: ReadonlyMap<number, AssaultRoute>,
     tick = 0,
     marchPace?: FormationPacePolicy,
+    sharedPaths?: Map<number, readonly Point[]>,
+    decisions?: DecisionSchedule,
   ): void {
     for (const p of positions) {
       const { squad, living } = p;
@@ -57,9 +60,31 @@ export function createFormationMarch(
       const assault = assaults.get(squad.id);
       const flank = squad.kind === "cavalry" && squad.order?.phase !== "advance";
       const origin = terrain.isFree(squad, radius) ? squad : living[0];
+      const hold = command.waiting && !flank;
+      let routeClearance = radius;
       let goal: Point;
       if (assault) {
         goal = terrain.navigation.waypoint(origin, assault.points, radius);
+      } else if (sharedPaths && !hold) {
+        const clearance = routeClearance = Math.ceil(squadClearance(p));
+        const scheduled = flank && routes.has(squad.id) ? routes.get(squad.id)! : {
+          x: command.destination.x + offset.x, y: command.destination.y + offset.y,
+        };
+        const target = {
+          x: Math.max(clearance + 10, Math.min(terrain.world.width - clearance - 10, scheduled.x)),
+          y: Math.max(clearance + 10, Math.min(terrain.world.height - clearance - 10, scheduled.y)),
+        };
+        // A command can stop in front of its target but inside a solid wall.
+        // Use a legal approach point, not the obstacle's unrelated far edge.
+        if (!terrain.isFree(target, clearance)) {
+          const other = positions.find(candidate => candidate.squad.id === command.targetSquad);
+          if (other && terrain.isFree(other, clearance)) Object.assign(target, { x: other.x, y: other.y });
+        }
+        const points = terrain.navigation.route(
+          `formation:${squad.id}`, squad, target, clearance, decisions, command.targetSquad, true,
+        );
+        sharedPaths.set(squad.id, points);
+        goal = terrain.navigation.waypoint(squad, points, clearance);
       } else if (flank && routes.has(squad.id)) {
         goal = terrain.waypoint(origin, routes.get(squad.id)!, radius);
       } else {
@@ -75,7 +100,6 @@ export function createFormationMarch(
           radius,
         );
       }
-      const hold = command.waiting && !flank;
       if (hold) goal = terrain.canMove(origin, p, radius) ? p : origin;
       const speeds = living
         .filter((u) => u.stats.speed > 0)
@@ -99,7 +123,7 @@ export function createFormationMarch(
       };
       // At a turn, tail rows can still be on the previous road segment. Pace the
       // anchor from a reachable member, not a centroid inside the mountain.
-      const pace = assault
+      const pace = assault || sharedPaths?.has(squad.id)
         ? (living
             .map((u) => ({ x: u.x - u.slotX, y: u.y - u.slotY }))
             .filter((q) => terrain.canMove(squad, q, radius))
@@ -121,13 +145,13 @@ export function createFormationMarch(
         };
         // A mean of bodies on both sides of a corner may lie inside the cliff.
         // Never pull the route anchor through that mean; follow the shared road.
-        if (terrain.canMove(squad, paced, radius)) {
+        if (terrain.canMove(squad, paced, routeClearance)) {
           next.x = paced.x;
           next.y = paced.y;
         }
       }
       squad.advancing = !hold && travel > B.arrivalEpsilon;
-      if (terrain.canMove(squad, next, radius)) {
+      if (terrain.canMove(squad, next, routeClearance)) {
         squad.x = next.x;
         squad.y = next.y;
       }

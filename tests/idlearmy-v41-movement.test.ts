@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Soldier, TerrainKind } from "../src/battle-core/domain";
 import type { GameplayEvent } from "../src/battle-core/events";
-import { defaultBattleConfiguration } from "../src/idlearmy/battle/runtime";
+import { firstMovementConfiguration as defaultBattleConfiguration } from "../src/idlearmy/battle/runtime";
 import { assertPlayable, dist, makeBattle, tickTrace, xy } from "./fixtures/idlearmy-movement";
 
 const lab = (overrides: typeof defaultBattleConfiguration.rules.terrains) => ({

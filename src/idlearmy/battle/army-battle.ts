@@ -67,6 +67,7 @@ export class ArmyBattle extends BattleSimulation<
         decisionIntervals: setup.decisionIntervals ?? configuration.decisionIntervals,
         detailedAttackFacts: true,
         keepObstacleExitBounded: configuration.movement?.keepObstacleExitBounded,
+        traversal: configuration.movement?.traversal,
         marchPace: configuration.movement?.regroup
           ? createFormationRegroup(configuration.movement.regroup, configuration.rules.balance.localEngage)
           : undefined,
@@ -116,7 +117,7 @@ export class ArmyBattle extends BattleSimulation<
   requestArmySkill(order: ArmySkillOrder): boolean {
     this.events.assertWritable();
     const skills = this.configuration.skills;
-    if (this.result || !skills || !Object.hasOwn(skills, order.skillId) ||
+    if (!this.acceptsCommands || !skills || !Object.hasOwn(skills, order.skillId) ||
         (order.target && (!Number.isFinite(order.target.x) || !Number.isFinite(order.target.y))) ||
         !this.armies.some((army) => army.id === order.armyId))
       return false;
