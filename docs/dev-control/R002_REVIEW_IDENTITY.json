@@ -1,0 +1,11 @@
+{
+  "taskId": "R002",
+  "reviewStatus": "PENDING_REVIEW",
+  "baseCommit": "68d17a0588804d8ea41f0f8e6391cabcded89f17",
+  "version": {
+    "label": "4.0.0-alpha.1",
+    "commit": "a929b95f792d3df7483ee7a8a8d5ddf8b6a2ad60",
+    "digest": "d69381f426715cfeed044747b587324ae3dfa9b853e45f3de26f18963fb8dd74"
+  },
+  "evidence": "docs/dev-control/R002_IMPLEMENTATION.md"
+}
