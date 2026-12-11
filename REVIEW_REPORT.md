@@ -8,6 +8,7 @@
 ## V4.2 第二批｜R045～R052 待外部驗收
 
 - [戰線與結算報告、原始證據與人工 Sandbox 流程](docs/dev-control/V42_FRONTLINE_VERIFICATION.md)。八節點保留獨立 A/B 及程式基準，R042 待正式傷害決策。人工觀感仍須使用者親自驗收，本批不自行開始 V4.3。
+- [V4.2 接敵品質補強](docs/dev-control/V42_COMBAT_QUALITY_VERIFICATION.md)併入本批，不增加節點。新版使用 `v4-frontline-v2`；自動檢查不代替 1× 人工觀感，正式驗收總數仍為 42／174。
 
 ## 對話正式採認｜V4.1 第三批（2026-12-11）
 

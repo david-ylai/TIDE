@@ -1,0 +1,2 @@
+v4-frontline-v2 1366×768: 7 presets, 1× playback, draw counts, canvas movement, pause, reset and diagnostics passed
+v4-frontline-v2 390×844: 7 presets, 1× playback, draw counts, canvas movement, pause, reset and diagnostics passed

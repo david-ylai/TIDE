@@ -1,0 +1,4 @@
+frontline (360 ticks): configurationSha256, inputSha256, summarySha256, outcome, armies, events, commands match; 76bd49b80e1cfc36bdfa4d089d9b49f80a503964de23741c754a9c68f71432ce
+engagement (360 ticks): configurationSha256, inputSha256, summarySha256, outcome, armies, events, commands match; 80ccbece6320d5246cfd3fb4dfb832234143ebd9258dba8cd2747efdd4eff0cf
+passage (360 ticks): configurationSha256, inputSha256, summarySha256, outcome, armies, events, commands match; ed1d6c0c0007933a57b264f9cc463097619709d945595391e0af74858537861c
+V3.1 and original V4.0: archived trace matches with --compare-legacy-events
