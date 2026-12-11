@@ -46,6 +46,7 @@ export class SandboxGameController {
   constructor(
     private readonly root: HTMLElement, createRenderer: CreateSandboxRenderer,
     initialScenario: BattleScenario = sandboxScenario("contact"),
+    private readonly initialPreset: SandboxScenario = "contact",
   ) {
     this.initialScenario = parseBattleScenario(initialScenario);
     this.session = new ScenarioBattle(this.initialScenario);
@@ -56,7 +57,7 @@ export class SandboxGameController {
       <footer><div class="ia-controls"><label>測試場景 <select data-scenario>${Object.entries(
         sandboxScenarios,
       )
-        .map(([key, label]) => `<option value="${key}">${label}</option>`)
+        .map(([key, label]) => `<option value="${key}"${key === initialPreset ? " selected" : ""}>${label}</option>`)
         .join("")}</select></label>
       <button data-action="load">載入／重置</button><button data-action="play">開始</button>
       <button data-action="speed" aria-label="戰鬥倍速：1×">1×</button>
@@ -90,7 +91,7 @@ export class SandboxGameController {
         ui.scenario,
       )!.value;
       const scenario: SandboxScenario = Object.hasOwn(sandboxScenarios, value) ? value as SandboxScenario : "contact";
-      const next = new ScenarioBattle(scenario === "contact" ? this.initialScenario : sandboxScenario(scenario));
+      const next = new ScenarioBattle(scenario === this.initialPreset ? this.initialScenario : sandboxScenario(scenario));
       this.session.dispose();
       this.session = next;
       this.consumerFailure = undefined;
@@ -206,6 +207,9 @@ export class SandboxGameController {
       end = battle.result,
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
+    const title = battle.configuration.rules.engagement ? "IDLEARMY V4.2" : "IDLEARMY V4.0";
+    this.root.querySelector("h1")!.textContent = title;
+    document.title = `${title} · Debug Battle Sandbox`;
     this.hudTime = battle.time;
     const sides = battle.armies.map((army) => {
       const officers = army.formations.filter((f) => f.officer.hp > 0).length;
@@ -215,7 +219,7 @@ export class SandboxGameController {
       ? `｜${end.reason === "timeLimit" ? "達時限" : "一方陣亡"}：${end.resolution === "unresolved" ? "平手規則未定" : end.resolution === "draw" ? "平手" : end.winnerArmyId === battle.armies[0].id ? "我方勝利" : "敵方勝利"}`
       : "";
     this.root.querySelector(ui.status)!.textContent =
-      `${(end?.seconds ?? Math.min(battleSeconds, battle.time)).toFixed(1)} / ${battleSeconds} 秒${verdict}｜${sides.join("｜")}｜繪製 ${this.renderer.drawnSoldiers} 人`;
+      `${(end?.seconds ?? Math.min(battleSeconds, battle.time)).toFixed(1)} / ${battleSeconds} 秒${verdict}｜${sides.join("｜")}｜繪製 ${this.renderer.drawnSoldiers} 人｜${battle.configuration.rulesVersion}`;
     this.root.querySelector(ui.play)!.textContent = this.playing
       ? "暫停"
       : "開始";

@@ -13,6 +13,7 @@ import type { CombatEffectSource } from "./combat-effects";
 import type { FormationCommandPlanner } from "./regiment-formation";
 import { DecisionSchedule, type DecisionIntervals } from "./decision-schedule";
 import type { BattleMovementPolicy } from "./movement-policy";
+import type { ContactLine } from "./contact-line";
 
 export interface BattleRuntime {
   readonly kernel: BattleKernel;
@@ -44,6 +45,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   private stepping = false;
   private failure?: Readonly<{ tick: number; message: string }>;
   private readonly decisions?: DecisionSchedule;
+  private readonly contactLine?: ContactLine;
   readonly hz: number;
 
   get lastAIMilliseconds(): number {
@@ -51,6 +53,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   }
   get fault() { return this.failure; }
   get acceptsCommands(): boolean { return this.result === null && !this.failure; }
+  describeContactLine() { return this.contactLine?.inspect(); }
 
   protected constructor(
     scene: BattleView["setup"],
@@ -70,6 +73,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   ) {
     const { kernel } = runtime;
     this.hz = kernel.hz;
+    this.contactLine = kernel.movement.createContactLine();
     if (options.decisionIntervals)
       this.decisions = new DecisionSchedule(options.decisionIntervals);
     this.events = new kernel.events.BattleEvents(this.sessionId, options.detailedAttackFacts);
@@ -159,6 +163,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       this.regimentalFormation,
       this.decisions,
       this.options.marchPace,
+      this.contactLine,
     );
     if (measureAI) this.measuredAI = performance.now() - aiStarted;
     observer?.begin("collision");

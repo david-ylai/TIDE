@@ -1,5 +1,6 @@
 // Legacy modes keep their original rules and save namespaces.
-const version = new URLSearchParams(location.search).get("version");
+const mode = new URLSearchParams(location.search);
+const version = mode.get("version");
 if (version === "2") await import("./v2-entry");
 else if (version === "4") {
   const [{ mountSandbox }, { BattleRenderer }] = await Promise.all([
@@ -15,6 +16,6 @@ else if (version === "4") {
         return renderer.audit.drawnSoldiers;
       },
     };
-  });
+  }, undefined, mode.get("preset") ?? undefined);
 }
 else await import("./expedition/main");

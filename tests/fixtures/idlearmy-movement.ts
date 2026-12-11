@@ -9,9 +9,10 @@ export type Form = Point & { kind?: UnitKind; count?: number; advanced?: boolean
 
 export function makeBattle(
   blue: readonly Form[], red: readonly Form[],
-  { terrain = "plains", scene, configuration = firstMovementConfiguration, stationaryRed = false, profile }:
+  { terrain = "plains", scene, configuration = firstMovementConfiguration, stationaryRed = false, profile, basePower, policies, seed }:
   { terrain?: TerrainKind; scene?: Omit<BattleScene, "hero">; configuration?: ArmyBattleConfiguration;
-    stationaryRed?: boolean; profile?: (stats: Readonly<UnitStats>, side: 0 | 1) => Readonly<UnitStats> } = {},
+    stationaryRed?: boolean; profile?: (stats: Readonly<UnitStats>, side: 0 | 1) => Readonly<UnitStats>;
+    basePower?: (side: 0 | 1) => number; policies?: Partial<import("../../src/idlearmy/battle/contracts").BattlePolicies>; seed?: number } = {},
 ) {
   const army = (id: string, forms: readonly Form[]): ArmyDeployment => {
     const formations = forms.map(({ kind = "infantry", count = 10, advanced = false }, i) => ({
@@ -24,10 +25,10 @@ export function makeBattle(
   };
   return new ArmyBattle({
     armies: [army("blue", blue), army("red", red)],
-    scene: scene ?? { terrain }, configuration,
-    policies: { unitProfile: (f, _, side, base = configuration.rules.unitProfiles[f.kind]) => {
+    scene: scene ?? { terrain }, configuration, seed,
+    policies: { ...policies, unitProfile: (f, _, side, base = configuration.rules.unitProfiles[f.kind]) => {
       const stats = stationaryRed && side === 1 ? { ...base, speed: 0 } : base;
-      return { stats: profile ? profile(stats, side) : stats, basePower: 1 };
+      return { stats: profile ? profile(stats, side) : stats, basePower: basePower?.(side) ?? 1 };
     } },
   });
 }

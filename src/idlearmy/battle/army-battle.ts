@@ -41,6 +41,8 @@ export class ArmyBattle extends BattleSimulation<
       ? { kernel: createBattleKernel(configuration.rules) }
       : idleArmyRuntime;
     const rng = new SeededRng(setup.seed ?? 0);
+    if (configuration.rules.frontline && setup.policies.remainingUnitPower)
+      throw new Error("The frontline rules use HP-weighted base power; set base power through the unit profile");
     validateScene(setup.scene, configuration.rules);
     const { terrain, highlandId, world } = setup.scene;
     const scene = Object.freeze({

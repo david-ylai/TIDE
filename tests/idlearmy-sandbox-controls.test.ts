@@ -13,7 +13,7 @@ const actions = ["load", "play", "speed", "tick", "finish", "officer"] as const;
 type Action = (typeof actions)[number];
 
 // Drive the actual delegated click handler and frame loop with a deterministic host.
-function mount(input?: BattleScenario) {
+function mount(input?: BattleScenario, preset?: string) {
   const buttons = Object.fromEntries(actions.map((action) => [action, {
     dataset: { action }, disabled: false, textContent: "", setAttribute: vi.fn(),
   }])) as Record<Action, {
@@ -23,6 +23,7 @@ function mount(input?: BattleScenario) {
   let scheduled: FrameRequestCallback;
   let stamp = 0, latest: BattleView;
   const status = { textContent: "" };
+  const heading = { textContent: "" };
   const scenario = { value: "contact" };
   const cancelFrame = vi.fn();
   const removeListener = vi.fn();
@@ -31,6 +32,7 @@ function mount(input?: BattleScenario) {
     querySelector(selector: string) {
       if (selector === "[data-scenario]") return scenario;
       if (selector === "[data-status]") return status;
+      if (selector === "h1") return heading;
       if (selector === "canvas") return {};
       const action = selector.match(/data-action="([^"]+)"/)?.[1] as Action;
       return buttons[action];
@@ -51,10 +53,10 @@ function mount(input?: BattleScenario) {
   const disposeRenderer = vi.fn();
   const remount = () => mountSandbox(root as unknown as HTMLElement, () => ({
     draw, resetCamera, drawnSoldiers: 44, consumeEvents, dispose: disposeRenderer,
-  }), input);
+  }), input, preset);
   const cleanup = remount();
   return {
-    buttons, status, scenario, draw, resetCamera,
+    buttons, status, heading, scenario, draw, resetCamera,
     consumeEvents, cleanup, remount, cancelFrame, removeListener, disposeRenderer,
     get scheduled() { return scheduled; },
     get view() { return latest; },
@@ -250,4 +252,17 @@ describe("R017/R018 Sandbox and headless share scene execution", () => {
     for (let i = 0; i < 30 && !ui.buttons.play.disabled; i++) ui.frame(16);
     expect(probe.summary()).toEqual(expected);
   });
+});
+
+it("opens the V4.2 frontline preset explicitly and labels the active rule, not the entry URL", () => {
+  const ui = mount(undefined, "frontline");
+  expect(ui.markup).toContain('value="frontline" selected');
+  expect(ui.heading.textContent).toBe("IDLEARMY V4.2");
+  expect(ui.status.textContent).toContain("v4-frontline-v1");
+  expect(ui.view.store.alive).toEqual([26, 26]);
+  ui.scenario.value = "contact";
+  ui.click("load");
+  expect(ui.heading.textContent).toBe("IDLEARMY V4.0");
+  expect(ui.status.textContent).toContain("v4-foundation-v1");
+  expect(ui.view.store.alive).toEqual([22, 22]);
 });

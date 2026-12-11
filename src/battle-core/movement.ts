@@ -18,6 +18,7 @@ import type { createHighlandTactics } from "./highland-tactics";
 import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
 import { angleDelta } from "./movement-policy";
+import { ContactLine } from "./contact-line";
 
 export function createMovement(
   rules: BattleRules,
@@ -108,13 +109,15 @@ export function createMovement(
     regiments?: FormationCommandPlanner,
     decisions?: DecisionSchedule,
     marchPace?: FormationPacePolicy,
+    contactLine?: ContactLine,
   ): void {
     store.setTime(time);
     index.prepareTargetClaims(store.units);
     const center = hero ? teamCenter(squads, store, 0) : null;
     for (const squad of squads) {
       if (time >= squad.reformAt) {
-        assignSlots(squad, store);
+        if (!contactLine || !squad.regimentId || !squad.slots || terrain.highland ||
+            !["infantry", "spearman"].includes(squad.kind)) assignSlots(squad, store);
         squad.reformAt = time + B.formationRefresh;
       }
     }
@@ -199,6 +202,7 @@ export function createMovement(
         decisions,
         terrain.passages?.squads,
       );
+    if (regiments) contactLine?.update(positions, regiments.commands, terrain, index, terrain.passages?.squads);
     const front = hero ? store.units.filter(
       (u) =>
         u.team === 0 &&
@@ -320,6 +324,35 @@ export function createMovement(
             time,
             intent.engaging,
           );
+        continue;
+      }
+      const line = contactLine?.get(unit.id);
+      if (line) {
+        const committed = store.get(unit.attackTarget);
+        if (unit.attackAt >= 0 && (committed?.hp ?? 0) > 0) continue;
+        if (unit.attackAt >= 0) unit.attackAt = -1;
+        const lock = store.get(unit.target);
+        const reach = terrain.attackRange(unit);
+        let target = lock && canStrike(unit, lock, terrain, reach) ? lock : undefined;
+        if (!target && ((lock && lock.hp <= 0) || ((decisions?.due("targeting") ?? true) && time >= unit.thinkAt))) {
+          decisions?.record("targeting");
+          target = nearestAttackTarget(unit, terrain, index, reach);
+          unit.thinkAt = time + B.thinkInterval;
+        }
+        // A replacement advances while not committed, but can defend itself at
+        // the actual destination or against a body physically blocking its path.
+        const approaching = Math.hypot(unit.x - line.point.x, unit.y - line.point.y) > unit.stats.radius * 0.6;
+        if (target && (!approaching || line.role === "rank" ||
+          Math.hypot(unit.x - target.x, unit.y - target.y) < unit.stats.radius + target.stats.radius + 1)) {
+          index.changeTarget(unit, target.id);
+          unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
+        } else {
+          index.changeTarget(unit, -1);
+          if (approaching) {
+            unit.movementIntent = "repositioning";
+            advance(unit, line.point, unit.stats.speed, dt, terrain, index, time, true);
+          }
+        }
         continue;
       }
       const raidGoal =
@@ -604,5 +637,5 @@ export function createMovement(
     return count ? { x: x / count, y: y / count } : null;
   }
 
-  return { moveArmy };
+  return { moveArmy, createContactLine: () => rules.frontline === "v1" ? new ContactLine(B.meleeHoldRange) : undefined };
 }
