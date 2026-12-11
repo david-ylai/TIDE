@@ -1,0 +1,1 @@
+All six archived v2 comparison records match after newline normalization.

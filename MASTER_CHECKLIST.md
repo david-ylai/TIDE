@@ -10,6 +10,8 @@ V4.0.1 [基礎架構強化批次](docs/dev-control/V4.0.1_FOUNDATION_HARDENING.m
 
 **V4.2 補充驗收：** R045～R052 沿用既有 A/B 與依賴。另驗接戰穩定性、短武器接戰寬度、唯一補位及跨方陣合法長槍實際扣血；附 A～F 實證及 1× 人工觀感入口。詳見[接敵品質報告](docs/dev-control/V42_COMBAT_QUALITY_VERIFICATION.md)。不替 R042 傷害或 V4.3 正式兵種定案。
 
+**V4.2 第二次人工補強：** R045～R049 保留原技術驗收歷史，現行規則須複驗。比較 v2/v3 的合法排次、位置折返與朝向、第二陣整體單側路線與實際命中；三陣應分區，左側受阻能轉選右側，兩側無空間時穩定待命。測例不以手動擊倒或設置近戰座標替代自然交戰。見[第二次補強與人工對照](docs/dev-control/V42_FRONTAGE_REVALIDATION.md)。
+
 ## 階段索引
 
 **V4.3 第一次正式試玩（規格已登錄，未開工）：** [原文](docs/dev-control/V43_FIRST_PLAYTEST_SPEC.md)與[節點對照及交付門檻](docs/dev-control/V43_FIRST_PLAYTEST_PLAN.md)。先完成正式兵種與戰術 AI；試玩可提前重用後續養成、部署與結算的基礎功能，不提前完成正式節點，不動 174 筆、原 A/B、依賴及驗收狀態。正式試玩結束前停止於 V4.3。
