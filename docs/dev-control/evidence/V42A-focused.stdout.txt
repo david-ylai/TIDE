@@ -1,0 +1,74 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 --reporter=dot tests/idlearmy-v42-engagement.test.ts tests/idlearmy-v42-passage-lifecycle.test.ts tests/r002-boundaries.test.ts
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+·····stdout | tests/idlearmy-v42-passage-lifecycle.test.ts > releases the unentered permit when a live command returns to the approach side
+V42A_passage {"caseName":"redirect before entry","data":{"switchTick":2,"queuedPassed":11}}
+
+·stdout | tests/idlearmy-v42-passage-lifecycle.test.ts > drains physical occupants before handing off / reopens closed lane (close=false)
+V42A_passage {"caseName":"redirect after entry","data":{"at":49,"occupant":0,"clearedBy":71,"after":[0,11]}}
+
+·stdout | tests/idlearmy-v42-passage-lifecycle.test.ts > drains physical occupants before handing off / reopens closed lane (close=true)
+V42A_passage {"caseName":"close during transit, reopen","data":{"at":49,"occupant":0,"clearedBy":62,"after":[11,11]}}
+
+·stdout | tests/idlearmy-v42-passage-lifecycle.test.ts > does not age a queued army, then yields a granted but unoccupied lane after persistent no-progress
+V42A_passage {"caseName":"stalled lease","data":{"handoff":53,"passed":11}}
+
+·stdout | tests/idlearmy-v42-passage-lifecycle.test.ts > normal close combat holds the lane while the other formation queues
+V42A_passage {"caseName":"real contact, not stalled","data":{"starts":7,"first":53,"last":155,"crossed":11}}
+
+·stdout | tests/idlearmy-v42-engagement.test.ts > R038 selects an exposed target instead of a nearer target behind a solid wall
+V42A_R038 {"source":0,"targets":[{"id":12,"x":480,"y":500,"hp":54},{"id":13,"x":551.8489893098366,"y":476.56616271030356,"hp":29.520000000000007},{"id":14,"x":510,"y":370,"hp":54}],"events":[{"type":"attackStarted","at":1,"source":0,"target":13,"amount":0,"attack":1},{"type":"projectileLaunched","at":10,"source":0,"target":13,"amount":0,"attack":1,"impact":0},{"type":"attackHit","at":17,"source":0,"target":13,"amount":8.159999999999997,"attack":1,"impact":0},{"type":"attackStarted","at":27,"source":0,"target":13,"amount":0,"attack":2},{"type":"projectileLaunched","at":36,"source":0,"target":13,"amount":0,"attack":2,"impact":1},{"type":"attackHit","at":43,"source":0,"target":13,"amount":8.159999999999997,"attack":2,"impact":1},{"type":"attackStarted","at":54,"source":0,"target":13,"amount":0,"attack":3},{"type":"projectileLaunched","at":63,"source":0,"target":13,"amount":0,"attack":3,"impact":2},{"type":"attackHit","at":70,"source":0,"target":13,"amount":8.16,"attack":3,"impact":2}]}
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R039/R040 does not release a shot at an enemy that leaves weapon range during wind-up
+V42A_R039_departure [{"type":"attackStarted","at":1,"source":0,"target":12,"amount":0,"attack":1},{"type":"attackCancelled","at":10,"source":0,"target":12,"amount":0,"attack":1,"impact":null},{"type":"attackStarted","at":27,"source":0,"target":13,"amount":0,"attack":2},{"type":"projectileLaunched","at":36,"source":0,"target":13,"amount":0,"attack":2,"impact":0},{"type":"attackHit","at":42,"source":0,"target":13,"amount":8.159999999999997,"attack":2,"impact":0},{"type":"attackStarted","at":54,"source":0,"target":13,"amount":0,"attack":3},{"type":"projectileLaunched","at":63,"source":0,"target":13,"amount":0,"attack":3,"impact":1},{"type":"attackHit","at":69,"source":0,"target":13,"amount":8.159999999999997,"attack":3,"impact":1},{"type":"attackStarted","at":81,"source":0,"target":13,"amount":0,"attack":4}]
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R040 enforces highland elevation for pikes and uses the existing legal long downhill arc for bows
+V42A_R040_highland {"across":[],"level":[{"type":"attackStarted","at":1,"source":0,"target":11,"amount":0,"attack":1},{"type":"attackHit","at":7,"source":0,"target":11,"amount":7.507199999999997,"attack":1,"impact":null},{"type":"attackStarted","at":20,"source":0,"target":11,"amount":0,"attack":2},{"type":"attackHit","at":26,"source":0,"target":11,"amount":7.507199999999997,"attack":2,"impact":null}],"downhill":[{"type":"attackStarted","at":1,"source":0,"target":11,"amount":0,"attack":1},{"type":"projectileLaunched","at":10,"source":0,"target":11,"amount":0,"attack":1,"impact":0},{"type":"attackHit","at":22,"source":0,"target":11,"amount":8.159999999999997,"attack":1,"impact":0},{"type":"attackStarted","at":27,"source":0,"target":11,"amount":0,"attack":2},{"type":"projectileLaunched","at":36,"source":0,"target":11,"amount":0,"attack":2,"impact":1}]}
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R037 follows a real march through acquisition, wind-up and recovery; control cancels and death is terminal
+V42A_R037 {"transitions":[{"at":0,"state":"holding","target":-1,"hp":250,"x":474.4,"y":690},{"at":1,"state":"marching","target":-1,"hp":250,"x":474.3331434585502,"y":687.8510397391144},{"at":27,"state":"engaging","target":11,"hp":250,"x":472.0148803861277,"y":631.918110139367},{"at":38,"state":"windingUp","target":11,"hp":250,"x":472.0691269607665,"y":608.7881355572871},{"at":43,"state":"recovering","target":11,"hp":247.28,"x":472.066078087849,"y":610.0881319820414},{"at":55,"state":"windingUp","target":11,"hp":247.28,"x":472.0713549832831,"y":607.8381381699667},{"at":56,"state":"recovering","target":11,"hp":247.28,"x":472.0713549832831,"y":607.8381381699667,"controlledSince":55,"from":[472.0713549832831,607.8381381699667]},{"at":72,"state":"windingUp","target":11,"hp":244.56,"x":472.0713549832831,"y":607.8381381699667},{"at":72,"state":"dead","target":11,"hp":0,"x":472.0713549832831,"y":607.8381381699667}],"events":[{"type":"attackStarted","at":38,"source":0,"target":11,"amount":0,"attack":1},{"type":"attackHit","at":43,"source":0,"target":11,"amount":2.719999999999999,"attack":1,"impact":null},{"type":"attackStarted","at":55,"source":0,"target":11,"amount":0,"attack":10},{"type":"attackCancelled","at":56,"source":0,"target":11,"amount":0,"attack":10,"impact":null},{"type":"attackStarted","at":72,"source":0,"target":11,"amount":0,"attack":26},{"type":"attackCancelled","at":72,"source":0,"target":11,"amount":0,"attack":26,"impact":null}]}
+
+····stdout | tests/idlearmy-v42-engagement.test.ts > R039 retargets after a killed wind-up target without transferring its committed swing
+V42A_R039_death [{"type":"attackStarted","at":1,"source":0,"target":12,"amount":0,"attack":1},{"type":"attackCancelled","at":2,"source":0,"target":12,"amount":0,"attack":1,"impact":null},{"type":"attackStarted","at":20,"source":0,"target":13,"amount":0,"attack":2},{"type":"attackHit","at":26,"source":0,"target":13,"amount":8.159999999999997,"attack":2,"impact":null},{"type":"attackStarted","at":39,"source":0,"target":13,"amount":0,"attack":3},{"type":"attackHit","at":46,"source":0,"target":13,"amount":8.159999999999997,"attack":3,"impact":null},{"type":"attackStarted","at":59,"source":0,"target":13,"amount":0,"attack":4}]
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R039 retains a legal target while another enemy briefly becomes closer
+V42A_R039_lock {"target":12,"competitor":13,"events":[{"type":"attackStarted","at":1,"source":0,"target":12,"amount":0,"attack":1},{"type":"projectileLaunched","at":10,"source":0,"target":12,"amount":0,"attack":1,"impact":0},{"type":"attackHit","at":16,"source":0,"target":12,"amount":8.159999999999997,"attack":1,"impact":0},{"type":"attackStarted","at":27,"source":0,"target":12,"amount":0,"attack":2},{"type":"projectileLaunched","at":36,"source":0,"target":12,"amount":0,"attack":2,"impact":1},{"type":"attackHit","at":42,"source":0,"target":12,"amount":8.159999999999997,"attack":2,"impact":1}]}
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R040 compares actual strike distance, center plus target radius: infantry
+V42A_R040_boundary {"kind":"infantry","range":14,"radius":5,"hit":6,"outside":19.05}
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R040 compares actual strike distance, center plus target radius: spearman
+V42A_R040_boundary {"kind":"spearman","range":27,"radius":5,"hit":7,"outside":32.05}
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R040 compares actual strike distance, center plus target radius: archer
+V42A_R040_boundary {"kind":"archer","range":185,"radius":5,"hit":19,"outside":190.05}
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R040 a solid obstacle introduced after attack start cancels infantry damage
+V42A_R040_wall {"kind":"infantry","events":[{"type":"attackStarted","at":1,"source":0,"target":12,"amount":0,"attack":1},{"type":"attackCancelled","at":6,"source":0,"target":12,"amount":0,"attack":1,"impact":null}]}
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R040 a solid obstacle introduced after attack start cancels archer damage
+V42A_R040_wall {"kind":"archer","events":[{"type":"attackStarted","at":1,"source":0,"target":12,"amount":0,"attack":1},{"type":"projectileLaunched","at":10,"source":0,"target":12,"amount":0,"attack":1,"impact":0},{"type":"attackCancelled","at":11,"source":0,"target":12,"amount":0,"attack":1,"impact":0}]}
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R041 actual attack and flight timings match across 1x/2x/4x at equivalent ticks
+V42A_R041 [{"type":"attackStarted","at":1,"source":0,"target":12,"amount":0,"attack":1},{"type":"projectileLaunched","at":10,"source":0,"target":12,"amount":0,"attack":1,"impact":0},{"type":"attackHit","at":17,"source":0,"target":12,"amount":8.159999999999997,"attack":1,"impact":0},{"type":"attackStarted","at":27,"source":0,"target":12,"amount":0,"attack":2},{"type":"projectileLaunched","at":36,"source":0,"target":12,"amount":0,"attack":2,"impact":1},{"type":"attackHit","at":43,"source":0,"target":12,"amount":8.159999999999997,"attack":2,"impact":1},{"type":"attackStarted","at":54,"source":0,"target":12,"amount":0,"attack":3},{"type":"projectileLaunched","at":63,"source":0,"target":12,"amount":0,"attack":3,"impact":2},{"type":"attackHit","at":70,"source":0,"target":12,"amount":8.16,"attack":3,"impact":2},{"type":"attackStarted","at":81,"source":0,"target":12,"amount":0,"attack":4},{"type":"projectileLaunched","at":90,"source":0,"target":12,"amount":0,"attack":4,"impact":3},{"type":"attackHit","at":97,"source":0,"target":12,"amount":8.16,"attack":4,"impact":3},{"type":"attackStarted","at":108,"source":0,"target":12,"amount":0,"attack":5},{"type":"projectileLaunched","at":117,"source":0,"target":12,"amount":0,"attack":5,"impact":4}]
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R043/R044 clamps lethal damage, skips a second same-tick hit and keeps dead soldiers out of motion and queries
+V42A_R043_R044 {"before":54,"after":0,"sibling":54,"events":[{"type":"attackStarted","at":1,"source":0,"target":11,"amount":0,"attack":1},{"type":"attackStarted","at":1,"source":1,"target":11,"amount":0,"attack":2},{"type":"damage","at":3,"source":0,"target":11,"amount":54},{"type":"death","at":3,"source":0,"target":11,"amount":1},{"type":"attackHit","at":3,"source":0,"target":11,"amount":54,"attack":1,"impact":null},{"type":"knockback","at":3,"source":0,"target":11,"amount":0},{"type":"attackCancelled","at":3,"source":1,"target":11,"amount":0,"attack":2,"impact":null}]}
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R044 a released arrow survives source death but never damages a dead target (target dies=false)
+V42A_R044_projectile {"deadTarget":false,"events":[{"type":"attackStarted","at":1,"source":0,"target":12,"amount":0,"attack":1},{"type":"projectileLaunched","at":10,"source":0,"target":12,"amount":0,"attack":1,"impact":0},{"type":"attackHit","at":17,"source":0,"target":12,"amount":8.159999999999997,"attack":1,"impact":0}]}
+
+stdout | tests/idlearmy-v42-engagement.test.ts > R044 a released arrow survives source death but never damages a dead target (target dies=true)
+V42A_R044_projectile {"deadTarget":true,"events":[{"type":"attackStarted","at":1,"source":0,"target":12,"amount":0,"attack":1},{"type":"projectileLaunched","at":10,"source":0,"target":12,"amount":0,"attack":1,"impact":0},{"type":"attackCancelled","at":17,"source":0,"target":12,"amount":0,"attack":1,"impact":0}]}
+
+···········
+
+ Test Files  3 passed (3)
+      Tests  25 passed (25)
+   Start at  08:39:53
+   Duration  5.53s (transform 598ms, setup 0ms, collect 2.32s, tests 2.53s, environment 0ms, prepare 261ms)
+

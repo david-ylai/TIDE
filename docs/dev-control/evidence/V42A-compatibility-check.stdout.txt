@@ -1,0 +1,2 @@
+Historical V3.1/V4.0 trace hashes and settlements match; v4-movement-v3 input, configuration and battle summaries match.
+v4-engagement-v1 Headless preset: tick 360, 106 damage events. Status: incomplete.

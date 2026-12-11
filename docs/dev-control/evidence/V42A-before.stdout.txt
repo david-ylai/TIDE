@@ -1,0 +1,67 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 --reporter=dot tests/idlearmy-v42-engagement.test.ts tests/idlearmy-v42-passage-lifecycle.test.ts
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+xxx
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/idlearmy-v42-engagement.test.ts > R038 selects an exposed target instead of a nearer target behind a solid wall
+AssertionError: expected [ 12, 12, 12 ] to include 13
+ ❯ tests/idlearmy-v42-engagement.test.ts:34:95
+     32|   Object.assign(targets[2], { x: 510, y: 370 });
+     33|   tickTrace(b, 70, () => null);
+     34|   expect(attacks(facts, source).filter(e => e.type === "attackStarted"…
+       |                                                                                               ^
+     35|   expect(attacks(facts, source).every(e => e.targetId === targets[1].i…
+     36|   expect(targets[0].hp).toBe(targets[0].stats.hp);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/idlearmy-v42-engagement.test.ts > R039/R040 does not release a shot at an enemy that leaves weapon range during wind-up
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/idlearmy-v42-engagement.test.ts:51:88
+     49|   tickTrace(b, 80, () => null);
+     50|   const events = attacks(facts, source);
+     51|   expect(events.filter(e => e.type === "attackCancelled" && e.targetId…
+       |                                                                                        ^
+     52|   expect(events.some(e => e.targetId === leaves.id && e.type === "proj…
+     53|   expect(events.some(e => e.targetId === next.id && e.type === "attack…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/idlearmy-v42-passage-lifecycle.test.ts > releases the unentered permit when a live command returns to the approach side
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/idlearmy-v42-passage-lifecycle.test.ts:30:21
+     28|   goals[0] = south;
+     29|   b.step();
+     30|   expect(active(0)).toBe(false);
+       |                     ^
+     31|   expect(active(1)).toBe(true);
+     32|   const old = roles.flat().map(xy);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed (3)
+   Start at  08:30:14
+   Duration  1.45s (transform 266ms, setup 0ms, collect 892ms, tests 68ms, environment 0ms, prepare 183ms)
+

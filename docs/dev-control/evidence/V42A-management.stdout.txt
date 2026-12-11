@@ -1,0 +1,2 @@
+一致性檢查通過；ESTABLISHED，清單匯入 174/174
+174 original IDs, criteria and dependencies unchanged; review history preserved; 35 external approvals, V4.1 17/18; seven pending; R042 unchanged.
