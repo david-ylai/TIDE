@@ -152,3 +152,10 @@ export const twoRankPlaytestConfiguration = snapshotBattleConfiguration({
       .map(([kind, stats]) => [kind, { ...stats, speed: stats.speed * phaseA2MovementScale }])) as BattleRules["unitProfiles"],
   },
 });
+
+export const contactWrapConfiguration = snapshotBattleConfiguration({
+  ...twoRankPlaytestConfiguration,
+  version: "prototype-v42-contact-wrap-1",
+  rulesVersion: "v4-engagement-contact-wrap-1",
+  rules: { ...twoRankPlaytestConfiguration.rules, frontline: "contact-wrap" },
+});

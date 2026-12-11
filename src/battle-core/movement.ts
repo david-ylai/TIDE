@@ -48,7 +48,8 @@ export function createMovement(
   const { rangedRetreat } = rangedDistance;
   const { localMeleeTarget, meleeApproach, canStrike, nearestAttackTarget } = localTargeting;
   const strictEngagement = rules.engagement === "v1";
-  const twoRanks = rules.frontline === "two-rank";
+  const contactWrap = rules.frontline === "contact-wrap";
+  const twoRanks = rules.frontline === "two-rank" || contactWrap;
   const pressure = rules.frontline === "pressure" || twoRanks;
   const experimentalFrontage = rules.frontline === "experiment" || pressure;
   const { planHighlandRoutes, highlandIntent } = highlandTactics;
@@ -66,6 +67,7 @@ export function createMovement(
     inFile = false,
     protectBodies = false,
     committedLeg = false,
+    previousTravel?: Point,
   ): void {
     if (inFile && (!terrain.canMove(unit, destination, unit.stats.radius) ||
         Math.hypot(unit.x - destination.x, unit.y - destination.y) < 0.10)) return;
@@ -106,6 +108,18 @@ export function createMovement(
         return terrain.canMove(unit, next, unit.stats.radius) &&
           bodyPathClear(unit, next, index, false, unit, true, experimental ? B.softCollision : 1);
       };
+      if (previousTravel && dx * previousTravel.x + dy * previousTravel.y < -.15 * distance *
+          Math.hypot(previousTravel.x, previousTravel.y)) {
+        // An established leg can bend around traffic, but does not instantly
+        // reverse into the following rank on a new short-waypoint decision.
+        const previous = Math.atan2(previousTravel.y, previousTravel.x);
+        const toward = angleDelta(Math.atan2(dy, dx), previous);
+        const preferred = Math.sign(toward) || 1;
+        const heading = [preferred, -preferred].map(sign => previous + sign * Math.PI / 3)
+          .find(angle => legalStep(Math.cos(angle) * step, Math.sin(angle) * step));
+        if (heading === undefined) { unit.movementWait = "body"; return; }
+        dx = Math.cos(heading); dy = Math.sin(heading); distance = 1;
+      }
       if (!legalStep(dx / distance * step, dy / distance * step)) {
         if (!engaging) {
           if (experimental) unit.movementWait = terrain.canMove(unit, {
@@ -279,6 +293,7 @@ export function createMovement(
       };
     }
     for (const unit of store.units) {
+      const previousTravel = contactWrap && unit.moving ? unit.intendedTravel : undefined;
       unit.prevX = unit.x;
       if (contactLine?.stable) unit.supportForward = undefined;
       unit.prevY = unit.y;
@@ -412,11 +427,11 @@ export function createMovement(
           index.changeTarget(unit, holdingLock ? lock.id : -1);
           if (approaching && (!holdingLock || keepFormation)) {
             unit.movementIntent = "repositioning";
-            const detour = line.stage ? !line.pressure && (line.stage === "engage" || line.stage === "breakthrough")
+            const detour = line.stage ? !contactWrap && !line.pressure && (line.stage === "engage" || line.stage === "breakthrough")
               : contactLine?.activeFronts ? line.role === "rank" || line.role === "fill"
               : !contactLine?.stable || line.role === "extension" || line.role === "fill";
             advance(unit, line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false,
-              !!line.forward || !!contactLine?.activeFronts, pressure && !!line.stage && line.stage !== "prepare");
+              !!line.forward || !!contactLine?.activeFronts, pressure && !!line.stage && line.stage !== "prepare", previousTravel);
           }
         }
         continue;
@@ -703,6 +718,7 @@ export function createMovement(
     return count ? { x: x / count, y: y / count } : null;
   }
 
-  return { moveArmy, createContactLine: () => experimentalFrontage ? new EffectiveFrontage(B.softCollision, pressure, twoRanks) : rules.frontline ?
+  return { moveArmy, createContactLine: () => experimentalFrontage ?
+    new EffectiveFrontage(B.softCollision, pressure, twoRanks, contactWrap) : rules.frontline ?
     new ContactLine(B.meleeHoldRange, rules.frontline !== "v1", rules.frontline === "v3") : undefined };
 }

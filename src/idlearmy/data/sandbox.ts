@@ -7,9 +7,10 @@ import { qualityScenario, qualityScenarios } from "./combat-quality-scenarios";
 import { frontagePreset, frontagePresets, type FrontagePreset } from "./frontage-scenarios";
 import { experimentPreset, experimentPresets, pressurePreset, pressurePresets, type ExperimentPreset, type PressurePreset } from "./engagement-experiment-scenarios";
 import { twoRankPreset, twoRankPresets, type TwoRankPreset } from "./two-rank-scenarios";
+import { wrapPreset, wrapPresets, type WrapPreset } from "./contact-wrap-scenarios";
 
 export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement" | "traversal" | "passage" | "engagement" |
-  keyof typeof frontlineScenarios | keyof typeof qualityScenarios | FrontagePreset | ExperimentPreset | PressurePreset | TwoRankPreset;
+  keyof typeof frontlineScenarios | keyof typeof qualityScenarios | FrontagePreset | ExperimentPreset | PressurePreset | TwoRankPreset | WrapPreset;
 
 export const sandboxScenarios: Record<SandboxScenario, string> = {
   contact: "小規模接戰",
@@ -25,10 +26,12 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
   ...experimentPresets,
   ...pressurePresets,
   ...twoRankPresets,
+  ...wrapPresets,
 };
 
 /** Temporary debug profiles, not V4 unit balance or a production power formula. */
 export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
+  if (Object.hasOwn(wrapPresets, scenario)) return wrapPreset(scenario as WrapPreset);
   if (Object.hasOwn(twoRankPresets, scenario)) return twoRankPreset(scenario as TwoRankPreset);
   if (Object.hasOwn(pressurePresets, scenario)) return pressurePreset(scenario as PressurePreset);
   if (Object.hasOwn(experimentPresets, scenario)) return experimentPreset(scenario as ExperimentPreset);

@@ -1,21 +1,21 @@
-# 目前任務｜V4.2 Phase A.2，等待技術複驗與人工試玩
+# 目前任務｜V4.2 Phase A.3，等待技術複驗與人工試玩
 
-**狀態：使用者回饋 A.1 有改善，但仍需驗收主動攻勢及側翼。** R045～R049 歷史技術通過紀錄保留，仍需 ChatGPT 複驗及使用者觀察 A.2；R050～R052 不重新驗收。歷史技術通過 50／174，目前維持 45／174、V4.2 10／16。R019 真正 3D 投影及反查仍延後。
+**狀態：A.2 有改善，但人工未通過。** R045～R049 歷史技術通過紀錄保留，仍需 ChatGPT 複驗及使用者觀察 A.3；R050～R052 不重新驗收。歷史技術通過 50／174，目前維持 45／174、V4.2 10／16。R019 真正 3D 投影及反查仍延後。
 
-- **本批交付**：[Phase A.2 短場及試玩](docs/dev-control/V42_PHASE_A2_VERIFICATION.md)。手機預設 `v4-engagement-two-rank-1`（比 A.1 快 5%），可切回 `v4-engagement-pressure-1`（A.1 原版）。[A.1 原始證據](docs/dev-control/V42_PHASE_A1_VERIFICATION.md)保留。
+- **本批交付**：[Phase A.3 短場及試玩](docs/dev-control/V42_PHASE_A3_VERIFICATION.md)。手機預設 `v4-engagement-contact-wrap-1`，可用同場景切回 `v4-engagement-two-rank-1`（A.2）。兩版移速與攻防相同；[A.2 證據](docs/dev-control/V42_PHASE_A2_VERIFICATION.md)保留。
 - **手機入口**：[V4 獨立試玩網站](https://david-ylai.github.io/idlearmy-v4-playtest/)與[發布及驗證流程](docs/dev-control/V4_MOBILE_PLAYTEST.md)。不取代人工驗收。
-- **限制**：只做單一方陣內部的步兵側翼。整陣選側、斜向戰術路線及多戰區調度留給未授權的 Phase B；25 對 75 為觀感測例，數值不外溢。
+- **限制**：只做單一方陣內部的步兵側翼。原 E 的弱方後續方陣不會取得新增的跨方陣調度；整陣選側與多戰區調度仍留待 Phase B。E2 為相同數值、寬部署的獨立對照，不取代原 E。
 - **已登錄**：[V4.2 第一批](docs/dev-control/V42_ENGAGEMENT_VERIFICATION.md)七節點各 A／B 通過，通道許可及 V4.1 描述修正亦通過。正式寬度以正常方陣為尺度。
 - **待確認及未授權**：R042 正式傷害公式仍未決；不開始 V4.3 或其他發展節點。
 - **已登錄、未開工**：[V4.3 正式試玩 22 節完整規格](docs/dev-control/V43_FIRST_PLAYTEST_SPEC.md)與[交付規劃](docs/dev-control/V43_FIRST_PLAYTEST_PLAN.md)。先完成 V4.3 正式兵種與戰術 AI，才接試玩專用養成、自由部署、平原／三路峽谷與重挑。
 - **Git 同步**：依 `AGENTS.md` 提交並推送本次授權範圍到 `nightly/idlearmy-v4-v01`，以遠端 SHA 核對。不合併 `main`、不發布 Release、不 Force Push。
-- **停止條件**：同步後停止。Phase A.2 技術複驗與人工觀感前，不自動進入 Phase B，也不開始 V4.3。
+- **停止條件**：同步後停止。Phase A.3 技術複驗與人工觀感前，不自動進入 Phase B，也不開始 V4.3。
 
 ## 人工驗收關卡
 
 | 階段完成時 | 使用者親自驗收 |
 | --- | --- |
-| V4.2 | 從手機驗收首頁以 1× 比較 A（正面）、B（寬敵線）、D（傷亡補位）、E（25 強兵對 75 弱兵）；注意側翼是否真的有命中，而非只移到外側。 |
+| V4.2 | 從手機驗收首頁以 1× 比較 A（單方陣）、E（25 強兵對 75 弱兵）、E2（同兵力寬部署）；觀察真正接觸前後的隊形及雙側是否持續參戰。 |
 | V4.3 | 技術驗收後，第一次正式試玩約 30～60 分鐘；使用者確認戰鬥、配置與重挑具有價值後，才進 V4.4。 |
 | V4.4 | 技能、爽感及逆轉能力驗收。 |
 | V4.5 | 完整遊戲循環驗收。 |

@@ -16,12 +16,11 @@ interface ManualReview {
 
 // Replace only this allowlist when the active manual review changes.
 export const manualReview: ManualReview = {
-  versions: { latest: "Phase A.2（+5%）", baseline: "Phase A.1 原版" },
+  versions: { latest: "Phase A.3 接敵展開", baseline: "Phase A.2 原版" },
   scenes: [
-    { id: "A", label: "A｜單方陣對戰", latest: "twoRankA", baseline: "pressureA" },
-    { id: "B", label: "B｜寬敵軍戰線", latest: "twoRankB", baseline: "pressureB" },
-    { id: "D", label: "D｜傷亡補位", latest: "twoRankD", baseline: "pressureD" },
-    { id: "E", label: "E｜25 強兵對 75 弱兵", latest: "twoRankE", baseline: "twoRankEPressure" },
+    { id: "A", label: "A｜單方陣對戰", latest: "contactWrapA", baseline: "twoRankA" },
+    { id: "E", label: "E｜25 強兵對 75 弱兵", latest: "contactWrapE", baseline: "twoRankE" },
+    { id: "E2", label: "E2｜25 對 75・寬部署", latest: "contactWrapE2", baseline: "twoRankE2" },
   ],
 };
 

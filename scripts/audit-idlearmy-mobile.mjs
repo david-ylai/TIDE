@@ -6,12 +6,11 @@ import { chromium } from "playwright";
 
 const url = process.env.IDLEARMY_URL ?? "http://127.0.0.1:5177/?version=4";
 const expectedCommit = process.env.IDLEARMY_EXPECTED_SHA;
-const latest = "v4-engagement-two-rank-1", baseline = "v4-engagement-pressure-1";
+const latest = "v4-engagement-contact-wrap-1", baseline = "v4-engagement-two-rank-1";
 const cases = [
   ["A", "A｜單方陣對戰", 52],
-  ["B", "B｜寬敵軍戰線", 63],
-  ["D", "D｜傷亡補位", 52],
   ["E", "E｜25 強兵對 75 弱兵", 104],
+  ["E2", "E2｜25 對 75・寬部署", 104],
 ];
 const browser = await chromium.launch({ headless: true, channel: process.platform === "win32" ? "msedge" : undefined });
 try {
@@ -32,7 +31,7 @@ try {
     const selector = page.locator("[data-scenario]");
     const action = name => page.locator(`[data-action="${name}"]`);
     await status.filter({ hasText: latest }).waitFor();
-    assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-two-rank-1-playtest");
+    assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-contact-wrap-1");
     assert.equal(await selector.inputValue(), "A");
     assert.deepEqual(await selector.locator("option").allTextContents(), cases.map(c => c[1]));
     assert.equal(await action("rule-latest").getAttribute("aria-pressed"), "true");
@@ -88,6 +87,25 @@ try {
         assert.match(text, /^0\.0 \/ /);
       }
     }
+    if (viewport.width === 390) {
+      await selector.selectOption("E2");
+      await action("rule-latest").tap();
+      assert.equal(await action("speed").textContent(), "1×");
+      const canvas = page.locator("canvas");
+      const signature = () => canvas.evaluate(node => {
+        const bytes = node.getContext("2d").getImageData(0, 0, node.width, node.height).data;
+        let hash = 0;
+        for (let index = 0; index < bytes.length; index += 92) hash = (hash * 33 + bytes[index]) | 0;
+        return hash;
+      });
+      const still = await signature();
+      await action("play").tap();
+      await page.waitForFunction(() => parseFloat(document.querySelector("[data-status]").textContent) >= 8, null, { timeout: 20000 });
+      assert.equal(await action("speed").textContent(), "1×");
+      assert.notEqual(await signature(), still);
+      await action("play").tap();
+      log("E2: continuous 1× battle advanced at least 8s and changed the canvas");
+    }
     await page.locator("[data-diagnostics] summary").tap();
     await action("overlay").tap();
     assert.equal(await action("overlay").getAttribute("aria-pressed"), "true");
@@ -102,8 +120,8 @@ try {
     await page.goto(oldLink.href);
     await status.filter({ hasText: latest }).waitFor();
     assert.equal(await selector.inputValue(), "A");
-    assert.equal(await selector.locator("option").count(), 4);
-    log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, four cases, matched rule switching and touch controls passed`);
+    assert.equal(await selector.locator("option").count(), cases.length);
+    log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, three cases, matched rule switching and touch controls passed`);
     await context.close();
   }
 } finally {

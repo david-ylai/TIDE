@@ -4,7 +4,7 @@ import { sandboxScenario } from "../src/idlearmy/data/sandbox";
 
 describe("current manual review entry", () => {
   it("defaults to the new A without allowing historical presets into the active list", () => {
-    expect(manualReview.scenes.map(scene => scene.id)).toEqual(["A", "B", "D", "E"]);
+    expect(manualReview.scenes.map(scene => scene.id)).toEqual(["A", "E", "E2"]);
     for (const preset of [undefined, "frontageB", "experimentAv3", "pressureAEqual", "twoRankAEqual", "seedProbe", "unknown"]) {
       expect(initialManualReview(preset)).toEqual({ scene: manualReview.scenes[0], version: "latest" });
     }
@@ -17,8 +17,8 @@ describe("current manual review entry", () => {
     };
     const latest = resolve(scene.latest);
     const baseline = resolve(scene.baseline);
-    expect(latest.rulesVersion).toBe("v4-engagement-two-rank-1");
-    expect(baseline.rulesVersion).toBe("v4-engagement-pressure-1");
+    expect(latest.rulesVersion).toBe("v4-engagement-contact-wrap-1");
+    expect(baseline.rulesVersion).toBe("v4-engagement-two-rank-1");
     expect(latest.setup).toEqual(baseline.setup);
     expect(initialManualReview(scene.latest)).toEqual({ scene, version: "latest" });
     expect(initialManualReview(scene.baseline)).toEqual({ scene, version: "baseline" });

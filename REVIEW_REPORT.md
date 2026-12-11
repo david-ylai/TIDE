@@ -1,5 +1,9 @@
 # 外部驗收報告與紀錄
 
+## V4.2 Phase A.3｜待人工驗收
+
+- A.2 有改善但人工未通過：展開過早，原 E 的強方沒有被包住，且仍有後排等待。[A.3 診斷與原 E／寬 E2 對照](docs/dev-control/V42_PHASE_A3_VERIFICATION.md)不取代人工結果。未開始 Phase B 或 V4.3。
+
 ## V4.2 Phase A.2｜待人工驗收
 
 - A.1 已有改善；使用者要求再觀察主動攻勢與包圍。新增[短兵器兩排與側翼實驗](docs/dev-control/V42_PHASE_A2_VERIFICATION.md)，並保留 A.1 對照。驗收進度不變，不開始 Phase B 或 V4.3。

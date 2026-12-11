@@ -1,5 +1,9 @@
 # IDLEARMY V4.0 第一階段交接
 
+## V4.2 Phase A.3｜接敵後才展開
+
+- 新規則等待合法近戰接觸、先支持正面，再沿活敵局部外緣推進；保留 A.2 速度、數值和原 E。[雙方同時接戰、閒置 ID、寬 E2 對照](docs/dev-control/V42_PHASE_A3_VERIFICATION.md)待人工確認。
+
 ## V4.2 Phase A.2｜兩排與側翼
 
 - 由實際接戰面配置前排與跟進人數，不以固定槽位強迫整隊。超額者在可行側肩局部推進；25 對 75 只作觀感場景。[同速與略快的證據](docs/dev-control/V42_PHASE_A2_VERIFICATION.md)供人工驗收，未開始整陣機動或 V4.3。

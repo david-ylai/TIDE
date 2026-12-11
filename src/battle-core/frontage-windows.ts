@@ -12,10 +12,12 @@ interface Window {
 }
 
 const angles = Array.from({ length: 17 }, (_, i) => (i - 8) * Math.PI / 16);
+const shoulderAngles = Array.from({ length: 21 }, (_, i) => (i - 10) * Math.PI / 16);
 
 /** Sample the usable weapon annulus of actual targets rather than deployment rows. */
 export function attackWindows(radius: number, range: number, enemy: readonly Soldier[], forward: Point,
-  acceptsZone: (p: Point) => boolean, terrain: BattleTerrain, index: SpatialIndex, soft: number): Window[] {
+  acceptsZone: (p: Point) => boolean, terrain: BattleTerrain, index: SpatialIndex, soft: number,
+  alongEdge = false): Window[] {
   const side = { x: -forward.y, y: forward.x };
   const windows: Window[] = [];
   const seen = new Set<string>();
@@ -23,7 +25,7 @@ export function attackWindows(radius: number, range: number, enemy: readonly Sol
     const min = radius + target.stats.radius + 0.7, max = range + target.stats.radius - 1;
     if (min > max) continue;
     for (const d of [min, Math.min(max, min + radius * 1.7), max]) {
-      for (const a of angles) {
+      for (const a of alongEdge ? shoulderAngles : angles) {
         const point = { x: target.x - forward.x * d * Math.cos(a) + side.x * d * Math.sin(a),
           y: target.y - forward.y * d * Math.cos(a) + side.y * d * Math.sin(a) };
         const key = `${Math.round(point.x / 2)}:${Math.round(point.y / 2)}`;
