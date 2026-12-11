@@ -1,5 +1,10 @@
 # IDLEARMY V4.0 第一階段交接
 
+## V4.2 第二批技術驗收完成
+
+- [正式驗收紀錄](REVIEW_REPORT.md)：R045～R052 各 A／B 通過，累計 50／174、V4.2 15／16。R042、R019 狀態不變。原受審程式與歷史證據保留。
+- [1× Sandbox](http://127.0.0.1:5177/?version=4&preset=qualityLine)仍待使用者約 10 分鐘觀感檢查；回饋後再決定是否進入 V4.3。V4.3 原規格 22 節完整保留，尚未開工。
+
 ## V4.3 第一次正式試玩規格登錄
 
 - 保存[使用者完整規格](docs/dev-control/V43_FIRST_PLAYTEST_SPEC.md)與[交付規劃](docs/dev-control/V43_FIRST_PLAYTEST_PLAN.md)。V4.2 仍待外審及原本的觀感檢查；未開始 V4.3 實作，正式驗收進度不變。
