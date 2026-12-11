@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { log } from "node:console";
 import { chromium } from "playwright";
 
-const url = process.env.IDLEARMY_URL ?? "http://127.0.0.1:5177/?version=4&preset=frontline";
+const quality = process.argv.includes("--quality");
+const url = process.env.IDLEARMY_URL ?? `http://127.0.0.1:5177/?version=4&preset=${quality ? "qualityLine" : "frontline"}`;
+const rules = quality ? "v4-frontline-v2" : "v4-frontline-v1";
 const browser = await chromium.launch({
   headless: true,
   channel: process.platform === "win32" ? "msedge" : undefined,
@@ -17,8 +19,8 @@ try {
     await page.goto(url);
     const status = page.locator("[data-status]"), presets = page.locator("[data-scenario]");
     const click = action => page.locator(`[data-action="${action}"]`).click();
-    await status.filter({ hasText: "v4-frontline-v1" }).waitFor();
-    assert.equal(await presets.inputValue(), "frontline");
+    await status.filter({ hasText: rules }).waitFor();
+    assert.equal(await presets.inputValue(), quality ? "qualityLine" : "frontline");
     assert.match(await status.textContent(), /繪製 52 人/);
     const canvas = page.locator("canvas");
     const signature = async () => canvas.evaluate(c => {
@@ -34,8 +36,8 @@ try {
     });
     const still = await signature();
     assert.ok(still.count > 5);
-    await click("speed"); await click("speed");
-    assert.equal(await page.locator('[data-action="speed"]').textContent(), "4×");
+    if (!quality) { await click("speed"); await click("speed"); }
+    assert.equal(await page.locator('[data-action="speed"]').textContent(), quality ? "1×" : "4×");
     await click("play");
     await status.filter({ hasNotText: /^0\.0 \/ / }).waitFor();
     await click("play");
@@ -43,19 +45,30 @@ try {
     assert.notEqual(still.hash, after.hash);
     await page.waitForTimeout(250);
     assert.equal(await status.textContent(), paused);
-    for (const [preset, count] of [["frontlineSupport", 94], ["frontlineLoss", 94], ["frontlineNarrow", 52], ["frontlineWide", 104]]) {
+    const fixtures = quality ? [["qualityOpen", 52], ["qualityLane", 52], ["qualityPikes", 48],
+      ["qualityDeep", 63], ["qualityLoss", 94], ["qualityMulti", 85]] :
+      [["frontlineSupport", 94], ["frontlineLoss", 94], ["frontlineNarrow", 52], ["frontlineWide", 104]];
+    for (const [preset, count] of fixtures) {
       await presets.selectOption(preset);
       await click("load");
-      assert.match(await status.textContent(), new RegExp(`繪製 ${count} 人.*v4-frontline-v1`));
+      assert.match(await status.textContent(), new RegExp(`繪製 ${count} 人.*${rules}`));
       assert.equal(await page.locator('[data-action="speed"]').textContent(), "1×");
       await click("tick");
+      if (quality && preset === "qualityPikes") {
+        await click("play");
+        await page.waitForFunction(() => Number.parseFloat(document.querySelector("[data-status]").textContent) >= 9,
+          null, { timeout: 18000 });
+        await click("play");
+        await click("load");
+        assert.match(await status.textContent(), /^0\.0 \/ /);
+      }
     }
     await page.locator("[data-diagnostics] summary").click();
     await page.locator("[data-diagnostics] pre").filter({ hasText: "contactLine" }).waitFor();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     assert.equal(overflow, false);
     assert.deepEqual(errors, []);
-    log(`V4.2 ${viewport.width}×${viewport.height}: direct frontline load, all five presets, draw counts, canvas movement, pause, reset and diagnostics passed`);
+    log(`${rules} ${viewport.width}×${viewport.height}: ${fixtures.length + 1} presets, ${quality ? "1×" : "4×"} playback, draw counts, canvas movement, pause, reset and diagnostics passed`);
     await context.close();
   }
 } finally {

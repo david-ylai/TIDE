@@ -19,6 +19,7 @@ import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
 import { angleDelta } from "./movement-policy";
 import { ContactLine } from "./contact-line";
+import { bodyPathClear, forwardOf } from "./contact-space";
 
 export function createMovement(
   rules: BattleRules,
@@ -59,12 +60,13 @@ export function createMovement(
     engaging = false,
     avoid?: Point,
     inFile = false,
+    protectBodies = false,
   ): void {
     if (inFile && (!terrain.canMove(unit, destination, unit.stats.radius) ||
         Math.hypot(unit.x - destination.x, unit.y - destination.y) < 0.10)) return;
-    const path = inFile ? destination : terrain.waypoint(unit, destination, unit.stats.radius);
-    const recovering = !inFile && recoverBlockedMovement(unit, path, index, terrain, time);
-    const to = inFile ? path : steerAroundAllies(
+    const path = inFile || protectBodies ? destination : terrain.waypoint(unit, destination, unit.stats.radius);
+    const recovering = !inFile && !protectBodies && recoverBlockedMovement(unit, path, index, terrain, time);
+    const to = inFile || protectBodies ? path : steerAroundAllies(
       unit,
       path,
       index,
@@ -90,6 +92,10 @@ export function createMovement(
       distance,
       speed * terrain.sample(unit.x, unit.y).speed * dt,
     );
+    if (protectBodies) {
+      const next = { x: unit.x + (dx / distance) * step, y: unit.y + (dy / distance) * step };
+      if (!terrain.canMove(unit, next, unit.stats.radius) || !bodyPathClear(unit, next, index)) return;
+    }
     unit.x += (dx / distance) * step;
     unit.y += (dy / distance) * step;
     unit.moving = true;
@@ -202,7 +208,7 @@ export function createMovement(
         decisions,
         terrain.passages?.squads,
       );
-    if (regiments) contactLine?.update(positions, regiments.commands, terrain, index, terrain.passages?.squads);
+    if (regiments) contactLine?.update(positions, regiments.commands, terrain, index, terrain.passages?.squads, time);
     const front = hero ? store.units.filter(
       (u) =>
         u.team === 0 &&
@@ -229,6 +235,7 @@ export function createMovement(
     }
     for (const unit of store.units) {
       unit.prevX = unit.x;
+      if (contactLine?.stable) unit.supportForward = undefined;
       unit.prevY = unit.y;
       unit.moving = false;
       unit.intendedTravel = { x: 0, y: 0 };
@@ -327,30 +334,38 @@ export function createMovement(
         continue;
       }
       const line = contactLine?.get(unit.id);
+      if (contactLine?.stable) unit.supportForward = line?.forward;
       if (line) {
         const committed = store.get(unit.attackTarget);
         if (unit.attackAt >= 0 && (committed?.hp ?? 0) > 0) continue;
         if (unit.attackAt >= 0) unit.attackAt = -1;
         const lock = store.get(unit.target);
         const reach = terrain.attackRange(unit);
-        let target = lock && canStrike(unit, lock, terrain, reach) ? lock : undefined;
+        const forward = line.forward;
+        const allowed = forward ? (target: Soldier) => forwardOf(unit, target, forward) : undefined;
+        let target = lock && (!allowed || allowed(lock)) && canStrike(unit, lock, terrain, reach) ? lock : undefined;
+        const holdingLock = contactLine?.stable && lock && lock.hp > 0 && (!allowed || allowed(lock)) &&
+          Math.hypot(lock.x - unit.x, lock.y - unit.y) <= reach + lock.stats.radius + unit.stats.radius * 0.5 &&
+          terrain.canAttack(unit, lock, false) && time < unit.thinkAt;
         if (!target && ((lock && lock.hp <= 0) || ((decisions?.due("targeting") ?? true) && time >= unit.thinkAt))) {
           decisions?.record("targeting");
-          target = nearestAttackTarget(unit, terrain, index, reach);
-          unit.thinkAt = time + B.thinkInterval;
+          target = nearestAttackTarget(unit, terrain, index, reach, allowed);
+          unit.thinkAt = time + (contactLine?.stable ? Math.max(B.thinkInterval, 0.35) : B.thinkInterval);
         }
         // A replacement advances while not committed, but can defend itself at
         // the actual destination or against a body physically blocking its path.
-        const approaching = Math.hypot(unit.x - line.point.x, unit.y - line.point.y) > unit.stats.radius * 0.6;
-        if (target && (!approaching || line.role === "rank" ||
+        const approaching = contactLine!.shouldMove(unit, line);
+        if (target && (!approaching || line.role === "rank" || (contactLine?.stable && line.role !== "fill") ||
           Math.hypot(unit.x - target.x, unit.y - target.y) < unit.stats.radius + target.stats.radius + 1)) {
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
+          if (contactLine?.stable) unit.avoidance = unit.stuck = undefined;
         } else {
-          index.changeTarget(unit, -1);
-          if (approaching) {
+          index.changeTarget(unit, holdingLock ? lock.id : -1);
+          if (approaching && !holdingLock) {
             unit.movementIntent = "repositioning";
-            advance(unit, line.point, unit.stats.speed, dt, terrain, index, time, true);
+            const detour = !contactLine?.stable || line.role === "extension" || line.role === "fill";
+            advance(unit, line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false, !!line.forward);
           }
         }
         continue;
@@ -637,5 +652,5 @@ export function createMovement(
     return count ? { x: x / count, y: y / count } : null;
   }
 
-  return { moveArmy, createContactLine: () => rules.frontline === "v1" ? new ContactLine(B.meleeHoldRange) : undefined };
+  return { moveArmy, createContactLine: () => rules.frontline ? new ContactLine(B.meleeHoldRange, rules.frontline === "v2") : undefined };
 }

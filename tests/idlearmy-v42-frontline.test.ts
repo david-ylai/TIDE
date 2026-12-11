@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import type { BattleScenario } from "../src/idlearmy/battle/scenario";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 import { frontlineScenario, frontlineScenarios } from "../src/idlearmy/data/frontline-scenarios";
-import { frontlineConfiguration as config } from "../src/idlearmy/battle/runtime";
+import { combatQualityConfiguration, frontlineConfiguration as config } from "../src/idlearmy/battle/runtime";
 import type { GameplayEvent } from "../src/battle-core/events";
 import { assertPlayable, makeBattle, xy } from "./fixtures/idlearmy-movement";
 
@@ -114,7 +114,7 @@ it.each(Object.keys(frontlineScenarios) as (keyof typeof frontlineScenarios)[])(
     fills: r.fills, attempts: r.attempts.length, attacks: r.facts.filter(f => f.type === "attackHit").length,
     inlet: r.inlet, simultaneous: r.simultaneous, passageOrders: r.passageOrders });
   evidence("trace", { preset, positions: r.history, combat: r.facts.slice(0, 18).map(e => [e.tick, e.sourceId, e.targetId, e.type, e.amount]) });
-  expect(r.b.configuration.rulesVersion).toBe("v4-frontline-v1");
+  expect(r.b.configuration.rulesVersion).toBe(input.rulesVersion);
   expect(r.illegal).toBe(0);
   expect(r.participants.size).toBeGreaterThan(0);
   expect(r.history.some(h => "roles" in h && "rank" in (h.roles as object))).toBe(true);
@@ -258,11 +258,11 @@ it("R048 lets actual enemies use a gap when the surviving formation cannot reach
   evidence("openGap", { loss, originalGap, passed, defender: survivor.id, position: xy(survivor) });
 });
 
-it("R050 officer changes shared route selection and actual approach at equal deployed and surviving counts", () => {
+it.each([config, combatQualityConfiguration])("R050 officer changes route and approach at equal counts ($rulesVersion)", configuration => {
   const walls = [{ x: 0, y: 505, width: 405, height: 65 }, { x: 555, y: 505, width: 405, height: 65 }];
   const run = (officerLost: boolean) => {
     const b = makeBattle([{ x: 440, y: 680 }, { x: 500, y: 680 }], [{ x: 462, y: 390 }, { x: 552, y: 386 }],
-      { configuration: config, seed: 5 });
+      { configuration, seed: 5 });
     expect(b.changeTestBlockers(walls)).toBe(true);
     const unit = b.armies[0].formations[1];
     const dead = officerLost ? unit.officer : unit.soldiers[0];
@@ -282,8 +282,9 @@ it("R050 officer changes shared route selection and actual approach at equal dep
   evidence("officerRoute", { commanded, fallback });
 });
 
-it("R051 basic local combat and movement continue without officer; new deployment fully restores the roster", () => {
-  const input = frontlineScenario("frontlineSupport");
+it.each([config, combatQualityConfiguration])("R051 combat and movement continue after officer loss; redeployment is full ($rulesVersion)", configuration => {
+  const input = { ...frontlineScenario("frontlineSupport"),
+    configurationVersion: configuration.version, rulesVersion: configuration.rulesVersion };
   const loss = { ...input, commands: [{ type: "officerDown", tick: 20, armyId: "blue", formationId: "line-0" }] } satisfies BattleScenario;
   const intact = observe(input, 175), fallback = observe(loss, 175);
   const a = fallback.b.armies[0].formations[0];
@@ -356,9 +357,11 @@ it("R052 simultaneous lethal arrows settle once after both impacts using injecta
   evidence("simultaneous", { result: b.result, tick: b.tick, deathTicks: facts.filter(e => e.type === "death").map(e => e.tick) });
 });
 
-it.each([[5, 17.5, "red"], [7, 24.5, "blue"]] as const)(
-  "R052 compares absolute power at 120 seconds; small army per-unit power %s", (bluePower, remaining, winner) => {
-  const b = makeBattle([{ x: 350, y: 800 }], [{ x: 530, y: 300, count: 20 }], { configuration: config,
+it.each([
+  [config.rulesVersion, 5, 17.5, "red", config], [config.rulesVersion, 7, 24.5, "blue", config],
+  [combatQualityConfiguration.rulesVersion, 5, 17.5, "red", combatQualityConfiguration],
+] as const)("R052 compares absolute power at 120 seconds (%s, small army power %s)", (_version, bluePower, remaining, winner, configuration) => {
+  const b = makeBattle([{ x: 350, y: 800 }], [{ x: 530, y: 300, count: 20 }], { configuration,
     profile: (s) => ({ ...s, speed: 0, range: 0, damage: 0 }), basePower: (side) => side ? 1 : bluePower,
   });
   const attacker = b.armies[0].formations[0];

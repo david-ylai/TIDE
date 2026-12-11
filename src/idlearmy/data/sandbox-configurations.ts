@@ -1,6 +1,6 @@
 import type { UnitKind, UnitStats } from "../../battle-core/domain";
 import type { ArmyBattleConfiguration, BattlePolicies } from "../battle/contracts";
-import { defaultBattleConfiguration, firstEngagementConfiguration, firstMovementConfiguration, foundationBattleConfiguration, frontlineConfiguration, secondMovementConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
+import { combatQualityConfiguration, defaultBattleConfiguration, firstEngagementConfiguration, firstMovementConfiguration, foundationBattleConfiguration, frontlineConfiguration, secondMovementConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
 
 interface SandboxConfiguration {
   readonly configuration: ArmyBattleConfiguration;
@@ -40,6 +40,9 @@ const probe = snapshotBattleConfiguration({
   },
 });
 const frontlineLoss = snapshotBattleConfiguration({ ...frontlineConfiguration, version: "prototype-v42-frontline-loss-v1" });
+export const qualityLossConfiguration = snapshotBattleConfiguration({
+  ...combatQualityConfiguration, version: "prototype-v42-quality-loss-v2",
+});
 
 const entries: readonly SandboxConfiguration[] = [
   { configuration: foundationBattleConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
@@ -48,7 +51,14 @@ const entries: readonly SandboxConfiguration[] = [
   { configuration: defaultBattleConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: firstEngagementConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: frontlineConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
+  { configuration: combatQualityConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: frontlineLoss, strategyVersion: "debug-frontline-loss-v1", policies: {
+    ...basic, unitProfile: (formation, role, side, stats) => {
+      const profile = basic.unitProfile(formation, role, side, stats);
+      return { ...profile, stats: { ...profile.stats, damage: side === 1 ? profile.stats.damage * 1.4 : profile.stats.damage } };
+    },
+  } },
+  { configuration: qualityLossConfiguration, strategyVersion: "debug-frontline-loss-v1", policies: {
     ...basic, unitProfile: (formation, role, side, stats) => {
       const profile = basic.unitProfile(formation, role, side, stats);
       return { ...profile, stats: { ...profile.stats, damage: side === 1 ? profile.stats.damage * 1.4 : profile.stats.damage } };

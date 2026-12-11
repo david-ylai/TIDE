@@ -108,6 +108,8 @@ export interface Soldier extends Point {
   attackStarted: number;
   castUntil?: number;
   attackTarget: number;
+  supportForward?: Point;
+  attackSupportForward?: Point;
   cooldown: number;
   hitUntil: number;
   deathAt: number;

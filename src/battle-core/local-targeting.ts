@@ -73,11 +73,12 @@ export function createLocalTargeting(
       terrain.canAttack(unit, target, unit.kind === "archer");
   }
 
-  function nearestAttackTarget(unit: Soldier, terrain: BattleTerrain, index: SpatialIndex, range: number): Soldier | undefined {
+  function nearestAttackTarget(unit: Soldier, terrain: BattleTerrain, index: SpatialIndex, range: number,
+    valid?: (target: Soldier) => boolean): Soldier | undefined {
     // RBush indexes the target disc's bounds. Narrow phase uses the true hit radius.
     let best: Soldier | undefined, distance = Infinity;
     for (const candidate of index.nearby(unit.x, unit.y, range, unit.team === 0 ? 1 : 0)) {
-      if (candidate.hp <= 0) continue;
+      if (candidate.hp <= 0 || (valid && !valid(candidate))) continue;
       const d = Math.hypot(candidate.x - unit.x, candidate.y - unit.y);
       if (d > range + candidate.stats.radius || d > distance ||
           (d === distance && best && best.id < candidate.id) ||

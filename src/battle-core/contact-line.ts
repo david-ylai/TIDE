@@ -3,6 +3,7 @@ import type { RegimentCommand } from "./regiment-formation";
 import type { SpatialIndex } from "./spatial-index";
 import type { SquadPosition } from "./squad-tactics";
 import type { BattleTerrain } from "./terrain";
+import { pikePocket } from "./line-pike-support";
 
 interface RankSlot { id: number; side: number; row: number }
 interface Line {
@@ -20,8 +21,10 @@ export interface LineOrder {
   readonly point: Point;
   readonly lineSquad: number;
   readonly row: number;
-  readonly role: "rank" | "fill" | "outer" | "reserve" | "extension";
+  readonly role: "rank" | "fill" | "outer" | "reserve" | "extension" | "pike" | "screenedReserve";
   readonly slot?: number;
+  readonly forward?: Point;
+  readonly guard?: number;
 }
 
 const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;
@@ -38,18 +41,32 @@ const worldPoint = (l: Line, side: number, depth: number) => ({
 export class ContactLine {
   private readonly orders = new Map<number, LineOrder>();
   private readonly replacements = new Map<string, number>();
-  private readonly axes = new Map<number, { enemy: number; forward: Point; center: number }>();
+  private readonly axes = new Map<number, { enemy: number; forward: Point; center: number; depth: number; reconsider: number }>();
   private readonly paired = new Map<number, number>();
-  constructor(private readonly contactDistance: number) {}
+  private readonly settling = new Map<number, { stopped: boolean; order: LineOrder }>();
+  constructor(private readonly contactDistance: number, readonly stable = false) {}
 
   get(id: number): LineOrder | undefined { return this.orders.get(id); }
 
   inspect() {
-    return [...this.orders].map(([id, order]) => ({ id, ...order, point: { ...order.point } }));
+    return [...this.orders].map(([id, order]) => ({ id, ...order, point: { ...order.point },
+      ...(order.forward ? { forward: { ...order.forward } } : {}) }));
+  }
+
+  shouldMove(unit: Soldier, order: LineOrder): boolean {
+    const d = distance(unit, order.point);
+    if (!this.stable) return d > unit.stats.radius * 0.6;
+    const old = this.settling.get(unit.id);
+    const same = old && sameAssignment(old.order, order) && distance(old.order.point, order.point) < unit.stats.radius;
+    const stopped = d <= unit.stats.radius * (same && old.stopped ? 1.8 : 0.75);
+    if (!same) unit.avoidance = unit.stuck = undefined;
+    this.settling.set(unit.id, { stopped, order });
+    return !stopped;
   }
 
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
-    terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>): void {
+    terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time = 0): void {
+    const previousOrders = this.stable ? new Map(this.orders) : undefined;
     this.orders.clear();
     const retained = new Map<string, number>();
     if (terrain.highland) return;
@@ -59,9 +76,10 @@ export class ContactLine {
     const claimed = new Set<number>(), reservedGroups = new Set<number>();
     for (const p of groups) {
       const command = commands.get(p.squad.regimentId!);
-      const enemy = byId.get(command?.targetSquad ?? -1);
-      if (!enemy || !command) continue;
       const previous = this.axes.get(p.squad.id);
+      const oldEnemy = previous && this.stable && time < previous.reconsider ? byId.get(previous.enemy) : undefined;
+      const enemy = oldEnemy || byId.get(command?.targetSquad ?? -1);
+      if (!enemy || !command) continue;
       const dx = Math.sin(command.heading), dy = -Math.cos(command.heading);
       const held = previous?.enemy === enemy.squad.id ? previous : undefined;
       const forward = held ? held.forward :
@@ -82,15 +100,18 @@ export class ContactLine {
         if (Math.abs(dot(candidate, side) - center) > halfWidth + pitch ||
             dot(candidate, forward) < ahead - pitch ||
             (front && dot(candidate, forward) >= dot(front, forward))) continue;
-        const near = p.living.find(u => distance(u, candidate) <= this.contactDistance &&
+        const near = p.living.find(u => distance(u, candidate) <= this.contactDistance + (this.stable && held ? pitch * 0.5 : 0) &&
           terrain.canAttack(u, candidate, false));
         if (near) front = candidate;
       }
       if (!front) continue;
-      this.axes.set(p.squad.id, { enemy: enemy.squad.id, forward, center });
       // Largest allied/enemy discs can both stand here. Additional ranks do not
       // get extra reach; a pike can sometimes hit over the nearest ranks.
-      const depth = dot(front, forward) - radius - front.stats.radius - 2;
+      const desired = dot(front, forward) - radius - front.stats.radius - 2;
+      const stableDepth = this.stable && held && (time < held.reconsider || Math.abs(desired - held.depth) < radius * 1.3);
+      const depth = stableDepth && held ? held.depth : desired;
+      const reconsider = !held || time >= held.reconsider ? time + 0.4 : held.reconsider;
+      this.axes.set(p.squad.id, { enemy: enemy.squad.id, forward, center, depth, reconsider });
       lines.push({ unitGroup: p, forward, side, depth, center, pitch, halfWidth,
         coordinated: p.living.some(u => u.leader),
         slots: normal.map((s, id) => ({ id, side: s.x, row: ranks.indexOf(Math.abs(s.y)) + 1 })),
@@ -105,6 +126,9 @@ export class ContactLine {
       const pa = a.unitGroup.squad, pb = b.unitGroup.squad;
       return pa.team - pb.team || (pa.y - pb.y) * (pa.team === 0 ? 1 : -1) || pa.id - pb.id;
     });
+    if (this.stable) this.planPikes(lines, groups, terrain, index, previousOrders!, claimed, reservedGroups);
+    const reservedReplacement = this.stable
+      ? new Map([...this.replacements].map(([key, id]) => [id, key])) : undefined;
     for (const l of lines) {
       const { unitGroup: p, pitch } = l;
       const squadId = p.squad.id;
@@ -134,14 +158,23 @@ export class ContactLine {
           const fallback = worldPoint(l, l.center + s.side, l.depth - (s.row - 1) * pitch);
           point = terrain.canMove(u, fallback, u.stats.radius) ? fallback : { x: u.x, y: u.y };
         }
-        this.orders.set(u.id, { point, lineSquad: squadId, row: s.row, role, slot: s.id });
+        const order = { point, lineSquad: squadId, row: s.row, role, slot: s.id };
+        const old = previousOrders?.get(u.id);
+        if (old && sameAssignment(old, order) && distance(old.point, point) < u.stats.radius * 1.25 &&
+            terrain.canMove(u, old.point, u.stats.radius)) order.point = old.point;
+        this.orders.set(u.id, order);
         claimed.add(u.id);
         return true;
       };
       for (const s of l.slots.filter(s => s.row <= 3)) {
         const occupant = ranks.get(s.id);
         if (occupant && !claimed.has(occupant.id)) {
-          plan(occupant, s, "rank");
+          // Short weapons use the shoulders when the front has room; walls
+          // naturally retain the normal third rank. Pikes keep their depth.
+          const sign = Math.sign(s.side);
+          const fan = this.stable && l.coordinated && s.row === 3 && sign !== 0 &&
+            Math.abs(s.side) > l.halfWidth * 0.55 && occupant.stats.range < pitch * 1.6;
+          plan(occupant, s, "rank", fan ? s.side + sign * pitch * 0.65 : s.side);
           continue;
         }
         const key = `${squadId}:${s.id}`;
@@ -153,6 +186,7 @@ export class ContactLine {
           const other = u.squad !== squadId;
           const currentRow = l.slots[u.slotIndex ?? -1]?.row ?? 0;
           return !claimed.has(u.id) && u.stats.speed > 0 && (u.attackAt < 0 || u.id === old) &&
+            (!reservedReplacement?.has(u.id) || reservedReplacement.get(u.id) === key) &&
             (other || currentRow > s.row) && !u.leader &&
             distance(u, goal) <= pitch * (other ? 9 : l.coordinated ? 4 : 2.25);
         }).sort((a, b) => Number(b.id === old) - Number(a.id === old) ||
@@ -196,7 +230,56 @@ export class ContactLine {
     }
     this.replacements.clear();
     for (const [key, id] of retained) this.replacements.set(key, id);
+    if (this.stable) for (const id of this.settling.keys()) if (!this.orders.has(id)) this.settling.delete(id);
   }
+
+  private planPikes(lines: readonly Line[], groups: readonly SquadPosition[], terrain: BattleTerrain,
+    index: SpatialIndex, previous: ReadonlyMap<number, LineOrder>, claimed: Set<number>, reserved: Set<number>): void {
+    for (const l of lines) {
+      const { unitGroup: p, pitch, forward } = l;
+      if (p.squad.kind !== "infantry") continue;
+      const screen = Math.max(...p.living.map(u => dot(u, forward)));
+      const rear = Math.min(...p.living.map(u => dot(u, forward)));
+      const guards = p.living.filter(u => dot(u, forward) >= screen - pitch * 0.65 &&
+        index.nearby(u.x, u.y, pitch * 2, u.team === 0 ? 1 : 0).some(e =>
+          e.hp > 0 && terrain.canAttack(u, e, false)));
+      if (!guards.length) continue;
+      const engaged = groups.filter(q => q.squad.kind === "spearman" && q.squad.team === p.squad.team &&
+        !reserved.has(q.squad.id) && Math.abs(dot(q, l.side) - l.center) <= l.halfWidth + pitch * 2 &&
+        dot(q, forward) < screen - pitch * 0.5 && screen - dot(q, forward) <= pitch * 9)
+        .sort((a, b) => distance(a, p) - distance(b, p) || a.squad.id - b.squad.id)[0];
+      if (!engaged) continue;
+      reserved.add(engaged.squad.id);
+      const taken: Point[] = [];
+      const assignedGuards = new Set<number>();
+      for (const u of [...engaged.living].sort((a, b) =>
+        Number(previous.get(b.id)?.role === "pike") - Number(previous.get(a.id)?.role === "pike") ||
+        dot(b, forward) - dot(a, forward) || a.id - b.id)) {
+        const last = previous.get(u.id);
+        const closest = [...guards].sort((a, b) => Number(b.id === last?.guard) - Number(a.id === last?.guard) ||
+          distance(a, u) - distance(b, u) || a.id - b.id);
+        let pocket;
+        for (const guard of closest) {
+          if (assignedGuards.has(guard.id)) continue;
+          pocket = pikePocket(u, guard, forward, index, terrain, taken);
+          if (pocket) break;
+        }
+        const wait = worldPoint(l, l.center + u.slotX, rear - pitch - Math.abs(u.slotY));
+        const point = pocket?.approach ?? pocket?.point ?? (terrain.canMove(u, wait, u.stats.radius) ? wait : { x: u.x, y: u.y });
+        if (pocket) {
+          taken.push(pocket.point);
+          assignedGuards.add(pocket.guard.id);
+        }
+        this.orders.set(u.id, { point, role: pocket ? "pike" : "screenedReserve", guard: pocket?.guard.id,
+          lineSquad: p.squad.id, row: pocket ? 2 : 4, slot: pocket?.guard.id, forward });
+        claimed.add(u.id);
+      }
+    }
+  }
+}
+
+function sameAssignment(a: LineOrder, b: LineOrder): boolean {
+  return a.slot === b.slot && a.role === b.role && a.lineSquad === b.lineSquad;
 }
 
 function blocksReplacement(u: Soldier, goal: Point, index: SpatialIndex): boolean {

@@ -22,6 +22,7 @@ import type { createCharge } from "./charge";
 import type { BattleRules } from "./rules";
 import type { HeroCombatPolicy } from "./hero-policy";
 import { AttackFacts } from "./attack-facts";
+import { forwardOf } from "./contact-space";
 
 export function createCombat(
   rules: BattleRules,
@@ -267,12 +268,18 @@ export function createCombat(
         if (u.attackAt >= 0 && time >= u.attackAt) {
           const target = this.store.get(u.attackTarget);
           const attackId = this.attackFacts?.take(u.id);
+          const forward = u.attackSupportForward;
           u.attackAt = -1;
           if (!target || target.hp <= 0 || (strictEngagement && target.team === u.team)) {
             this.attackFacts?.cancel(u.id, u.attackTarget, u, time, attackId);
             continue;
           }
           const d = Math.hypot(target.x - u.x, target.y - u.y);
+          if (forward && (!forwardOf(u, target, forward) ||
+              d > this.terrain.attackRange(u) + target.stats.radius)) {
+            this.attackFacts?.cancel(u.id, target.id, target, time, attackId);
+            continue;
+          }
           if (u.kind === "archer") {
             if (!this.terrain.canAttack(u, target, true) ||
                 (strictEngagement && d > this.terrain.attackRange(u) + target.stats.radius)) {
@@ -419,6 +426,7 @@ export function createCombat(
           continue;
         const target = this.store.get(u.target);
         if (!target || target.hp <= 0 || (strictEngagement && target.team === u.team)) continue;
+        if (u.supportForward && !forwardOf(u, target, u.supportForward)) continue;
         if (!this.terrain.canAttack(u, target, u.kind === "archer")) continue;
         const range = this.terrain.attackRange(u);
         if (
@@ -436,6 +444,7 @@ export function createCombat(
         );
         u.attackAt = time + u.stats.windup;
         u.attackTarget = target.id;
+        if (rules.frontline === "v2") u.attackSupportForward = u.supportForward;
         u.cooldown = time + u.stats.interval;
         u.moving = false;
       }

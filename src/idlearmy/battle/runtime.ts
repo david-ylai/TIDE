@@ -84,3 +84,10 @@ export const frontlineConfiguration = snapshotBattleConfiguration({
   rulesVersion: "v4-frontline-v1",
   rules: { ...firstEngagementConfiguration.rules, frontline: "v1" },
 });
+
+export const combatQualityConfiguration = snapshotBattleConfiguration({
+  ...frontlineConfiguration,
+  version: "prototype-v42-frontline-v2",
+  rulesVersion: "v4-frontline-v2",
+  rules: { ...frontlineConfiguration.rules, frontline: "v2" },
+});
