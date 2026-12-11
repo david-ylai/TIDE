@@ -1,8 +1,8 @@
 // Legacy modes keep their original rules and save namespaces.
 const mode = new URLSearchParams(location.search);
 const version = mode.get("version");
-if (version === "2") await import("./v2-entry");
-else if (version === "4") {
+const mobilePlaytest = import.meta.env.VITE_V4_PLAYTEST === "1";
+if (mobilePlaytest || version === "4") {
   const [{ mountSandbox }, { BattleRenderer }, { drawFrontlineOverlay }] = await Promise.all([
     import("./idlearmy/main"),
     import("./expedition/rendering/renderer"),
@@ -18,6 +18,7 @@ else if (version === "4") {
         return renderer.audit.drawnSoldiers;
       },
     };
-  }, undefined, mode.get("preset") ?? undefined);
+  }, undefined, mode.get("preset") ?? (mobilePlaytest ? "experimentA" : undefined));
 }
+else if (version === "2") await import("./v2-entry");
 else await import("./expedition/main");
