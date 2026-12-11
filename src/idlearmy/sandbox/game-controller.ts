@@ -18,6 +18,7 @@ const ui = {
   speed: '[data-action="speed"]',
   buttons: "button[data-action]",
   canvas: "canvas",
+  legacy: "[data-legacy-link]",
   diagnostics: "[data-diagnostics]",
   overlay: '[data-action="overlay"]',
   legend: "[data-frontline-legend]",
@@ -56,24 +57,28 @@ export class SandboxGameController {
     this.session = new ScenarioBattle(this.initialScenario);
     this.clock = new FixedStepClock(this.battle.hz);
     document.title = "IDLEARMY V4.0 · Debug Battle Sandbox";
-    root.innerHTML = `<main class="ia-sandbox"><header><h1>IDLEARMY V4.0</h1><a href="?version=3">返回 V3.1</a></header>
+    root.innerHTML = `<main class="ia-sandbox"><header><h1>IDLEARMY V4.0</h1><a data-legacy-link href="?version=3">返回 V3.1</a></header>
       <canvas aria-label="測試戰場"></canvas>
-      <footer><div class="ia-controls"><label>測試場景 <select data-scenario>${Object.entries(
+      <footer class="ia-footer"><div class="ia-controls"><label>測試場景 <select data-scenario>${Object.entries(
         sandboxScenarios,
       )
         .map(([key, label]) => `<option value="${key}"${key === initialPreset ? " selected" : ""}>${label}</option>`)
         .join("")}</select></label>
-      <button data-action="load">載入／重置</button><button data-action="play">開始</button>
+      <div class="ia-primary"><button data-action="play">開始</button>
       <button data-action="speed" aria-label="戰鬥倍速：1×">1×</button>
-      <button data-action="tick">單步</button><button data-action="finish">快進至結算</button>
-      <button data-action="officer">擊倒我方士官</button>
-      <button data-action="overlay" aria-pressed="false">接戰標記</button>
-      <button data-action="replay">匯出測試紀錄</button></div>
+      <button data-action="load" aria-label="載入／重置場景">載入／重置</button></div></div>
       <output data-status></output>
       <div data-frontline-legend class="ia-frontline-legend" hidden>
         <span data-mark="attack">接戰</span><span data-mark="support">長槍支援</span><span data-mark="wait">待命</span>
         <span data-mark="fill">補位</span><span data-mark="wing">側翼</span></div>
-      <details data-diagnostics><summary>除錯資訊</summary><pre></pre></details></footer></main>`;
+      <details data-diagnostics><summary>除錯工具</summary>
+      <div class="ia-debug-actions"><button data-action="tick">單步</button><button data-action="finish">快進至結算</button>
+      <button data-action="officer">擊倒我方士官</button>
+      <button data-action="overlay" aria-pressed="false">接戰標記</button>
+      <button data-action="replay">匯出測試紀錄</button></div><pre></pre></details></footer></main>`;
+    if (import.meta.env.VITE_V3_RETURN_URL) {
+      this.root.querySelector<HTMLAnchorElement>(ui.legacy)!.href = import.meta.env.VITE_V3_RETURN_URL;
+    }
     this.renderer = createRenderer(this.root.querySelector<HTMLCanvasElement>(ui.canvas)!);
     this.root.addEventListener("click", this.click);
     this.render();

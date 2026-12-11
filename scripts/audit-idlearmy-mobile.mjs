@@ -1,0 +1,85 @@
+/* global process, document */
+import assert from "node:assert/strict";
+import { log } from "node:console";
+import { chromium } from "playwright";
+
+const url = process.env.IDLEARMY_URL ?? "http://127.0.0.1:5177/?version=4&preset=experimentA";
+const expectedCommit = process.env.IDLEARMY_EXPECTED_SHA;
+const browser = await chromium.launch({ headless: true, channel: process.platform === "win32" ? "msedge" : undefined });
+try {
+  for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 568, height: 320 }]) {
+    const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    const failures = [];
+    const resources = new Set();
+    page.on("pageerror", error => failures.push(error.message));
+    page.on("requestfailed", request => failures.push(`${request.url()}: ${request.failure()?.errorText}`));
+    page.on("response", response => {
+      if (!["script", "stylesheet", "font", "image"].includes(response.request().resourceType())) return;
+      if (!response.ok() && response.status() !== 304) failures.push(`${response.url()}: ${response.status()}`);
+      resources.add(response.request().resourceType());
+    });
+    assert.ok((await page.goto(url))?.ok());
+    const status = page.locator("[data-status]");
+    const selector = page.locator("[data-scenario]");
+    const action = name => page.locator(`[data-action="${name}"]`);
+    await status.filter({ hasText: "v4-engagement-experiment-1" }).waitFor();
+    assert.equal(await selector.inputValue(), "experimentA");
+    assert.match(await status.textContent(), /Git [a-f0-9]{40}/);
+    if (expectedCommit) assert.ok((await status.textContent()).includes(expectedCommit));
+    assert.equal(await page.locator("[data-diagnostics]").getAttribute("open"), null);
+    await page.locator("canvas").waitFor();
+    const stage = await page.locator("canvas").boundingBox();
+    assert.ok(stage.height >= Math.min(120, viewport.height * .45), JSON.stringify({ viewport, stage }));
+    const nonblank = await page.locator("canvas").evaluate(canvas => {
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+      const colors = new Set();
+      for (let offset = 0; offset < data.length && colors.size < 12; offset += 92)
+        colors.add(data.slice(offset, offset + 3).join());
+      return colors.size >= 12;
+    });
+    assert.ok(nonblank);
+    for (const control of [selector, action("play"), action("speed"), action("load")]) {
+      const bounds = await control.boundingBox();
+      assert.ok(bounds.width >= 44 && bounds.height >= 44);
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= viewport.width + 1 &&
+        bounds.y >= 0 && bounds.y + bounds.height <= viewport.height + 1);
+    }
+    await action("speed").tap();
+    assert.equal(await action("speed").textContent(), "2×");
+    await action("speed").tap();
+    assert.equal(await action("speed").textContent(), "4×");
+    await action("play").tap();
+    await page.waitForFunction(() => parseFloat(document.querySelector("[data-status]").textContent) >= 4);
+    await action("play").tap();
+    const paused = await status.textContent();
+    assert.ok(parseFloat(paused) >= 4);
+    await page.waitForTimeout(280);
+    assert.equal(await status.textContent(), paused);
+    await action("load").tap();
+    assert.match(await status.textContent(), /^0\.0 \/ /);
+    assert.equal(await action("speed").textContent(), "1×");
+
+    for (const [key, count] of [["A", 52], ["B", 63], ["C", 79], ["D", 52]]) {
+      for (const [suffix, rules] of [["", "v4-engagement-experiment-1"], ["v3", "v4-frontline-v3"]]) {
+        await selector.selectOption(`experiment${key}${suffix}`);
+        await action("load").tap();
+        const text = await status.textContent();
+        assert.ok(text.includes(rules) && text.includes(`繪製 ${count} 人`));
+      }
+    }
+    await page.locator("[data-diagnostics] summary").tap();
+    await action("overlay").tap();
+    assert.equal(await action("overlay").getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("[data-frontline-legend]").isVisible(), true);
+    assert.equal(await page.evaluate(() =>
+      document.documentElement.scrollWidth > document.documentElement.clientWidth), false);
+    assert.ok(resources.has("script"));
+    if (expectedCommit) assert.ok(resources.has("stylesheet"), "production stylesheet was not requested");
+    assert.deepEqual(failures, []);
+    log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, 8 presets and touch controls passed`);
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}

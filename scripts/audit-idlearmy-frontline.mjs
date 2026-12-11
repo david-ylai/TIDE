@@ -51,11 +51,16 @@ try {
     assert.equal(await status.textContent(), paused);
     if (secondPass || phaseA) {
       assert.match(await status.textContent(), /Git [a-f0-9]{40}/);
+      const debug = page.locator("[data-diagnostics] summary");
+      const overlay = page.locator('[data-action="overlay"]');
+      const needsDebug = !await overlay.isVisible();
+      if (needsDebug) await debug.click();
       await click("overlay");
-      assert.equal(await page.locator('[data-action="overlay"]').getAttribute("aria-pressed"), "true");
+      assert.equal(await overlay.getAttribute("aria-pressed"), "true");
       assert.equal(await page.locator("[data-frontline-legend]").isVisible(), true);
       await click("overlay");
       assert.equal(await page.locator("[data-frontline-legend]").isVisible(), false);
+      if (needsDebug) await debug.click();
     }
     const fixtures = phaseA ? [["experimentA", 52], ["experimentB", 63], ["experimentC", 79], ["experimentD", 52],
       ["experimentAv3", 52], ["experimentBv3", 63], ["experimentCv3", 79], ["experimentDv3", 52]] :

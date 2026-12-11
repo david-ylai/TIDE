@@ -11,9 +11,11 @@ try {
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(process.env.IDLEARMY_URL ?? "http://127.0.0.1:5194/?version=4");
   const click = action => page.locator(`[data-action="${action}"]`).click();
+  const diagnostics = page.locator("[data-diagnostics] summary");
+  if (!await page.locator('[data-action="tick"]').isVisible()) await diagnostics.click();
   await click("tick");
   await click("officer");
-  await page.locator("[data-diagnostics] summary").click();
+  if (!await page.locator("[data-diagnostics] pre").isVisible()) await diagnostics.click();
   await page.waitForFunction(() => document.querySelector("[data-diagnostics] pre")?.textContent?.includes('"tick": 1'));
   assert.match(await page.locator("[data-diagnostics] pre").textContent(), /"radius".*"hp"/s);
   const downloaded = page.waitForEvent("download");

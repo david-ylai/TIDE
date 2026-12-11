@@ -11,17 +11,46 @@ body {
 .ia-sandbox {
   box-sizing: border-box;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   gap: 8px;
   height: 100dvh;
   padding: 10px;
+  padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
 }
 .ia-sandbox header,
-.ia-controls {
+.ia-controls,
+.ia-primary,
+.ia-debug-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+.ia-controls label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.ia-controls select {
+  min-width: 0;
+  max-width: 100%;
+}
+.ia-footer {
+  max-height: 58dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ia-sandbox details summary {
+  width: fit-content;
+  cursor: pointer;
+  padding-block: 5px;
+}
+.ia-sandbox [data-action="play"] {
+  background: #506a42;
+  border-color: #9cb780;
+  font-weight: 700;
 }
 .ia-sandbox header {
   justify-content: space-between;
@@ -72,4 +101,56 @@ body {
   overflow: auto;
   max-height: min(20dvh, 10rem);
   margin: 4px 0 0;
+}
+
+@media (max-width: 600px), (pointer: coarse) {
+  .ia-sandbox {
+    gap: 6px;
+  }
+  .ia-controls,
+  .ia-primary {
+    display: grid;
+  }
+  .ia-controls label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .ia-primary {
+    grid-template-columns: minmax(0, 1fr) minmax(44px, 0.55fr) minmax(0, 1fr);
+  }
+  .ia-sandbox button,
+  .ia-sandbox select {
+    box-sizing: border-box;
+    min-height: 44px;
+    font-size: 16px;
+    touch-action: manipulation;
+  }
+  .ia-sandbox button {
+    min-width: 44px;
+  }
+  .ia-sandbox details summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding-block: 0;
+    gap: 6px;
+  }
+  .ia-sandbox details summary::before {
+    content: "▸" / "";
+  }
+  .ia-sandbox details[open] summary::before {
+    content: "▾" / "";
+  }
+}
+
+@media (orientation: landscape) and (max-height: 510px) {
+  .ia-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 1fr);
+  }
+  .ia-sandbox output {
+    max-height: 3em;
+    overflow: auto;
+  }
 }
