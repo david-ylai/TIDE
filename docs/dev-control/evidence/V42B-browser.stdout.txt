@@ -1,0 +1,2 @@
+V4.2 1366×768: direct frontline load, all five presets, draw counts, canvas movement, pause, reset and diagnostics passed
+V4.2 390×844: direct frontline load, all five presets, draw counts, canvas movement, pause, reset and diagnostics passed

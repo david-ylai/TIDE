@@ -1,0 +1,2 @@
+V3.1/V4.0 archived digests and settlement match. v4-movement-v3 and v4-engagement-v1 input, config, outcome and summary hashes match.
+v4-frontline-v1: tick 360, damage facts 187, status incomplete

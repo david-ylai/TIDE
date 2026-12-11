@@ -1,0 +1,11 @@
+ FAIL  tests/idlearmy-sandbox-controls.test.ts > consumes render events once, separates sessions and releases RAF/listeners on remount
+TypeError: Cannot set properties of undefined (setting 'textContent')
+ FAIL  tests/idlearmy-sandbox-controls.test.ts > R013 Sandbox pause and resume > freezes in-flight combat with no paused-time catch-up and keeps drawing
+TypeError: Cannot set properties of undefined (setting 'textContent')
+ FAIL  tests/idlearmy-sandbox-controls.test.ts > R013 Sandbox pause and resume > keeps finish separate and cannot restart a settled session except by loading a new one
+TypeError: Cannot set properties of undefined (setting 'textContent')
+ FAIL  tests/idlearmy-sandbox-controls.test.ts > R014 Sandbox speed > keeps all same-tick state across 1x, 2x, 4x and mid-battle changes with pause
+TypeError: Cannot set properties of undefined (setting 'textContent')
+ FAIL  tests/idlearmy-sandbox-controls.test.ts > R017/R018 Sandbox and headless share scene execution > switches presets and matches headless settlement and scripted commands through the controller
+TypeError: Cannot set properties of undefined (setting 'textContent')
+      Tests  5 failed | 95 passed (100)
