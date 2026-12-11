@@ -3,7 +3,7 @@ import type { Point, Rect, Soldier, UnitKind } from "../src/battle-core/domain";
 import { angleDelta } from "../src/battle-core/movement-policy";
 import { createBattleKernel } from "../src/battle-core/kernel";
 import type { ArmyBattle } from "../src/idlearmy/battle/army-battle";
-import { defaultBattleConfiguration as next, firstMovementConfiguration as prior } from "../src/idlearmy/battle/runtime";
+import { secondMovementConfiguration as next, firstMovementConfiguration as prior } from "../src/idlearmy/battle/runtime";
 import { makeBattle, tickTrace, dist, xy } from "./fixtures/idlearmy-movement";
 
 const log = (id: string, data: unknown) => console.info(`V41B_${id} ${JSON.stringify(data)}`);

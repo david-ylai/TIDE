@@ -43,10 +43,11 @@ export function createFormationMarch(
     marchPace?: FormationPacePolicy,
     sharedPaths?: Map<number, readonly Point[]>,
     decisions?: DecisionSchedule,
+    passageSquads?: ReadonlySet<number>,
   ): void {
     for (const p of positions) {
       const { squad, living } = p;
-      if (!squad.regimentId) continue;
+      if (!squad.regimentId || passageSquads?.has(squad.id)) continue;
       const command = commands.get(squad.regimentId),
         offset = command?.squadOffsets.get(squad.id);
       if (!command || !offset) continue;

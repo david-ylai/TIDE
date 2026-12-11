@@ -1,6 +1,6 @@
 import type { UnitKind, UnitStats } from "../../battle-core/domain";
 import type { ArmyBattleConfiguration, BattlePolicies } from "../battle/contracts";
-import { defaultBattleConfiguration, firstMovementConfiguration, foundationBattleConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
+import { defaultBattleConfiguration, firstMovementConfiguration, foundationBattleConfiguration, secondMovementConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
 
 interface SandboxConfiguration {
   readonly configuration: ArmyBattleConfiguration;
@@ -43,6 +43,7 @@ const probe = snapshotBattleConfiguration({
 const entries: readonly SandboxConfiguration[] = [
   { configuration: foundationBattleConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: firstMovementConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
+  { configuration: secondMovementConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: defaultBattleConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   {
     configuration: frozenTime,

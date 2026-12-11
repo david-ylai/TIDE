@@ -1,9 +1,9 @@
 import type { ArmyBattleSetup } from "../battle/contracts";
 import { scenarioSetup, type BattleScenario } from "../battle/scenario";
-import { defaultBattleConfiguration, firstMovementConfiguration, foundationBattleConfiguration } from "../battle/runtime";
+import { defaultBattleConfiguration, firstMovementConfiguration, foundationBattleConfiguration, secondMovementConfiguration } from "../battle/runtime";
 import { initialFormation } from "../progression";
 
-export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement" | "traversal";
+export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement" | "traversal" | "passage";
 
 export const sandboxScenarios: Record<SandboxScenario, string> = {
   contact: "小規模接戰",
@@ -11,6 +11,7 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
   seedProbe: "種子事件測試",
   movement: "V4.1 方陣行軍",
   traversal: "V4.1 橋梁行軍",
+  passage: "V4.1 窄橋編隊",
 };
 
 /** Temporary debug profiles, not V4 unit balance or a production power formula. */
@@ -19,7 +20,9 @@ export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
   const probe = scenario === "seedProbe";
   const movement = scenario === "movement";
   const traversal = scenario === "traversal";
-  const base = traversal ? defaultBattleConfiguration : movement ? firstMovementConfiguration : foundationBattleConfiguration;
+  const passage = scenario === "passage";
+  const base = passage ? defaultBattleConfiguration : traversal ? secondMovementConfiguration :
+    movement ? firstMovementConfiguration : foundationBattleConfiguration;
   return {
     schemaVersion: 1,
     configurationVersion: timeout ? "prototype-time-limit-v1" :
@@ -31,7 +34,10 @@ export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
         tick, type: "skill" as const, armyId: "blue", skillId: "probe",
       })),
     } : {}),
-    scene: { terrain: traversal ? "bridge" : "plains" },
+    ...(passage ? { commands: [{ type: "testBlockers" as const, tick: 0, obstacles: [
+      { x: 395, y: 485, width: 74, height: 150 }, { x: 491, y: 485, width: 74, height: 150 },
+    ] }] } : {}),
+    scene: { terrain: traversal || passage ? "bridge" : "plains" },
     armies: [
       {
         progress: {
@@ -42,8 +48,8 @@ export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
           ],
         },
         positions: {
-          line: { x: traversal ? 398 : 480, y: movement || traversal ? 830 : 650 },
-          support: { x: 480, y: movement || traversal ? 955 : 775 },
+          line: { x: traversal ? 398 : 480, y: movement || traversal || passage ? 830 : 650 },
+          support: { x: 480, y: movement || traversal || passage ? 955 : 775 },
         },
       },
       {
@@ -57,7 +63,7 @@ export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
               ],
         },
         positions: {
-          line: { x: traversal ? 570 : 475, y: movement || traversal ? 345 : 445 },
+          line: { x: traversal ? 570 : 475, y: movement || traversal || passage ? 345 : 445 },
           ...(timeout ? {} : { support: { x: 525, y: movement ? 245 : 345 } }),
         },
       },

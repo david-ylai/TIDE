@@ -15,6 +15,7 @@ export function describeBattle(battle: ArmyBattle) {
       command: squad.regimentId ? battle.regimentalFormation.commands.get(squad.regimentId) : undefined,
     })),
     sharedRoutes: battle.terrain.navigation.debugRoutes(),
+    ...(battle.terrain.passages ? { passageOrders: [...battle.terrain.passages.goals] } : {}),
     units: battle.store.units.map(unit => ({
       id: unit.id, armyId: unit.armyId, formationId: unit.formationId, role: unit.role,
       x: unit.x, y: unit.y, heading: unit.heading, radius: unit.stats.radius,

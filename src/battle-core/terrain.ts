@@ -1,10 +1,11 @@
-import type { Point, Soldier, TerrainKind } from "./domain";
+import type { Point, Rect, Soldier, TerrainKind } from "./domain";
 import type { BattlefieldGeometry } from "./domain";
 import type { HighlandId } from "./domain";
 import type { createTerrainNavigation } from "./terrain-navigation";
 import type { createArrowTrajectory } from "./arrow-trajectory";
 import type { BattleRules } from "./rules";
 import type { BattleMovementPolicy } from "./movement-policy";
+import { FormationPassages } from "./formation-passages";
 
 export function createTerrain(
   rules: BattleRules,
@@ -16,9 +17,13 @@ export function createTerrain(
   const { arrowArcHeight, arrowHeight } = arrowTrajectory;
 
   class BattleTerrain {
-    readonly definition;
+    private terrainDefinition;
+    private readonly baseWalls: readonly Rect[];
+    private obstacleBounds?: { left: number; right: number; top: number; bottom: number };
+    get definition() { return this.terrainDefinition; }
     readonly highland;
     readonly navigation;
+    readonly passages?: FormationPassages;
     constructor(
       readonly kind: TerrainKind,
       readonly world: BattlefieldGeometry = battlefields.legacy,
@@ -31,7 +36,7 @@ export function createTerrain(
         sx = world.width / B.width,
         sy = world.height / B.height;
       this.highland = highlandId ? highlands[highlandId] : undefined;
-      this.definition = this.highland
+      this.terrainDefinition = this.highland
         ? {
             ...original,
             name: this.highland.name,
@@ -56,9 +61,37 @@ export function createTerrain(
               height: r.height * sy,
             })),
           };
-      this.navigation = new TerrainNavigation(this.definition.obstacles, (p, r) =>
+      this.baseWalls = this.terrainDefinition.obstacles;
+      this.measureObstacleBounds();
+      this.navigation = new TerrainNavigation(this.baseWalls, (p, r) =>
         this.isFree(p, r),
       );
+      if (traversal?.passage && !this.highland) this.passages = new FormationPassages(this);
+    }
+    setTestBlockers(input: readonly Rect[], units: readonly Soldier[]): boolean {
+      if (!this.traversal?.passage || this.highland || input.length > 8) return false;
+      const changed = input.map(({ x, y, width, height }) => ({ x, y, width, height }));
+      if (changed.some(o => ![o.x, o.y, o.width, o.height].every(Number.isFinite) ||
+          o.x < 0 || o.y < 0 || o.width <= 0 || o.height <= 0 ||
+          o.x + o.width > this.world.width || o.y + o.height > this.world.height ||
+          units.some(u => u.hp > 0 && u.x > o.x - u.stats.radius && u.x < o.x + o.width + u.stats.radius &&
+            u.y > o.y - u.stats.radius && u.y < o.y + o.height + u.stats.radius))) return false;
+      const obstacles = [...this.baseWalls, ...changed];
+      if (obstacles.length === this.definition.obstacles.length && obstacles.every((o, i) => {
+        const previous = this.definition.obstacles[i];
+        return o.x === previous.x && o.y === previous.y && o.width === previous.width && o.height === previous.height;
+      })) return true;
+      this.terrainDefinition = { ...this.terrainDefinition, obstacles };
+      this.measureObstacleBounds();
+      this.navigation.replaceWalls(obstacles);
+      return true;
+    }
+    private measureObstacleBounds(): void {
+      const walls = this.terrainDefinition.obstacles;
+      this.obstacleBounds = walls.length ? {
+        left: Math.min(...walls.map(o => o.x)), right: Math.max(...walls.map(o => o.x + o.width)),
+        top: Math.min(...walls.map(o => o.y)), bottom: Math.max(...walls.map(o => o.y + o.height)),
+      } : undefined;
     }
     sample(
       x: number,
@@ -267,6 +300,18 @@ export function createTerrain(
       unit.y = from.y + (to.y - from.y) * low;
     }
     constrain(unit: Soldier, from?: Point): void {
+      const r = unit.stats.radius;
+      if (this.traversal?.passage && !this.highland && this.inWorld(unit, r)) {
+        const bounds = this.obstacleBounds;
+        const x = from?.x ?? unit.prevX, y = from?.y ?? unit.prevY;
+        // All three poses share a half-plane outside every padded obstacle.
+        // No constrained segment or pair displacement can intersect a wall.
+        if (!bounds ||
+            Math.max(unit.x, unit.prevX, x) <= bounds.left - r ||
+            Math.min(unit.x, unit.prevX, x) >= bounds.right + r ||
+            Math.max(unit.y, unit.prevY, y) <= bounds.top - r ||
+            Math.min(unit.y, unit.prevY, y) >= bounds.bottom + r) return;
+      }
       if (this.traversal?.sweptTerrain && this.definition.obstacles.length) {
         const start = { x: unit.prevX, y: unit.prevY };
         const origin = from ?? start;
@@ -286,7 +331,6 @@ export function createTerrain(
       ) {
         this.stopAtClearEdge(unit, { x: unit.prevX, y: unit.prevY });
       }
-      const r = unit.stats.radius;
       unit.x = Math.max(r + 10, Math.min(this.world.width - r - 10, unit.x));
       unit.y = Math.max(r + 10, Math.min(this.world.height - r - 10, unit.y));
       let projected = false;

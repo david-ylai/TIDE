@@ -42,6 +42,14 @@ export function createTerrainNavigation(
       }));
     }
     searches = 0;
+    private obstacleRevision = 0;
+    get revision(): number { return this.obstacleRevision; }
+    replaceWalls(walls: readonly Rect[]): void {
+      this.walls = walls;
+      this.graphs.clear();
+      this.routes.clear();
+      this.obstacleRevision++;
+    }
     private readonly routes = new Map<
       string,
       { target: Point; points: Point[]; targetId?: number; from?: Point; clearance?: number }
@@ -51,7 +59,7 @@ export function createTerrainNavigation(
       { nodes: Point[]; costs: number[][] }
     >();
     constructor(
-      private readonly walls: readonly Rect[],
+      private walls: readonly Rect[],
       private readonly free: (p: Point, radius: number) => boolean,
     ) {}
     clear(a: Point, b: Point, radius: number): boolean {

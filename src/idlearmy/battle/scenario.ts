@@ -1,10 +1,11 @@
 import type { ArmyDeployment, ArmySkillOrder, ArmyBattleSetup } from "./contracts";
 import type { FormationProgress } from "../progression";
-import { unitKinds, type Point } from "../../battle-core/domain";
+import { unitKinds, type Point, type Rect } from "../../battle-core/domain";
 import { sandboxConfiguration } from "../data/sandbox-configurations";
 import { validateScene } from "./validation";
 
 export type ScenarioAction =
+  | { readonly type: "testBlockers"; readonly obstacles: readonly Rect[] }
   | ({ readonly type: "skill" } & ArmySkillOrder)
   | { readonly type: "officerDown"; readonly armyId: string; readonly formationId: string };
 export type ScenarioCommand = ScenarioAction & { readonly tick: number; readonly expectedAccepted?: boolean };
@@ -117,6 +118,18 @@ export function parseBattleScenario(value: unknown): BattleScenario {
       throw new Error("Invalid command.expectedAccepted");
     const timing = { tick, ...(c.expectedAccepted === undefined ? {} : { expectedAccepted: c.expectedAccepted }) };
     if (tick < (commands.at(-1)?.tick ?? 0)) throw new Error("Commands must be sorted by tick");
+    if (c.type === "testBlockers") {
+      if (!setup.configuration.movement?.traversal?.passage || !Array.isArray(c.obstacles) || c.obstacles.length > 8)
+        throw new Error("Unsupported test blocker command");
+      const obstacles = c.obstacles.map((entry, i) => {
+        const r = object(entry, `obstacles[${i}]`);
+        return {
+          ...point(r, `obstacles[${i}]`), width: finite(r.width, "obstacle.width"), height: finite(r.height, "obstacle.height"),
+        };
+      });
+      commands.push({ ...timing, type: "testBlockers", obstacles });
+      continue;
+    }
     const armyId = name(c.armyId, "command.armyId");
     const army = armies.find(a => a.progress.id === armyId);
     if (!army) throw new Error("Unknown army in command");

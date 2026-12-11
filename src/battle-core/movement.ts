@@ -56,10 +56,13 @@ export function createMovement(
     time: number,
     engaging = false,
     avoid?: Point,
+    inFile = false,
   ): void {
-    const path = terrain.waypoint(unit, destination, unit.stats.radius);
-    const recovering = recoverBlockedMovement(unit, path, index, terrain, time);
-    const to = steerAroundAllies(
+    if (inFile && (!terrain.canMove(unit, destination, unit.stats.radius) ||
+        Math.hypot(unit.x - destination.x, unit.y - destination.y) < 0.10)) return;
+    const path = inFile ? destination : terrain.waypoint(unit, destination, unit.stats.radius);
+    const recovering = !inFile && recoverBlockedMovement(unit, path, index, terrain, time);
+    const to = inFile ? path : steerAroundAllies(
       unit,
       path,
       index,
@@ -116,6 +119,8 @@ export function createMovement(
     }
     const positions = locateSquads(squads, store);
     regiments?.update(positions, terrain, dt, decisions);
+    if (regiments) terrain.passages?.update(positions, regiments.commands);
+    const fileGoals = terrain.passages?.goals.size ? terrain.passages.goals : undefined;
     const assaultRoutes = planHighlandRoutes(
       positions,
       terrain,
@@ -191,6 +196,7 @@ export function createMovement(
         marchPace,
         sharedPaths,
         decisions,
+        terrain.passages?.squads,
       );
     const front = hero ? store.units.filter(
       (u) =>
@@ -225,6 +231,23 @@ export function createMovement(
       if (unit.hp <= 0) continue;
       if (isControlled(unit, time) || time < (unit.castUntil ?? 0)) {
         unit.stuck = undefined;
+        continue;
+      }
+      const file = fileGoals?.get(unit.id);
+      if (file) {
+        unit.stuck = unit.avoidance = undefined;
+        if (unit.attackAt >= 0 && (store.get(unit.attackTarget)?.hp ?? 0) > 0) continue;
+        const reach = terrain.attackRange(unit);
+        const target = index.nearest(unit, reach + B.collisionBroadphaseRadius);
+        if (target && Math.hypot(target.x - unit.x, target.y - unit.y) <= reach + target.stats.radius &&
+            terrain.canAttack(unit, target, unit.kind === "archer")) {
+          index.changeTarget(unit, target.id);
+          unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
+        } else {
+          index.changeTarget(unit, -1);
+          unit.movementIntent = file.phase === "queue" ? "repositioning" : "marching";
+          advance(unit, file.goal, unit.stats.speed, dt, terrain, index, time, false, undefined, file.phase !== "egress");
+        }
         continue;
       }
       if (unit.recharge) {

@@ -34,7 +34,7 @@ export const firstMovementConfiguration = snapshotBattleConfiguration({
     regroup: { startLag: 24, resumeLag: 7, marchScale: 0.45, maxTicks: 64, restTicks: 24, maxTrailingFraction: 0.25 },
   },
 });
-export const defaultBattleConfiguration = snapshotBattleConfiguration({
+export const secondMovementConfiguration = snapshotBattleConfiguration({
   ...firstMovementConfiguration,
   version: "prototype-v41-v2",
   rulesVersion: "v4-movement-v2",
@@ -45,6 +45,18 @@ export const defaultBattleConfiguration = snapshotBattleConfiguration({
       sharedObstacleRoutes: true,
       // Prototype lane tests, not production unit balance.
       turnScale: { infantry: 1, spearman: 1, archer: 1, cavalry: 0.65 },
+    },
+  },
+});
+export const defaultBattleConfiguration = snapshotBattleConfiguration({
+  ...secondMovementConfiguration,
+  version: "prototype-v41-v3",
+  rulesVersion: "v4-movement-v3",
+  movement: {
+    ...secondMovementConfiguration.movement!,
+    traversal: {
+      ...secondMovementConfiguration.movement!.traversal!,
+      passage: { fileGap: 1, mouthClearance: 9, recoveryWindow: 2.5 },
     },
   },
 });

@@ -144,6 +144,12 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     if (typeof sweptTerrain !== "boolean" || typeof sharedObstacleRoutes !== "boolean") invalid("movement.traversal");
     for (const kind of Object.keys(rules.unitProfiles) as (keyof typeof turnScale)[])
       positive(turnScale[kind], `movement.turnScale.${kind}`);
+    if (movement.traversal.passage) {
+      const p = movement.traversal.passage;
+      positive(p.fileGap, "movement.passage.fileGap");
+      positive(p.mouthClearance, "movement.passage.mouthClearance");
+      positive(p.recoveryWindow, "movement.passage.recoveryWindow");
+    }
   }
   if (movement?.regroup) {
     const r = movement.regroup;

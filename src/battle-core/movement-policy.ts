@@ -4,6 +4,11 @@ export interface BattleMovementPolicy {
   readonly sweptTerrain: boolean;
   readonly sharedObstacleRoutes: boolean;
   readonly turnScale: Readonly<Record<UnitKind, number>>;
+  readonly passage?: {
+    readonly fileGap: number;
+    readonly mouthClearance: number;
+    readonly recoveryWindow: number;
+  };
 }
 
 export const angleDelta = (to: number, from: number): number =>

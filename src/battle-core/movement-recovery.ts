@@ -25,9 +25,14 @@ export function createMovementRecovery(
       return false;
     }
     const progress = unit.stuck;
+    const passage = terrain.traversal?.passage;
+    const displacement = progress ? Math.hypot(unit.x - progress.x, unit.y - progress.y) : 0;
+    const madeProgress = progress && (passage
+      ? Math.hypot(goal.x - progress.x, goal.y - progress.y) - Math.hypot(goal.x - unit.x, goal.y - unit.y) >= B.stuckProgress
+      : displacement >= B.stuckProgress);
     if (
       !progress ||
-      Math.hypot(unit.x - progress.x, unit.y - progress.y) >= B.stuckProgress ||
+      madeProgress ||
       Math.hypot(goal.x - progress.goal.x, goal.y - progress.goal.y) >
         B.steeringDetourCap
     ) {
@@ -42,6 +47,7 @@ export function createMovementRecovery(
       return false;
     }
     if (time < progress.retryAt) return false;
+    if (passage && progress.attempts >= B.stuckMaxAttempts) return false;
     // The extra neighborhood query is paid only at a recovery deadline, not by
     // every marching soldier on every simulation tick.
     const enemy = index.nearest(
@@ -60,7 +66,7 @@ export function createMovementRecovery(
     // A crowded lane may open much later; exhausting quick retries is not a permanent stop.
     progress.retryAt =
       time +
-      (progress.attempts >= B.stuckMaxAttempts ? B.stuckSeconds : B.stuckRetry);
+      (passage?.recoveryWindow ?? (progress.attempts >= B.stuckMaxAttempts ? B.stuckSeconds : B.stuckRetry));
     unit.avoidance = undefined;
     return true;
   }

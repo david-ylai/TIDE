@@ -51,6 +51,7 @@ export class ScenarioBattle {
   }
 
   private apply(action: ScenarioAction): boolean {
+    if (action.type === "testBlockers") return this.battle.changeTestBlockers(action.obstacles);
     if (action.type === "skill") return this.battle.requestArmySkill(action);
     const army = this.battle.armies.find(a => a.id === action.armyId);
     const officer = army?.formations.find(f => f.progress.id === action.formationId)?.officer;

@@ -1,4 +1,5 @@
 import { BattleSimulation } from "../../battle-core/simulation";
+import type { Rect } from "../../battle-core/domain";
 import {
   defaultBattleConfiguration, idleArmyRuntime, snapshotBattleConfiguration,
 } from "./runtime";
@@ -21,6 +22,10 @@ export class ArmyBattle extends BattleSimulation<
   ReturnType<typeof deployArmies>,
   BattleOutcome
 > {
+  changeTestBlockers(obstacles: readonly Rect[]): boolean {
+    this.events.assertWritable();
+    return this.acceptsCommands && this.terrain.setTestBlockers(obstacles, this.store.units);
+  }
   private readonly policies: BattlePolicies;
   readonly configuration: ArmyBattleConfiguration;
   private readonly rng: SeededRng;
