@@ -44,14 +44,15 @@ export class EffectiveFrontage implements ContactPlanner {
     return !order.reason && distance(u, order.point) > u.stats.radius * .34;
   }
 
-  update(positions: readonly SquadPosition[], _commands: ReadonlyMap<string, RegimentCommand>,
+  update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
     terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time = 0) {
     this.orders.clear();
     if (terrain.highland) return;
     const sides = [0, 1].map(team => positions.filter(p => p.squad.team === team));
     if (!sides[0].length || !sides[1].length) return;
     this.axis ??= basis(center(sides[0]), center(sides[1]));
-    const { side } = this.axis;
+    const teamSide = this.axis.side;
+    const flankFor = (p: SquadPosition) => p.squad.regimentId ? commands.get(p.squad.regimentId)?.flankManeuver : undefined;
     if (this.terrainRevision !== terrain.navigation.revision) {
       this.planned.clear();
       this.routes.clear();
@@ -59,10 +60,10 @@ export class EffectiveFrontage implements ContactPlanner {
       this.terrainRevision = terrain.navigation.revision;
     }
     for (const team of [0, 1] as const) {
-      const forward = team === 0 ? this.axis.forward : { x: -this.axis.forward.x, y: -this.axis.forward.y };
+      const teamForward = team === 0 ? this.axis.forward : { x: -this.axis.forward.x, y: -this.axis.forward.y };
       const other = team === 0 ? 1 : 0;
       const groups = sides[team].filter(p => p.squad.regimentId && p.squad.kind === "infantry" &&
-        !transit?.has(p.squad.id) && p.living.some(u => u.stats.speed > 0 && !u.garrison));
+        !transit?.has(p.squad.id) && flankFor(p)?.phase !== "march" && p.living.some(u => u.stats.speed > 0 && !u.garrison));
       const ready = new Set<number>();
       const claimed: { point: Point; radius: number }[] = [];
       for (const p of groups) for (const u of p.living) {
@@ -73,6 +74,9 @@ export class EffectiveFrontage implements ContactPlanner {
       }
       for (const p of groups) {
         const actual = center(p.living), id = p.squad.id;
+        const flank = flankFor(p);
+        const forward = flank?.forward ?? teamForward;
+        const side = flank ? { x: -forward.y, y: forward.x } : teamSide;
         if (!this.zones.has(id)) this.zones.set(id, dot(actual, side));
         const lane = this.contactWrap ? dot(actual, side) : this.zones.get(id)!;
         const radius = Math.max(...p.living.map(u => u.stats.radius));

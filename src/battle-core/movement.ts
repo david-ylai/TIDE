@@ -361,6 +361,19 @@ export function createMovement(
         if (unit.raid) unit.raid.phase = "runup";
       }
       const squad = squads[unit.squad];
+      const command = unit.regimentId ? regiments?.commands.get(unit.regimentId) : undefined;
+      const flank = command?.flankManeuver;
+      if (command && flank?.phase === "march" && !terrain.passages?.squads.has(unit.squad)) {
+        if (unit.attackAt >= 0) continue;
+        index.changeTarget(unit, -1);
+        unit.movementIntent = "marching";
+        const offset = flank.offsets.get(unit.id)!;
+        const dx = command.destination.x - flank.center.x, dy = command.destination.y - flank.center.y;
+        const lead = Math.min(1, B.anchorLead / (Math.hypot(dx, dy) || 1));
+        advance(unit, { x: flank.center.x + dx * lead + offset.x, y: flank.center.y + dy * lead + offset.y },
+          unit.stats.speed, dt, terrain, index, time, true, undefined, false, true, true, previousTravel);
+        continue;
+      }
       if (terrain.highland) {
         const slot = unit.hero
           ? heroAnchor

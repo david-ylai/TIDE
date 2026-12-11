@@ -1,0 +1,115 @@
+import { expect, it } from "vitest";
+import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
+import type { BattleScenario } from "../src/idlearmy/battle/scenario";
+import { contactWrapScenario } from "../src/idlearmy/data/contact-wrap-scenarios";
+import { regimentScenario } from "../src/idlearmy/data/regiment-scenarios";
+
+export function observe(input: BattleScenario, ticks = 440) {
+  const session = new ScenarioBattle(input), b = session.battle;
+  const units = b.store.units;
+  const squads = Array.from(new Set(units.map(u => u.squad))).map(id => ({
+    id, team: units.find(u => u.squad === id)!.team, first: 0, hits: 0, attackers: new Set<number>(),
+    front: 0, left: 0, right: 0, idle: 0, eliminated: 0,
+  }));
+  const occupied = new Map<number, { side: string; target: number; tick: number }>();
+  const strikes = new Set<string>();
+  const starts = new Map<number, number[]>();
+  const multi = [0, 0], triple = [0, 0], continuous = [0, 0], longest = [0, 0];
+  let walls = 0, duplicateHit = 0;
+  const trace: unknown[] = [];
+  b.events.subscribe(e => {
+    if (e.sourceId === null || e.targetId === null) return;
+    const u = b.store.get(e.sourceId), v = b.store.get(e.targetId);
+    if (!u || !v) return;
+    if (e.type === "attackStarted") {
+      const times = starts.get(u.id) ?? [];
+      times.push(b.tick);
+      starts.set(u.id, times);
+    }
+    if (e.type !== "attackHit" || e.amount <= 0) return;
+    const token = [e.attackId, e.sourceId, e.targetId].join(":");
+    if (strikes.has(token)) duplicateHit++;
+    strikes.add(token);
+    const dx = u.x - v.x, dy = u.y - v.y;
+    const side = Math.abs(dx) > Math.abs(dy) * 1.1 ? (dx < 0 ? "left" : "right") : "front";
+    const squad = squads.find(s => s.id === u.squad)!;
+    squad[side]++;
+    squad.first ||= b.tick;
+    squad.hits++;
+    squad.attackers.add(u.id);
+    occupied.set(u.id, { side, target: v.id, tick: b.tick });
+  });
+  while (b.tick < ticks && b.acceptsCommands) {
+    const previous = units.map(u => ({ x: u.x, y: u.y }));
+    session.applyCurrentCommands();
+    b.step();
+    for (const s of squads) if (!s.eliminated && !units.some(u => u.squad === s.id && u.hp > 0)) s.eliminated = b.tick;
+    const active = [new Set<string>(), new Set<string>()];
+    for (const [i, u] of units.entries()) {
+      if (u.hp <= 0) continue;
+      if (!b.terrain.canMove(previous[i], u, u.stats.radius)) walls++;
+      const squad = squads.find(s => s.id === u.squad)!;
+      if (!u.moving && u.attackAt < 0 && u.cooldown <= b.time) squad.idle++;
+      const locked = occupied.get(u.id);
+      const target = locked && b.store.get(locked.target);
+      if (locked && target && target.hp > 0 && b.tick - locked.tick <= Math.ceil((u.stats.interval + .1) * b.hz) &&
+          Math.hypot(u.x - target.x, u.y - target.y) <= b.terrain.attackRange(u) + target.stats.radius + 1 &&
+          b.terrain.canAttack(u, target, false)) active[u.team].add(locked.side);
+    }
+    for (const team of [0, 1]) {
+      const wings = active[team].has("left") && active[team].has("right");
+      if (wings) multi[team]++;
+      if (wings && active[team].has("front")) triple[team]++;
+      continuous[team] = wings ? continuous[team] + 1 : 0;
+      longest[team] = Math.max(longest[team], continuous[team]);
+    }
+    if (b.tick % 40 === 0) trace.push(squads.map(s => {
+      const live = units.filter(u => u.squad === s.id && u.hp > 0);
+      return [s.id, live.length, ...(["x", "y"] as const).map(k => live.length ?
+        Math.round(live.reduce((v, u) => v + u[k], 0) / live.length) : null)];
+    }));
+  }
+  const result = { walls, duplicateHit, tick: b.tick, multi, triple, longest, trace,
+    squads: squads.map(({ id, team, first, hits, attackers, front, left, right, idle, eliminated }) =>
+      ({ id, team, first, hits, attackers: attackers.size, front, left, right, idle, eliminated })),
+    cadence: [0, 1].map(team => Math.min(...units.filter(u => u.team === team).flatMap(u =>
+      (starts.get(u.id) ?? []).slice(1).map((n, i) => n - starts.get(u.id)![i])))),
+    positions: units.map(u => [u.id, u.x, u.y, u.hp, u.heading, u.target, u.attackAt]) };
+  session.dispose();
+  return result;
+}
+
+it("keeps the A.3 battle unchanged with only one squad per side", () => {
+  expect(observe(regimentScenario("A"), 220)).toEqual(observe(contactWrapScenario("A"), 220));
+});
+
+it.each(["E", "E2"] as const)("uses unchanged %s deployments and measures whole-formation pressure", key => {
+  const inputs = [contactWrapScenario(key), regimentScenario(key), regimentScenario(key, true)];
+  for (const input of inputs) expect(input.armies).toEqual(inputs[0].armies);
+  const base = inputs.map(input => new ScenarioBattle(input));
+  expect(base[1].battle.store.units.map(u => u.stats)).toEqual(base[0].battle.store.units.map(u => u.stats));
+  base[2].battle.store.units.forEach((u, i) => {
+    const stats = base[1].battle.store.units[i].stats;
+    expect(u.stats).toEqual({ ...stats, interval: stats.interval / 1.15 });
+  });
+  base.forEach(session => session.dispose());
+  const results = inputs.map(input => observe(input));
+  console.info("B1_TRACE", key, JSON.stringify(results.map(({ positions: _positions, ...result }) => result)));
+  for (const result of results) {
+    expect(result.walls).toBe(0);
+    expect(result.duplicateHit).toBe(0);
+  }
+  const [old, normal, fast] = results;
+  for (const result of [normal, fast]) {
+    const [lead, ...wings] = result.squads.filter(s => s.team === 1);
+    expect(wings.every(s => s.first > lead.first && (lead.eliminated === 0 || s.first < lead.eliminated))).toBe(true);
+    expect(wings[0].left).toBeGreaterThan(10);
+    expect(wings[1].right).toBeGreaterThan(10);
+    expect(result.longest[1]).toBeGreaterThan(20);
+  }
+  const rearIdle = (r: typeof old) => r.squads.slice(2).reduce((sum, s) => sum + s.idle, 0);
+  expect(rearIdle(normal)).toBeLessThan(rearIdle(old));
+  expect(fast.cadence).toEqual([15, 15]);
+  expect(normal.cadence).toEqual(old.cadence);
+  if (key === "E2") expect(normal.triple[1]).toBeGreaterThan(old.triple[1]);
+});

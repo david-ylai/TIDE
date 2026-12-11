@@ -159,3 +159,21 @@ export const contactWrapConfiguration = snapshotBattleConfiguration({
   rulesVersion: "v4-engagement-contact-wrap-1",
   rules: { ...twoRankPlaytestConfiguration.rules, frontline: "contact-wrap" },
 });
+
+export const phaseB1AttackFrequency = 1.15;
+export const regimentFlankConfiguration = snapshotBattleConfiguration({
+  ...contactWrapConfiguration,
+  version: "prototype-v42-regiment-flanks-1",
+  rulesVersion: "v4-engagement-regiment-flanks-1",
+  rules: { ...contactWrapConfiguration.rules, regimentFlanks: "b1" },
+});
+
+export function fasterRegimentTrial(configuration: ArmyBattleConfiguration): ArmyBattleConfiguration {
+  return snapshotBattleConfiguration({
+    ...configuration, version: configuration.version + "-fast",
+    rules: { ...configuration.rules, unitProfiles: Object.fromEntries(Object.entries(configuration.rules.unitProfiles)
+      .map(([kind, stats]) => [kind, { ...stats, interval: stats.interval / phaseB1AttackFrequency }])) as BattleRules["unitProfiles"] },
+  });
+}
+
+export const regimentFlankFastConfiguration = fasterRegimentTrial(regimentFlankConfiguration);

@@ -1,7 +1,7 @@
 import type { UnitKind, UnitStats } from "../../battle-core/domain";
 import type { ArmyBattleConfiguration, BattlePolicies } from "../battle/contracts";
 import { activeFrontlineConfiguration, combatQualityConfiguration, defaultBattleConfiguration, engagementExperimentConfiguration, firstEngagementConfiguration, firstMovementConfiguration, foundationBattleConfiguration, frontlineConfiguration, pressureComparisonConfiguration, pressurePlaytestConfiguration, secondMovementConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
-import { contactWrapConfiguration, twoRankComparisonConfiguration, twoRankPlaytestConfiguration } from "../battle/runtime";
+import { contactWrapConfiguration, fasterRegimentTrial, regimentFlankConfiguration, regimentFlankFastConfiguration, twoRankComparisonConfiguration, twoRankPlaytestConfiguration } from "../battle/runtime";
 
 interface SandboxConfiguration {
   readonly configuration: ArmyBattleConfiguration;
@@ -54,6 +54,10 @@ export const contactWrapShowcaseConfiguration = snapshotBattleConfiguration({
   ...contactWrapConfiguration,
   version: "prototype-v42-showcase-contact-wrap",
 });
+export const regimentFlankShowcase = snapshotBattleConfiguration({
+  ...regimentFlankConfiguration, version: "prototype-v42-regiment-flanks-1-showcase",
+});
+export const regimentFlankFastShowcase = fasterRegimentTrial(regimentFlankShowcase);
 // The 25:75 fixture only. Apply the same asymmetric profile to all three variants.
 const showcase: BattlePolicies = {
   ...basic,
@@ -82,7 +86,9 @@ const entries: readonly SandboxConfiguration[] = [
   { configuration: twoRankComparisonConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: twoRankPlaytestConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: contactWrapConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
-  ...[...Object.values(twoRankShowcaseConfigurations), contactWrapShowcaseConfiguration].map(configuration => ({
+  ...[regimentFlankConfiguration, regimentFlankFastConfiguration].map(configuration =>
+    ({ configuration, policies: basic, strategyVersion: "debug-basic-v1" })),
+  ...[...Object.values(twoRankShowcaseConfigurations), contactWrapShowcaseConfiguration, regimentFlankShowcase, regimentFlankFastShowcase].map(configuration => ({
     configuration, policies: showcase, strategyVersion: "debug-two-rank-25v75-v1",
   })),
   { configuration: frontlineLoss, strategyVersion: "debug-frontline-loss-v1", policies: {

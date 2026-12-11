@@ -3,6 +3,7 @@ import type { SquadPosition } from "./squad-tactics";
 import type { BattleTerrain } from "./terrain";
 import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
+import { RegimentFlanks, type RegimentFlank } from "./regiment-flanks";
 
 export interface RegimentCommand {
   center: Point;
@@ -15,6 +16,7 @@ export interface RegimentCommand {
   rear: Point;
   waiting: boolean;
   bracing: boolean;
+  flankManeuver?: RegimentFlank;
 }
 
 export type FormationCommandPlanner = Pick<
@@ -30,6 +32,8 @@ export function createRegimentFormation(
   /** Plans regiment intent only. No squad anchor or soldier position is written here. */
   class RegimentFormation {
     private refresh = 0;
+    private time = 0;
+    private readonly flanks = rules.regimentFlanks ? new RegimentFlanks() : undefined;
     readonly commands = new Map<string, RegimentCommand>();
     constructor(
       squads: readonly Squad[],
@@ -225,6 +229,10 @@ export function createRegimentFormation(
               x: command.front.x - forward.x * ahead,
               y: command.front.y - forward.y * ahead,
             };
+      }
+      if (this.flanks) {
+        this.time += dt;
+        this.flanks.update(positions, this.commands, terrain, this.time);
       }
     }
     allowsPursuit(unit: Soldier, target: Point, slot: Point): boolean {
