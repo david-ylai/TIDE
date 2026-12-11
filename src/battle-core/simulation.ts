@@ -13,7 +13,7 @@ import type { CombatEffectSource } from "./combat-effects";
 import type { FormationCommandPlanner } from "./regiment-formation";
 import { DecisionSchedule, type DecisionIntervals } from "./decision-schedule";
 import type { BattleMovementPolicy } from "./movement-policy";
-import type { ContactLine } from "./contact-line";
+import type { ContactPlanner } from "./contact-line";
 
 export interface BattleRuntime {
   readonly kernel: BattleKernel;
@@ -45,7 +45,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   private stepping = false;
   private failure?: Readonly<{ tick: number; message: string }>;
   private readonly decisions?: DecisionSchedule;
-  private readonly contactLine?: ContactLine;
+  private readonly contactLine?: ContactPlanner;
   readonly hz: number;
 
   get lastAIMilliseconds(): number {

@@ -23,6 +23,17 @@ export interface LineOrder {
   readonly reason?: "no-window" | "blocked" | "no-lane";
   readonly wing?: number;
   readonly phase?: number;
+  readonly stage?: "march" | "prepare" | "engage" | "breakthrough";
+}
+
+export interface ContactPlanner {
+  readonly stable: boolean;
+  readonly activeFronts: boolean;
+  get(id: number): LineOrder | undefined;
+  inspect(): (LineOrder & { id: number })[];
+  shouldMove(unit: Soldier, order: LineOrder): boolean;
+  update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
+    terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time?: number): void;
 }
 
 const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;

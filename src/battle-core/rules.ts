@@ -6,7 +6,7 @@ import type {
 
 export interface BattleRules {
   readonly engagement?: "v1";
-  readonly frontline?: "v1" | "v2" | "v3";
+  readonly frontline?: "v1" | "v2" | "v3" | "experiment";
   readonly balance: {
     readonly anchorLead: number;
     readonly archerRetreatDistance: number;

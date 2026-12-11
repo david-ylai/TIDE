@@ -228,7 +228,8 @@ export class SandboxGameController {
       end = battle.result,
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
-    const title = battle.configuration.rules.engagement ? "IDLEARMY V4.2" : "IDLEARMY V4.0";
+    const title = battle.configuration.rules.frontline === "experiment" ? "IDLEARMY V4.2 · Phase A" :
+      battle.configuration.rules.engagement ? "IDLEARMY V4.2" : "IDLEARMY V4.0";
     this.root.querySelector("h1")!.textContent = title;
     document.title = `${title} · Debug Battle Sandbox`;
     this.hudTime = battle.time;

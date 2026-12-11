@@ -142,6 +142,7 @@ export interface Soldier extends Point {
   settling?: boolean;
   slotIndex?: number;
   intendedTravel?: Point;
+  movementWait?: "turn" | "body" | "terrain";
   stuck?: {
     x: number;
     y: number;

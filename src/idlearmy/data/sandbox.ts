@@ -5,9 +5,10 @@ import { initialFormation } from "../progression";
 import { frontlineScenarios, frontlineScenario } from "./frontline-scenarios";
 import { qualityScenario, qualityScenarios } from "./combat-quality-scenarios";
 import { frontagePreset, frontagePresets, type FrontagePreset } from "./frontage-scenarios";
+import { experimentPreset, experimentPresets, type ExperimentPreset } from "./engagement-experiment-scenarios";
 
 export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement" | "traversal" | "passage" | "engagement" |
-  keyof typeof frontlineScenarios | keyof typeof qualityScenarios | FrontagePreset;
+  keyof typeof frontlineScenarios | keyof typeof qualityScenarios | FrontagePreset | ExperimentPreset;
 
 export const sandboxScenarios: Record<SandboxScenario, string> = {
   contact: "小規模接戰",
@@ -20,10 +21,12 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
   ...frontlineScenarios,
   ...qualityScenarios,
   ...frontagePresets,
+  ...experimentPresets,
 };
 
 /** Temporary debug profiles, not V4 unit balance or a production power formula. */
 export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
+  if (Object.hasOwn(experimentPresets, scenario)) return experimentPreset(scenario as ExperimentPreset);
   if (Object.hasOwn(frontagePresets, scenario)) return frontagePreset(scenario as FrontagePreset);
   if (Object.hasOwn(qualityScenarios, scenario)) return qualityScenario(scenario as keyof typeof qualityScenarios);
   if (Object.hasOwn(frontlineScenarios, scenario)) return frontlineScenario(scenario as keyof typeof frontlineScenarios);

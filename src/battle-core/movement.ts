@@ -18,7 +18,8 @@ import type { createHighlandTactics } from "./highland-tactics";
 import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
 import { angleDelta } from "./movement-policy";
-import { ContactLine } from "./contact-line";
+import { ContactLine, type ContactPlanner } from "./contact-line";
+import { EffectiveFrontage } from "./effective-frontage";
 import { bodyPathClear, forwardOf } from "./contact-space";
 
 export function createMovement(
@@ -84,24 +85,46 @@ export function createMovement(
       distance,
       speed * terrain.sample(unit.x, unit.y).speed * dt,
     );
-    if (protectBodies && rules.frontline === "v3") {
+    const experimental = protectBodies && rules.frontline === "experiment";
+    if (experimental && terrain.traversal) {
+      const heading = Math.atan2(dx, -dy);
+      const turn = angleDelta(heading, unit.heading), limit = B.facingTurnRate * dt * terrain.traversal.turnScale[unit.kind];
+      if (Math.abs(turn) > limit) {
+        unit.facing = heading;
+        if (Math.abs(turn) > Math.PI * .6) { unit.movementWait = "turn"; return; }
+        const angle = unit.heading + Math.sign(turn) * limit;
+        dx = Math.sin(angle); dy = -Math.cos(angle); distance = 1;
+      }
+    }
+    if (protectBodies && (rules.frontline === "v3" || experimental)) {
       const legalStep = (x: number, y: number): boolean => {
         const next = { x: unit.x + x, y: unit.y + y };
-        return terrain.canMove(unit, next, unit.stats.radius) && bodyPathClear(unit, next, index);
+        return terrain.canMove(unit, next, unit.stats.radius) &&
+          bodyPathClear(unit, next, index, false, unit, true, experimental ? B.softCollision : 1);
       };
       if (!legalStep(dx / distance * step, dy / distance * step)) {
-        if (!engaging) return;
+        if (!engaging) {
+          if (experimental) unit.movementWait = terrain.canMove(unit, {
+            x: unit.x + dx / distance * step, y: unit.y + dy / distance * step,
+          }, unit.stats.radius) ? "body" : "terrain";
+          return;
+        }
         const heading = Math.atan2(dy, dx), side = unit.id % 2 ? 1 : -1;
         const trial = [0.5 * side, -0.5 * side, 0.95 * side, -.95 * side].map(angle => ({
           x: Math.cos(heading + angle) * step, y: Math.sin(heading + angle) * step,
         })).find(p => legalStep(p.x, p.y));
-        if (!trial) return;
+        if (!trial) {
+          if (experimental) unit.movementWait = terrain.canMove(unit, {
+            x: unit.x + dx / distance * step, y: unit.y + dy / distance * step,
+          }, unit.stats.radius) ? "body" : "terrain";
+          return;
+        }
         dx = trial.x;
         dy = trial.y;
         distance = step = Math.hypot(dx, dy);
       }
     }
-    if (terrain.traversal) {
+    if (terrain.traversal && !experimental) {
       const facing = Math.atan2(dx, -dy);
       if (Math.abs(angleDelta(facing, unit.heading)) > B.facingTurnRate * dt * terrain.traversal.turnScale[unit.kind]) {
         unit.facing = facing;
@@ -109,7 +132,7 @@ export function createMovement(
         return;
       }
     }
-    if (protectBodies && rules.frontline !== "v3") {
+    if (protectBodies && rules.frontline !== "v3" && !experimental) {
       const next = { x: unit.x + (dx / distance) * step, y: unit.y + (dy / distance) * step };
       if (!terrain.canMove(unit, next, unit.stats.radius) || !bodyPathClear(unit, next, index)) return;
     }
@@ -132,7 +155,7 @@ export function createMovement(
     regiments?: FormationCommandPlanner,
     decisions?: DecisionSchedule,
     marchPace?: FormationPacePolicy,
-    contactLine?: ContactLine,
+    contactLine?: ContactPlanner,
   ): void {
     store.setTime(time);
     index.prepareTargetClaims(store.units);
@@ -140,7 +163,8 @@ export function createMovement(
     for (const squad of squads) {
       if (time >= squad.reformAt) {
         if (!contactLine || !squad.regimentId || !squad.slots || terrain.highland ||
-            !["infantry", "spearman"].includes(squad.kind)) assignSlots(squad, store);
+            !["infantry", "spearman"].includes(squad.kind) ||
+            (rules.frontline === "experiment" && squad.kind !== "infantry")) assignSlots(squad, store);
         squad.reformAt = time + B.formationRefresh;
       }
     }
@@ -256,6 +280,7 @@ export function createMovement(
       unit.prevY = unit.y;
       unit.moving = false;
       unit.intendedTravel = { x: 0, y: 0 };
+      if (rules.frontline === "experiment") unit.movementWait = undefined;
       unit.movementIntent = "holding";
       if (unit.hp <= 0) continue;
       if (isControlled(unit, time) || time < (unit.castUntil ?? 0)) {
@@ -364,7 +389,7 @@ export function createMovement(
         const holdingLock = contactLine?.stable && lock && lock.hp > 0 && (!allowed || allowed(lock)) &&
           Math.hypot(lock.x - unit.x, lock.y - unit.y) <= reach + lock.stats.radius + unit.stats.radius * 0.5 &&
           terrain.canAttack(unit, lock, false) && time < unit.thinkAt;
-        if (!target && ((lock && lock.hp <= 0) || ((decisions?.due("targeting") ?? true) && time >= unit.thinkAt))) {
+        if (!target && (line.stage === "engage" || (lock && lock.hp <= 0) || ((decisions?.due("targeting") ?? true) && time >= unit.thinkAt))) {
           decisions?.record("targeting");
           target = nearestAttackTarget(unit, terrain, index, reach, allowed);
           unit.thinkAt = time + (contactLine?.stable ? Math.max(B.thinkInterval, 0.35) : B.thinkInterval);
@@ -373,16 +398,18 @@ export function createMovement(
         // the actual destination or against a body physically blocking its path.
         const approaching = contactLine!.shouldMove(unit, line);
         const keepMarching = contactLine?.activeFronts && (line.role === "extension" || line.role === "fill");
-        if (target && (!approaching || line.role === "rank" || (contactLine?.stable && line.role !== "fill" && !keepMarching) ||
+        const keepFormation = !!line.stage && line.stage !== "engage" && approaching;
+        if (target && (!keepFormation && (!approaching || line.role === "rank" || (contactLine?.stable && line.role !== "fill" && !keepMarching)) ||
           Math.hypot(unit.x - target.x, unit.y - target.y) < unit.stats.radius + target.stats.radius + 1)) {
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
           if (contactLine?.stable) unit.avoidance = unit.stuck = undefined;
         } else {
           index.changeTarget(unit, holdingLock ? lock.id : -1);
-          if (approaching && !holdingLock) {
+          if (approaching && (!holdingLock || keepFormation)) {
             unit.movementIntent = "repositioning";
-            const detour = contactLine?.activeFronts ? line.role === "rank" || line.role === "fill"
+            const detour = line.stage ? (line.stage === "engage" || line.stage === "breakthrough")
+              : contactLine?.activeFronts ? line.role === "rank" || line.role === "fill"
               : !contactLine?.stable || line.role === "extension" || line.role === "fill";
             advance(unit, line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false,
               !!line.forward || !!contactLine?.activeFronts);
@@ -672,6 +699,6 @@ export function createMovement(
     return count ? { x: x / count, y: y / count } : null;
   }
 
-  return { moveArmy, createContactLine: () => rules.frontline ?
+  return { moveArmy, createContactLine: () => rules.frontline === "experiment" ? new EffectiveFrontage(B.softCollision) : rules.frontline ?
     new ContactLine(B.meleeHoldRange, rules.frontline !== "v1", rules.frontline === "v3") : undefined };
 }

@@ -98,3 +98,14 @@ export const activeFrontlineConfiguration = snapshotBattleConfiguration({
   rulesVersion: "v4-frontline-v3",
   rules: { ...combatQualityConfiguration.rules, frontline: "v3" },
 });
+
+export const engagementExperimentConfiguration = snapshotBattleConfiguration({
+  ...activeFrontlineConfiguration,
+  version: "prototype-v42-engagement-experiment-1",
+  rulesVersion: "v4-engagement-experiment-1",
+  rules: {
+    ...activeFrontlineConfiguration.rules,
+    frontline: "experiment",
+    balance: { ...activeFrontlineConfiguration.rules.balance, meleeKnockback: 0 },
+  },
+});
