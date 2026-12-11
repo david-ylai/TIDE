@@ -1,5 +1,9 @@
 # IDLEARMY V4.0 第一階段交接
 
+## V4.3 第一次正式試玩規格登錄
+
+- 保存[使用者完整規格](docs/dev-control/V43_FIRST_PLAYTEST_SPEC.md)與[交付規劃](docs/dev-control/V43_FIRST_PLAYTEST_PLAN.md)。V4.2 仍待外審及原本的觀感檢查；未開始 V4.3 實作，正式驗收進度不變。
+
 ## V4.2 接敵品質與跨方陣協同
 
 - [補強報告及原始證據](docs/dev-control/V42_COMBAT_QUALITY_VERIFICATION.md)：同固定種子量測戰線折返、短兵器參戰、跨方陣實際扣血、深陣反例及補位。
