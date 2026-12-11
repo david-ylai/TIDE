@@ -1,5 +1,9 @@
 # IDLEARMY V4.0 第一階段交接
 
+## V4.2 Phase A.2｜兩排與側翼
+
+- 由實際接戰面配置前排與跟進人數，不以固定槽位強迫整隊。超額者在可行側肩局部推進；25 對 75 只作觀感場景。[同速與略快的證據](docs/dev-control/V42_PHASE_A2_VERIFICATION.md)供人工驗收，未開始整陣機動或 V4.3。
+
 ## V4.2 Phase A.1｜主動推進
 
 - 分開處理短程戰術推進與近身攻擊位置分配；沿用雙方實體、友軍軟碰撞及地形掃掠。比較 Phase A 原規則、A.1 等速及 110% 三組，見[短場證據](docs/dev-control/V42_PHASE_A1_VERIFICATION.md)。

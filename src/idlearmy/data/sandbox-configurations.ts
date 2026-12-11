@@ -1,6 +1,7 @@
 import type { UnitKind, UnitStats } from "../../battle-core/domain";
 import type { ArmyBattleConfiguration, BattlePolicies } from "../battle/contracts";
 import { activeFrontlineConfiguration, combatQualityConfiguration, defaultBattleConfiguration, engagementExperimentConfiguration, firstEngagementConfiguration, firstMovementConfiguration, foundationBattleConfiguration, frontlineConfiguration, pressureComparisonConfiguration, pressurePlaytestConfiguration, secondMovementConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
+import { twoRankComparisonConfiguration, twoRankPlaytestConfiguration } from "../battle/runtime";
 
 interface SandboxConfiguration {
   readonly configuration: ArmyBattleConfiguration;
@@ -44,6 +45,24 @@ export const qualityLossConfiguration = snapshotBattleConfiguration({
   ...combatQualityConfiguration, version: "prototype-v42-quality-loss-v2",
 });
 
+export const twoRankShowcaseConfigurations = {
+  baseline: snapshotBattleConfiguration({ ...pressurePlaytestConfiguration, version: "prototype-v42-showcase-pressure" }),
+  equal: snapshotBattleConfiguration({ ...twoRankComparisonConfiguration, version: "prototype-v42-showcase-two-rank-equal" }),
+  play: snapshotBattleConfiguration({ ...twoRankPlaytestConfiguration, version: "prototype-v42-showcase-two-rank-play" }),
+};
+// The 25:75 fixture only. Apply the same asymmetric profile to all three variants.
+const showcase: BattlePolicies = {
+  ...basic,
+  unitProfile: (formation, role, side, stats) => {
+    const profile = basic.unitProfile(formation, role, side, stats);
+    return { ...profile, stats: {
+      ...profile.stats,
+      hp: profile.stats.hp * (side === 0 ? 1.55 : .57),
+      damage: profile.stats.damage * (side === 0 ? 1.32 : .64),
+    } };
+  },
+};
+
 const entries: readonly SandboxConfiguration[] = [
   { configuration: foundationBattleConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: firstMovementConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
@@ -56,6 +75,11 @@ const entries: readonly SandboxConfiguration[] = [
   { configuration: engagementExperimentConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: pressureComparisonConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: pressurePlaytestConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
+  { configuration: twoRankComparisonConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
+  { configuration: twoRankPlaytestConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
+  ...Object.values(twoRankShowcaseConfigurations).map(configuration => ({
+    configuration, policies: showcase, strategyVersion: "debug-two-rank-25v75-v1",
+  })),
   { configuration: frontlineLoss, strategyVersion: "debug-frontline-loss-v1", policies: {
     ...basic, unitProfile: (formation, role, side, stats) => {
       const profile = basic.unitProfile(formation, role, side, stats);

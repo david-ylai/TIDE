@@ -6,12 +6,12 @@ import { chromium } from "playwright";
 
 const url = process.env.IDLEARMY_URL ?? "http://127.0.0.1:5177/?version=4";
 const expectedCommit = process.env.IDLEARMY_EXPECTED_SHA;
-const latest = "v4-engagement-pressure-1", baseline = "v4-engagement-experiment-1";
+const latest = "v4-engagement-two-rank-1", baseline = "v4-engagement-pressure-1";
 const cases = [
   ["A", "A｜單方陣對戰", 52],
   ["B", "B｜寬敵軍戰線", 63],
-  ["D", "D｜自然傷亡與推進", 52],
-  ["C", "C｜前後雙方陣（僅觀察）", 79],
+  ["D", "D｜傷亡補位", 52],
+  ["E", "E｜25 強兵對 75 弱兵", 104],
 ];
 const browser = await chromium.launch({ headless: true, channel: process.platform === "win32" ? "msedge" : undefined });
 try {
@@ -32,7 +32,7 @@ try {
     const selector = page.locator("[data-scenario]");
     const action = name => page.locator(`[data-action="${name}"]`);
     await status.filter({ hasText: latest }).waitFor();
-    assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-pressure-1-playtest");
+    assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-two-rank-1-playtest");
     assert.equal(await selector.inputValue(), "A");
     assert.deepEqual(await selector.locator("option").allTextContents(), cases.map(c => c[1]));
     assert.equal(await action("rule-latest").getAttribute("aria-pressed"), "true");

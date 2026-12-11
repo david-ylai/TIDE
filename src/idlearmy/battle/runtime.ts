@@ -131,3 +131,24 @@ export const pressurePlaytestConfiguration = snapshotBattleConfiguration({
       .map(([kind, stats]) => [kind, { ...stats, speed: stats.speed * phaseA1MovementScale }])) as BattleRules["unitProfiles"],
   },
 });
+
+export const phaseA2MovementScale = 1.05;
+export const twoRankComparisonConfiguration = snapshotBattleConfiguration({
+  ...pressurePlaytestConfiguration,
+  version: "prototype-v42-two-rank-1-equal-speed",
+  rulesVersion: "v4-engagement-two-rank-1",
+  rules: { ...pressurePlaytestConfiguration.rules, frontline: "two-rank" },
+});
+export const twoRankPlaytestConfiguration = snapshotBattleConfiguration({
+  ...twoRankComparisonConfiguration,
+  version: "prototype-v42-two-rank-1-playtest",
+  rules: {
+    ...twoRankComparisonConfiguration.rules,
+    balance: {
+      ...twoRankComparisonConfiguration.rules.balance,
+      squadAdvance: twoRankComparisonConfiguration.rules.balance.squadAdvance * phaseA2MovementScale,
+    },
+    unitProfiles: Object.fromEntries(Object.entries(twoRankComparisonConfiguration.rules.unitProfiles)
+      .map(([kind, stats]) => [kind, { ...stats, speed: stats.speed * phaseA2MovementScale }])) as BattleRules["unitProfiles"],
+  },
+});

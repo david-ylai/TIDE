@@ -9,6 +9,7 @@ export interface PressureRoute {
   readonly advance: Point;
   readonly space: Point;
   readonly direction: number;
+  readonly wing?: -1 | 1;
 }
 
 export function pressureLegClear(unit: Soldier, from: Point, to: Point, terrain: BattleTerrain,
@@ -20,7 +21,7 @@ export function pressureLegClear(unit: Soldier, from: Point, to: Point, terrain:
  * useful if a legal next leg leads farther toward the live front. */
 export function scoutPressure(unit: Soldier, foes: readonly Soldier[], forward: Point, side: Point,
   accepts: (point: Point) => boolean, reserved: readonly Claim[], terrain: BattleTerrain, index: SpatialIndex,
-  soft: number, previousDirection = 0, opening?: Point): PressureRoute | undefined {
+  soft: number, previousDirection = 0, opening?: Point, shoulder?: { left: number; right: number }): PressureRoute | undefined {
   if (!foes.length) return;
   const stride = unit.stats.radius * 1.65;
   const target = foes.reduce((best, foe) => distance(unit, foe) < distance(unit, best) ? foe : best);
@@ -34,6 +35,7 @@ export function scoutPressure(unit: Soldier, foes: readonly Soldier[], forward: 
   const queue = [{ x: 0, y: 0, point: unit as Point, first: unit as Point, direction: 0, cost: 0 }];
   const visited = new Set<number>([0]);
   let best: PressureRoute | undefined, bestScore = 0;
+  const startingSide = dot(unit, side);
   for (let i = 0; i < queue.length; i++) {
     const cell = queue[i];
     for (const [sx, sy] of offsets) {
@@ -50,15 +52,31 @@ export function scoutPressure(unit: Soldier, foes: readonly Soldier[], forward: 
       const direction = i === 0 ? sx : cell.direction;
       const cost = cell.cost + (sx && sy ? Math.SQRT2 : 1);
       queue.push({ x, y, point, first, direction, cost });
-      if (y === 0 || claimed(point)) continue;
+      if ((!shoulder && y === 0) || claimed(point)) continue;
       const approach = Math.max(-stride, initialGap - distance(point, target));
       const firstSide = direction || Math.sign(dot({ x: point.x - unit.x, y: point.y - unit.y }, side));
       const continuity = previousDirection && firstSide ? (firstSide === previousDirection ? .9 : -.9) : 0;
       const flow = opening ? (offsetFromOpening - Math.abs(dot(point, side) - dot(opening, side))) / stride : 0;
-      const score = y * (opening ? 1.50 : 1.22) + approach / stride * .46 - cost * .57 + continuity + flow * .36;
+      let score = y * (opening ? 1.50 : 1.22) + approach / stride * .46 - cost * .57 + continuity + flow * .36;
+      let wing: -1 | 1 | undefined;
+      if (shoulder) {
+        const lateral = dot(point, side);
+        const left = shoulder.left - unit.stats.radius, right = shoulder.right + unit.stats.radius;
+        score = 0;
+        for (const [sign, edge] of [[-1, left], [1, right]] as const) {
+          const startGap = Math.max(0, sign * (edge - startingSide)) / stride;
+          const gap = Math.max(0, sign * (edge - lateral)) / stride;
+          const outward = startGap - gap, outside = gap < .15;
+          if (gap > startGap || (!outside && (outward < .65 || y === 0 && outward < 1.8)) ||
+              (outside && y === 0 && outward < .65)) continue;
+          const value = (outside ? 2 + y * 1.50 : y * .40) + outward * .9 - cost * .38 +
+            (previousDirection === sign ? .85 : 0) - startGap * .22;
+          if (value > score) { score = value; wing = sign; }
+        }
+      }
       if (score <= bestScore) continue;
       bestScore = score;
-      best = { advance: first, space: point, direction: firstSide };
+      best = { advance: first, space: point, direction: wing ?? firstSide, ...(wing ? { wing } : {}) };
     }
   }
   return best;

@@ -6,6 +6,7 @@ import type { SquadPosition } from "./squad-tactics";
 import type { BattleTerrain } from "./terrain";
 import { attackWindows, frontageDistance as distance, projection as dot, reachWindow, type WindowRoute } from "./frontage-windows";
 import { pressureLegClear, scoutPressure, type PressureRoute } from "./frontage-pressure";
+import { twoRankFront } from "./two-rank-front";
 
 type Stage = NonNullable<LineOrder["stage"]>;
 const center = (units: readonly Point[]) => units.reduce((a, p) =>
@@ -33,7 +34,7 @@ export class EffectiveFrontage implements ContactPlanner {
   private axis?: ReturnType<typeof basis>;
   private terrainRevision = -1;
 
-  constructor(private readonly softCollision: number, private readonly proactive = false) {}
+  constructor(private readonly softCollision: number, private readonly proactive = false, private readonly twoRanks = false) {}
   get(id: number) { return this.orders.get(id); }
   inspect() { return [...this.orders].map(([id, order]) => ({ ...order, id, point: { ...order.point } })); }
   shouldMove(u: Soldier, order: LineOrder) {
@@ -125,7 +126,8 @@ export class EffectiveFrontage implements ContactPlanner {
     if (saved && saved.expires > time && saved.topology === topology && !reachedLeg) {
       for (const u of p.living) {
         const route = this.routes.get(u.id), order = saved.orders.get(u.id);
-        if (ready.has(u.id)) this.put(u, "rank", "engage", u);
+        if (ready.has(u.id)) this.put(u, this.twoRanks && order?.wing ? "outer" : "rank", "engage", u,
+          undefined, false, this.twoRanks ? order?.row : undefined, this.twoRanks ? order?.wing : undefined);
         else if (order) this.orders.set(u.id, order);
         if (route && !ready.has(u.id)) claimed.push({ point: route.space, radius: u.stats.radius });
         if (order?.pressure && !ready.has(u.id)) {
@@ -152,34 +154,49 @@ export class EffectiveFrontage implements ContactPlanner {
     const accepts = (q: Point) => Math.abs(dot(q, side) - lane) < width && dot(q, forward) <= end &&
       distance(q, actual) < 80;
     const windows = attackWindows(radius, range, foes, forward, accepts, terrain, index, this.softCollision);
-    const acceptsPressure = (q: Point, opening?: Point) => {
+    const face = this.twoRanks ? twoRankFront(p.living, foes, forward, side, lane, width, radius, range, terrain) : undefined;
+    const acceptsPressure = (q: Point, opening?: Point, wing = false) => {
       const depth = dot(q, forward);
-      return Math.abs(dot(q, side) - lane) < width + radius * 1.8 && distance(q, actual) < 80 &&
+      return Math.abs(dot(q, side) - lane) < width + radius * (wing ? 3.6 : 1.8) && distance(q, actual) < 80 &&
         (depth <= end || !!opening && Math.abs(dot(q, side) - dot(opening, side)) < radius * 1.7 &&
           depth <= Math.min(end + radius * 2, dot(opening, forward) + radius * 2.4));
     };
-    const ranked = [...p.living].sort((a, b) =>
+    const rowOf = (unit: Soldier) => face ? face.ranks.get(unit.id) ?? 3 : 0;
+    const ranked = [...p.living].sort((a, b) => rowOf(a) - rowOf(b) ||
       Number(this.routes.has(b.id) || this.pressure.has(b.id)) -
       Number(this.routes.has(a.id) || this.pressure.has(a.id)) ||
       (front ? distance(a, front) - distance(b, front) : 0) || a.id - b.id);
     for (const u of ranked) {
+      const row = rowOf(u), wing = row === 3 ? face : undefined;
+      const priorPressure = this.pressure.get(u.id);
+      const oldWing = priorPressure?.wing ?? (this.twoRanks ? saved?.orders.get(u.id)?.wing : undefined);
       if (ready.has(u.id)) {
         this.routes.delete(u.id);
         this.pressure.delete(u.id);
-        this.put(u, "rank", "engage", u);
+        this.put(u, oldWing ? "outer" : "rank", "engage", u, undefined, false, row, oldWing);
         continue;
       }
       const old = this.routes.get(u.id);
-      const priorPressure = this.pressure.get(u.id);
       const opening = this.proactive && front ? openings
         .filter(v => distance(u, v.point) < radius * 6 && dot(u, forward) <= dot(v.point, forward) + radius)
         .sort((a, b) => distance(u, a.point) - distance(u, b.point))[0]?.point : undefined;
       const retainLeg = priorPressure && front && distance(u, priorPressure.advance) > u.stats.radius * .34 &&
-        acceptsPressure(priorPressure.advance, opening) &&
+        (!wing || !!priorPressure.wing) && acceptsPressure(priorPressure.advance, opening, !!priorPressure.wing) &&
         !claimed.some(c => distance(c.point, priorPressure.advance) < (c.radius + u.stats.radius) * this.softCollision) &&
         pressureLegClear(u, u, priorPressure.advance, terrain, index, this.softCollision);
       if (retainLeg) {
-        this.setPressure(u, priorPressure, stage, claimed);
+        this.setPressure(u, priorPressure, stage, claimed, row);
+        continue;
+      }
+      if (wing) {
+        const push = scoutPressure(u, foes, forward, side, q => acceptsPressure(q, opening, true), claimed,
+          terrain, index, this.softCollision, oldWing, opening, wing);
+        if (push) this.setPressure(u, push, stage, claimed, row);
+        else {
+          this.routes.delete(u.id);
+          this.pressure.delete(u.id);
+          this.put(u, "reserve", stage, u, "blocked", false, row);
+        }
         continue;
       }
       const target = old && live.get(old.target);
@@ -190,32 +207,33 @@ export class EffectiveFrontage implements ContactPlanner {
       if (!route && this.proactive) {
         const push = scoutPressure(u, foes, forward, side, q => acceptsPressure(q, opening), claimed, terrain, index,
           this.softCollision, priorPressure?.direction, opening);
-        if (push) { this.setPressure(u, push, stage, claimed); continue; }
+        if (push) { this.setPressure(u, push, stage, claimed, row); continue; }
         route = reachWindow(u, windows, claimed, terrain, index, accepts, this.softCollision, retained);
       }
       this.pressure.delete(u.id);
       if (!route) {
         this.routes.delete(u.id);
-        this.put(u, "reserve", stage, u, windows.length ? "blocked" : "no-window");
+        this.put(u, "reserve", stage, u, windows.length ? "blocked" : "no-window", false, row);
         continue;
       }
       this.routes.set(u.id, route);
       claimed.push({ point: route.space, radius: u.stats.radius });
-      this.put(u, "rank", stage, route.advance);
+      this.put(u, "rank", stage, route.advance, undefined, false, row);
     }
     this.planned.set(id, { expires: time + .18, topology,
       orders: new Map(p.living.map(u => [u.id, this.orders.get(u.id)!])) });
   }
 
-  private setPressure(u: Soldier, route: PressureRoute, stage: Stage, claimed: { point: Point; radius: number }[]) {
+  private setPressure(u: Soldier, route: PressureRoute, stage: Stage, claimed: { point: Point; radius: number }[], row = 0) {
     this.routes.delete(u.id);
     this.pressure.set(u.id, route);
     claimed.push({ point: route.advance, radius: u.stats.radius }, { point: route.space, radius: u.stats.radius });
-    this.put(u, "rank", stage, route.advance, undefined, true);
+    this.put(u, route.wing ? "outer" : "rank", stage, route.advance, undefined, true, row, route.wing);
   }
 
-  private put(u: Soldier, role: LineOrder["role"], stage: Stage, point: Point, reason?: LineOrder["reason"], pressure = false) {
-    this.orders.set(u.id, { lineSquad: u.squad, row: 0, role, stage, point: { x: point.x, y: point.y }, reason,
-      ...(pressure ? { pressure: true } : {}) });
+  private put(u: Soldier, role: LineOrder["role"], stage: Stage, point: Point, reason?: LineOrder["reason"],
+    pressure = false, row = 0, wing?: number) {
+    this.orders.set(u.id, { lineSquad: u.squad, row, role, stage, point: { x: point.x, y: point.y }, reason,
+      ...(pressure ? { pressure: true } : {}), ...(wing ? { wing } : {}) });
   }
 }

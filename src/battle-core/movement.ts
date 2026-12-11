@@ -48,7 +48,8 @@ export function createMovement(
   const { rangedRetreat } = rangedDistance;
   const { localMeleeTarget, meleeApproach, canStrike, nearestAttackTarget } = localTargeting;
   const strictEngagement = rules.engagement === "v1";
-  const pressure = rules.frontline === "pressure";
+  const twoRanks = rules.frontline === "two-rank";
+  const pressure = rules.frontline === "pressure" || twoRanks;
   const experimentalFrontage = rules.frontline === "experiment" || pressure;
   const { planHighlandRoutes, highlandIntent } = highlandTactics;
 
@@ -702,6 +703,6 @@ export function createMovement(
     return count ? { x: x / count, y: y / count } : null;
   }
 
-  return { moveArmy, createContactLine: () => experimentalFrontage ? new EffectiveFrontage(B.softCollision, pressure) : rules.frontline ?
+  return { moveArmy, createContactLine: () => experimentalFrontage ? new EffectiveFrontage(B.softCollision, pressure, twoRanks) : rules.frontline ?
     new ContactLine(B.meleeHoldRange, rules.frontline !== "v1", rules.frontline === "v3") : undefined };
 }
