@@ -5,6 +5,7 @@ import type {
 } from "./domain";
 
 export interface BattleRules {
+  readonly engagement?: "v1";
   readonly balance: {
     readonly anchorLead: number;
     readonly archerRetreatDistance: number;

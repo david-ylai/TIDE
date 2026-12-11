@@ -43,7 +43,8 @@ export function createMovement(
   const { rangedSupportPositions } = rangedSupport;
   const { pikeSupportPositions } = pikeSupport;
   const { rangedRetreat } = rangedDistance;
-  const { localMeleeTarget, meleeApproach } = localTargeting;
+  const { localMeleeTarget, meleeApproach, canStrike, nearestAttackTarget } = localTargeting;
+  const strictEngagement = rules.engagement === "v1";
   const { planHighlandRoutes, highlandIntent } = highlandTactics;
 
   function advance(
@@ -119,7 +120,7 @@ export function createMovement(
     }
     const positions = locateSquads(squads, store);
     regiments?.update(positions, terrain, dt, decisions);
-    if (regiments) terrain.passages?.update(positions, regiments.commands);
+    if (regiments) terrain.passages?.update(positions, regiments.commands, index, time, dt);
     const fileGoals = terrain.passages?.goals.size ? terrain.passages.goals : undefined;
     const assaultRoutes = planHighlandRoutes(
       positions,
@@ -238,8 +239,18 @@ export function createMovement(
         unit.stuck = unit.avoidance = undefined;
         if (unit.attackAt >= 0 && (store.get(unit.attackTarget)?.hp ?? 0) > 0) continue;
         const reach = terrain.attackRange(unit);
-        const target = index.nearest(unit, reach + B.collisionBroadphaseRadius);
-        if (target && Math.hypot(target.x - unit.x, target.y - unit.y) <= reach + target.stats.radius &&
+        const lock = strictEngagement ? store.get(unit.target) : undefined;
+        let target: Soldier | undefined;
+        if (file.phase !== "evacuate") {
+          if (!strictEngagement) target = index.nearest(unit, reach + B.collisionBroadphaseRadius);
+          else if (lock && canStrike(unit, lock, terrain, reach)) target = lock;
+          else if ((lock && lock.hp <= 0) || ((decisions?.due("targeting") ?? true) && time >= unit.thinkAt)) {
+            decisions?.record("targeting");
+            target = nearestAttackTarget(unit, terrain, index, reach);
+            unit.thinkAt = time + B.thinkInterval;
+          }
+        }
+        if (file.phase !== "evacuate" && target && Math.hypot(target.x - unit.x, target.y - unit.y) <= reach + target.stats.radius &&
             terrain.canAttack(unit, target, unit.kind === "archer")) {
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
@@ -373,7 +384,7 @@ export function createMovement(
             ? Math.hypot(locked.x - unit.x, locked.y - unit.y)
             : Infinity;
         const shootingTarget =
-          unit.kind === "archer" &&
+          !strictEngagement && unit.kind === "archer" &&
           lockedDistance > range + (locked?.stats.radius ?? 0)
             ? index.nearest(unit, range)
             : undefined;
@@ -387,9 +398,15 @@ export function createMovement(
             (raidGoal
               ? unit.stats.radius + contact.stats.radius + B.steeringClearance
               : range + contact.stats.radius + B.steeringClearance);
-        if (
+        const attackCandidate = strictEngagement
+          ? locked && canStrike(unit, locked, terrain, range) ? locked : nearestAttackTarget(unit, terrain, index, range)
+          : undefined;
+        if (attackCandidate) {
+          nearby = attackCandidate;
+        } else if (
           locked &&
           locked.hp > 0 &&
+          (!strictEngagement || (unit.kind !== "archer" && terrain.canAttack(unit, locked, false))) &&
           (lockedDistance <= range + locked.stats.radius ||
             (unit.kind !== "archer" &&
               lockedDistance <=
@@ -402,10 +419,10 @@ export function createMovement(
                     B.steeringClearance)))
         ) {
           nearby = locked;
-        } else if (inContact) {
+        } else if (inContact && (!strictEngagement || terrain.canAttack(unit, contact, false))) {
           // A physical screen must be fought, not ignored for a target behind it.
           nearby = contact;
-        } else if (shootingTarget) {
+        } else if (shootingTarget && !strictEngagement) {
           nearby = shootingTarget;
         } else if (
           locked &&
@@ -415,8 +432,9 @@ export function createMovement(
           lockedDistance <= searchRange * B.targetRetention &&
           (raidGoal
             ? !flanking && locked.kind === raidKind
-            : unit.kind === "archer" ||
-              Math.hypot(locked.x - slot.x, locked.y - slot.y) < B.slotLeash)
+            : unit.kind === "archer" ? !strictEngagement :
+              Math.hypot(locked.x - slot.x, locked.y - slot.y) < B.slotLeash
+          )
         ) {
           nearby = locked;
         } else if (raidGoal) {
@@ -479,7 +497,7 @@ export function createMovement(
       if (target && target.hp > 0) {
         const distance = Math.hypot(target.x - unit.x, target.y - unit.y);
         const reach = range + target.stats.radius;
-        if (distance <= reach) {
+        if (distance <= reach && (!strictEngagement || canStrike(unit, target, terrain, range))) {
           // A protected firing rank can close up between shots so it does not strand its rear rows.
           if (
             support &&

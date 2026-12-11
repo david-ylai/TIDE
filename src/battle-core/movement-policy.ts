@@ -8,6 +8,7 @@ export interface BattleMovementPolicy {
     readonly fileGap: number;
     readonly mouthClearance: number;
     readonly recoveryWindow: number;
+    readonly reviewPermits?: true;
   };
 }
 

@@ -1,9 +1,9 @@
 import type { ArmyBattleSetup } from "../battle/contracts";
 import { scenarioSetup, type BattleScenario } from "../battle/scenario";
-import { defaultBattleConfiguration, firstMovementConfiguration, foundationBattleConfiguration, secondMovementConfiguration } from "../battle/runtime";
+import { defaultBattleConfiguration, firstEngagementConfiguration, firstMovementConfiguration, foundationBattleConfiguration, secondMovementConfiguration } from "../battle/runtime";
 import { initialFormation } from "../progression";
 
-export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement" | "traversal" | "passage";
+export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement" | "traversal" | "passage" | "engagement";
 
 export const sandboxScenarios: Record<SandboxScenario, string> = {
   contact: "小規模接戰",
@@ -12,6 +12,7 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
   movement: "V4.1 方陣行軍",
   traversal: "V4.1 橋梁行軍",
   passage: "V4.1 窄橋編隊",
+  engagement: "V4.2 單兵接戰",
 };
 
 /** Temporary debug profiles, not V4 unit balance or a production power formula. */
@@ -21,7 +22,7 @@ export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
   const movement = scenario === "movement";
   const traversal = scenario === "traversal";
   const passage = scenario === "passage";
-  const base = passage ? defaultBattleConfiguration : traversal ? secondMovementConfiguration :
+  const base = scenario === "engagement" ? firstEngagementConfiguration : passage ? defaultBattleConfiguration : traversal ? secondMovementConfiguration :
     movement ? firstMovementConfiguration : foundationBattleConfiguration;
   return {
     schemaVersion: 1,

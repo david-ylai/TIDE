@@ -63,6 +63,7 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
   label(config.rulesVersion, "rulesVersion");
   const { rules, limits, movement } = config;
   shape(idleArmyPrototypeRules, rules, "rules");
+  if (rules.engagement !== undefined && rules.engagement !== "v1") invalid("rules.engagement");
   const { balance: b, charge, ai } = rules;
   if (b.hz !== idleArmyPrototypeRules.balance.hz) throw new Error("V4 foundation requires the standard battle tick rate");
   if (limits.initialSoldiers !== idleArmyRules.initialSoldiers ||
@@ -149,6 +150,7 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
       positive(p.fileGap, "movement.passage.fileGap");
       positive(p.mouthClearance, "movement.passage.mouthClearance");
       positive(p.recoveryWindow, "movement.passage.recoveryWindow");
+      if (p.reviewPermits !== undefined && p.reviewPermits !== true) invalid("movement.passage.reviewPermits");
     }
   }
   if (movement?.regroup) {

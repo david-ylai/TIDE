@@ -35,6 +35,7 @@ export function createCombat(
   heroPolicy?: HeroCombatPolicy,
 ) {
   const { balance: B, charge: R, modifiers: rewardRules } = rules;
+  const strictEngagement = rules.engagement === "v1";
   const { BattleEvents, observeDamageFacts } = events;
   const { createBattleSessionId, dueTick, tickAtTime } = timing;
   const { displaceFrom, resetChargeDistance } = motion;
@@ -100,6 +101,7 @@ export function createCombat(
     ): number {
       if (
         target.hp <= 0 ||
+        (strictEngagement && target.team === source.team) ||
         !this.terrain.canAttack(attackOrigin, target, source.kind === "archer")
       ) {
         if (attackId !== undefined)
@@ -117,7 +119,7 @@ export function createCombat(
       this.attackFacts?.hit(source, target, time, actual, attackId, impactId);
       const knockback =
         knockbackAmount ?? (charge ? B.chargeKnockback : B.meleeKnockback);
-      const distance = displaceFrom(
+      const distance = strictEngagement && target.hp <= 0 ? 0 : displaceFrom(
         source,
         target,
         knockback,
@@ -192,7 +194,13 @@ export function createCombat(
         if (this.attackFacts && (u.hp <= 0 || u.attackAt < 0))
           this.attackFacts.interrupt(u, time);
         if (u.hp <= 0) continue;
-        if (isControlled(u, time)) continue;
+        if (isControlled(u, time)) {
+          if (strictEngagement && u.attackAt >= 0) {
+            u.attackAt = -1;
+            this.attackFacts?.interrupt(u, time);
+          }
+          continue;
+        }
         if (time < (u.castUntil ?? 0)) continue;
         if (u.recharge) continue;
         // Pikes must face the rider: a flank hit is not magically countered.
@@ -260,13 +268,14 @@ export function createCombat(
           const target = this.store.get(u.attackTarget);
           const attackId = this.attackFacts?.take(u.id);
           u.attackAt = -1;
-          if (!target || target.hp <= 0) {
+          if (!target || target.hp <= 0 || (strictEngagement && target.team === u.team)) {
             this.attackFacts?.cancel(u.id, u.attackTarget, u, time, attackId);
             continue;
           }
           const d = Math.hypot(target.x - u.x, target.y - u.y);
           if (u.kind === "archer") {
-            if (!this.terrain.canAttack(u, target, true)) {
+            if (!this.terrain.canAttack(u, target, true) ||
+                (strictEngagement && d > this.terrain.attackRange(u) + target.stats.radius)) {
               this.attackFacts?.cancel(u.id, target.id, target, time, attackId);
               continue;
             }
@@ -409,7 +418,7 @@ export function createCombat(
         )
           continue;
         const target = this.store.get(u.target);
-        if (!target || target.hp <= 0) continue;
+        if (!target || target.hp <= 0 || (strictEngagement && target.team === u.team)) continue;
         if (!this.terrain.canAttack(u, target, u.kind === "archer")) continue;
         const range = this.terrain.attackRange(u);
         if (

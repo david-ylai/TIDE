@@ -63,3 +63,17 @@ export const defaultBattleConfiguration = snapshotBattleConfiguration({
 export const idleArmyRuntime = Object.freeze({
   kernel: createBattleKernel(defaultBattleConfiguration.rules),
 });
+
+export const firstEngagementConfiguration = snapshotBattleConfiguration({
+  ...defaultBattleConfiguration,
+  version: "prototype-v42-v1",
+  rulesVersion: "v4-engagement-v1",
+  rules: { ...defaultBattleConfiguration.rules, engagement: "v1" },
+  movement: {
+    ...defaultBattleConfiguration.movement!,
+    traversal: {
+      ...defaultBattleConfiguration.movement!.traversal!,
+      passage: { ...defaultBattleConfiguration.movement!.traversal!.passage!, reviewPermits: true },
+    },
+  },
+});

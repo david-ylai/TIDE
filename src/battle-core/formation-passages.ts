@@ -2,6 +2,7 @@ import type { Point, Rect, Soldier } from "./domain";
 import type { RegimentCommand } from "./regiment-formation";
 import type { SquadPosition } from "./squad-tactics";
 import type { BattleTerrain } from "./terrain";
+import type { SpatialIndex } from "./spatial-index";
 
 type Axis = "x" | "y";
 interface Gate {
@@ -23,10 +24,11 @@ interface Crossing {
   parking: Point;
   granted: boolean;
   admitted: Set<number>;
+  lease?: { progress: number; lastProgress: number; draining: boolean; targetSquad?: number };
 }
 
 export interface PassageInstruction {
-  readonly phase: "queue" | "file" | "egress";
+  readonly phase: "queue" | "file" | "egress" | "evacuate";
   readonly goal: Point;
   readonly gate: string;
   readonly files: number;
@@ -36,6 +38,11 @@ const across = (axis: Axis): Axis => axis === "x" ? "y" : "x";
 const at = (axis: Axis, depth: number, side: number): Point => axis === "x" ? { x: depth, y: side } : { x: side, y: depth };
 const dimension = (axis: Axis): "width" | "height" => axis === "x" ? "width" : "height";
 const separation = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+const minEdge = (gate: Gate, axis: Axis) => gate.axis === axis ? gate.near : gate.side;
+const maxEdge = (gate: Gate, axis: Axis) => gate.axis === axis ? gate.far : gate.side + gate.width;
+const overlaps = (a: Gate, b: Gate) =>
+  minEdge(a, "x") < maxEdge(b, "x") && minEdge(b, "x") < maxEdge(a, "x") &&
+  minEdge(a, "y") < maxEdge(b, "y") && minEdge(b, "y") < maxEdge(a, "y");
 
 /** Find straight rectangular throats. They are measured from obstacle edges, not marked as special terrain. */
 function gatesFrom(walls: readonly Rect[]): Gate[] {
@@ -63,28 +70,41 @@ export class FormationPassages {
   readonly goals = new Map<number, PassageInstruction>();
   private readonly crossings = new Map<number, Crossing>();
   private readonly completed = new Map<number, { key: string; direction: number }>();
+  private readonly retry = new Map<number, { key: string; until: number }>();
   private gates: Gate[] = [];
   private revision = -1;
   private rank = 0;
 
   constructor(private readonly terrain: BattleTerrain) {}
 
-  update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>): void {
+  update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
+    index: SpatialIndex, time: number, dt: number): void {
     const terrain = this.terrain;
     const cfg = terrain.traversal!.passage!;
     if (this.revision !== terrain.navigation.revision) {
       this.revision = terrain.navigation.revision;
       this.gates = gatesFrom(terrain.definition.obstacles);
       // An unrelated test closure must not tear up a procession already in its throat.
-      for (const [id, value] of this.crossings)
-        if (!this.gates.some(gate => gate.key === value.gate.key) || !this.clearFiles(value))
-          this.crossings.delete(id);
+      this.retry.clear();
+      for (const [id, value] of this.crossings) {
+        if (this.gates.some(gate => gate.key === value.gate.key) && this.clearFiles(value)) continue;
+        if (value.lease) value.lease.draining = true;
+        else this.crossings.delete(id);
+      }
     }
     this.goals.clear();
     this.squads.clear();
-    if (!this.gates.length) return;
+    if (!this.gates.length && !this.crossings.size) return;
     const live = new Map(positions.map(p => [p.squad.id, p]));
     for (const id of this.crossings.keys()) if (!live.has(id)) this.crossings.delete(id);
+    for (const [id, backoff] of this.retry) if (backoff.until <= time || !live.has(id)) this.retry.delete(id);
+    if (cfg.reviewPermits) for (const [id, c] of this.crossings) {
+      const p = live.get(id)!;
+      const command = p.squad.regimentId ? commands.get(p.squad.regimentId) : undefined;
+      const target = live.get(command?.targetSquad ?? -1);
+      if (this.review(p, c, command, target?.squad, index, time, dt)) this.crossings.delete(id);
+    }
+    const draining = cfg.reviewPermits ? [...this.crossings.values()].filter(c => c.lease?.draining) : [];
     for (const p of positions) {
       if (this.crossings.has(p.squad.id) || p.living.every(u => u.stats.speed === 0 || u.garrison)) continue;
       const command = p.squad.regimentId ? commands.get(p.squad.regimentId) : undefined;
@@ -96,6 +116,7 @@ export class FormationPassages {
       let nearest = Infinity;
       let wideCost = Infinity;
       for (const gate of this.gates) {
+        if (this.retry.get(p.squad.id)?.key === gate.key) continue;
         const spread = Math.max(...p.living.map(u => Math.abs(gate.axis === "y" ? u.slotX : u.slotY) + u.stats.radius)) * 2;
         if (gate.width < radius * 2) continue;
         const depth = p.squad[gate.axis];
@@ -135,6 +156,9 @@ export class FormationPassages {
           Math.abs(b[across(gate.axis)] - gate.side - gate.width / 2) || a.id - b.id)
         .map(u => u.id);
       this.rank++;
+      if (cfg.reviewPermits) selected.lease = {
+        progress: -Infinity, lastProgress: time, draining: false, targetSquad: command.targetSquad,
+      };
       this.crossings.set(p.squad.id, selected);
     }
 
@@ -147,18 +171,91 @@ export class FormationPassages {
     }
     for (const row of tickets.values()) {
       const order = row.sort((a, b) => a[1].rank - b[1].rank);
+      const hold = draining.find(c => c.gate.key !== order[0][1].gate.key && overlaps(c.gate, order[0][1].gate));
+      if (hold && !order.some(([, c]) => c.lease?.draining)) {
+        for (const [id, c] of order) this.park(live.get(id)!, c, hold);
+        continue;
+      }
       const first = order.find(([, ticket]) => ticket.granted) ??
         order.reduce((best, entry) => {
           const score = ([id, c]: [number, Crossing]) => Math.abs(live.get(id)!.squad[c.gate.axis] -
             (c.direction === 1 ? c.gate.near : c.gate.far));
           return score(entry) < score(best) ? entry : best;
         });
+      if (!first[1].granted && first[1].lease) first[1].lease.lastProgress = time;
       first[1].granted = true;
       for (const [id, ticket] of order) {
         const p = live.get(id)!;
-        if (ticket.granted) this.march(p, ticket);
+        if (ticket.lease?.draining) this.evacuate(p, ticket);
+        else if (ticket.granted) this.march(p, ticket);
         else this.park(p, ticket, first[1]);
       }
+    }
+  }
+
+  private occupies(u: Soldier, gate: Gate): boolean {
+    const edge = u[across(gate.axis)], depth = u[gate.axis], r = u.stats.radius;
+    return depth + r > gate.near && depth - r < gate.far &&
+      edge + r > gate.side && edge - r < gate.side + gate.width;
+  }
+
+  private review(p: SquadPosition, c: Crossing, command: RegimentCommand | undefined, target: Point | undefined,
+    index: SpatialIndex, time: number, dt: number): boolean {
+    const lease = c.lease!, { gate, direction } = c;
+    const occupied = p.living.some(u => this.occupies(u, gate));
+    if (lease.draining) return !occupied;
+    const depth = (target ?? command?.destination)?.[gate.axis];
+    const approach = direction === 1 ? gate.near : gate.far, exit = direction === 1 ? gate.far : gate.near;
+    const changed = !command || (command.targetSquad !== undefined && !target) ||
+      depth === undefined || (depth - exit) * direction <= 0;
+    if (changed || (!occupied && command?.targetSquad !== lease.targetSquad)) {
+      if (!occupied) return true;
+      lease.draining = true;
+      return false;
+    }
+    if (!c.granted) return false; // The head of the queue owns the progress clock.
+    const progressTimeout = this.terrain.traversal!.passage!.recoveryWindow;
+    const center = gate.side + gate.width / 2, side = across(gate.axis);
+    const progress = p.living.reduce((sum, u) => sum + Math.min((exit - approach) * direction + c.radius,
+      (u[gate.axis] - approach) * direction - Math.max(0, Math.abs(u[side] - center) - gate.width / 2)), 0)
+      / p.living.length;
+    if (progress > lease.progress + 0.25) {
+      lease.progress = progress;
+      lease.lastProgress = time;
+    }
+    const waitingBeforeEntry = command?.waiting && !occupied;
+    if (!waitingBeforeEntry && time - lease.lastProgress < progressTimeout) return false;
+    const front = p.living.filter(u => c.admitted.has(u.id) && (u[gate.axis] - exit) * direction < c.radius);
+    const liveFront = front.length ? front : p.living;
+    const tick = Math.round(time / dt);
+    const holdingLegally = liveFront.every(u => u.stats.speed === 0 || (u.control?.untilTick ?? 0) > tick) ||
+      liveFront.some(u => {
+        const reach = this.terrain.attackRange(u);
+        return index.nearby(u.x, u.y, reach, u.team === 0 ? 1 : 0).some(enemy =>
+          enemy.hp > 0 && separation(u, enemy) <= reach + enemy.stats.radius &&
+          this.terrain.canAttack(u, enemy, u.kind === "archer"));
+      });
+    if (holdingLegally) {
+      lease.lastProgress = time;
+      return false;
+    }
+    if (waitingBeforeEntry) return true;
+    // Do not repeatedly jump the queue. A still occupied throat remains reserved only for exit.
+    this.retry.set(p.squad.id, { key: gate.key, until: time + progressTimeout });
+    lease.draining = true;
+    return !occupied;
+  }
+
+  private evacuate(p: SquadPosition, c: Crossing): void {
+    const { gate, direction } = c, axis = gate.axis;
+    const pad = c.radius + this.terrain.traversal!.passage!.mouthClearance;
+    for (const u of p.living) {
+      if (!this.occupies(u, gate)) continue;
+      const side = u[across(axis)];
+      const ends = [at(axis, direction === 1 ? gate.far + pad : gate.near - pad, side),
+        at(axis, direction === 1 ? gate.near - pad : gate.far + pad, side)];
+      const goal = ends.find(end => this.terrain.canMove(u, end, u.stats.radius));
+      this.set(p, u, c, goal ?? u, "evacuate");
     }
   }
 

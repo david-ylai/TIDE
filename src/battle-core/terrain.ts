@@ -173,8 +173,7 @@ export function createTerrain(
     canAttack(source: Point, target: Point, ranged: boolean): boolean {
       if (!this.highland)
         return (
-          ranged ||
-          !this.blockMeleeThroughObstacles ||
+          (ranged ? rules.engagement !== "v1" : !this.blockMeleeThroughObstacles) ||
           this.definition.obstacles.length === 0 ||
           this.canMove(source, target, 0)
         );
@@ -189,7 +188,7 @@ export function createTerrain(
       return this.canArrowTravel(source, target);
     }
     canArrowTravel(source: Point, target: Point, until = 1): boolean {
-      if (!this.highland) return true;
+      if (!this.highland) return rules.engagement !== "v1" || this.canAttack(source, target, true);
       const body = segmentInterval(source, target, this.highland.platform);
       const start = this.elevation(source) + H.archerEyeHeight,
         end = this.elevation(target) + H.targetHeight;

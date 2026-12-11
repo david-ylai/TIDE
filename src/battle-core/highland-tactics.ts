@@ -152,15 +152,16 @@ export function createHighlandTactics(
     let target: Soldier | undefined,
       distance = Infinity;
     let refresh = decisions?.due("targeting") ?? true;
-    if (!refresh && unit.target >= 0) {
+    if ((!refresh || rules.engagement === "v1") && unit.target >= 0) {
       const locked = store.get(unit.target);
       if (locked && locked.hp > 0 && terrain.canAttack(unit, locked, ranged)) {
         const d = Math.hypot(locked.x - unit.x, locked.y - unit.y);
         const legal = ranged
           ? d <= range + locked.stats.radius
           : d <= B.localEngage + locked.stats.radius &&
-            terrain.canMove(unit, meleeApproach(unit, locked, range), unit.stats.radius);
-        if (legal) {
+            ((rules.engagement === "v1" && d <= range + locked.stats.radius) ||
+              terrain.canMove(unit, meleeApproach(unit, locked, range), unit.stats.radius));
+        if (legal && (!refresh || d <= range + locked.stats.radius)) {
           target = locked;
           distance = d;
         }
@@ -182,7 +183,8 @@ export function createHighlandTactics(
           d < distance &&
           (ranged
             ? d <= range + candidate.stats.radius
-            : terrain.canMove(unit, meleeApproach(unit, candidate, range), unit.stats.radius))
+            : (rules.engagement === "v1" && d <= range + candidate.stats.radius) ||
+              terrain.canMove(unit, meleeApproach(unit, candidate, range), unit.stats.radius))
         ) {
           target = candidate;
           distance = d;
