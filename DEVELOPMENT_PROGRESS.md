@@ -1,5 +1,10 @@
 # IDLEARMY V4.0 第一階段交接
 
+## V4.2 戰鬥品質重構｜Phase A
+
+- 保留兩次人工不通過及舊技術驗收，依[正式設計](docs/dev-control/V42_COMBAT_QUALITY_DESIGN.md)暫停 V4.3。獨立短兵器接戰規則和 v3 共用引擎，同輸入 A～D 可在 [1× Sandbox](http://127.0.0.1:5177/?version=4&preset=experimentA)比較。
+- [實測、重現方式及限制](docs/dev-control/V42_PHASE_A_VERIFICATION.md)將後陣首擊延遲、朝向反覆與友軍重疊時間分開列出。只交付 Phase A；等技術複驗及人工回饋，不自動進入 Phase B。
+
 ## V4.2 接敵系統第二次補強
 
 - 使用者第一次人工觀感未通過，暫停 V4.3。R045～R049 保留歷史通過狀態的紀錄，新版待技術複驗與第二次觀感檢查。

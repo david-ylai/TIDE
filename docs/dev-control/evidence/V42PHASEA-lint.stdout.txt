@@ -1,0 +1,6 @@
+npm run lint
+
+> idlearmy@4.0.0-alpha.1 lint
+> eslint .
+
+exit=0

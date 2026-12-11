@@ -14,6 +14,8 @@ V4.0.1 [基礎架構強化批次](docs/dev-control/V4.0.1_FOUNDATION_HARDENING.m
 
 ## 階段索引
 
+**V4.2 正式戰鬥品質重構：** 前兩次人工觀感未通過；[正式設計](docs/dev-control/V42_COMBAT_QUALITY_DESIGN.md)優先於歷史 v3 對照。僅授權 [Phase A](docs/dev-control/V42_PHASE_A_VERIFICATION.md) 的短兵器局部接戰，R045～R049 待複驗，不變更 174 筆、原 A/B、依賴與驗收歷史。
+
 **V4.3 第一次正式試玩（規格已登錄，未開工）：** [原文](docs/dev-control/V43_FIRST_PLAYTEST_SPEC.md)與[節點對照及交付門檻](docs/dev-control/V43_FIRST_PLAYTEST_PLAN.md)。先完成正式兵種與戰術 AI；試玩可提前重用後續養成、部署與結算的基礎功能，不提前完成正式節點，不動 174 筆、原 A/B、依賴及驗收狀態。正式試玩結束前停止於 V4.3。
 
 | 階段 | 版本 | 模組 | 節點數 |

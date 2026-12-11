@@ -1,0 +1,12 @@
+node scripts/audit-idlearmy-frontline.mjs --phase-a (via private IPv4; address omitted)
+1366×768 experimentA: 1× simulation 6.1s / 6.20s wall including clicks/readback
+1366×768 experimentB: 1× simulation 6.1s / 6.19s wall including clicks/readback
+1366×768 experimentC: 1× simulation 6.1s / 6.20s wall including clicks/readback
+1366×768 experimentD: 1× simulation 6.1s / 6.19s wall including clicks/readback
+v4-engagement-experiment-1 1366×768: 8 presets, 1× playback, draw counts, canvas movement, pause, reset and diagnostics passed
+390×844 experimentA: 1× simulation 6.1s / 6.18s wall including clicks/readback
+390×844 experimentB: 1× simulation 6.1s / 6.17s wall including clicks/readback
+390×844 experimentC: 1× simulation 6.1s / 6.18s wall including clicks/readback
+390×844 experimentD: 1× simulation 6.1s / 6.17s wall including clicks/readback
+v4-engagement-experiment-1 390×844: 8 presets, 1× playback, draw counts, canvas movement, pause, reset and diagnostics passed
+exit=0
