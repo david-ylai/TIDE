@@ -1,5 +1,9 @@
 # IDLEARMY V4.0 第一階段交接
 
+## V4.2 Phase B.1～B.3｜整陣戰術實驗
+
+- [B.1 整陣側翼與攻速](docs/dev-control/V42_PHASE_B1_VERIFICATION.md)（`cc2c160`），[B.2 動態戰區及支援](docs/dev-control/V42_PHASE_B2_VERIFICATION.md)（`7a03312`）及 [B.3 布陣、窄橋與包圍](docs/dev-control/V42_PHASE_B3_VERIFICATION.md)分開留存。20 Hz、120 秒、原始 E 配置、A.3 回放及既有碰撞不變。待技術複驗與使用者人工試玩，未開始 Phase C、Phase D 或 V4.3。
+
 ## V4.2 Phase A.3｜接敵後才展開
 
 - 新規則等待合法近戰接觸、先支持正面，再沿活敵局部外緣推進；保留 A.2 速度、數值和原 E。[雙方同時接戰、閒置 ID、寬 E2 對照](docs/dev-control/V42_PHASE_A3_VERIFICATION.md)待人工確認。

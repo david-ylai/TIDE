@@ -36,7 +36,8 @@ export function createRegimentFormation(
     private refresh = 0;
     private time = 0;
     private readonly flanks = rules.regimentFlanks ? new RegimentFlanks() : undefined;
-    private readonly zones = rules.regimentFlanks === "b2" ? new RegimentZones() : undefined;
+    private readonly zones = rules.regimentFlanks === "b2" || rules.regimentFlanks === "b3"
+      ? new RegimentZones(rules.regimentFlanks === "b3") : undefined;
     readonly commands = new Map<string, RegimentCommand>();
     constructor(
       squads: readonly Squad[],

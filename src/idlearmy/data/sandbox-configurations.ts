@@ -2,7 +2,7 @@ import type { UnitKind, UnitStats } from "../../battle-core/domain";
 import type { ArmyBattleConfiguration, BattlePolicies } from "../battle/contracts";
 import { activeFrontlineConfiguration, combatQualityConfiguration, defaultBattleConfiguration, engagementExperimentConfiguration, firstEngagementConfiguration, firstMovementConfiguration, foundationBattleConfiguration, frontlineConfiguration, pressureComparisonConfiguration, pressurePlaytestConfiguration, secondMovementConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
 import { contactWrapConfiguration, fasterRegimentTrial, regimentFlankConfiguration, regimentFlankFastConfiguration, twoRankComparisonConfiguration, twoRankPlaytestConfiguration } from "../battle/runtime";
-import { regimentSupportConfiguration, regimentSupportFastConfiguration } from "../battle/runtime";
+import { regimentSupportConfiguration, regimentSupportFastConfiguration, regimentTacticsConfiguration, regimentTacticsFastConfiguration } from "../battle/runtime";
 
 interface SandboxConfiguration {
   readonly configuration: ArmyBattleConfiguration;
@@ -63,6 +63,12 @@ export const regimentSupportShowcase = snapshotBattleConfiguration({
   ...regimentSupportConfiguration, version: "prototype-v42-regiment-support-1-showcase",
 });
 export const regimentSupportFastShowcase = fasterRegimentTrial(regimentSupportShowcase);
+export const regimentTacticsShowcase = snapshotBattleConfiguration({
+  ...regimentTacticsConfiguration, version: "prototype-v42-regiment-tactics-1-showcase",
+});
+export const regimentTacticsFastShowcase = fasterRegimentTrial(regimentTacticsShowcase);
+export const contactWrapFastConfiguration = fasterRegimentTrial(contactWrapConfiguration);
+export const contactWrapFastShowcase = fasterRegimentTrial(contactWrapShowcaseConfiguration);
 // The 25:75 fixture only. Apply the same asymmetric profile to all three variants.
 const showcase: BattlePolicies = {
   ...basic,
@@ -91,10 +97,12 @@ const entries: readonly SandboxConfiguration[] = [
   { configuration: twoRankComparisonConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: twoRankPlaytestConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: contactWrapConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
-  ...[regimentFlankConfiguration, regimentFlankFastConfiguration, regimentSupportConfiguration, regimentSupportFastConfiguration].map(configuration =>
+  ...[regimentFlankConfiguration, regimentFlankFastConfiguration, regimentSupportConfiguration, regimentSupportFastConfiguration,
+    regimentTacticsConfiguration, regimentTacticsFastConfiguration, contactWrapFastConfiguration].map(configuration =>
     ({ configuration, policies: basic, strategyVersion: "debug-basic-v1" })),
   ...[...Object.values(twoRankShowcaseConfigurations), contactWrapShowcaseConfiguration, regimentFlankShowcase, regimentFlankFastShowcase,
-    regimentSupportShowcase, regimentSupportFastShowcase].map(configuration => ({
+    regimentSupportShowcase, regimentSupportFastShowcase, regimentTacticsShowcase, regimentTacticsFastShowcase,
+    contactWrapFastShowcase].map(configuration => ({
     configuration, policies: showcase, strategyVersion: "debug-two-rank-25v75-v1",
   })),
   { configuration: frontlineLoss, strategyVersion: "debug-frontline-loss-v1", policies: {

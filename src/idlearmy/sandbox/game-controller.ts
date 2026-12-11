@@ -6,7 +6,8 @@ import {
   sandboxScenario,
   type SandboxScenario,
 } from "../data/sandbox";
-import { manualReview, initialManualReview, type ReviewVersion } from "../data/manual-review";
+import { manualReview, initialManualReview, reviewPreset, type ReviewVersion } from "../data/manual-review";
+import type { DeploymentComparison } from "../data/tactical-scenarios";
 import { parseBattleScenario, type BattleScenario } from "../battle/scenario";
 import { describeBattle } from "../battle/diagnostics";
 import type { BattleEventCursor } from "../../battle-core/event-window";
@@ -26,7 +27,7 @@ const ui = {
 };
 
 type SandboxAction = "load" | "play" | "speed" | "tick" | "finish" | "officer" | "replay" | "overlay" |
-  "rule-latest" | "rule-baseline";
+  "rule-latest" | "rule-baseline" | "cadence";
 
 export class SandboxGameController {
   private session: ScenarioBattle;
@@ -40,6 +41,7 @@ export class SandboxGameController {
   private hudTime = -1;
   private readonly initialScenario: BattleScenario;
   private reviewVersion: ReviewVersion;
+  private reviewFast = false;
   private frameId = 0;
   private disposed = false;
   private cursor?: BattleEventCursor;
@@ -51,7 +53,8 @@ export class SandboxGameController {
     if (button && !button.disabled) this.dispatch(button.dataset.action as SandboxAction);
   };
   private readonly change = (event: Event) => {
-    if (event.target === this.root.querySelector(ui.scenario)) this.dispatch("load");
+    if (event.target === this.root.querySelector(ui.scenario) ||
+        event.target === this.root.querySelector("[data-review-layout]")) this.dispatch("load");
   };
 
   constructor(
@@ -64,19 +67,24 @@ export class SandboxGameController {
     this.session = new ScenarioBattle(this.initialScenario);
     this.clock = new FixedStepClock(this.battle.hz);
     this.reviewVersion = review?.version ?? "latest";
+    this.reviewFast = review?.fast ?? false;
     const options = review ? manualReview.scenes.map(({ id, label }) => [id, label]) : Object.entries(sandboxScenarios);
     const selected = review?.scene.id ?? initialPreset;
     const versionSwitch = review ? `<div class="ia-rule-switch" role="group" aria-label="戰鬥規則比較">${(
       ["latest", "baseline"] as const
     ).map(version => `<button type="button" data-action="rule-${version}" aria-pressed="${version === this.reviewVersion}">
-      ${manualReview.versions[version]}</button>`).join("")}</div>` : "";
+      ${manualReview.versions[version]}</button>`).join("")}
+      <button type="button" data-action="cadence" aria-label="攻擊頻率提高 15%" aria-pressed="${this.reviewFast}">${this.reviewFast ? "+15% 攻速" : "原攻速"}</button></div>` : "";
+    const deploymentSwitch = review ? `<label data-layout-control ${selected === "layout" ? "" : "hidden"}>
+      布陣 <select aria-label="布陣" data-review-layout>${Object.entries(manualReview.deployments).map(([id, label]) =>
+        `<option value="${id}"${review.layout === id ? " selected" : ""}>${label}</option>`).join("")}</select></label>` : "";
     root.innerHTML = `<main class="ia-sandbox${review ? " ia-review" : ""}"><header><h1>IDLEARMY V4.0</h1>${
       review ? "" : '<a data-legacy-link href="?version=3">返回 V3.1</a>'
     }</header>
       <canvas aria-label="測試戰場"></canvas>
       <footer class="ia-footer"><div class="ia-controls"><label>測試場景 <select data-scenario>${options
         .map(([key, label]) => `<option value="${key}"${key === selected ? " selected" : ""}>${label}</option>`)
-        .join("")}</select></label>${versionSwitch}
+        .join("")}</select></label>${versionSwitch}${deploymentSwitch}
       <div class="ia-primary"><button data-action="play">開始</button>
       <button data-action="speed" aria-label="戰鬥倍速：1×">1×</button>
       <button data-action="load">${review ? "重置" : "載入／重置"}</button></div></div>
@@ -122,6 +130,9 @@ export class SandboxGameController {
     }
     if (action === "load") {
       this.resetScenario();
+    } else if (action === "cadence" && this.review) {
+      this.reviewFast = !this.reviewFast;
+      this.resetScenario(this.playing);
     } else if (action === "rule-latest" || action === "rule-baseline") {
       const version = action === "rule-latest" ? "latest" : "baseline";
       if (!this.review || version === this.reviewVersion) return;
@@ -154,8 +165,11 @@ export class SandboxGameController {
 
   private resetScenario(play = false): void {
     const value = this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value;
-    const preset = this.review ?
-      (manualReview.scenes.find(scene => scene.id === value) ?? manualReview.scenes[0])[this.reviewVersion] :
+    const scene = manualReview.scenes.find(candidate => candidate.id === value) ?? manualReview.scenes[0];
+    const layoutControl = this.root.querySelector<HTMLElement>("[data-layout-control]");
+    if (layoutControl) layoutControl.hidden = scene.id !== "layout";
+    const layout = this.root.querySelector<HTMLSelectElement>("[data-review-layout]")?.value as DeploymentComparison | undefined;
+    const preset = this.review ? reviewPreset(scene.id, this.reviewVersion, this.reviewFast, layout) :
       Object.hasOwn(sandboxScenarios, value) ? value as SandboxScenario : "contact";
     const next = new ScenarioBattle(preset === this.initialPreset ? this.initialScenario : sandboxScenario(preset));
     this.session.dispose();
@@ -257,7 +271,9 @@ export class SandboxGameController {
       end = battle.result,
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
-    const title = battle.configuration.rules.frontline === "contact-wrap" ? "IDLEARMY V4.2 · Phase A.3" :
+    const phase = battle.configuration.rules.regimentFlanks;
+    const title = phase ? `IDLEARMY V4.2 · Phase ${phase.toUpperCase().replace("B", "B.")}` :
+      battle.configuration.rules.frontline === "contact-wrap" ? "IDLEARMY V4.2 · Phase A.3" :
       battle.configuration.rules.frontline === "two-rank" ? "IDLEARMY V4.2 · Phase A.2" :
       battle.configuration.rules.frontline === "pressure" ? "IDLEARMY V4.2 · Phase A.1" :
       battle.configuration.rules.frontline === "experiment" ? "IDLEARMY V4.2 · Phase A" :
@@ -290,6 +306,11 @@ export class SandboxGameController {
       consumerFailure: this.consumerFailure, rendererFailure: this.rendererFailure,
     }, null, 2);
     for (const button of this.root.querySelectorAll<HTMLButtonElement>(ui.buttons)) {
+      if (button.dataset.action === "cadence") {
+        button.setAttribute("aria-pressed", String(this.reviewFast));
+        button.textContent = this.reviewFast ? "+15% 攻速" : "原攻速";
+        continue;
+      }
       if (button.dataset.action === "rule-latest" || button.dataset.action === "rule-baseline") {
         button.setAttribute("aria-pressed", String(button.dataset.action === `rule-${this.reviewVersion}`));
         continue;

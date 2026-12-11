@@ -6,11 +6,13 @@ import { chromium } from "playwright";
 
 const url = process.env.IDLEARMY_URL ?? "http://127.0.0.1:5177/?version=4";
 const expectedCommit = process.env.IDLEARMY_EXPECTED_SHA;
-const latest = "v4-engagement-contact-wrap-1", baseline = "v4-engagement-two-rank-1";
+const latest = "v4-engagement-regiment-tactics-1", baseline = "v4-engagement-contact-wrap-1";
 const cases = [
-  ["A", "A｜單方陣對戰", 52],
-  ["E", "E｜25 強兵對 75 弱兵", 104],
-  ["E2", "E2｜25 對 75・寬部署", 104],
+  ["A", "單方陣對戰", 52],
+  ["E", "25 強兵對 75 弱兵", 104],
+  ["reinforce", "多方陣突破及支援", 118],
+  ["layout", "不同布陣對照", 126],
+  ["narrow", "狹窄地形", 84],
 ];
 const browser = await chromium.launch({ headless: true, channel: process.platform === "win32" ? "msedge" : undefined });
 try {
@@ -31,11 +33,12 @@ try {
     const selector = page.locator("[data-scenario]");
     const action = name => page.locator(`[data-action="${name}"]`);
     await status.filter({ hasText: latest }).waitFor();
-    assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-contact-wrap-1");
+    assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-regiment-tactics-1");
     assert.equal(await selector.inputValue(), "A");
     assert.deepEqual(await selector.locator("option").allTextContents(), cases.map(c => c[1]));
     assert.equal(await action("rule-latest").getAttribute("aria-pressed"), "true");
     assert.equal(await action("rule-baseline").getAttribute("aria-pressed"), "false");
+    assert.equal(await action("cadence").getAttribute("aria-pressed"), "false");
     assert.equal(await action("speed").textContent(), "1×");
     for (const actionName of ["tick", "finish", "officer", "replay"]) assert.equal(await action(actionName).count(), 0);
     assert.match(await status.textContent(), /Git [a-f0-9]{40}/);
@@ -52,7 +55,7 @@ try {
       return colors.size >= 12;
     });
     assert.ok(nonblank);
-    for (const control of [selector, action("rule-latest"), action("rule-baseline"), action("play"), action("speed"), action("load")]) {
+    for (const control of [selector, action("rule-latest"), action("rule-baseline"), action("cadence"), action("play"), action("speed"), action("load")]) {
       const bounds = await control.boundingBox();
       assert.ok(bounds.width >= 44 && bounds.height >= 44);
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= viewport.width + 1 &&
@@ -79,16 +82,31 @@ try {
 
     for (const [key, , count] of cases) {
       await selector.selectOption(key);
+      assert.equal(await page.locator("[data-review-layout]").isVisible(), key === "layout");
+      if (key === "layout") {
+        const deployment = page.locator("[data-review-layout]");
+        assert.equal(await deployment.locator("option").count(), 4);
+        await deployment.selectOption("wings");
+        assert.equal(await deployment.inputValue(), "wings");
+      }
       for (const [version, rules] of [["latest", latest], ["baseline", baseline]]) {
         await action(`rule-${version}`).tap();
         const text = await status.textContent();
         assert.ok(text.includes(rules) && text.includes(`繪製 ${count} 人`));
         assert.equal(await selector.inputValue(), key);
         assert.match(text, /^0\.0 \/ /);
+        const normal = await status.getAttribute("data-configuration");
+        await action("cadence").tap();
+        assert.equal(await status.getAttribute("data-configuration"), normal + "-fast");
+        assert.equal(await action("cadence").getAttribute("aria-pressed"), "true");
+        assert.equal(await action("speed").textContent(), "1×");
+        await action("cadence").tap();
+        assert.equal(await status.getAttribute("data-configuration"), normal);
+        if (key === "layout") assert.equal(await page.locator("[data-review-layout]").inputValue(), "wings");
       }
     }
     if (viewport.width === 390) {
-      await selector.selectOption("E2");
+      await selector.selectOption("E");
       await action("rule-latest").tap();
       assert.equal(await action("speed").textContent(), "1×");
       const canvas = page.locator("canvas");
@@ -104,7 +122,7 @@ try {
       assert.equal(await action("speed").textContent(), "1×");
       assert.notEqual(await signature(), still);
       await action("play").tap();
-      log("E2: continuous 1× battle advanced at least 8s and changed the canvas");
+      log("E: continuous 1× battle advanced at least 8s and changed the canvas");
     }
     await page.locator("[data-diagnostics] summary").tap();
     await action("overlay").tap();
@@ -121,7 +139,7 @@ try {
     await status.filter({ hasText: latest }).waitFor();
     assert.equal(await selector.inputValue(), "A");
     assert.equal(await selector.locator("option").count(), cases.length);
-    log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, three cases, matched rule switching and touch controls passed`);
+    log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, five cases, separate rule/cadence switching and touch controls passed`);
     await context.close();
   }
 } finally {

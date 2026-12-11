@@ -185,3 +185,11 @@ export const regimentSupportConfiguration = snapshotBattleConfiguration({
   rules: { ...regimentFlankConfiguration.rules, regimentFlanks: "b2" },
 });
 export const regimentSupportFastConfiguration = fasterRegimentTrial(regimentSupportConfiguration);
+
+export const regimentTacticsConfiguration = snapshotBattleConfiguration({
+  ...regimentSupportConfiguration,
+  version: "prototype-v42-regiment-tactics-1",
+  rulesVersion: "v4-engagement-regiment-tactics-1",
+  rules: { ...regimentSupportConfiguration.rules, regimentFlanks: "b3" },
+});
+export const regimentTacticsFastConfiguration = fasterRegimentTrial(regimentTacticsConfiguration);

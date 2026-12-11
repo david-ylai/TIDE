@@ -1,33 +1,24 @@
-import type { SandboxScenario } from "./sandbox";
+import { deployments, tacticLabels, type DeploymentComparison, type TacticCase, type TacticPreset } from "./tactical-scenarios";
 
 export type ReviewVersion = "latest" | "baseline";
 
-interface ReviewScene {
-  readonly id: string;
-  readonly label: string;
-  readonly latest: SandboxScenario;
-  readonly baseline: SandboxScenario;
-}
-
-interface ManualReview {
-  readonly versions: Readonly<Record<ReviewVersion, string>>;
-  readonly scenes: readonly [ReviewScene, ...ReviewScene[]];
-}
-
-// Replace only this allowlist when the active manual review changes.
-export const manualReview: ManualReview = {
-  versions: { latest: "Phase A.3 接敵展開", baseline: "Phase A.2 原版" },
-  scenes: [
-    { id: "A", label: "A｜單方陣對戰", latest: "contactWrapA", baseline: "twoRankA" },
-    { id: "E", label: "E｜25 強兵對 75 弱兵", latest: "contactWrapE", baseline: "twoRankE" },
-    { id: "E2", label: "E2｜25 對 75・寬部署", latest: "contactWrapE2", baseline: "twoRankE2" },
-  ],
+// The public menu is this allowlist, not the complete debug preset registry.
+export const manualReview = {
+  versions: { latest: "B.3 新版", baseline: "A.3 原版" },
+  scenes: Object.entries(tacticLabels).map(([id, label]) => ({ id: id as TacticCase, label })),
+  deployments,
 };
 
-export function initialManualReview(preset?: string): { scene: ReviewScene; version: ReviewVersion } {
-  for (const scene of manualReview.scenes) {
-    if (preset === scene.latest) return { scene, version: "latest" };
-    if (preset === scene.baseline) return { scene, version: "baseline" };
-  }
-  return { scene: manualReview.scenes[0], version: "latest" };
+export function reviewPreset(scene: TacticCase, version: ReviewVersion, fast: boolean,
+  layout: DeploymentComparison = "balanced"): TacticPreset {
+  return `tactic:${scene}:${scene === "layout" ? layout : "balanced"}:${version}:${fast ? "fast" : "normal"}`;
+}
+
+export function initialManualReview(preset?: string) {
+  for (const scene of manualReview.scenes) for (const version of ["latest", "baseline"] as const)
+    for (const fast of [false, true]) for (const layout of Object.keys(deployments) as DeploymentComparison[]) {
+      if (reviewPreset(scene.id, version, fast, layout) === preset)
+        return { scene, version, fast, layout: scene.id === "layout" ? layout : "balanced" as const };
+    }
+  return { scene: manualReview.scenes[0], version: "latest" as const, fast: false, layout: "balanced" as const };
 }

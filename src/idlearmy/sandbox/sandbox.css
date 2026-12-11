@@ -39,10 +39,11 @@ body {
 }
 .ia-rule-switch {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   min-width: 0;
 }
+.ia-controls [data-layout-control][hidden] { display: none; }
 .ia-rule-switch button {
   line-height: 1.2;
   overflow-wrap: anywhere;

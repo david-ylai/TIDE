@@ -365,7 +365,7 @@ export function createMovement(
       const flank = command?.flankManeuver;
       if (command && flank?.phase === "march" && !terrain.passages?.squads.has(unit.squad)) {
         if (unit.attackAt >= 0) continue;
-        if (rules.regimentFlanks === "b2") {
+        if (rules.regimentFlanks !== "b1") {
           const reach = terrain.attackRange(unit), locked = store.get(unit.target);
           const threat = locked && canStrike(unit, locked, terrain, reach) ? locked :
             nearestAttackTarget(unit, terrain, index, reach);

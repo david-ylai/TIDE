@@ -13,6 +13,8 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
  * a neighbouring target changes its distance/crowding score. */
 export class RegimentZones {
   private readonly zones = new Map<string, Zone>();
+  constructor(private readonly respectDeployment = false) {}
+
   select(id: string, group: readonly SquadPosition[], candidates: readonly SquadPosition[],
     friends: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
     terrain: BattleTerrain, cost: (enemy: SquadPosition) => number): SquadPosition | undefined {
@@ -22,7 +24,14 @@ export class RegimentZones {
     const own = group[0];
     const supportCost = (enemy: SquadPosition) => {
       const d = distance(own, enemy);
-      if (!prior) return cost(enemy);
+      if (!prior) {
+        if (!this.respectDeployment) return cost(enemy);
+        // Deployments face the opposing baseline. A nearby side should not
+        // draw fresh infantry away from an equally reachable front sector.
+        const forward = own.squad.team === 0 ? own.y - enemy.y : enemy.y - own.y;
+        const lateral = Math.abs(own.x - enemy.x);
+        return d + lateral * .65 + Math.max(0, -forward) * 2;
+      }
       const established = friends.some(ally => ally.squad.regimentId !== id &&
         commands.get(ally.squad.regimentId ?? "")?.targetSquad === enemy.squad.id &&
         distance(ally, enemy) < 105);

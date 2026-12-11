@@ -1,5 +1,10 @@
 # 外部驗收報告與紀錄
 
+## V4.2 Phase B.1～B.3｜待交付複驗
+
+- 使用者僅授權 B.1～B.3 多方陣原型與等速／+15% 攻速試驗，不代表 Phase A 或 Phase B 人工通過；R045～R049 維持技術複驗及人工待確認。
+- [B.3 交付報告](docs/dev-control/V42_PHASE_B3_VERIFICATION.md)包含先前兩階段的提交、相同部署比較與限制。R042、R019、V4.3 的狀態不變。
+
 ## V4.2 Phase A.3｜待人工驗收
 
 - A.2 有改善但人工未通過：展開過早，原 E 的強方沒有被包住，且仍有後排等待。[A.3 診斷與原 E／寬 E2 對照](docs/dev-control/V42_PHASE_A3_VERIFICATION.md)不取代人工結果。未開始 Phase B 或 V4.3。
