@@ -9,6 +9,7 @@ import {
 import { parseBattleScenario, type BattleScenario } from "../battle/scenario";
 import { describeBattle } from "../battle/diagnostics";
 import type { BattleEventCursor } from "../../battle-core/event-window";
+import { battleProgram } from "../battle/reproduction";
 
 const ui = {
   scenario: "[data-scenario]",
@@ -18,9 +19,11 @@ const ui = {
   buttons: "button[data-action]",
   canvas: "canvas",
   diagnostics: "[data-diagnostics]",
+  overlay: '[data-action="overlay"]',
+  legend: "[data-frontline-legend]",
 };
 
-type SandboxAction = "load" | "play" | "speed" | "tick" | "finish" | "officer" | "replay";
+type SandboxAction = "load" | "play" | "speed" | "tick" | "finish" | "officer" | "replay" | "overlay";
 
 export class SandboxGameController {
   private session: ScenarioBattle;
@@ -28,6 +31,7 @@ export class SandboxGameController {
   private readonly renderer: SandboxRenderer;
   private readonly clock: FixedStepClock;
   private playing = false;
+  private showOrders = false;
   private fast = false;
   private last?: number;
   private hudTime = -1;
@@ -63,8 +67,12 @@ export class SandboxGameController {
       <button data-action="speed" aria-label="戰鬥倍速：1×">1×</button>
       <button data-action="tick">單步</button><button data-action="finish">快進至結算</button>
       <button data-action="officer">擊倒我方士官</button>
+      <button data-action="overlay" aria-pressed="false">接戰標記</button>
       <button data-action="replay">匯出測試紀錄</button></div>
       <output data-status></output>
+      <div data-frontline-legend class="ia-frontline-legend" hidden>
+        <span data-mark="attack">接戰</span><span data-mark="support">長槍支援</span><span data-mark="wait">待命</span>
+        <span data-mark="fill">補位</span><span data-mark="wing">側翼</span></div>
       <details data-diagnostics><summary>除錯資訊</summary><pre></pre></details></footer></main>`;
     this.renderer = createRenderer(this.root.querySelector<HTMLCanvasElement>(ui.canvas)!);
     this.root.addEventListener("click", this.click);
@@ -74,6 +82,14 @@ export class SandboxGameController {
 
   private dispatch(action: SandboxAction): void {
     if (this.disposed) return;
+    if (action === "overlay") {
+      this.showOrders = !this.showOrders;
+      this.root.querySelector(ui.overlay)?.setAttribute("aria-pressed", String(this.showOrders));
+      const legend = this.root.querySelector<HTMLElement>(ui.legend);
+      if (legend) legend.hidden = !this.showOrders;
+      this.draw();
+      return;
+    }
     if (action === "replay") {
       const url = URL.createObjectURL(new Blob([JSON.stringify(this.session.replayRecord(), null, 2)], { type: "application/json" }));
       try {
@@ -163,7 +179,12 @@ export class SandboxGameController {
       }
     }
     try {
-      this.renderer.draw(view);
+      const marked = this.battle.configuration.rules.frontline;
+      this.renderer.draw(view, marked ? {
+        statuses: this.showOrders,
+        orders: this.showOrders ? this.battle.describeContactLine() ?? [] : [],
+        obstacles: this.battle.terrain.definition.obstacles,
+      } : undefined);
     } catch (error) {
       this.rendererFailure = error instanceof Error ? error.message : "Renderer draw failed";
     }
@@ -219,7 +240,7 @@ export class SandboxGameController {
       ? `｜${end.reason === "timeLimit" ? "達時限" : "一方陣亡"}：${end.resolution === "unresolved" ? "平手規則未定" : end.resolution === "draw" ? "平手" : end.winnerArmyId === battle.armies[0].id ? "我方勝利" : "敵方勝利"}`
       : "";
     this.root.querySelector(ui.status)!.textContent =
-      `${(end?.seconds ?? Math.min(battleSeconds, battle.time)).toFixed(1)} / ${battleSeconds} 秒${verdict}｜${sides.join("｜")}｜繪製 ${this.renderer.drawnSoldiers} 人｜${battle.configuration.rulesVersion}`;
+      `${(end?.seconds ?? Math.min(battleSeconds, battle.time)).toFixed(1)} / ${battleSeconds} 秒${verdict}｜${sides.join("｜")}｜繪製 ${this.renderer.drawnSoldiers} 人｜${battle.configuration.rulesVersion}｜Git ${battleProgram.commit ?? "未知"}${battleProgram.dirty ? "（含未提交）" : ""}`;
     this.root.querySelector(ui.play)!.textContent = this.playing
       ? "暫停"
       : "開始";
@@ -237,7 +258,7 @@ export class SandboxGameController {
       ui.buttons,
     ))
       button.disabled =
-        button.dataset.action !== "load" && button.dataset.action !== "replay" &&
+        button.dataset.action !== "load" && button.dataset.action !== "replay" && button.dataset.action !== "overlay" &&
         (!battle.acceptsCommands ||
           (button.dataset.action === "officer" &&
             !(battle.armies[0].formations[0]?.officer.hp > 0)));

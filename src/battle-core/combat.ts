@@ -444,7 +444,7 @@ export function createCombat(
         );
         u.attackAt = time + u.stats.windup;
         u.attackTarget = target.id;
-        if (rules.frontline === "v2") u.attackSupportForward = u.supportForward;
+        if (rules.frontline === "v2" || rules.frontline === "v3") u.attackSupportForward = u.supportForward;
         u.cooldown = time + u.stats.interval;
         u.moving = false;
       }

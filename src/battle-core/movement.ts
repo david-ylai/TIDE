@@ -75,11 +75,32 @@ export function createMovement(
       engaging || recovering,
       avoid,
     );
-    const dx = to.x - unit.x,
+    let dx = to.x - unit.x,
       dy = to.y - unit.y;
-    const distance = Math.hypot(dx, dy);
+    let distance = Math.hypot(dx, dy);
     // Arrival tolerance must stay below a slowed squad's per-tick advance.
     if (distance < B.arrivalEpsilon) return;
+    let step = Math.min(
+      distance,
+      speed * terrain.sample(unit.x, unit.y).speed * dt,
+    );
+    if (protectBodies && rules.frontline === "v3") {
+      const legalStep = (x: number, y: number): boolean => {
+        const next = { x: unit.x + x, y: unit.y + y };
+        return terrain.canMove(unit, next, unit.stats.radius) && bodyPathClear(unit, next, index);
+      };
+      if (!legalStep(dx / distance * step, dy / distance * step)) {
+        if (!engaging) return;
+        const heading = Math.atan2(dy, dx), side = unit.id % 2 ? 1 : -1;
+        const trial = [0.5 * side, -0.5 * side, 0.95 * side, -.95 * side].map(angle => ({
+          x: Math.cos(heading + angle) * step, y: Math.sin(heading + angle) * step,
+        })).find(p => legalStep(p.x, p.y));
+        if (!trial) return;
+        dx = trial.x;
+        dy = trial.y;
+        distance = step = Math.hypot(dx, dy);
+      }
+    }
     if (terrain.traversal) {
       const facing = Math.atan2(dx, -dy);
       if (Math.abs(angleDelta(facing, unit.heading)) > B.facingTurnRate * dt * terrain.traversal.turnScale[unit.kind]) {
@@ -88,11 +109,7 @@ export function createMovement(
         return;
       }
     }
-    const step = Math.min(
-      distance,
-      speed * terrain.sample(unit.x, unit.y).speed * dt,
-    );
-    if (protectBodies) {
+    if (protectBodies && rules.frontline !== "v3") {
       const next = { x: unit.x + (dx / distance) * step, y: unit.y + (dy / distance) * step };
       if (!terrain.canMove(unit, next, unit.stats.radius) || !bodyPathClear(unit, next, index)) return;
     }
@@ -355,7 +372,8 @@ export function createMovement(
         // A replacement advances while not committed, but can defend itself at
         // the actual destination or against a body physically blocking its path.
         const approaching = contactLine!.shouldMove(unit, line);
-        if (target && (!approaching || line.role === "rank" || (contactLine?.stable && line.role !== "fill") ||
+        const keepMarching = contactLine?.activeFronts && (line.role === "extension" || line.role === "fill");
+        if (target && (!approaching || line.role === "rank" || (contactLine?.stable && line.role !== "fill" && !keepMarching) ||
           Math.hypot(unit.x - target.x, unit.y - target.y) < unit.stats.radius + target.stats.radius + 1)) {
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
@@ -364,8 +382,10 @@ export function createMovement(
           index.changeTarget(unit, holdingLock ? lock.id : -1);
           if (approaching && !holdingLock) {
             unit.movementIntent = "repositioning";
-            const detour = !contactLine?.stable || line.role === "extension" || line.role === "fill";
-            advance(unit, line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false, !!line.forward);
+            const detour = contactLine?.activeFronts ? line.role === "rank" || line.role === "fill"
+              : !contactLine?.stable || line.role === "extension" || line.role === "fill";
+            advance(unit, line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false,
+              !!line.forward || !!contactLine?.activeFronts);
           }
         }
         continue;
@@ -652,5 +672,6 @@ export function createMovement(
     return count ? { x: x / count, y: y / count } : null;
   }
 
-  return { moveArmy, createContactLine: () => rules.frontline ? new ContactLine(B.meleeHoldRange, rules.frontline === "v2") : undefined };
+  return { moveArmy, createContactLine: () => rules.frontline ?
+    new ContactLine(B.meleeHoldRange, rules.frontline !== "v1", rules.frontline === "v3") : undefined };
 }

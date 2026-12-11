@@ -4,16 +4,11 @@ import type { SpatialIndex } from "./spatial-index";
 import type { SquadPosition } from "./squad-tactics";
 import type { BattleTerrain } from "./terrain";
 import { pikePocket } from "./line-pike-support";
+import { bodyPathClear } from "./contact-space";
+import { ContactManeuvers, type ContactFront } from "./contact-maneuvers";
 
 interface RankSlot { id: number; side: number; row: number }
-interface Line {
-  unitGroup: SquadPosition;
-  forward: Point;
-  side: Point;
-  depth: number;
-  center: number;
-  pitch: number;
-  halfWidth: number;
+interface Line extends ContactFront {
   coordinated: boolean;
   slots: RankSlot[];
 }
@@ -25,6 +20,9 @@ export interface LineOrder {
   readonly slot?: number;
   readonly forward?: Point;
   readonly guard?: number;
+  readonly reason?: "no-window" | "blocked" | "no-lane";
+  readonly wing?: number;
+  readonly phase?: number;
 }
 
 const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;
@@ -44,7 +42,10 @@ export class ContactLine {
   private readonly axes = new Map<number, { enemy: number; forward: Point; center: number; depth: number; reconsider: number }>();
   private readonly paired = new Map<number, number>();
   private readonly settling = new Map<number, { stopped: boolean; order: LineOrder }>();
-  constructor(private readonly contactDistance: number, readonly stable = false) {}
+  private readonly maneuvers?: ContactManeuvers;
+  constructor(private readonly contactDistance: number, readonly stable = false, readonly activeFronts = false) {
+    if (activeFronts) this.maneuvers = new ContactManeuvers();
+  }
 
   get(id: number): LineOrder | undefined { return this.orders.get(id); }
 
@@ -55,6 +56,7 @@ export class ContactLine {
 
   shouldMove(unit: Soldier, order: LineOrder): boolean {
     const d = distance(unit, order.point);
+    if (order.reason) return false;
     if (!this.stable) return d > unit.stats.radius * 0.6;
     const old = this.settling.get(unit.id);
     const same = old && sameAssignment(old.order, order) && distance(old.order.point, order.point) < unit.stats.radius;
@@ -78,12 +80,16 @@ export class ContactLine {
       const command = commands.get(p.squad.regimentId!);
       const previous = this.axes.get(p.squad.id);
       const oldEnemy = previous && this.stable && time < previous.reconsider ? byId.get(previous.enemy) : undefined;
-      const enemy = oldEnemy || byId.get(command?.targetSquad ?? -1);
+      const maneuver = this.maneuvers?.station(p.squad.id);
+      const stationed = maneuver && maneuver.step >= maneuver.waypoints.length ? maneuver : undefined;
+      const enemy = (stationed && byId.get(stationed.front.enemy.squad.id)) || oldEnemy || byId.get(command?.targetSquad ?? -1);
       if (!enemy || !command) continue;
-      const dx = Math.sin(command.heading), dy = -Math.cos(command.heading);
+      const fromWing = stationed && enemy.squad.id === stationed.front.enemy.squad.id;
+      const dx = fromWing ? enemy.x - p.x : Math.sin(command.heading),
+        dy = fromWing ? enemy.y - p.y : -Math.cos(command.heading);
       const held = previous?.enemy === enemy.squad.id ? previous : undefined;
       const forward = held ? held.forward :
-        Math.abs(dx) > Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
+        Math.abs(dx) > Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy || 1) };
       const side = { x: -forward.y, y: forward.x };
       const normal = p.squad.slots ?? p.squad.deploymentSlots;
       if (!normal?.length) continue;
@@ -93,7 +99,7 @@ export class ContactLine {
       const halfWidth = Math.max(...normal.map(s => Math.abs(s.x))) + radius;
       // Don't move neighboring lines into one another as individual targets
       // walk across their frontage. Rebase only once this contact is over.
-      const center = held?.center ?? dot(p.squad, side);
+      const center = held?.center ?? dot(fromWing ? p : p.squad, side);
       const ahead = Math.max(...p.living.map(u => dot(u, forward)));
       let front: Soldier | undefined;
       for (const candidate of enemy.living) {
@@ -109,10 +115,10 @@ export class ContactLine {
       // get extra reach; a pike can sometimes hit over the nearest ranks.
       const desired = dot(front, forward) - radius - front.stats.radius - 2;
       const stableDepth = this.stable && held && (time < held.reconsider || Math.abs(desired - held.depth) < radius * 1.3);
-      const depth = stableDepth && held ? held.depth : desired;
+      const depth = stableDepth && held && (!this.activeFronts || Math.abs(held.center - center) < radius) ? held.depth : desired;
       const reconsider = !held || time >= held.reconsider ? time + 0.4 : held.reconsider;
       this.axes.set(p.squad.id, { enemy: enemy.squad.id, forward, center, depth, reconsider });
-      lines.push({ unitGroup: p, forward, side, depth, center, pitch, halfWidth,
+      lines.push({ unitGroup: p, enemy, forward, side, depth, center, pitch, halfWidth,
         coordinated: p.living.some(u => u.leader),
         slots: normal.map((s, id) => ({ id, side: s.x, row: ranks.indexOf(Math.abs(s.y)) + 1 })),
       });
@@ -127,6 +133,8 @@ export class ContactLine {
       return pa.team - pb.team || (pa.y - pb.y) * (pa.team === 0 ? 1 : -1) || pa.id - pb.id;
     });
     if (this.stable) this.planPikes(lines, groups, terrain, index, previousOrders!, claimed, reservedGroups);
+    const maneuvers = this.maneuvers?.update(lines, groups, terrain, reservedGroups, byId);
+    for (const id of maneuvers?.keys() ?? []) reservedGroups.add(id);
     const reservedReplacement = this.stable
       ? new Map([...this.replacements].map(([key, id]) => [id, key])) : undefined;
     for (const l of lines) {
@@ -134,7 +142,7 @@ export class ContactLine {
       const squadId = p.squad.id;
       if (reservedGroups.has(squadId)) continue;
       const partner = this.paired.get(squadId);
-      const help = l.coordinated ? groups.filter(q => {
+      const help = l.coordinated && !this.activeFronts ? groups.filter(q => {
         const lag = dot(p, l.forward) - dot(q, l.forward);
         const paired = q.squad.id === partner;
         return q.squad.id !== squadId && q.squad.team === p.squad.team && q.squad.kind === p.squad.kind &&
@@ -148,10 +156,25 @@ export class ContactLine {
         this.paired.set(squadId, backup.squad.id);
         reservedGroups.add(backup.squad.id);
       } else this.paired.delete(squadId);
-      const waiting = [...(backup?.living ?? [])];
+      const waiting = this.activeFronts ? [...maneuvers ?? []].flatMap(([id, move]) =>
+        !move.plan && move.front === l ? byId.get(id)?.living ?? [] : []) : [...(backup?.living ?? [])];
       const ranks = new Map(p.living.map(u => [u.slotIndex, u]));
+      const spots: { point: Point; radius: number }[] = [];
       const plan = (u: Soldier, s: RankSlot, role: LineOrder["role"], lateral = s.side): boolean => {
         if (u.stats.speed === 0) return false;
+        if (this.activeFronts) {
+          const context = { lineSquad: squadId, row: s.row, role, slot: s.id } as const;
+          const old = previousOrders?.get(u.id);
+          const point = this.activeSlot(l, u, s, role, lateral, terrain, index, spots, old);
+          if (!point && role === "fill") return false;
+          this.orders.set(u.id, point
+            ? { ...context, point }
+            : { ...context, role: role === "outer" ? "outer" : "reserve", point: { x: u.x, y: u.y },
+              reason: role === "outer" ? "blocked" : "no-window" });
+          if (point) spots.push({ point, radius: u.stats.radius });
+          claimed.add(u.id);
+          return true;
+        }
         let point = worldPoint(l, l.center + lateral, l.depth - (s.row - 1) * pitch);
         if (!terrain.canMove(u, point, u.stats.radius)) {
           if (role === "fill" || role === "extension") return false;
@@ -187,13 +210,13 @@ export class ContactLine {
           const currentRow = l.slots[u.slotIndex ?? -1]?.row ?? 0;
           return !claimed.has(u.id) && u.stats.speed > 0 && (u.attackAt < 0 || u.id === old) &&
             (!reservedReplacement?.has(u.id) || reservedReplacement.get(u.id) === key) &&
-            (other || currentRow > s.row) && !u.leader &&
+          (other || currentRow > s.row) && !u.leader &&
             distance(u, goal) <= pitch * (other ? 9 : l.coordinated ? 4 : 2.25);
         }).sort((a, b) => Number(b.id === old) - Number(a.id === old) ||
           Number(a.squad !== squadId) - Number(b.squad !== squadId) ||
           distance(a, goal) - distance(b, goal) || a.id - b.id);
         for (const u of candidates) {
-          const occupied = blocksReplacement(u, goal, index);
+          const occupied = this.activeFronts ? false : blocksReplacement(u, goal, index);
           if (!occupied && plan(u, s, "fill")) { retained.set(key, u.id); break; }
         }
       }
@@ -205,7 +228,7 @@ export class ContactLine {
         // Rear ranks can fan only a small distance and never walk past the front.
         plan(u, s, "outer", s.side + sign * pitch * (l.coordinated ? 0.65 : 0.15));
       }
-      for (const u of waiting) {
+      for (const u of this.activeFronts ? [] : waiting) {
         if (claimed.has(u.id)) continue;
         const row = 1 + Math.max(...l.slots.map(s => s.row)) + Math.round(Math.abs(u.slotY) / pitch);
         plan(u, { id: u.slotIndex ?? -1, row, side: u.slotX }, "reserve");
@@ -228,9 +251,54 @@ export class ContactLine {
         }
       }
     }
+    for (const [id, entry] of maneuvers ?? []) {
+      // Marching slots must not be mistaken for this formation's own contact line.
+      this.axes.delete(id);
+      for (const u of byId.get(id)?.living ?? []) {
+        if (claimed.has(u.id)) continue;
+        this.orders.set(u.id, { lineSquad: id, slot: u.slotIndex, row: 0, role: entry.plan ? "extension" : "reserve",
+          point: this.maneuvers!.destination(u, entry.plan), wing: entry.plan?.side, phase: entry.plan?.step,
+          reason: entry.plan ? undefined : "no-lane" });
+      }
+    }
     this.replacements.clear();
     for (const [key, id] of retained) this.replacements.set(key, id);
     if (this.stable) for (const id of this.settling.keys()) if (!this.orders.has(id)) this.settling.delete(id);
+  }
+
+  private activeSlot(l: Line, u: Soldier, s: RankSlot, role: LineOrder["role"], lateral: number,
+    terrain: BattleTerrain, index: SpatialIndex, claimed: readonly { point: Point; radius: number }[], old?: LineOrder): Point | undefined {
+    const pitch = u.kind === "spearman" ? u.stats.radius * 2 + .55 : u.stats.radius * 1.65;
+    const level = l.depth - (s.row - 1) * pitch;
+    const center = l.center + lateral;
+    const side = s.side < 0 ? -1 : 1;
+    const points: Point[] = [];
+    if (old && !old.reason && old.lineSquad === l.unitGroup.squad.id && old.row === s.row &&
+        old.role === role && old.slot === s.id &&
+        Math.abs(dot(old.point, l.forward) - level) <= l.pitch * .8) points.push(old.point);
+    if (s.row === 1 || s.row === 2 && u.kind === "infantry") {
+      const shifted = s.row === 1 ? center : center + l.pitch * .44;
+      const local = l.enemy.living.filter(e => Math.abs(dot(e, l.side) - shifted) <= l.pitch * 1.3 &&
+        Math.abs(dot(e, l.forward) - l.depth) <= l.pitch * 3)
+        .sort((a, b) => Math.abs(dot(a, l.side) - shifted) - Math.abs(dot(b, l.side) - shifted) || a.id - b.id);
+      for (const e of local.slice(0, 4)) {
+        const contact = dot(e, l.forward) - e.stats.radius - u.stats.radius - .35;
+        points.push(worldPoint(l, shifted, contact - (s.row - 1) * pitch));
+      }
+    }
+    points.push(worldPoint(l, center, level));
+    if (s.row > 1 && s.row <= 3 && u.kind === "infantry" && Math.abs(s.side) >= l.halfWidth - l.pitch) {
+      // Short weapons can shoulder into an actual window on their own side.
+      points.push(worldPoint(l, l.center + side * (l.halfWidth + (s.row - 1) * l.pitch * .55), l.depth - l.pitch * .2));
+      points.push(worldPoint(l, l.center + side * (l.halfWidth + (s.row - 1) * l.pitch * .55), l.depth + l.pitch * .45));
+    }
+    return points.find(p => terrain.canMove(u, p, u.stats.radius) &&
+      !claimed.some(c => distance(c.point, p) < c.radius + u.stats.radius) &&
+      (s.row === 1 && role === "rank" || (s.row <= 3 && distance(u, p) <= l.pitch * 2.4 &&
+        bodyPathClear(u, p, index, true, p, false)) || bodyPathClear(u, p, index, true)) &&
+      (role === "outer" || index.nearby(p.x, p.y, terrain.attackRange(u), u.team === 0 ? 1 : 0)
+        .some(enemy => enemy.hp > 0 && dot(enemy, l.forward) > dot(p, l.forward) &&
+          distance(p, enemy) <= terrain.attackRange(u) + enemy.stats.radius && terrain.canAttack(p, enemy, false))));
   }
 
   private planPikes(lines: readonly Line[], groups: readonly SquadPosition[], terrain: BattleTerrain,

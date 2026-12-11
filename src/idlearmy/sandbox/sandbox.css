@@ -60,7 +60,14 @@ body {
   display: block;
   margin-top: 6px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
+.ia-frontline-legend:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
+.ia-frontline-legend span { border-bottom: 2px solid #c3c6cb; }
+.ia-frontline-legend [data-mark="attack"] { border-color: #fb7771; }
+.ia-frontline-legend [data-mark="support"] { border-color: #b3ed86; }
+.ia-frontline-legend [data-mark="fill"] { border-color: #ffe38d; }
+.ia-frontline-legend [data-mark="wing"] { border-color: #7cdfff; }
 .ia-sandbox details pre {
   overflow: auto;
   max-height: min(20dvh, 10rem);

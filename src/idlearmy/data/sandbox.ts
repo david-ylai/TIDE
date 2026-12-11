@@ -4,9 +4,10 @@ import { defaultBattleConfiguration, firstEngagementConfiguration, firstMovement
 import { initialFormation } from "../progression";
 import { frontlineScenarios, frontlineScenario } from "./frontline-scenarios";
 import { qualityScenario, qualityScenarios } from "./combat-quality-scenarios";
+import { frontagePreset, frontagePresets, type FrontagePreset } from "./frontage-scenarios";
 
 export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement" | "traversal" | "passage" | "engagement" |
-  keyof typeof frontlineScenarios | keyof typeof qualityScenarios;
+  keyof typeof frontlineScenarios | keyof typeof qualityScenarios | FrontagePreset;
 
 export const sandboxScenarios: Record<SandboxScenario, string> = {
   contact: "小規模接戰",
@@ -18,10 +19,12 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
   engagement: "V4.2 單兵接戰",
   ...frontlineScenarios,
   ...qualityScenarios,
+  ...frontagePresets,
 };
 
 /** Temporary debug profiles, not V4 unit balance or a production power formula. */
 export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
+  if (Object.hasOwn(frontagePresets, scenario)) return frontagePreset(scenario as FrontagePreset);
   if (Object.hasOwn(qualityScenarios, scenario)) return qualityScenario(scenario as keyof typeof qualityScenarios);
   if (Object.hasOwn(frontlineScenarios, scenario)) return frontlineScenario(scenario as keyof typeof frontlineScenarios);
   const timeout = scenario === "timeLimit";

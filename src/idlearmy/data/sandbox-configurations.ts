@@ -1,6 +1,6 @@
 import type { UnitKind, UnitStats } from "../../battle-core/domain";
 import type { ArmyBattleConfiguration, BattlePolicies } from "../battle/contracts";
-import { combatQualityConfiguration, defaultBattleConfiguration, firstEngagementConfiguration, firstMovementConfiguration, foundationBattleConfiguration, frontlineConfiguration, secondMovementConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
+import { activeFrontlineConfiguration, combatQualityConfiguration, defaultBattleConfiguration, firstEngagementConfiguration, firstMovementConfiguration, foundationBattleConfiguration, frontlineConfiguration, secondMovementConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
 
 interface SandboxConfiguration {
   readonly configuration: ArmyBattleConfiguration;
@@ -52,6 +52,7 @@ const entries: readonly SandboxConfiguration[] = [
   { configuration: firstEngagementConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: frontlineConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: combatQualityConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
+  { configuration: activeFrontlineConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: frontlineLoss, strategyVersion: "debug-frontline-loss-v1", policies: {
     ...basic, unitProfile: (formation, role, side, stats) => {
       const profile = basic.unitProfile(formation, role, side, stats);

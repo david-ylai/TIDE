@@ -64,7 +64,7 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
   const { rules, limits, movement } = config;
   shape(idleArmyPrototypeRules, rules, "rules");
   if (rules.engagement !== undefined && rules.engagement !== "v1") invalid("rules.engagement");
-  if (rules.frontline !== undefined && ((rules.frontline !== "v1" && rules.frontline !== "v2") || rules.engagement !== "v1"))
+  if (rules.frontline !== undefined && ((rules.frontline !== "v1" && rules.frontline !== "v2" && rules.frontline !== "v3") || rules.engagement !== "v1"))
     invalid("rules.frontline");
   const { balance: b, charge, ai } = rules;
   if (b.hz !== idleArmyPrototypeRules.balance.hz) throw new Error("V4 foundation requires the standard battle tick rate");

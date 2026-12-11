@@ -76,6 +76,7 @@ export class BattleRenderer {
     preview = false,
     forcedLod?: UnitLod,
     options: PresentationOptions = {},
+    overlay?: (ctx: CanvasRenderingContext2D, pass: "ground" | "units") => void,
   ): void {
     const ctx = this.context,
       time = battle.time;
@@ -143,6 +144,7 @@ export class BattleRenderer {
       createTerrainArt(battle.setup.terrain, world, battle.setup.highlandId);
     this.terrainArt.set(terrainKey, terrain);
     ctx.drawImage(terrain, 0, 0, world.width, world.height);
+    overlay?.(ctx, "ground");
     const count = battle.store.alive[0] + battle.store.alive[1],
       lod = forcedLod ?? selectLod(count);
     this.audit = { liveSoldiers: count, drawnSoldiers: 0, drawnHero: 0, lod };
@@ -203,6 +205,7 @@ export class BattleRenderer {
       } else this.audit.drawnSoldiers++;
     }
     drawRegimentStandards(ctx, battle.store.units);
+    overlay?.(ctx, "units");
     this.effects.drawImpacts(ctx, battle, options);
     this.effects.drawEvents(ctx, battle, options);
     ctx.globalAlpha = 1;
