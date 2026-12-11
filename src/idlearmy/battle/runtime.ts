@@ -3,6 +3,7 @@ import { idleArmyPrototypeRules } from "../data/prototype-battle-rules";
 import { idleArmyRules } from "../data/foundation";
 import type { ArmyBattleConfiguration } from "./contracts";
 import { validateConfiguration } from "./validation";
+import type { BattleRules } from "../../battle-core/rules";
 
 function freezeData<T>(value: T): T {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
@@ -107,5 +108,26 @@ export const engagementExperimentConfiguration = snapshotBattleConfiguration({
     ...activeFrontlineConfiguration.rules,
     frontline: "experiment",
     balance: { ...activeFrontlineConfiguration.rules.balance, meleeKnockback: 0 },
+  },
+});
+
+export const phaseA1MovementScale = 1.10;
+export const pressureComparisonConfiguration = snapshotBattleConfiguration({
+  ...engagementExperimentConfiguration,
+  version: "prototype-v42-pressure-1-equal-speed",
+  rulesVersion: "v4-engagement-pressure-1",
+  rules: { ...engagementExperimentConfiguration.rules, frontline: "pressure" },
+});
+export const pressurePlaytestConfiguration = snapshotBattleConfiguration({
+  ...pressureComparisonConfiguration,
+  version: "prototype-v42-pressure-1-playtest",
+  rules: {
+    ...pressureComparisonConfiguration.rules,
+    balance: {
+      ...pressureComparisonConfiguration.rules.balance,
+      squadAdvance: pressureComparisonConfiguration.rules.balance.squadAdvance * phaseA1MovementScale,
+    },
+    unitProfiles: Object.fromEntries(Object.entries(pressureComparisonConfiguration.rules.unitProfiles)
+      .map(([kind, stats]) => [kind, { ...stats, speed: stats.speed * phaseA1MovementScale }])) as BattleRules["unitProfiles"],
   },
 });

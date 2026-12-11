@@ -16,12 +16,12 @@ interface ManualReview {
 
 // Replace only this allowlist when the active manual review changes.
 export const manualReview: ManualReview = {
-  versions: { latest: "Phase A 新版", baseline: "v4-frontline-v3 舊版基準" },
+  versions: { latest: "Phase A.1（110%）", baseline: "Phase A 原版" },
   scenes: [
-    { id: "A", label: "A｜單方陣對戰", latest: "experimentA", baseline: "experimentAv3" },
-    { id: "B", label: "B｜寬敵軍戰線", latest: "experimentB", baseline: "experimentBv3" },
-    { id: "C", label: "C｜前後雙方陣", latest: "experimentC", baseline: "experimentCv3" },
-    { id: "D", label: "D｜自然傷亡補位", latest: "experimentD", baseline: "experimentDv3" },
+    { id: "A", label: "A｜單方陣對戰", latest: "pressureA", baseline: "experimentA" },
+    { id: "B", label: "B｜寬敵軍戰線", latest: "pressureB", baseline: "experimentB" },
+    { id: "D", label: "D｜自然傷亡與推進", latest: "pressureD", baseline: "experimentD" },
+    { id: "C", label: "C｜前後雙方陣（僅觀察）", latest: "pressureC", baseline: "experimentC" },
   ],
 };
 

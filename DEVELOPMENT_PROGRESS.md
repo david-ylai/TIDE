@@ -1,5 +1,10 @@
 # IDLEARMY V4.0 第一階段交接
 
+## V4.2 Phase A.1｜主動推進
+
+- 分開處理短程戰術推進與近身攻擊位置分配；沿用雙方實體、友軍軟碰撞及地形掃掠。比較 Phase A 原規則、A.1 等速及 110% 三組，見[短場證據](docs/dev-control/V42_PHASE_A1_VERIFICATION.md)。
+- 手機驗收預設 A.1 的 110% 版；A、B、D 為主要觀察場景，C 不改整陣機動。技術測例不代替人工觀感，本輪不開始 Phase B。
+
 ## V4.2 戰鬥品質重構｜Phase A
 
 - 保留兩次人工不通過及舊技術驗收，依[正式設計](docs/dev-control/V42_COMBAT_QUALITY_DESIGN.md)暫停 V4.3。獨立短兵器接戰規則和 v3 共用引擎，同輸入 A～D 可在 [1× Sandbox](http://127.0.0.1:5177/?version=4&preset=experimentA)比較。

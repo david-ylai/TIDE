@@ -52,16 +52,17 @@ export interface WindowRoute {
 /** Try all direct windows first, then a bounded, shared-radius neighborhood search.
  * An empty result distinguishes unavailable space from blocked access by the caller. */
 export function reachWindow(unit: Soldier, windows: readonly Window[], reserved: readonly { point: Point; radius: number }[],
-  terrain: BattleTerrain, index: SpatialIndex, geometry: (p: Point) => boolean, soft: number, previous?: Point): WindowRoute | undefined {
+  terrain: BattleTerrain, index: SpatialIndex, geometry: (p: Point) => boolean, soft: number, previous?: Point,
+  directOnly = false, maxApproach = 82): WindowRoute | undefined {
   const range = terrain.attackRange(unit);
   const clear = (from: Point, to: Point, leaving = false) => terrain.canMove(from, to, unit.stats.radius) &&
     bodyPathClear(unit, to, index, false, from, leaving, soft);
   const cost = (p: Point) => frontageDistance(unit, p) + (previous ? Math.min(5, frontageDistance(previous, p) * .4) : 0);
   const available = windows.filter(({ point, target }) => frontageDistance(point, target) <= range + target.stats.radius &&
-    frontageDistance(unit, point) <= 82 && !reserved.some(r => frontageDistance(r.point, point) < (r.radius + unit.stats.radius) * soft + 0.3))
+    frontageDistance(unit, point) <= maxApproach && !reserved.some(r => frontageDistance(r.point, point) < (r.radius + unit.stats.radius) * soft + 0.3))
     .sort((a, b) => cost(a.point) - cost(b.point) || a.target.id - b.target.id);
   for (const w of available) if (clear(unit, w.point, true)) return { advance: w.point, space: w.point, target: w.target.id };
-  if (!available.length) return undefined;
+  if (directOnly || !available.length) return undefined;
   const stride = unit.stats.radius * 2.1;
   const offsets = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
   const queue = [{ point: { x: unit.x, y: unit.y }, x: 0, y: 0, first: unit as Point }];

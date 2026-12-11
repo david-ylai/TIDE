@@ -48,6 +48,8 @@ export function createMovement(
   const { rangedRetreat } = rangedDistance;
   const { localMeleeTarget, meleeApproach, canStrike, nearestAttackTarget } = localTargeting;
   const strictEngagement = rules.engagement === "v1";
+  const pressure = rules.frontline === "pressure";
+  const experimentalFrontage = rules.frontline === "experiment" || pressure;
   const { planHighlandRoutes, highlandIntent } = highlandTactics;
 
   function advance(
@@ -62,6 +64,7 @@ export function createMovement(
     avoid?: Point,
     inFile = false,
     protectBodies = false,
+    committedLeg = false,
   ): void {
     if (inFile && (!terrain.canMove(unit, destination, unit.stats.radius) ||
         Math.hypot(unit.x - destination.x, unit.y - destination.y) < 0.10)) return;
@@ -85,8 +88,8 @@ export function createMovement(
       distance,
       speed * terrain.sample(unit.x, unit.y).speed * dt,
     );
-    const experimental = protectBodies && rules.frontline === "experiment";
-    if (experimental && terrain.traversal) {
+    const experimental = protectBodies && experimentalFrontage;
+    if (experimental && terrain.traversal && !committedLeg) {
       const heading = Math.atan2(dx, -dy);
       const turn = angleDelta(heading, unit.heading), limit = B.facingTurnRate * dt * terrain.traversal.turnScale[unit.kind];
       if (Math.abs(turn) > limit) {
@@ -164,7 +167,7 @@ export function createMovement(
       if (time >= squad.reformAt) {
         if (!contactLine || !squad.regimentId || !squad.slots || terrain.highland ||
             !["infantry", "spearman"].includes(squad.kind) ||
-            (rules.frontline === "experiment" && squad.kind !== "infantry")) assignSlots(squad, store);
+            (experimentalFrontage && squad.kind !== "infantry")) assignSlots(squad, store);
         squad.reformAt = time + B.formationRefresh;
       }
     }
@@ -280,7 +283,7 @@ export function createMovement(
       unit.prevY = unit.y;
       unit.moving = false;
       unit.intendedTravel = { x: 0, y: 0 };
-      if (rules.frontline === "experiment") unit.movementWait = undefined;
+      if (experimentalFrontage) unit.movementWait = undefined;
       unit.movementIntent = "holding";
       if (unit.hp <= 0) continue;
       if (isControlled(unit, time) || time < (unit.castUntil ?? 0)) {
@@ -386,10 +389,10 @@ export function createMovement(
         const forward = line.forward;
         const allowed = forward ? (target: Soldier) => forwardOf(unit, target, forward) : undefined;
         let target = lock && (!allowed || allowed(lock)) && canStrike(unit, lock, terrain, reach) ? lock : undefined;
-        const holdingLock = contactLine?.stable && lock && lock.hp > 0 && (!allowed || allowed(lock)) &&
+        const holdingLock = !line.pressure && contactLine?.stable && lock && lock.hp > 0 && (!allowed || allowed(lock)) &&
           Math.hypot(lock.x - unit.x, lock.y - unit.y) <= reach + lock.stats.radius + unit.stats.radius * 0.5 &&
           terrain.canAttack(unit, lock, false) && time < unit.thinkAt;
-        if (!target && (line.stage === "engage" || (lock && lock.hp <= 0) || ((decisions?.due("targeting") ?? true) && time >= unit.thinkAt))) {
+        if (!target && (line.stage === "engage" || line.pressure || (lock && lock.hp <= 0) || ((decisions?.due("targeting") ?? true) && time >= unit.thinkAt))) {
           decisions?.record("targeting");
           target = nearestAttackTarget(unit, terrain, index, reach, allowed);
           unit.thinkAt = time + (contactLine?.stable ? Math.max(B.thinkInterval, 0.35) : B.thinkInterval);
@@ -398,7 +401,7 @@ export function createMovement(
         // the actual destination or against a body physically blocking its path.
         const approaching = contactLine!.shouldMove(unit, line);
         const keepMarching = contactLine?.activeFronts && (line.role === "extension" || line.role === "fill");
-        const keepFormation = !!line.stage && line.stage !== "engage" && approaching;
+        const keepFormation = !!line.stage && line.stage !== "engage" && !line.pressure && approaching;
         if (target && (!keepFormation && (!approaching || line.role === "rank" || (contactLine?.stable && line.role !== "fill" && !keepMarching)) ||
           Math.hypot(unit.x - target.x, unit.y - target.y) < unit.stats.radius + target.stats.radius + 1)) {
           index.changeTarget(unit, target.id);
@@ -408,11 +411,11 @@ export function createMovement(
           index.changeTarget(unit, holdingLock ? lock.id : -1);
           if (approaching && (!holdingLock || keepFormation)) {
             unit.movementIntent = "repositioning";
-            const detour = line.stage ? (line.stage === "engage" || line.stage === "breakthrough")
+            const detour = line.stage ? !line.pressure && (line.stage === "engage" || line.stage === "breakthrough")
               : contactLine?.activeFronts ? line.role === "rank" || line.role === "fill"
               : !contactLine?.stable || line.role === "extension" || line.role === "fill";
             advance(unit, line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false,
-              !!line.forward || !!contactLine?.activeFronts);
+              !!line.forward || !!contactLine?.activeFronts, pressure && !!line.stage && line.stage !== "prepare");
           }
         }
         continue;
@@ -699,6 +702,6 @@ export function createMovement(
     return count ? { x: x / count, y: y / count } : null;
   }
 
-  return { moveArmy, createContactLine: () => rules.frontline === "experiment" ? new EffectiveFrontage(B.softCollision) : rules.frontline ?
+  return { moveArmy, createContactLine: () => experimentalFrontage ? new EffectiveFrontage(B.softCollision, pressure) : rules.frontline ?
     new ContactLine(B.meleeHoldRange, rules.frontline !== "v1", rules.frontline === "v3") : undefined };
 }

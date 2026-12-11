@@ -128,7 +128,8 @@ export class UnitFrameCache {
         ? attackPhase / (windup + 0.16)
         : dead
           ? Math.min(0.85, (time - unit.deathAt) / 0.6)
-          : (time * 1.8 + unit.id * 0.137) % 1;
+          : ((state === "walk" && unit.walkDistance !== undefined ? unit.walkDistance / (unit.stats.radius * 5.5)
+            : time * 1.8) + unit.id * 0.137) % 1;
     ctx.save();
     const sinceHit = B.hitFlashSeconds - (unit.hitUntil - time);
     const recoil =

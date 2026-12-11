@@ -24,6 +24,7 @@ export interface LineOrder {
   readonly wing?: number;
   readonly phase?: number;
   readonly stage?: "march" | "prepare" | "engage" | "breakthrough";
+  readonly pressure?: boolean;
 }
 
 export interface ContactPlanner {

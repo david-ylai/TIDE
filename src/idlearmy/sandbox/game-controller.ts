@@ -257,7 +257,8 @@ export class SandboxGameController {
       end = battle.result,
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
-    const title = battle.configuration.rules.frontline === "experiment" ? "IDLEARMY V4.2 · Phase A" :
+    const title = battle.configuration.rules.frontline === "pressure" ? "IDLEARMY V4.2 · Phase A.1" :
+      battle.configuration.rules.frontline === "experiment" ? "IDLEARMY V4.2 · Phase A" :
       battle.configuration.rules.engagement ? "IDLEARMY V4.2" : "IDLEARMY V4.0";
     this.root.querySelector("h1")!.textContent = title;
     document.title = `${title} · ${this.review ? "人工驗收" : "Debug Battle Sandbox"}`;
@@ -269,7 +270,9 @@ export class SandboxGameController {
     const verdict = battle.fault ? `｜故障（tick ${battle.fault.tick}）：${battle.fault.message}` : end
       ? `｜${end.reason === "timeLimit" ? "達時限" : "一方陣亡"}：${end.resolution === "unresolved" ? "平手規則未定" : end.resolution === "draw" ? "平手" : end.winnerArmyId === battle.armies[0].id ? "我方勝利" : "敵方勝利"}`
       : "";
-    this.root.querySelector(ui.status)!.textContent =
+    const status = this.root.querySelector<HTMLOutputElement>(ui.status)!;
+    if (this.review) status.dataset.configuration = battle.configuration.version;
+    status.textContent =
       `${(end?.seconds ?? Math.min(battleSeconds, battle.time)).toFixed(1)} / ${battleSeconds} 秒${verdict}｜${sides.join("｜")}｜繪製 ${this.renderer.drawnSoldiers} 人｜${battle.configuration.rulesVersion}｜Git ${battleProgram.commit ?? "未知"}${battleProgram.dirty ? "（含未提交）" : ""}`;
     this.root.querySelector(ui.play)!.textContent = this.playing
       ? "暫停"

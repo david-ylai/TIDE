@@ -113,6 +113,9 @@ class VisualSoldier implements BattleUnitView {
   get moving() {
     return this.#source.moving;
   }
+  get walkDistance() {
+    return this.#source.walkDistance;
+  }
   get state() {
     return this.#source.state;
   }

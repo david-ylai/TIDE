@@ -97,6 +97,7 @@ export function createMotion(
         : intentDistance;
       u.moving = u.moving && distance >= B.motionThreshold;
       if (u.moving) {
+        if (rules.frontline === "pressure") u.walkDistance = (u.walkDistance ?? 0) + distance;
         u.facing = Math.atan2(intended?.x ?? dx, -(intended?.y ?? dy));
       }
       if (u.kind === "cavalry") {

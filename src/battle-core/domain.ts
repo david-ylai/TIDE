@@ -142,6 +142,7 @@ export interface Soldier extends Point {
   settling?: boolean;
   slotIndex?: number;
   intendedTravel?: Point;
+  walkDistance?: number;
   movementWait?: "turn" | "body" | "terrain";
   stuck?: {
     x: number;
@@ -264,6 +265,7 @@ export type SoldierVisualView = Readonly<
     | "castUntil"
     | "deathAt"
     | "moving"
+    | "walkDistance"
     | "state"
     | "visualTier"
     | "leader"
