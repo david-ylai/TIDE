@@ -3,6 +3,7 @@ import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 import type { BattleScenario } from "../src/idlearmy/battle/scenario";
 import { contactWrapScenario } from "../src/idlearmy/data/contact-wrap-scenarios";
 import { regimentScenario } from "../src/idlearmy/data/regiment-scenarios";
+import { supportScenario, type SupportCase } from "../src/idlearmy/data/support-scenarios";
 
 export function observe(input: BattleScenario, ticks = 440) {
   const session = new ScenarioBattle(input), b = session.battle;
@@ -17,6 +18,7 @@ export function observe(input: BattleScenario, ticks = 440) {
   const multi = [0, 0], triple = [0, 0], continuous = [0, 0], longest = [0, 0];
   let walls = 0, duplicateHit = 0;
   const trace: unknown[] = [];
+  const matchups = new Map<string, { first: number; last: number; hits: number; ids: Set<number> }>();
   b.events.subscribe(e => {
     if (e.sourceId === null || e.targetId === null) return;
     const u = b.store.get(e.sourceId), v = b.store.get(e.targetId);
@@ -38,6 +40,12 @@ export function observe(input: BattleScenario, ticks = 440) {
     squad.hits++;
     squad.attackers.add(u.id);
     occupied.set(u.id, { side, target: v.id, tick: b.tick });
+    const pairing = `${u.squad}:${v.squad}`;
+    const match = matchups.get(pairing) ?? { first: b.tick, last: b.tick, hits: 0, ids: new Set<number>() };
+    match.hits++;
+    match.last = b.tick;
+    match.ids.add(u.id);
+    matchups.set(pairing, match);
   });
   while (b.tick < ticks && b.acceptsCommands) {
     const previous = units.map(u => ({ x: u.x, y: u.y }));
@@ -70,6 +78,7 @@ export function observe(input: BattleScenario, ticks = 440) {
     }));
   }
   const result = { walls, duplicateHit, tick: b.tick, multi, triple, longest, trace,
+    matchups: Object.fromEntries([...matchups].map(([key, { ids, ...match }]) => [key, { ...match, attackers: ids.size }])),
     squads: squads.map(({ id, team, first, hits, attackers, front, left, right, idle, eliminated }) =>
       ({ id, team, first, hits, attackers: attackers.size, front, left, right, idle, eliminated })),
     cadence: [0, 1].map(team => Math.min(...units.filter(u => u.team === team).flatMap(u =>
@@ -81,6 +90,35 @@ export function observe(input: BattleScenario, ticks = 440) {
 
 it("keeps the A.3 battle unchanged with only one squad per side", () => {
   expect(observe(regimentScenario("A"), 220)).toEqual(observe(contactWrapScenario("A"), 220));
+});
+
+it.each<SupportCase>(["breakthrough", "threatened", "reserves", "pressure"])("B.2 observes actual movement and attacks: %s", key => {
+  const previous = supportScenario(key, "previous"), input = supportScenario(key);
+  expect(input.armies).toEqual(previous.armies);
+  const baseline = observe(previous);
+  const result = observe(input);
+  console.info("B2_TRACE", key, JSON.stringify([baseline, result].map(({ positions: _positions, ...r }) => r)));
+  expect(result.walls).toBe(0);
+  expect(result.duplicateHit).toBe(0);
+  const meet = (from: number, to: number) => result.matchups[`${from}:${to}`];
+  if (key === "breakthrough") {
+    expect(result.squads[3].eliminated).toBeGreaterThan(0);
+    expect(meet(0, 5).first).toBeGreaterThan(result.squads[3].eliminated);
+    expect(meet(0, 5).first).toBeLessThan(baseline.matchups["0:5"].first);
+    expect(meet(0, 5).attackers).toBeGreaterThan(4);
+    expect(meet(0, 4).last).toBeGreaterThan(meet(0, 5).first);
+  } else if (key === "threatened") {
+    expect(meet(0, 2).first).toBeGreaterThan(meet(0, 1).first);
+    expect(meet(0, 1).last - meet(0, 2).first).toBeGreaterThan(80);
+    expect(meet(0, 2).attackers).toBeGreaterThan(3);
+  } else if (key === "reserves") {
+    expect(meet(0, 2).first).toBeLessThan(result.squads[1].eliminated);
+    expect(meet(0, 2).attackers).toBeGreaterThan(5);
+    expect(meet(0, 1).last).toBeGreaterThan(meet(0, 2).first);
+  } else {
+    expect(result.squads.map(s => s.hits)).toEqual(baseline.squads.map(s => s.hits));
+    expect(result.triple).toEqual(baseline.triple);
+  }
 });
 
 it.each(["E", "E2"] as const)("uses unchanged %s deployments and measures whole-formation pressure", key => {

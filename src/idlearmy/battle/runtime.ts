@@ -177,3 +177,11 @@ export function fasterRegimentTrial(configuration: ArmyBattleConfiguration): Arm
 }
 
 export const regimentFlankFastConfiguration = fasterRegimentTrial(regimentFlankConfiguration);
+
+export const regimentSupportConfiguration = snapshotBattleConfiguration({
+  ...regimentFlankConfiguration,
+  version: "prototype-v42-regiment-support-1",
+  rulesVersion: "v4-engagement-regiment-support-1",
+  rules: { ...regimentFlankConfiguration.rules, regimentFlanks: "b2" },
+});
+export const regimentSupportFastConfiguration = fasterRegimentTrial(regimentSupportConfiguration);

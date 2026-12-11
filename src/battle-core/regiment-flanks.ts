@@ -104,7 +104,8 @@ export class RegimentFlanks {
         for (const group of eligible) {
           if (group === lead || inContact(group, enemy, terrain) > 0) continue;
           const occupied = [...this.plans.values()].filter(p => p.target === enemy.key).map(p => p.side);
-          const choice = this.choose(group, lead, enemy, forward, lateral, occupied, terrain);
+          const choice = this.choose(group, lead, enemy, forward, lateral, occupied, terrain,
+            commands.get(group.key)?.joiningZone);
           if (choice) this.plans.set(group.key, choice);
         }
       }
@@ -137,7 +138,7 @@ export class RegimentFlanks {
   }
 
   private choose(group: Group, lead: Group, enemy: Group, f: Point, l: Point,
-    occupied: readonly number[], terrain: BattleTerrain): Plan | undefined {
+    occupied: readonly number[], terrain: BattleTerrain, joining = false): Plan | undefined {
     const origin = group.center, originL = dot(origin, l), originF = dot(origin, f);
     const radius = Math.max(...group.units.map(u => u.stats.radius));
     const ownHalf = Math.max(...group.units.map(u => Math.abs(dot(u, l) - originL) + u.stats.radius));
@@ -154,9 +155,12 @@ export class RegimentFlanks {
       const viaDepth = Math.max(originF, Math.min(originF + radius * 6, leadRear - ownNose - radius));
       const paths = [[landing], [shift(f, l, viaDepth, outside), landing]];
       for (const path of paths) {
+        const length = distance(origin, path[0]) + (path.length > 1 ? distance(path[0], landing) : 0);
+        // A cleared formation should reinforce the nearby front, not march
+        // all the way around its new opponent for a nominally free shoulder.
+        if (joining && length > distance(origin, enemy.center) * 1.32 + radius * 3) continue;
         if (!routeFit(group, path, blockers, terrain)) continue;
-        const score = distance(origin, path[0]) + (path.length > 1 ? distance(path[0], landing) : 0) +
-          occupied.filter(side => side === sign).length * radius * 40;
+        const score = length + occupied.filter(side => side === sign).length * radius * 40;
         if (!best || score < best.score) best = { score, plan: { target: enemy.key, side: sign, path, phase: "march",
           offsets: new Map(group.units.map(u => [u.id, { x: u.x - origin.x, y: u.y - origin.y }])) } };
       }

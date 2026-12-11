@@ -74,6 +74,22 @@ export class EffectiveFrontage implements ContactPlanner {
       }
       for (const p of groups) {
         const actual = center(p.living), id = p.squad.id;
+        const joining = p.squad.regimentId && commands.get(p.squad.regimentId)?.joiningZone;
+        const threatenedNearby = joining && p.living.some(u => ready.has(u.id) ||
+          index.nearby(u.x, u.y, u.stats.radius * 4.5, other).some(v =>
+            v.hp > 0 && distance(u, v) < u.stats.radius * 4.5 && terrain.canAttack(u, v, false)));
+        if (joining && !threatenedNearby) {
+          this.contacted.delete(id);
+          this.firstContact.delete(id);
+          this.planned.delete(id);
+          this.openings.delete(id);
+          this.observedFoes.delete(id);
+          for (const u of p.living) {
+            this.routes.delete(u.id);
+            this.pressure.delete(u.id);
+          }
+          continue;
+        }
         const flank = flankFor(p);
         const forward = flank?.forward ?? teamForward;
         const side = flank ? { x: -forward.y, y: forward.x } : teamSide;

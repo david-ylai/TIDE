@@ -365,6 +365,16 @@ export function createMovement(
       const flank = command?.flankManeuver;
       if (command && flank?.phase === "march" && !terrain.passages?.squads.has(unit.squad)) {
         if (unit.attackAt >= 0) continue;
+        if (rules.regimentFlanks === "b2") {
+          const reach = terrain.attackRange(unit), locked = store.get(unit.target);
+          const threat = locked && canStrike(unit, locked, terrain, reach) ? locked :
+            nearestAttackTarget(unit, terrain, index, reach);
+          if (threat) {
+            index.changeTarget(unit, threat.id);
+            unit.facing = Math.atan2(threat.x - unit.x, unit.y - threat.y);
+            continue;
+          }
+        }
         index.changeTarget(unit, -1);
         unit.movementIntent = "marching";
         const offset = flank.offsets.get(unit.id)!;

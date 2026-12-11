@@ -4,6 +4,7 @@ import type { BattleTerrain } from "./terrain";
 import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
 import { RegimentFlanks, type RegimentFlank } from "./regiment-flanks";
+import { RegimentZones } from "./regiment-zones";
 
 export interface RegimentCommand {
   center: Point;
@@ -17,6 +18,7 @@ export interface RegimentCommand {
   waiting: boolean;
   bracing: boolean;
   flankManeuver?: RegimentFlank;
+  joiningZone?: boolean;
 }
 
 export type FormationCommandPlanner = Pick<
@@ -34,6 +36,7 @@ export function createRegimentFormation(
     private refresh = 0;
     private time = 0;
     private readonly flanks = rules.regimentFlanks ? new RegimentFlanks() : undefined;
+    private readonly zones = rules.regimentFlanks === "b2" ? new RegimentZones() : undefined;
     readonly commands = new Map<string, RegimentCommand>();
     constructor(
       squads: readonly Squad[],
@@ -111,8 +114,9 @@ export function createRegimentFormation(
           backline.length
             ? backline
             : enemies;
+        const zones = kind === "infantry" && !terrain.highland ? this.zones : undefined;
         let enemy = candidates.find((p) => p.squad.id === command.targetSquad);
-        if (retarget || !enemy) {
+        if (zones || retarget || !enemy) {
           decisions?.record("formationTactics");
           const cost = (p: SquadPosition) =>
             Math.hypot(
@@ -123,12 +127,14 @@ export function createRegimentFormation(
               ? (claims.get(p.squad.regimentId ?? p.squad.id) ?? 0)
               : 0) *
               R.formation.targetCrowding;
-          enemy = candidates.reduce<SquadPosition | undefined>(
+          enemy = zones ? zones.select(id, group, candidates, sides[group[0].squad.team], this.commands, terrain, cost)
+            : candidates.reduce<SquadPosition | undefined>(
             (best, p) => (!best || cost(p) < cost(best) ? p : best),
             undefined,
           );
         }
         command.targetSquad = enemy?.squad.id;
+        command.joiningZone = !!enemy && (zones?.joining(id, group, enemy, terrain) ?? false);
         if (!enemy) {
           command.waiting = true;
           command.destination = { ...command.center };
