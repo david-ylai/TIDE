@@ -1,0 +1,45 @@
+plains 500 {
+  meanMs: 4.187539722222213,
+  p95Ms: 5.075299999999515,
+  maxMs: 9.316900000000714
+} melee [ 422, 415 ] passage undefined searches 0 same-run reproducible
+plains 1000 {
+  meanMs: 8.624845,
+  p95Ms: 10.05659999999989,
+  maxMs: 15.074300000000221
+} melee [ 606, 583 ] passage undefined searches 0 same-run reproducible
+plains 2000 {
+  meanMs: 18.902967361111077,
+  p95Ms: 21.630799999999,
+  maxMs: 36.262399999999616
+} melee [ 1113, 1076 ] passage undefined searches 0 same-run reproducible
+congested 500 {
+  meanMs: 4.8988645833333875,
+  p95Ms: 5.628600000000006,
+  maxMs: 11.478300000002491
+} melee [ 112, 117 ] passage {
+  entered: 68,
+  crossed: 6,
+  stoppedUnitTicks: 6980,
+  approachingUnitTicks: 9678
+} searches 19 true
+congested 1000 {
+  meanMs: 11.157350555555544,
+  p95Ms: 13.084500000000844,
+  maxMs: 21.904700000006414
+} melee [ 141, 168 ] passage {
+  entered: 146,
+  crossed: 5,
+  stoppedUnitTicks: 13587,
+  approachingUnitTicks: 18622
+} searches 65 true
+congested 2000 {
+  meanMs: 26.105044305555353,
+  p95Ms: 29.66270000000077,
+  maxMs: 45.12399999999616
+} melee [ 184, 193 ] passage {
+  entered: 138,
+  crossed: 10,
+  stoppedUnitTicks: 12035,
+  approachingUnitTicks: 17302
+} searches 188 true

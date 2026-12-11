@@ -1,0 +1,2 @@
+一致性檢查通過；ESTABLISHED，清單匯入 174/174
+174 original IDs, criteria and dependencies match; history unchanged; 31 external approvals; four independently versioned pending reviews.

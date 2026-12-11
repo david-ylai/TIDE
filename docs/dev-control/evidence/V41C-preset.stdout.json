@@ -1,0 +1,61 @@
+{
+  "status": "incomplete",
+  "outcome": null,
+  "winnerArmyId": null,
+  "reason": null,
+  "tick": 360,
+  "seconds": 18,
+  "hz": 20,
+  "remainingPower": [
+    21.395555555555553,
+    20.06823529411765
+  ],
+  "armies": [
+    {
+      "id": "blue",
+      "alive": 22,
+      "dead": 0
+    },
+    {
+      "id": "red",
+      "alive": 21,
+      "dead": 1
+    }
+  ],
+  "events": {
+    "attackStarted": 29,
+    "impactScheduled": 15,
+    "projectileLaunched": 15,
+    "damage": 11,
+    "attackHit": 11,
+    "knockback": 11,
+    "impactResolved": 11,
+    "death": 1,
+    "attackCancelled": 4
+  },
+  "commands": {
+    "processed": 1,
+    "rejected": 0,
+    "pending": 0
+  },
+  "configurationVersion": "prototype-v41-v3",
+  "rulesVersion": "v4-movement-v3",
+  "seed": 0,
+  "rngVersion": "mulberry32-v1",
+  "mode": "fast",
+  "program": {
+    "commit": "ca6aeec045253f61961dd9dfdee659a7540575da",
+    "dirty": false,
+    "sourceHash": "82aaa5ac6c46f266c2007c19e33a7a3d4901e0766ddda8416a21c948ebfbc59e"
+  },
+  "strategyVersion": "debug-basic-v1",
+  "scenarioVersion": 1,
+  "configurationSha256": "943d3787c87ce95540b3d1420b9cbb25c5b8ee966f1249aee4bb1a378694d5e4",
+  "inputSha256": "a4eca210d4365aa85588706ef9fd6717b7a6d5088aa31abfbe4dc99ae4cc4cd9",
+  "summarySha256": "ed1d6c0c0007933a57b264f9cc463097619709d945595391e0af74858537861c",
+  "environment": {
+    "runtime": "v24.18.0",
+    "platform": "win32",
+    "arch": "x64"
+  }
+}
