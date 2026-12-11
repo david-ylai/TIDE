@@ -6,6 +6,7 @@ import {
   sandboxScenario,
   type SandboxScenario,
 } from "../data/sandbox";
+import { manualReview, initialManualReview, type ReviewVersion } from "../data/manual-review";
 import { parseBattleScenario, type BattleScenario } from "../battle/scenario";
 import { describeBattle } from "../battle/diagnostics";
 import type { BattleEventCursor } from "../../battle-core/event-window";
@@ -24,7 +25,8 @@ const ui = {
   legend: "[data-frontline-legend]",
 };
 
-type SandboxAction = "load" | "play" | "speed" | "tick" | "finish" | "officer" | "replay" | "overlay";
+type SandboxAction = "load" | "play" | "speed" | "tick" | "finish" | "officer" | "replay" | "overlay" |
+  "rule-latest" | "rule-baseline";
 
 export class SandboxGameController {
   private session: ScenarioBattle;
@@ -37,6 +39,7 @@ export class SandboxGameController {
   private last?: number;
   private hudTime = -1;
   private readonly initialScenario: BattleScenario;
+  private reviewVersion: ReviewVersion;
   private frameId = 0;
   private disposed = false;
   private cursor?: BattleEventCursor;
@@ -47,40 +50,50 @@ export class SandboxGameController {
     const button = (event.target as Element | null)?.closest<HTMLButtonElement>(ui.buttons);
     if (button && !button.disabled) this.dispatch(button.dataset.action as SandboxAction);
   };
+  private readonly change = (event: Event) => {
+    if (event.target === this.root.querySelector(ui.scenario)) this.dispatch("load");
+  };
 
   constructor(
     private readonly root: HTMLElement, createRenderer: CreateSandboxRenderer,
     initialScenario: BattleScenario = sandboxScenario("contact"),
     private readonly initialPreset: SandboxScenario = "contact",
+    private readonly review?: ReturnType<typeof initialManualReview>,
   ) {
     this.initialScenario = parseBattleScenario(initialScenario);
     this.session = new ScenarioBattle(this.initialScenario);
     this.clock = new FixedStepClock(this.battle.hz);
-    document.title = "IDLEARMY V4.0 · Debug Battle Sandbox";
-    root.innerHTML = `<main class="ia-sandbox"><header><h1>IDLEARMY V4.0</h1><a data-legacy-link href="?version=3">返回 V3.1</a></header>
+    this.reviewVersion = review?.version ?? "latest";
+    const options = review ? manualReview.scenes.map(({ id, label }) => [id, label]) : Object.entries(sandboxScenarios);
+    const selected = review?.scene.id ?? initialPreset;
+    const versionSwitch = review ? `<div class="ia-rule-switch" role="group" aria-label="戰鬥規則比較">${(
+      ["latest", "baseline"] as const
+    ).map(version => `<button type="button" data-action="rule-${version}" aria-pressed="${version === this.reviewVersion}">
+      ${manualReview.versions[version]}</button>`).join("")}</div>` : "";
+    root.innerHTML = `<main class="ia-sandbox${review ? " ia-review" : ""}"><header><h1>IDLEARMY V4.0</h1>${
+      review ? "" : '<a data-legacy-link href="?version=3">返回 V3.1</a>'
+    }</header>
       <canvas aria-label="測試戰場"></canvas>
-      <footer class="ia-footer"><div class="ia-controls"><label>測試場景 <select data-scenario>${Object.entries(
-        sandboxScenarios,
-      )
-        .map(([key, label]) => `<option value="${key}"${key === initialPreset ? " selected" : ""}>${label}</option>`)
-        .join("")}</select></label>
+      <footer class="ia-footer"><div class="ia-controls"><label>測試場景 <select data-scenario>${options
+        .map(([key, label]) => `<option value="${key}"${key === selected ? " selected" : ""}>${label}</option>`)
+        .join("")}</select></label>${versionSwitch}
       <div class="ia-primary"><button data-action="play">開始</button>
       <button data-action="speed" aria-label="戰鬥倍速：1×">1×</button>
-      <button data-action="load" aria-label="載入／重置場景">載入／重置</button></div></div>
+      <button data-action="load">${review ? "重置" : "載入／重置"}</button></div></div>
       <output data-status></output>
       <div data-frontline-legend class="ia-frontline-legend" hidden>
         <span data-mark="attack">接戰</span><span data-mark="support">長槍支援</span><span data-mark="wait">待命</span>
         <span data-mark="fill">補位</span><span data-mark="wing">側翼</span></div>
-      <details data-diagnostics><summary>除錯工具</summary>
-      <div class="ia-debug-actions"><button data-action="tick">單步</button><button data-action="finish">快進至結算</button>
-      <button data-action="officer">擊倒我方士官</button>
-      <button data-action="overlay" aria-pressed="false">接戰標記</button>
-      <button data-action="replay">匯出測試紀錄</button></div><pre></pre></details></footer></main>`;
-    if (import.meta.env.VITE_V3_RETURN_URL) {
-      this.root.querySelector<HTMLAnchorElement>(ui.legacy)!.href = import.meta.env.VITE_V3_RETURN_URL;
-    }
+      <details data-diagnostics><summary>${review ? "AI 診斷" : "除錯工具"}</summary>
+      <div class="ia-debug-actions"><button data-action="overlay" aria-pressed="false">接戰標記</button>${
+        review ? "" : '<button data-action="tick">單步</button><button data-action="finish">快進至結算</button>' +
+          '<button data-action="officer">擊倒我方士官</button><button data-action="replay">匯出測試紀錄</button>'
+      }</div><pre></pre></details></footer></main>`;
+    const legacy = this.root.querySelector<HTMLAnchorElement>(ui.legacy);
+    if (legacy && import.meta.env.VITE_V3_RETURN_URL) legacy.href = import.meta.env.VITE_V3_RETURN_URL;
     this.renderer = createRenderer(this.root.querySelector<HTMLCanvasElement>(ui.canvas)!);
     this.root.addEventListener("click", this.click);
+    if (review) this.root.addEventListener("change", this.change);
     this.render();
     this.frameId = requestAnimationFrame(this.frame);
   }
@@ -108,18 +121,12 @@ export class SandboxGameController {
       return;
     }
     if (action === "load") {
-      const value = this.root.querySelector<HTMLSelectElement>(
-        ui.scenario,
-      )!.value;
-      const scenario: SandboxScenario = Object.hasOwn(sandboxScenarios, value) ? value as SandboxScenario : "contact";
-      const next = new ScenarioBattle(scenario === this.initialPreset ? this.initialScenario : sandboxScenario(scenario));
-      this.session.dispose();
-      this.session = next;
-      this.consumerFailure = undefined;
-      this.rendererFailure = undefined;
-      this.renderer.resetCamera();
-      this.playing = this.fast = false;
-      this.restartClock(true);
+      this.resetScenario();
+    } else if (action === "rule-latest" || action === "rule-baseline") {
+      const version = action === "rule-latest" ? "latest" : "baseline";
+      if (!this.review || version === this.reviewVersion) return;
+      this.reviewVersion = version;
+      this.resetScenario(this.playing);
     } else if (this.battle.acceptsCommands) {
       if (action === "play") {
         this.playing = !this.playing;
@@ -145,6 +152,22 @@ export class SandboxGameController {
     this.render();
   }
 
+  private resetScenario(play = false): void {
+    const value = this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value;
+    const preset = this.review ?
+      (manualReview.scenes.find(scene => scene.id === value) ?? manualReview.scenes[0])[this.reviewVersion] :
+      Object.hasOwn(sandboxScenarios, value) ? value as SandboxScenario : "contact";
+    const next = new ScenarioBattle(preset === this.initialPreset ? this.initialScenario : sandboxScenario(preset));
+    this.session.dispose();
+    this.session = next;
+    this.consumerFailure = undefined;
+    this.rendererFailure = undefined;
+    this.renderer.resetCamera();
+    this.playing = play;
+    this.fast = false;
+    this.restartClock(true);
+  }
+
   private advanceStep(measure: boolean): boolean {
     try {
       return this.session.advance(measure);
@@ -162,6 +185,7 @@ export class SandboxGameController {
     this.disposed = true;
     cancelAnimationFrame(this.frameId);
     this.root.removeEventListener("click", this.click);
+    if (this.review) this.root.removeEventListener("change", this.change);
     this.session.dispose();
     this.renderer.dispose?.();
   }
@@ -236,7 +260,7 @@ export class SandboxGameController {
     const title = battle.configuration.rules.frontline === "experiment" ? "IDLEARMY V4.2 · Phase A" :
       battle.configuration.rules.engagement ? "IDLEARMY V4.2" : "IDLEARMY V4.0";
     this.root.querySelector("h1")!.textContent = title;
-    document.title = `${title} · Debug Battle Sandbox`;
+    document.title = `${title} · ${this.review ? "人工驗收" : "Debug Battle Sandbox"}`;
     this.hudTime = battle.time;
     const sides = battle.armies.map((army) => {
       const officers = army.formations.filter((f) => f.officer.hp > 0).length;
@@ -260,13 +284,16 @@ export class SandboxGameController {
       tickMs: this.session.lastTickMs, events: battle.events.diagnostics,
       consumerFailure: this.consumerFailure, rendererFailure: this.rendererFailure,
     }, null, 2);
-    for (const button of this.root.querySelectorAll<HTMLButtonElement>(
-      ui.buttons,
-    ))
+    for (const button of this.root.querySelectorAll<HTMLButtonElement>(ui.buttons)) {
+      if (button.dataset.action === "rule-latest" || button.dataset.action === "rule-baseline") {
+        button.setAttribute("aria-pressed", String(button.dataset.action === `rule-${this.reviewVersion}`));
+        continue;
+      }
       button.disabled =
         button.dataset.action !== "load" && button.dataset.action !== "replay" && button.dataset.action !== "overlay" &&
         (!battle.acceptsCommands ||
           (button.dataset.action === "officer" &&
             !(battle.armies[0].formations[0]?.officer.hp > 0)));
+    }
   }
 }

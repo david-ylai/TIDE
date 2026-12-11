@@ -9,7 +9,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.goto(process.env.IDLEARMY_URL ?? "http://127.0.0.1:5194/?version=4");
+  await page.goto(process.env.IDLEARMY_URL ?? "http://127.0.0.1:5194/?version=4&sandbox=dev");
   const click = action => page.locator(`[data-action="${action}"]`).click();
   const diagnostics = page.locator("[data-diagnostics] summary");
   if (!await page.locator('[data-action="tick"]').isVisible()) await diagnostics.click();

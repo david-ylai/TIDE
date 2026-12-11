@@ -1,10 +1,18 @@
 /* global process, document */
 import assert from "node:assert/strict";
 import { log } from "node:console";
+import { URL } from "node:url";
 import { chromium } from "playwright";
 
 const url = process.env.IDLEARMY_URL ?? "http://127.0.0.1:5177/?version=4&preset=experimentA";
 const expectedCommit = process.env.IDLEARMY_EXPECTED_SHA;
+const latest = "v4-engagement-experiment-1", baseline = "v4-frontline-v3";
+const cases = [
+  ["A", "A｜單方陣對戰", 52],
+  ["B", "B｜寬敵軍戰線", 63],
+  ["C", "C｜前後雙方陣", 79],
+  ["D", "D｜自然傷亡補位", 52],
+];
 const browser = await chromium.launch({ headless: true, channel: process.platform === "win32" ? "msedge" : undefined });
 try {
   for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 568, height: 320 }]) {
@@ -23,8 +31,13 @@ try {
     const status = page.locator("[data-status]");
     const selector = page.locator("[data-scenario]");
     const action = name => page.locator(`[data-action="${name}"]`);
-    await status.filter({ hasText: "v4-engagement-experiment-1" }).waitFor();
-    assert.equal(await selector.inputValue(), "experimentA");
+    await status.filter({ hasText: latest }).waitFor();
+    assert.equal(await selector.inputValue(), "A");
+    assert.deepEqual(await selector.locator("option").allTextContents(), cases.map(c => c[1]));
+    assert.equal(await action("rule-latest").getAttribute("aria-pressed"), "true");
+    assert.equal(await action("rule-baseline").getAttribute("aria-pressed"), "false");
+    assert.equal(await action("speed").textContent(), "1×");
+    for (const actionName of ["tick", "finish", "officer", "replay"]) assert.equal(await action(actionName).count(), 0);
     assert.match(await status.textContent(), /Git [a-f0-9]{40}/);
     if (expectedCommit) assert.ok((await status.textContent()).includes(expectedCommit));
     assert.equal(await page.locator("[data-diagnostics]").getAttribute("open"), null);
@@ -39,7 +52,7 @@ try {
       return colors.size >= 12;
     });
     assert.ok(nonblank);
-    for (const control of [selector, action("play"), action("speed"), action("load")]) {
+    for (const control of [selector, action("rule-latest"), action("rule-baseline"), action("play"), action("speed"), action("load")]) {
       const bounds = await control.boundingBox();
       assert.ok(bounds.width >= 44 && bounds.height >= 44);
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= viewport.width + 1 &&
@@ -51,21 +64,27 @@ try {
     assert.equal(await action("speed").textContent(), "4×");
     await action("play").tap();
     await page.waitForFunction(() => parseFloat(document.querySelector("[data-status]").textContent) >= 4);
+    await action("rule-baseline").tap();
+    assert.ok((await status.textContent()).includes(baseline));
+    assert.ok(parseFloat(await status.textContent()) < 2);
+    assert.equal(await action("speed").textContent(), "1×");
+    assert.equal(await action("play").textContent(), "暫停");
     await action("play").tap();
     const paused = await status.textContent();
-    assert.ok(parseFloat(paused) >= 4);
     await page.waitForTimeout(280);
     assert.equal(await status.textContent(), paused);
     await action("load").tap();
     assert.match(await status.textContent(), /^0\.0 \/ /);
     assert.equal(await action("speed").textContent(), "1×");
 
-    for (const [key, count] of [["A", 52], ["B", 63], ["C", 79], ["D", 52]]) {
-      for (const [suffix, rules] of [["", "v4-engagement-experiment-1"], ["v3", "v4-frontline-v3"]]) {
-        await selector.selectOption(`experiment${key}${suffix}`);
-        await action("load").tap();
+    for (const [key, , count] of cases) {
+      await selector.selectOption(key);
+      for (const [version, rules] of [["latest", latest], ["baseline", baseline]]) {
+        await action(`rule-${version}`).tap();
         const text = await status.textContent();
         assert.ok(text.includes(rules) && text.includes(`繪製 ${count} 人`));
+        assert.equal(await selector.inputValue(), key);
+        assert.match(text, /^0\.0 \/ /);
       }
     }
     await page.locator("[data-diagnostics] summary").tap();
@@ -77,7 +96,13 @@ try {
     assert.ok(resources.has("script"));
     if (expectedCommit) assert.ok(resources.has("stylesheet"), "production stylesheet was not requested");
     assert.deepEqual(failures, []);
-    log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, 8 presets and touch controls passed`);
+    const oldLink = new URL(url);
+    oldLink.searchParams.set("preset", "frontageB");
+    await page.goto(oldLink.href);
+    await status.filter({ hasText: latest }).waitFor();
+    assert.equal(await selector.inputValue(), "A");
+    assert.equal(await selector.locator("option").count(), 4);
+    log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, four cases, matched rule switching and touch controls passed`);
     await context.close();
   }
 } finally {

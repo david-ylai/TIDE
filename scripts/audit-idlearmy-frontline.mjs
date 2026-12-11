@@ -8,7 +8,7 @@ const quality = process.argv.includes("--quality");
 const secondPass = process.argv.includes("--second-pass");
 const phaseA = process.argv.includes("--phase-a");
 const firstPreset = phaseA ? "experimentA" : secondPass ? "frontageA" : quality ? "qualityLine" : "frontline";
-const url = process.env.IDLEARMY_URL ?? `http://127.0.0.1:5177/?version=4&preset=${firstPreset}`;
+const url = process.env.IDLEARMY_URL ?? `http://127.0.0.1:5177/?version=4&sandbox=dev&preset=${firstPreset}`;
 const rules = phaseA ? "v4-engagement-experiment-1" : secondPass ? "v4-frontline-v3" : quality ? "v4-frontline-v2" : "v4-frontline-v1";
 const browser = await chromium.launch({
   headless: true,

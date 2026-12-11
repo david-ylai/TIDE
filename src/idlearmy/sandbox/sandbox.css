@@ -37,6 +37,21 @@ body {
   min-width: 0;
   max-width: 100%;
 }
+.ia-rule-switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  gap: 4px;
+  min-width: 0;
+}
+.ia-rule-switch button {
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.ia-rule-switch button[aria-pressed="true"] {
+  color: #2b2112;
+  background: #edcf89;
+  border-color: #f7e2b1;
+}
 .ia-footer {
   max-height: 58dvh;
   overflow: auto;
@@ -152,5 +167,36 @@ body {
   .ia-sandbox output {
     max-height: 3em;
     overflow: auto;
+  }
+  .ia-review .ia-controls {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    gap: 4px 6px;
+    grid-column: 1 / -1;
+  }
+  .ia-review .ia-primary {
+    grid-column: 1 / -1;
+  }
+  .ia-review .ia-controls label {
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0;
+    gap: 0;
+  }
+  .ia-review .ia-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+  .ia-review .ia-footer > output {
+    grid-row: 2;
+    grid-column: 1;
+    margin-top: 2px;
+  }
+  .ia-review details:not([open]) {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .ia-review details[open],
+  .ia-review .ia-frontline-legend {
+    grid-column: 1 / -1;
   }
 }
