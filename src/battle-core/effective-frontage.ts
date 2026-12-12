@@ -27,6 +27,7 @@ export class EffectiveFrontage implements ContactPlanner {
   readonly activeFronts = true;
   private readonly orders = new Map<number, LineOrder>();
   private readonly zones = new Map<number, number>();
+  private readonly frameAxes = new Map<number, Point>();
   private readonly contacted = new Set<number>();
   private readonly firstContact = new Map<number, number>();
   private readonly routes = new Map<number, WindowRoute>();
@@ -43,7 +44,15 @@ export class EffectiveFrontage implements ContactPlanner {
     if (shared) this.shared = new SharedFrontage(shared, softCollision);
   }
   get(id: number) { return this.orders.get(id); }
-  inspect() { return [...this.orders].map(([id, order]) => ({ ...order, id, point: { ...order.point } })); }
+  inspect() {
+    return [...this.orders].map(([id, order]) => {
+      const axis = this.frameAxes.get(order.lineSquad);
+      const reservation = this.routes.get(id)?.space ?? this.pressure.get(id)?.space;
+      return { ...order, id, point: { ...order.point },
+        ...(axis ? { planningAxis: { ...axis } } : {}),
+        ...(reservation ? { reservation: { ...reservation } } : {}) };
+    });
+  }
   shouldMove(u: Soldier, order: LineOrder) {
     return !order.reason && distance(u, order.point) > u.stats.radius * .34;
   }
@@ -51,6 +60,7 @@ export class EffectiveFrontage implements ContactPlanner {
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
     terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time = 0) {
     this.orders.clear();
+    this.frameAxes.clear();
     if (terrain.highland) return;
     const sides = [0, 1].map(team => positions.filter(p => p.squad.team === team));
     const bySquad = this.shared && new Map(positions.map(p => [p.squad.id, p]));
@@ -126,6 +136,7 @@ export class EffectiveFrontage implements ContactPlanner {
           continue;
         }
         const stage: Stage = infantryClose || closest <= 49 ? "engage" : "breakthrough";
+        this.frameAxes.set(id, forward);
         this.engage(p, foes, lane, actual, forward, side, radius, width, ready, claimed, terrain, index, time, stage);
         if (bySquad && this.shared) {
           for (const leg of this.shared.offer(p, groups, bySquad, commands, ready, terrain, index, claimed, time)) {

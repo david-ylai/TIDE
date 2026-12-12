@@ -21,6 +21,9 @@ export function describeBattle(battle: ArmyBattle) {
       id: unit.id, armyId: unit.armyId, formationId: unit.formationId, role: unit.role,
       x: unit.x, y: unit.y, heading: unit.heading, radius: unit.stats.radius,
       hp: unit.hp, maxHp: unit.stats.hp, state: unit.state, target: unit.target,
+      attackTarget: unit.attackTarget, attackAt: unit.attackAt, cooldown: unit.cooldown,
+      motion: unit.movementIntent, movementWait: unit.movementWait,
+      actualDisplacement: { x: unit.x - unit.prevX, y: unit.y - unit.prevY },
     })),
   });
 }
