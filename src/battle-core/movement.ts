@@ -106,7 +106,7 @@ export function createMovement(
       const legalStep = (x: number, y: number): boolean => {
         const next = { x: unit.x + x, y: unit.y + y };
         return terrain.canMove(unit, next, unit.stats.radius) &&
-          bodyPathClear(unit, next, index, false, unit, true, experimental ? B.softCollision : 1);
+          bodyPathClear(unit, next, index, false, unit, true, experimental ? B.softCollision : 1, terrain.opposingPathScale);
       };
       if (previousTravel && dx * previousTravel.x + dy * previousTravel.y < -.15 * distance *
           Math.hypot(previousTravel.x, previousTravel.y)) {
@@ -446,6 +446,21 @@ export function createMovement(
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
           if (contactLine?.stable) unit.avoidance = unit.stuck = undefined;
+          const contact = rules.meleeContact;
+          if (contact && unit.kind === "infantry" && unit.cooldown - time >= dt) {
+            const dx = target.x - unit.x, dy = target.y - unit.y;
+            const gap = Math.hypot(dx, dy);
+            const preferred = Math.min(reach + target.stats.radius,
+              (unit.stats.radius + target.stats.radius) * contact.enemyScale + contact.preferredGap);
+            if (gap > preferred + B.arrivalEpsilon) {
+              // A deliberate short step straight toward the committed target.
+              // No detour or movement on windup / the next attack-ready tick.
+              const scale = (gap - preferred) / gap;
+              advance(unit, { x: unit.x + dx * scale, y: unit.y + dy * scale }, unit.stats.speed,
+                dt, terrain, index, time, false, undefined, false, true, true);
+              if (unit.moving) unit.movementIntent = "engaging";
+            }
+          }
         } else {
           index.changeTarget(unit, holdingLock ? lock.id : -1);
           if (approaching && (!holdingLock || keepFormation)) {

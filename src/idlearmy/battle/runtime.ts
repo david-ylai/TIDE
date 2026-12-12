@@ -193,3 +193,13 @@ export const regimentTacticsConfiguration = snapshotBattleConfiguration({
   rules: { ...regimentSupportConfiguration.rules, regimentFlanks: "b3" },
 });
 export const regimentTacticsFastConfiguration = fasterRegimentTrial(regimentTacticsConfiguration);
+
+export const compactContactConfiguration = snapshotBattleConfiguration({
+  ...regimentTacticsConfiguration,
+  version: "prototype-v42-b4-density",
+  rulesVersion: "v4-engagement-compact-contact-1",
+  rules: { ...regimentTacticsConfiguration.rules,
+    balance: { ...regimentTacticsConfiguration.rules.balance, softCollision: .78 },
+    meleeContact: { enemyScale: .84, preferredGap: 3.5 },
+  },
+});

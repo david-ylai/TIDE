@@ -21,8 +21,9 @@ export function attackWindows(radius: number, range: number, enemy: readonly Sol
   const side = { x: -forward.y, y: forward.x };
   const windows: Window[] = [];
   const seen = new Set<string>();
+  const enemyScale = terrain.opposingPathScale;
   for (const target of enemy) {
-    const min = radius + target.stats.radius + 0.7, max = range + target.stats.radius - 1;
+    const min = (radius + target.stats.radius) * enemyScale + 0.7, max = range + target.stats.radius - 1;
     if (min > max) continue;
     for (const d of [min, Math.min(max, min + radius * 1.7), max]) {
       for (const a of alongEdge ? shoulderAngles : angles) {
@@ -30,7 +31,7 @@ export function attackWindows(radius: number, range: number, enemy: readonly Sol
           y: target.y - forward.y * d * Math.cos(a) + side.y * d * Math.sin(a) };
         const key = `${Math.round(point.x / 2)}:${Math.round(point.y / 2)}`;
         if (seen.has(key) || !acceptsZone(point) || !terrain.isFree(point, radius) ||
-            !terrain.canAttack(point, target, false) || !clearPosition(point, radius, index, target.team === 0 ? 1 : 0, soft)) continue;
+            !terrain.canAttack(point, target, false) || !clearPosition(point, radius, index, target.team === 0 ? 1 : 0, soft, enemyScale)) continue;
         seen.add(key);
         windows.push({ point, target });
       }
@@ -39,10 +40,10 @@ export function attackWindows(radius: number, range: number, enemy: readonly Sol
   return windows;
 }
 
-function clearPosition(point: Point, radius: number, index: SpatialIndex, ally: 0 | 1, soft: number, ignore?: number): boolean {
+function clearPosition(point: Point, radius: number, index: SpatialIndex, ally: 0 | 1, soft: number, enemyScale: number, ignore?: number): boolean {
   return ([0, 1] as const).every(team => index.nearby(point.x, point.y, radius, team)
     .every(u => u.hp <= 0 || u.id === ignore ||
-      frontageDistance(u, point) >= (radius + u.stats.radius) * (team === ally ? soft : 1) + 0.15));
+      frontageDistance(u, point) >= (radius + u.stats.radius) * (team === ally ? soft : enemyScale) + 0.15));
 }
 
 export interface WindowRoute {
@@ -58,7 +59,7 @@ export function reachWindow(unit: Soldier, windows: readonly Window[], reserved:
   directOnly = false, maxApproach = 82): WindowRoute | undefined {
   const range = terrain.attackRange(unit);
   const clear = (from: Point, to: Point, leaving = false) => terrain.canMove(from, to, unit.stats.radius) &&
-    bodyPathClear(unit, to, index, false, from, leaving, soft);
+    bodyPathClear(unit, to, index, false, from, leaving, soft, terrain.opposingPathScale);
   const cost = (p: Point) => frontageDistance(unit, p) + (previous ? Math.min(5, frontageDistance(previous, p) * .4) : 0);
   const available = windows.filter(({ point, target }) => frontageDistance(point, target) <= range + target.stats.radius &&
     frontageDistance(unit, point) <= maxApproach && !reserved.some(r => frontageDistance(r.point, point) < (r.radius + unit.stats.radius) * soft + 0.3))
@@ -90,7 +91,7 @@ export function reachWindow(unit: Soldier, windows: readonly Window[], reserved:
       const x = cell.x + dx, y = cell.y + dy, key = `${x}:${y}`;
       if (Math.abs(x) > 4 || Math.abs(y) > 4 || visited.has(key)) continue;
       const point = { x: unit.x + x * stride, y: unit.y + y * stride };
-      if (!geometry(point) || !clearPosition(point, unit.stats.radius, index, unit.team, soft, unit.id) ||
+      if (!geometry(point) || !clearPosition(point, unit.stats.radius, index, unit.team, soft, terrain.opposingPathScale, unit.id) ||
           !clear(cell.point, point, i === 0)) continue;
       visited.add(key);
       queue.push({ point, x, y, first: i === 0 ? point : cell.first });

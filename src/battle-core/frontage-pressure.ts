@@ -21,7 +21,8 @@ export interface PressureRoute {
 
 export function pressureLegClear(unit: Soldier, from: Point, to: Point, terrain: BattleTerrain,
   index: SpatialIndex, soft: number, leaving = true): boolean {
-  return terrain.canMove(from, to, unit.stats.radius) && bodyPathClear(unit, to, index, true, from, leaving, soft);
+  return terrain.canMove(from, to, unit.stats.radius) &&
+    bodyPathClear(unit, to, index, true, from, leaving, soft, terrain.opposingPathScale);
 }
 
 /** Scout a local forward field, not a route to a weapon slot. A side step is only

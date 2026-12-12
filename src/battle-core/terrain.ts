@@ -21,6 +21,10 @@ export function createTerrain(
     private readonly baseWalls: readonly Rect[];
     private obstacleBounds?: { left: number; right: number; top: number; bottom: number };
     get definition() { return this.terrainDefinition; }
+    get localBodyClearance() {
+      return rules.meleeContact ? { friendly: B.softCollision, enemy: rules.meleeContact.enemyScale } : undefined;
+    }
+    get opposingPathScale() { return rules.meleeContact?.enemyScale ?? 1; }
     readonly highland;
     readonly navigation;
     readonly passages?: FormationPassages;

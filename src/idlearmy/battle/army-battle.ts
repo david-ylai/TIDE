@@ -69,7 +69,7 @@ export class ArmyBattle extends BattleSimulation<
             new RegimentFormation(squads, hasOfficerCommand)
           );
         },
-        opposingContactScale: configuration.rules.balance.softCollision,
+        opposingContactScale: configuration.rules.meleeContact?.enemyScale ?? configuration.rules.balance.softCollision,
         blockMeleeThroughObstacles: true,
         decisionIntervals: setup.decisionIntervals ?? configuration.decisionIntervals,
         detailedAttackFacts: true,

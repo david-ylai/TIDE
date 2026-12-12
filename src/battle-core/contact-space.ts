@@ -12,12 +12,12 @@ export function segmentDistance(from: Point, to: Point, point: Point): number {
 
 /** Only reject autonomous movement. Physics can still resolve contact or knockback. */
 export function bodyPathClear(unit: Soldier, to: Point, index: SpatialIndex, requireFreeEnd = false,
-  from: Point = unit, leavingContact = true, friendlyScale = 1): boolean {
+  from: Point = unit, leavingContact = true, friendlyScale = 1, enemyScale = 1): boolean {
   const reach = Math.hypot(from.x - to.x, from.y - to.y);
   const mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2;
   for (const team of [0, 1] as const) for (const other of index.nearby(mx, my, reach / 2 + unit.stats.radius, team)) {
     if (other.hp <= 0 || other.id === unit.id) continue;
-    const clearance = (unit.stats.radius + other.stats.radius) * (team === unit.team ? friendlyScale : 1);
+    const clearance = (unit.stats.radius + other.stats.radius) * (team === unit.team ? friendlyScale : enemyScale);
     const start = leavingContact ? Math.hypot(from.x - other.x, from.y - other.y) : clearance;
     if (requireFreeEnd && Math.hypot(to.x - other.x, to.y - other.y) < clearance) return false;
     // A body already touching may leave contact, but cannot cross further in.

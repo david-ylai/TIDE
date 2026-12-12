@@ -37,13 +37,15 @@ const inContact = (group: Group, enemy: Group, terrain: BattleTerrain) =>
 
 function routeFit(group: Group, path: readonly Point[], blockers: readonly Soldier[], terrain: BattleTerrain): boolean {
   let from = group.center;
+  const clearance = terrain.localBodyClearance;
   for (const to of path) {
     for (const u of group.units) {
       const dx = u.x - group.center.x, dy = u.y - group.center.y;
       const a = { x: from.x + dx, y: from.y + dy }, b = { x: to.x + dx, y: to.y + dy };
       if (!terrain.canMove(a, b, u.stats.radius)) return false;
       for (const v of blockers) {
-        const r = (u.stats.radius + v.stats.radius) * (u.team === v.team ? .92 : 1);
+        const r = (u.stats.radius + v.stats.radius) *
+          (u.team === v.team ? clearance?.friendly ?? .92 : clearance?.enemy ?? 1);
         if (segmentDistance(a, b, v) + .05 < Math.min(r, distance(a, v))) return false;
       }
     }
