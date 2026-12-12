@@ -309,3 +309,8 @@ export const slopeArchers = snapshotBattleConfiguration({
   rulesVersion: "v4-engagement-archer-slope-1",
   rules: { ...rampArchers.rules, highlands: { ...rampArchers.rules.highlands, "single-front": frontPlateau } },
 });
+export const mountedContact = snapshotBattleConfiguration({
+  ...slopeArchers, version: "prototype-v42-c31-handoff-140",
+  rulesVersion: "v4-engagement-mounted-contact-1",
+  rules: { ...slopeArchers.rules, cavalryTrial: { ...cavalryTrialConfiguration.rules.cavalryTrial!, handoff: "contact" } },
+});

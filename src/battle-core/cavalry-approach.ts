@@ -5,6 +5,7 @@ import type { BattleTerrain } from "./terrain";
 import { segmentDistance } from "./contact-space";
 
 export interface CavalryTrialRules {
+  readonly handoff?: "contact" | "rejoin";
   readonly speedGain: number;
   readonly detourRatio: number;
   readonly laneMargin: number;
@@ -53,12 +54,32 @@ export class CavalryApproach {
       if (!id || squad.kind !== "cavalry" || this.finished.has(id)) continue;
       const cmd = commands.get(id);
       if (!cmd) continue;
-      if (terrain.passages?.squads.has(squad.id)) { this.routes.delete(id); continue; }
+      const passage = terrain.passages?.squads.has(squad.id);
+      if (passage && !this.rules.handoff) { this.routes.delete(id); continue; }
       const center = average(living);
       const enemy = positions.filter(p => p.squad.team !== squad.team);
+      const handoff = (blocked: boolean) => {
+        const lastRoute = this.routes.get(id);
+        this.finished.add(id);
+        this.routes.delete(id);
+        if (!this.rules.handoff) return;
+        const nearest = enemy.slice().sort((a,b)=>gap(center,a)-gap(center,b))[0];
+        const front = enemy.find(p => p.squad.id === lastRoute?.enemy) ?? nearest;
+        const distance = front ? gap(front,center) : 0;
+        const forward = front && distance > 1 ?
+          { x: (front.x-center.x)/distance, y: (front.y-center.y)/distance } :
+          { x: Math.sin(cmd.heading), y: -Math.cos(cmd.heading) };
+        const depths = living.map(u => u.x*forward.x + u.y*forward.y);
+        const depth = Math.max(...depths)-Math.min(...depths)+living[0].stats.range;
+        const window = Math.min(this.rules.stallSeconds, depth / Math.max(1,living[0].stats.speed));
+        cmd.mountedContact = { forward, until: time + (blocked ? 0 : window) };
+        cmd.flankManeuver = undefined;
+        cmd.targetSquad = nearest?.squad.id;
+      };
+      if (passage) { handoff(true); continue; }
       if (living.some(u => u.chargeSpent) || enemy.some(p => p.living.some(v =>
         living.some(u => gap(u, v) < u.stats.radius + v.stats.radius + 4 && terrain.canAttack(u, v, false))))) {
-        this.finished.add(id); this.routes.delete(id); continue;
+        handoff(false); continue;
       }
       const bodies = positions.filter(p => p !== group).flatMap(p => p.living);
       let plan = this.routes.get(id);
@@ -76,7 +97,7 @@ export class CavalryApproach {
           plan.bestGap = gap(center, plan.path[0]); plan.lastProgress = time;
         } else if (time - plan.lastProgress > this.rules.stallSeconds) {
           // The normal frontage can take over without a retreat or another run-up.
-          this.routes.delete(id); this.finished.add(id); continue;
+          handoff(true); continue;
         }
       }
       if (!plan && refresh) {

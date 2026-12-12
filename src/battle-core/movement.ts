@@ -325,6 +325,20 @@ export function createMovement(
         unit.stuck = undefined;
         continue;
       }
+      const command = unit.regimentId ? regiments?.commands.get(unit.regimentId) : undefined;
+      const contact = command?.mountedContact;
+      // Arrival of the lead rank releases the march route, not every rider's
+      // momentum. Only an existing run-up may finish during the tail window.
+      if (contact && !unit.chargeSpent && unit.attackAt < 0 &&
+          (time >= contact.until || unit.chargeDistance <= 0 || (unit.chargeStoppedSeconds ?? 0) >= dt ||
+            unit.chargeDistance + (contact.until-time)*unit.stats.speed*(1+rules.cavalryTrial!.speedGain) < B.chargeRunup ||
+            terrain.passages?.squads.has(unit.squad))) {
+        unit.chargeSpent = true;
+        unit.chargeArmed = false;
+        unit.chargeDistance = 0;
+        unit.chargeHeading = undefined;
+        unit.chargeStoppedSeconds = 0;
+      }
       const file = fileGoals?.get(unit.id);
       if (file) {
         unit.stuck = unit.avoidance = undefined;
@@ -380,7 +394,6 @@ export function createMovement(
         if (unit.raid) unit.raid.phase = "runup";
       }
       const squad = squads[unit.squad];
-      const command = unit.regimentId ? regiments?.commands.get(unit.regimentId) : undefined;
       const flank = command?.flankManeuver;
       if (command && flank?.phase === "march" && !terrain.passages?.squads.has(unit.squad)) {
         if (unit.attackAt >= 0) continue;
@@ -507,6 +520,14 @@ export function createMovement(
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
           closeMounted(unit, target, terrain, index, dt, time, previousTravel);
+          continue;
+        }
+        if (contact && !unit.chargeSpent) {
+          index.changeTarget(unit, -1);
+          unit.movementIntent = "engaging";
+          advance(unit, { x: unit.x + contact.forward.x * B.anchorLead,
+            y: unit.y + contact.forward.y * B.anchorLead }, unit.stats.speed, dt, terrain, index,
+            time, false, undefined, false, true);
           continue;
         }
       }
