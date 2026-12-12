@@ -216,3 +216,10 @@ export function b4CadenceTrial(configuration: ArmyBattleConfiguration): ArmyBatt
   });
 }
 export const compactCadenceConfiguration = b4CadenceTrial(compactContactConfiguration);
+
+export const independentCommandConfiguration = snapshotBattleConfiguration({
+  ...compactContactConfiguration,
+  version: "prototype-v42-b4-command",
+  rulesVersion: "v4-engagement-independent-command-1",
+  rules: { ...compactContactConfiguration.rules, independentFormationCommand: true },
+});

@@ -48,6 +48,7 @@ export class BattleFormation {
     return formationQuality(this.progress);
   }
 
+  /** Officer availability, not an assertion that this formation can coordinate. */
   get commandMode(): "officer" | "fallback" {
     return this.officer.hp > 0 ? "officer" : "fallback";
   }

@@ -66,7 +66,7 @@ export class ArmyBattle extends BattleSimulation<
           const { RegimentFormation } = runtime.kernel.regimentFormation;
           return (
             setup.policies.createPlanner?.(squads, hasOfficerCommand) ??
-            new RegimentFormation(squads, hasOfficerCommand)
+            new RegimentFormation(squads, configuration.rules.independentFormationCommand ? undefined : hasOfficerCommand)
           );
         },
         opposingContactScale: configuration.rules.meleeContact?.enemyScale ?? configuration.rules.balance.softCollision,

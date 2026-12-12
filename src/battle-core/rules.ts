@@ -7,6 +7,7 @@ import type {
 export interface BattleRules {
   readonly engagement?: "v1";
   readonly regimentFlanks?: "b1" | "b2" | "b3";
+  readonly independentFormationCommand?: true;
   readonly meleeContact?: {
     readonly enemyScale: number;
     readonly preferredGap: number;

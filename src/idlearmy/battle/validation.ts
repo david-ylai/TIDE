@@ -74,6 +74,8 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     if (rules.meleeContact.enemyScale > 1 || rules.frontline !== "contact-wrap") invalid("rules.meleeContact");
     number(rules.meleeContact.preferredGap, "rules.meleeContact.preferredGap");
   }
+  if (rules.independentFormationCommand !== undefined && rules.independentFormationCommand !== true)
+    invalid("rules.independentFormationCommand");
   const { balance: b, charge, ai } = rules;
   if (b.hz !== idleArmyPrototypeRules.balance.hz) throw new Error("V4 foundation requires the standard battle tick rate");
   if (limits.initialSoldiers !== idleArmyRules.initialSoldiers ||

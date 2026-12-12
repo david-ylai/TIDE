@@ -19,6 +19,7 @@ export interface RegimentCommand {
   bracing: boolean;
   flankManeuver?: RegimentFlank;
   joiningZone?: boolean;
+  coordinating?: boolean;
 }
 
 export type FormationCommandPlanner = Pick<
@@ -94,6 +95,7 @@ export function createRegimentFormation(
       for (const [id, group] of groups) {
         const coordinated = this.canCoordinate?.(id) ?? true;
         const command = this.commands.get(id)!;
+        command.coordinating = coordinated;
         command.bracing = false;
         const units = group.flatMap((p) => p.living),
           kind = group[0].squad.kind;
