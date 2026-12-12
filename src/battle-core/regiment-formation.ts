@@ -38,7 +38,7 @@ export function createRegimentFormation(
     private time = 0;
     private readonly flanks = rules.regimentFlanks ? new RegimentFlanks() : undefined;
     private readonly zones = rules.regimentFlanks === "b2" || rules.regimentFlanks === "b3"
-      ? new RegimentZones(rules.regimentFlanks === "b3") : undefined;
+      ? new RegimentZones(rules.regimentFlanks === "b3", !!rules.sharedFrontage) : undefined;
     readonly commands = new Map<string, RegimentCommand>();
     constructor(
       squads: readonly Squad[],
@@ -130,7 +130,8 @@ export function createRegimentFormation(
               ? (claims.get(p.squad.regimentId ?? p.squad.id) ?? 0)
               : 0) *
               R.formation.targetCrowding;
-          enemy = zones ? zones.select(id, group, candidates, sides[group[0].squad.team], this.commands, terrain, cost)
+          enemy = zones ? zones.select(id, group, candidates, sides[group[0].squad.team], this.commands, terrain, cost,
+            this.time + dt)
             : candidates.reduce<SquadPosition | undefined>(
             (best, p) => (!best || cost(p) < cost(best) ? p : best),
             undefined,

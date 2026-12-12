@@ -4,6 +4,7 @@ import { activeFrontlineConfiguration, combatQualityConfiguration, defaultBattle
 import { contactWrapConfiguration, fasterRegimentTrial, regimentFlankConfiguration, regimentFlankFastConfiguration, twoRankComparisonConfiguration, twoRankPlaytestConfiguration } from "../battle/runtime";
 import { regimentSupportConfiguration, regimentSupportFastConfiguration, regimentTacticsConfiguration, regimentTacticsFastConfiguration } from "../battle/runtime";
 import { b4CadenceTrial, compactCadenceConfiguration, compactContactConfiguration, independentCommandConfiguration } from "../battle/runtime";
+import { sharedFrontageConfiguration, sharedFrontageFastConfiguration } from "../battle/runtime";
 
 interface SandboxConfiguration {
   readonly configuration: ArmyBattleConfiguration;
@@ -77,6 +78,13 @@ export const compactCadenceShowcase = b4CadenceTrial(compactContactShowcase);
 export const independentCommandShowcase = snapshotBattleConfiguration({
   ...independentCommandConfiguration, version: independentCommandConfiguration.version + "-showcase",
 });
+export const sharedFrontageShowcase = snapshotBattleConfiguration({
+  ...sharedFrontageConfiguration, version: sharedFrontageConfiguration.version + "-showcase",
+});
+export const sharedFrontageFastShowcase = b4CadenceTrial(sharedFrontageShowcase);
+export function eliteTrialConfiguration(configuration: ArmyBattleConfiguration): ArmyBattleConfiguration {
+  return snapshotBattleConfiguration({ ...configuration, version: configuration.version + "-elite" });
+}
 // The 25:75 fixture only. Apply the same asymmetric profile to all three variants.
 const showcase: BattlePolicies = {
   ...basic,
@@ -87,6 +95,14 @@ const showcase: BattlePolicies = {
       hp: profile.stats.hp * (side === 0 ? 1.55 : .57),
       damage: profile.stats.damage * (side === 0 ? 1.32 : .64),
     } };
+  },
+};
+const eliteTrial: BattlePolicies = {
+  ...basic,
+  unitProfile: (formation, role, side, stats) => {
+    const profile = basic.unitProfile(formation, role, side, stats);
+    if (side !== 0 || formation.id !== "line-0") return profile;
+    return { ...profile, stats: { ...profile.stats, hp: profile.stats.hp * 1.55, damage: profile.stats.damage * 1.32 } };
   },
 };
 
@@ -107,12 +123,18 @@ const entries: readonly SandboxConfiguration[] = [
   { configuration: contactWrapConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   ...[regimentFlankConfiguration, regimentFlankFastConfiguration, regimentSupportConfiguration, regimentSupportFastConfiguration,
     regimentTacticsConfiguration, regimentTacticsFastConfiguration, contactWrapFastConfiguration,
-    compactContactConfiguration, compactCadenceConfiguration, independentCommandConfiguration].map(configuration =>
+    compactContactConfiguration, compactCadenceConfiguration, independentCommandConfiguration,
+    sharedFrontageConfiguration, sharedFrontageFastConfiguration].map(configuration =>
     ({ configuration, policies: basic, strategyVersion: "debug-basic-v1" })),
   ...[...Object.values(twoRankShowcaseConfigurations), contactWrapShowcaseConfiguration, regimentFlankShowcase, regimentFlankFastShowcase,
     regimentSupportShowcase, regimentSupportFastShowcase, regimentTacticsShowcase, regimentTacticsFastShowcase,
-    contactWrapFastShowcase, compactContactShowcase, compactCadenceShowcase, independentCommandShowcase].map(configuration => ({
+    contactWrapFastShowcase, compactContactShowcase, compactCadenceShowcase, independentCommandShowcase,
+    sharedFrontageShowcase, sharedFrontageFastShowcase].map(configuration => ({
     configuration, policies: showcase, strategyVersion: "debug-two-rank-25v75-v1",
+  })),
+  ...[regimentTacticsConfiguration, compactContactConfiguration, compactCadenceConfiguration, independentCommandConfiguration,
+    sharedFrontageConfiguration, sharedFrontageFastConfiguration].map(configuration => ({
+    configuration: eliteTrialConfiguration(configuration), policies: eliteTrial, strategyVersion: "debug-b4-left-elite-v1",
   })),
   { configuration: frontlineLoss, strategyVersion: "debug-frontline-loss-v1", policies: {
     ...basic, unitProfile: (formation, role, side, stats) => {

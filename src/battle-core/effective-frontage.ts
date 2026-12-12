@@ -8,6 +8,7 @@ import { attackWindows, frontageDistance as distance, projection as dot, reachWi
 import { pressureLegClear, scoutPressure, type PressureRoute } from "./frontage-pressure";
 import { twoRankFront } from "./two-rank-front";
 import { contactEnvelope } from "./contact-envelope";
+import { SharedFrontage, type SharedFrontageRules } from "./shared-frontage";
 
 type Stage = NonNullable<LineOrder["stage"]>;
 const center = (units: readonly Point[]) => units.reduce((a, p) =>
@@ -35,9 +36,12 @@ export class EffectiveFrontage implements ContactPlanner {
   private readonly planned = new Map<number, { expires: number; topology: string; orders: Map<number, LineOrder> }>();
   private axis?: ReturnType<typeof basis>;
   private terrainRevision = -1;
+  private readonly shared?: SharedFrontage;
 
   constructor(private readonly softCollision: number, private readonly proactive = false, private readonly twoRanks = false,
-    private readonly contactWrap = false) {}
+    private readonly contactWrap = false, shared?: SharedFrontageRules) {
+    if (shared) this.shared = new SharedFrontage(shared, softCollision);
+  }
   get(id: number) { return this.orders.get(id); }
   inspect() { return [...this.orders].map(([id, order]) => ({ ...order, id, point: { ...order.point } })); }
   shouldMove(u: Soldier, order: LineOrder) {
@@ -49,6 +53,7 @@ export class EffectiveFrontage implements ContactPlanner {
     this.orders.clear();
     if (terrain.highland) return;
     const sides = [0, 1].map(team => positions.filter(p => p.squad.team === team));
+    const bySquad = this.shared && new Map(positions.map(p => [p.squad.id, p]));
     if (!sides[0].length || !sides[1].length) return;
     this.axis ??= basis(center(sides[0]), center(sides[1]));
     const teamSide = this.axis.side;
@@ -122,6 +127,11 @@ export class EffectiveFrontage implements ContactPlanner {
         }
         const stage: Stage = infantryClose || closest <= 49 ? "engage" : "breakthrough";
         this.engage(p, foes, lane, actual, forward, side, radius, width, ready, claimed, terrain, index, time, stage);
+        if (bySquad && this.shared) {
+          for (const leg of this.shared.offer(p, groups, bySquad, commands, ready, terrain, index, claimed, time)) {
+            this.put(leg.unit, "rank", "engage", leg.point, undefined, true, this.orders.get(leg.unit.id)?.row);
+          }
+        }
       }
     }
   }

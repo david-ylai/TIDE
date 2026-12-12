@@ -3,11 +3,13 @@ import type {
   HighlandId, Obstacle, PresentationEvent, SoldierState, TerrainKind, TerrainZone,
   UnitKind, UnitStats,
 } from "./domain";
+import type { SharedFrontageRules } from "./shared-frontage";
 
 export interface BattleRules {
   readonly engagement?: "v1";
   readonly regimentFlanks?: "b1" | "b2" | "b3";
   readonly independentFormationCommand?: true;
+  readonly sharedFrontage?: SharedFrontageRules;
   readonly meleeContact?: {
     readonly enemyScale: number;
     readonly preferredGap: number;

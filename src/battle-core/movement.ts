@@ -757,6 +757,6 @@ export function createMovement(
   }
 
   return { moveArmy, createContactLine: () => experimentalFrontage ?
-    new EffectiveFrontage(B.softCollision, pressure, twoRanks, contactWrap) : rules.frontline ?
+    new EffectiveFrontage(B.softCollision, pressure, twoRanks, contactWrap, rules.sharedFrontage) : rules.frontline ?
     new ContactLine(B.meleeHoldRange, rules.frontline !== "v1", rules.frontline === "v3") : undefined };
 }

@@ -223,3 +223,13 @@ export const independentCommandConfiguration = snapshotBattleConfiguration({
   rulesVersion: "v4-engagement-independent-command-1",
   rules: { ...compactContactConfiguration.rules, independentFormationCommand: true },
 });
+
+export const sharedFrontageConfiguration = snapshotBattleConfiguration({
+  ...independentCommandConfiguration,
+  version: "prototype-v42-b4-shared",
+  rulesVersion: "v4-engagement-shared-frontage-1",
+  rules: { ...independentCommandConfiguration.rules,
+    sharedFrontage: { linkRadii: 16, reachRadii: 24, surplusFraction: .45 },
+  },
+});
+export const sharedFrontageFastConfiguration = b4CadenceTrial(sharedFrontageConfiguration);

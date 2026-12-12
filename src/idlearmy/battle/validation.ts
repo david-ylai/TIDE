@@ -76,6 +76,12 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
   }
   if (rules.independentFormationCommand !== undefined && rules.independentFormationCommand !== true)
     invalid("rules.independentFormationCommand");
+  if (rules.sharedFrontage !== undefined) {
+    if (rules.regimentFlanks !== "b3" || !rules.independentFormationCommand) invalid("rules.sharedFrontage");
+    positive(rules.sharedFrontage.linkRadii, "rules.sharedFrontage.linkRadii");
+    positive(rules.sharedFrontage.reachRadii, "rules.sharedFrontage.reachRadii");
+    number(rules.sharedFrontage.surplusFraction, "rules.sharedFrontage.surplusFraction", 0, .5);
+  }
   const { balance: b, charge, ai } = rules;
   if (b.hz !== idleArmyPrototypeRules.balance.hz) throw new Error("V4 foundation requires the standard battle tick rate");
   if (limits.initialSoldiers !== idleArmyRules.initialSoldiers ||

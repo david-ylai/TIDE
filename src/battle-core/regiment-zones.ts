@@ -13,11 +13,17 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
  * a neighbouring target changes its distance/crowding score. */
 export class RegimentZones {
   private readonly zones = new Map<string, Zone>();
-  constructor(private readonly respectDeployment = false) {}
+  private readonly members = new Map<string, { time: number; size: number; recentLoss: number }>();
+  constructor(private readonly respectDeployment = false, private readonly favorNeeds = false) {}
 
   select(id: string, group: readonly SquadPosition[], candidates: readonly SquadPosition[],
     friends: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
-    terrain: BattleTerrain, cost: (enemy: SquadPosition) => number): SquadPosition | undefined {
+    terrain: BattleTerrain, cost: (enemy: SquadPosition) => number, time = 0): SquadPosition | undefined {
+    if (this.favorNeeds) {
+      const size = group.reduce((sum, p) => sum + p.living.length, 0);
+      const sample = this.members.get(id);
+      if (!sample || time - sample.time >= 1) this.members.set(id, { time, size, recentLoss: Math.max(0, (sample?.size ?? size) - size) });
+    }
     const prior = this.zones.get(id);
     const retained = candidates.find(p => p.squad.id === prior?.target);
     if (retained) return retained;
@@ -32,10 +38,15 @@ export class RegimentZones {
         const lateral = Math.abs(own.x - enemy.x);
         return d + lateral * .65 + Math.max(0, -forward) * 2;
       }
-      const established = friends.some(ally => ally.squad.regimentId !== id &&
+      const line = friends.filter(ally => ally.squad.regimentId !== id &&
         commands.get(ally.squad.regimentId ?? "")?.targetSquad === enemy.squad.id &&
         distance(ally, enemy) < 105);
-      return d + (established ? 0 : 45);
+      const hp = (positions: readonly SquadPosition[]) =>
+        positions.reduce((sum, p) => sum + p.living.reduce((n, u) => n + u.hp, 0), 0);
+      const need = this.favorNeeds && line.length ? Math.min(12,
+        9 * Math.max(0, 1 - hp(line) / Math.max(1, hp([enemy]))) +
+        line.reduce((sum, ally) => sum + (this.members.get(ally.squad.regimentId ?? "")?.recentLoss ?? 0), 0)) : 0;
+      return d + (line.length ? 0 : 45) - need;
     };
     const ordered = [...candidates].sort((a, b) => supportCost(a) - supportCost(b) || a.squad.id - b.squad.id);
     const target = !prior ? ordered[0] : ordered.find(enemy => {
