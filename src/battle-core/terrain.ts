@@ -67,7 +67,13 @@ export function createTerrain(
           };
       this.baseWalls = this.terrainDefinition.obstacles;
       this.measureObstacleBounds();
-      this.navigation = new TerrainNavigation(this.baseWalls, (p, r) =>
+      // Ramp sides separate grades for walking, but do not block arrows.
+      const rails = rules.rampAssault && this.highland ? this.highland.ramps.flatMap(r => {
+        const top = r.entry.y < r.exit.y ? this.highland!.platform.y : this.highland!.platform.y + this.highland!.platform.height;
+        const foot = r.entry.y < r.exit.y ? r.y : r.y + r.height;
+        return [r.x - .1, r.x + r.width].map(x => ({ x, y: Math.min(foot, top), width: .1, height: Math.abs(top-foot) }));
+      }) : [];
+      this.navigation = new TerrainNavigation([...this.baseWalls, ...rails], (p, r) =>
         this.isFree(p, r),
       );
       if (traversal?.passage && !this.highland) this.passages = new FormationPassages(this);
@@ -166,6 +172,12 @@ export function createTerrain(
       if (!this.highland) return 0;
       if (this.inside(p, this.highland.platform)) return this.highland.height;
       const ramp = this.highland.ramps.find((r) => this.inside(p, r));
+      if (ramp && rules.rampAssault) {
+        const forward = ramp.exit.y > ramp.entry.y;
+        const foot = forward ? ramp.y : ramp.y + ramp.height;
+        const top = this.highland.platform.y + (forward ? 0 : this.highland.platform.height);
+        return Math.max(0, Math.min(1, (p.y - foot) / (top - foot))) * this.highland.height;
+      }
       return ramp
         ? Math.max(0, Math.min(1, (p.y - ramp.y) / ramp.height)) *
             this.highland.height

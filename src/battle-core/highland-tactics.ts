@@ -11,6 +11,7 @@ import type { DecisionSchedule } from "./decision-schedule";
 export interface AssaultRoute {
   points: Point[];
   target: number;
+  laneScale?: number;
 }
 
 export function createHighlandTactics(
@@ -116,16 +117,22 @@ export function createHighlandTactics(
           ? u
           : best,
       );
+      const assault = rules.rampAssault && destinationAbove && group[0].squad.kind !== "archer";
+      const radius = Math.max(...units.map(u => u.stats.radius));
+      const span = Math.max(radius, ...units.map(u => Math.abs(u.slotX)));
+      const clearance = assault ? Math.max(radius, Math.min(span + radius + 2,
+        ...terrain.highland.ramps.map(r => r.width / 2 - 2))) : 16;
       const points = terrain.navigation.route(
         `${key}:${enemy.squad.id}`,
         from,
         destination,
-        16,
+        clearance,
         decisions,
         decisions?.throttled("pathPlanning") ? target.id : undefined,
       );
       for (const p of group)
-        result.set(p.squad.id, { points, target: target.id });
+        result.set(p.squad.id, { points, target: target.id,
+          ...(assault ? { laneScale: Math.min(1,(clearance-radius)/span) } : {}) });
     }
     return result;
   }
@@ -243,6 +250,17 @@ export function createHighlandTactics(
       return {
         destination: terrain.waypoint(unit, heroAnchor, unit.stats.radius),
       };
+    }
+    if (route?.laneScale !== undefined && route.points.length) {
+      // Follow the last visible leg of the shared route. A reachable old slot
+      // on the wrong side of a cliff must not supersede that leg.
+      for (let i = route.points.length - 1; i > 0; i--) {
+        const p = route.points[i];
+        const destination = { x: p.x + unit.slotX * route.laneScale, y: p.y };
+        if (!terrain.canMove(unit, destination, unit.stats.radius)) continue;
+        unit.movementIntent = "marching";
+        return { destination, engaging: true };
+      }
     }
     if (marchingSlot && terrain.canMove(unit, marchingSlot, unit.stats.radius)) {
       unit.movementIntent = "marching";

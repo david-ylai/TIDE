@@ -17,6 +17,7 @@ export interface BattleRules {
   readonly dynamicFrontage?: DynamicFrontageRules;
   readonly meleeBehaviors?: Readonly<Partial<Record<MeleeStyleId, MeleeBehavior>>>;
   readonly rangedLine?: RangedLineRules;
+  readonly rampAssault?: boolean;
   readonly cavalryTrial?: CavalryTrialRules;
   readonly meleeContact?: {
     readonly enemyScale: number;

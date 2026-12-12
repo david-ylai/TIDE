@@ -298,3 +298,8 @@ export const coordinatedArchers = snapshotBattleConfiguration({
   rulesVersion: "v4-engagement-archer-line-1",
   rules: { ...archerTrialConfiguration.rules, rangedLine: { ...archerTrialConfiguration.rules.rangedLine!, coordinated: true } },
 });
+export const rampArchers = snapshotBattleConfiguration({
+  ...coordinatedArchers, version: "prototype-v42-c22-ramp-140",
+  rulesVersion: "v4-engagement-ramp-1",
+  rules: { ...coordinatedArchers.rules, rampAssault: true },
+});
