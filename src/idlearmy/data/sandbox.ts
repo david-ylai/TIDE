@@ -13,10 +13,11 @@ import { supportPreset, supportPresets, type SupportPreset } from "./support-sce
 import { tacticPreset, tacticPresets, type TacticPreset } from "./tactical-scenarios";
 import { b4Preset, b4Presets, type B4Preset } from "./b4-scenarios";
 import { b5Preset, b5Presets, rejoinPreset, rejoinPresets, type B5Preset, type RejoinPreset } from "./b5-scenarios";
+import { meleePreset, meleePresets, type MeleePreset } from "./c1-scenarios";
 
 export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement" | "traversal" | "passage" | "engagement" |
   keyof typeof frontlineScenarios | keyof typeof qualityScenarios | FrontagePreset | ExperimentPreset | PressurePreset |
-  TwoRankPreset | WrapPreset | RegimentPreset | SupportPreset | TacticPreset | B4Preset | B5Preset | RejoinPreset;
+  TwoRankPreset | WrapPreset | RegimentPreset | SupportPreset | TacticPreset | B4Preset | B5Preset | RejoinPreset | MeleePreset;
 
 export const sandboxScenarios: Record<SandboxScenario, string> = {
   contact: "小規模接戰",
@@ -36,6 +37,7 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
   ...regimentPresets,
   ...supportPresets,
   ...tacticPresets,
+  ...meleePresets,
   ...rejoinPresets,
   ...b5Presets,
   ...b4Presets,
@@ -43,6 +45,7 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
 
 /** Temporary debug profiles, not V4 unit balance or a production power formula. */
 export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
+  if (Object.hasOwn(meleePresets, scenario)) return meleePreset(scenario as MeleePreset);
   if (Object.hasOwn(rejoinPresets, scenario)) return rejoinPreset(scenario as RejoinPreset);
   if (Object.hasOwn(b5Presets, scenario)) return b5Preset(scenario as B5Preset);
   if (Object.hasOwn(b4Presets, scenario)) return b4Preset(scenario as B4Preset);

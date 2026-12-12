@@ -1,0 +1,41 @@
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/idlearmy-v42-c1.test.ts > 'C1': deploys the same units differently and executes legal real combat
+C1_COMBAT C1 {"tick":184,"settled":"elimination","dead":[21,15],"walls":0,"repeated":0,"invalidThrusts":0,"hits":[{"count":112,"first":28,"gap":12.73,"maxGap":18.59414684069799},{"count":126,"first":28,"gap":13.35,"maxGap":18.473057068833587},{"count":0,"gap":0,"maxGap":0}],"screen":{"hits":0,"users":[],"events":[]},"breadth":[105.12,74.36,0],"guards":[78,19],"teams":2}
+C1_COMBAT C1 {"tick":214,"settled":"elimination","dead":[21,16],"walls":0,"repeated":0,"invalidThrusts":0,"hits":[{"count":121,"first":25,"gap":12.63,"maxGap":18.530635343671943},{"count":126,"first":26,"gap":12.86,"maxGap":18.51374546992623},{"count":0,"gap":0,"maxGap":0}],"screen":{"hits":0,"users":[],"events":[]},"breadth":[95.19,62.83,0],"guards":[84,21],"teams":2}
+
+·stdout | tests/idlearmy-v42-c1.test.ts > 'C2': deploys the same units differently and executes legal real combat
+C1_COMBAT C2 {"tick":127,"settled":"elimination","dead":[10,21],"walls":0,"repeated":0,"invalidThrusts":0,"hits":[{"count":63,"first":31,"gap":13.92,"maxGap":18.29307005068737},{"count":0,"gap":0,"maxGap":0},{"count":75,"first":27,"gap":18.54,"maxGap":29.490992302029948}],"screen":{"hits":0,"users":[],"events":[]},"breadth":[81.3,0,41.15],"guards":[0,0],"teams":2}
+C1_COMBAT C2 {"tick":141,"settled":"elimination","dead":[9,21],"walls":0,"repeated":0,"invalidThrusts":0,"hits":[{"count":63,"first":28,"gap":14.2,"maxGap":18.367177202368975},{"count":0,"gap":0,"maxGap":0},{"count":77,"first":24,"gap":19.61,"maxGap":30.56780235311238}],"screen":{"hits":0,"users":[],"events":[]},"breadth":[68.01,0,53.14],"guards":[0,0],"teams":2}
+
+stdout | tests/idlearmy-v42-c1.test.ts > 'C3': deploys the same units differently and executes legal real combat
+C1_COMBAT C3 {"tick":193,"settled":"elimination","dead":[21,26],"walls":0,"repeated":0,"invalidThrusts":0,"hits":[{"count":124,"first":20,"gap":13.41,"maxGap":18.518625168685876},{"count":79,"first":20,"gap":13.17,"maxGap":18.59093988438175},{"count":92,"first":42,"gap":22.36,"maxGap":31.52666883855599}],"screen":{"hits":23,"users":[17,19,16,24,21,20,25,29],"first":42,"last":146,"events":[{"tick":42,"id":17,"guard":11},{"tick":42,"id":19,"guard":11},{"tick":47,"id":16,"guard":0},{"tick":55,"id":24,"guard":4},{"tick":56,"id":17,"guard":11},{"tick":56,"id":19,"guard":11},{"tick":56,"id":21,"guard":7},{"tick":60,"id":20,"guard":12},{"tick":61,"id":16,"guard":5},{"tick":69,"id":25,"guard":5},{"tick":70,"id":29,"guard":6},{"tick":74,"id":20,"guard":13},{"tick":83,"id":24,"guard":9},{"tick":84,"id":29,"guard":6},{"tick":88,"id":25,"guard":9},{"tick":97,"id":24,"guard":9},{"tick":99,"id":17,"guard":14},{"tick":99,"id":19,"guard":14},{"tick":99,"id":21,"guard":14},{"tick":102,"id":25,"guard":9},{"tick":117,"id":16,"guard":6},{"tick":132,"id":16,"guard":6},{"tick":146,"id":16,"guard":6}]},"breadth":[104.15,62.02,68.4],"guards":[62,22],"teams":2}
+C1_COMBAT C3 {"tick":216,"settled":"elimination","dead":[23,26],"walls":0,"repeated":0,"invalidThrusts":0,"hits":[{"count":127,"first":22,"gap":13.19,"maxGap":18.51088975801781},{"count":88,"first":40,"gap":12.82,"maxGap":18.579716078074764},{"count":80,"first":19,"gap":21.27,"maxGap":31.39992362209741}],"screen":{"hits":8,"users":[28,30,26],"first":47,"last":176,"events":[{"tick":47,"id":28,"guard":2},{"tick":61,"id":28,"guard":0},{"tick":75,"id":28,"guard":0},{"tick":129,"id":30,"guard":15},{"tick":151,"id":28,"guard":13},{"tick":165,"id":28,"guard":13},{"tick":171,"id":30,"guard":11},{"tick":176,"id":26,"guard":11}]},"breadth":[121.58,91,49.41],"guards":[52,26],"teams":2}
+
+x·stdout | tests/idlearmy-v42-c1.test.ts > 'C4': deploys the same units differently and executes legal real combat
+C1_COMBAT C4 {"tick":273,"settled":"elimination","dead":[43,51],"walls":0,"repeated":0,"invalidThrusts":0,"hits":[{"count":177,"first":24,"gap":13.92,"maxGap":19.458018677422004},{"count":143,"first":18,"gap":12.98,"maxGap":18.56875628905332},{"count":236,"first":37,"gap":25.91,"maxGap":31.54494243406039}],"screen":{"hits":26,"users":[34,38,43,36,35,42,41,40,45,46],"first":41,"last":134,"events":[{"tick":41,"id":34,"guard":17},{"tick":44,"id":38,"guard":26},{"tick":49,"id":43,"guard":30},{"tick":55,"id":34,"guard":17},{"tick":59,"id":36,"guard":30},{"tick":62,"id":35,"guard":24},{"tick":63,"id":43,"guard":30},{"tick":69,"id":34,"guard":23},{"tick":76,"id":35,"guard":24},{"tick":77,"id":42,"guard":25},{"tick":77,"id":43,"guard":31},{"tick":78,"id":41,"guard":25},{"tick":82,"id":40,"guard":29},{"tick":90,"id":35,"guard":24},{"tick":91,"id":42,"guard":31},{"tick":91,"id":45,"guard":29},{"tick":96,"id":40,"guard":28},{"tick":97,"id":34,"guard":29},{"tick":98,"id":46,"guard":32},{"tick":104,"id":35,"guard":32},{"tick":105,"id":42,"guard":25},{"tick":105,"id":45,"guard":29},{"tick":106,"id":41,"guard":32},{"tick":111,"id":34,"guard":29},{"tick":112,"id":46,"guard":32},{"tick":134,"id":41,"guard":33}]},"breadth":[55.98,60.86,74.37],"guards":[179,41],"teams":2}
+C1_COMBAT C4 {"tick":271,"settled":"elimination","dead":[51,42],"walls":0,"repeated":0,"invalidThrusts":0,"hits":[{"count":124,"first":18,"gap":13.08,"maxGap":18.498713387154357},{"count":197,"first":18,"gap":13.41,"maxGap":18.5138785493226},{"count":229,"first":43,"gap":24.58,"maxGap":31.521579500495502}],"screen":{"hits":0,"users":[],"events":[]},"breadth":[78.62,47.82,76.53],"guards":[155,64],"teams":2}
+
+··········
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/idlearmy-v42-c1.test.ts > 'C2': deploys the same units differently and executes legal real combat
+AssertionError: expected 18.54 to be greater than 18.92
+ ❯ tests/idlearmy-v42-c1.test.ts:78:27
+     76|     expect(a.breadth[1]).toBeLessThan(a.breadth[0]);
+     77|   } else if (id === "C2") {
+     78|     expect(a.hits[2].gap).toBeGreaterThan(a.hits[0].gap + 5);
+       |                           ^
+     79|     expect(a.hits[2].first!).toBeLessThan(a.hits[0].first!);
+     80|   } else {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 12 passed (13)
+   Start at  12:24:45
+   Duration  5.42s (transform 459ms, setup 0ms, collect 1.37s, tests 3.60s, environment 0ms, prepare 172ms)
+

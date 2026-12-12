@@ -1,0 +1,10 @@
+320×568: canvas 300×148, three rejoin cases, equal 140% rules and touch controls passed
+320×568: four C.1 cases, both deployments and B.5.1 link passed
+E: continuous 1× battle advanced at least 8s and changed the canvas
+elite baseline: 1× natural settlement at 15.8 simulated seconds
+elite latest: 1× natural settlement at 18.1 simulated seconds
+390×844: canvas 370×494, three rejoin cases, equal 140% rules and touch controls passed
+C3: 1× natural settlement at 9.7 simulated seconds
+390×844: four C.1 cases, both deployments and B.5.1 link passed
+568×320: canvas 548×125, three rejoin cases, equal 140% rules and touch controls passed
+568×320: four C.1 cases, both deployments and B.5.1 link passed

@@ -113,6 +113,10 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
       integer(style.ranks, `${path}.ranks`, 1, 3);
       number(style.cohesionRadii, `${path}.cohesionRadii`, 4, 32);
       number(style.wingRadii, `${path}.wingRadii`, 0, style.cohesionRadii);
+      if (style.rearProbeSeconds !== undefined) {
+        if (!style.supportFromRear) invalid(`${path}.rearProbeSeconds requires rear support`);
+        number(style.rearProbeSeconds, `${path}.rearProbeSeconds`, 0, 5);
+      }
       if (style.frontDefense) {
         number(style.frontDefense.dot, `${path}.frontDefense.dot`, 0, 1);
         number(style.frontDefense.damageFactor, `${path}.frontDefense.damageFactor`, 0, 1);

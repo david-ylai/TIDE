@@ -11,6 +11,9 @@ import { contactEnvelope } from "./contact-envelope";
 import { SharedFrontage, type SharedFrontageRules } from "./shared-frontage";
 import { FrontBearing, type DynamicFrontageRules } from "./front-bearing";
 import { FrontRecovery } from "./front-recovery";
+import { behaviorOf, legalThrust } from "./melee-behavior";
+import type { BattleRules } from "./rules";
+import { pikePocket } from "./line-pike-support";
 
 type Stage = NonNullable<LineOrder["stage"]>;
 type Claim = { point: Point; radius: number; owner?: number };
@@ -47,7 +50,8 @@ export class EffectiveFrontage implements ContactPlanner {
   private readonly regroup: boolean;
 
   constructor(private readonly softCollision: number, private readonly proactive = false, private readonly twoRanks = false,
-    private readonly contactWrap = false, shared?: SharedFrontageRules, dynamic?: DynamicFrontageRules) {
+    private readonly contactWrap = false, shared?: SharedFrontageRules, dynamic?: DynamicFrontageRules,
+    readonly meleeBehaviors?: BattleRules["meleeBehaviors"]) {
     this.continuous = dynamic?.continuousSupport === true;
     this.regroup = dynamic?.rejoin !== undefined;
     if (shared) this.shared = new SharedFrontage(shared, softCollision, this.continuous);
@@ -88,14 +92,16 @@ export class EffectiveFrontage implements ContactPlanner {
     for (const team of [0, 1] as const) {
       const teamForward = team === 0 ? this.axis.forward : { x: -this.axis.forward.x, y: -this.axis.forward.y };
       const other = team === 0 ? 1 : 0;
-      const groups = sides[team].filter(p => p.squad.regimentId && p.squad.kind === "infantry" &&
+      const groups = sides[team].filter(p => p.squad.regimentId &&
+        (p.squad.kind === "infantry" || behaviorOf(this, p.squad)?.supportFromRear) &&
         !transit?.has(p.squad.id) && flankFor(p)?.phase !== "march" && p.living.some(u => u.stats.speed > 0 && !u.garrison));
       const ready = new Set<number>();
       const claimed: Claim[] = [];
       const detachedStale = new Set<number>();
       for (const p of groups) for (const u of p.living) {
         if (!index.nearby(u.x, u.y, terrain.attackRange(u), other).some(e =>
-          e.hp > 0 && distance(u, e) <= terrain.attackRange(u) + e.stats.radius && terrain.canAttack(u, e, false))) continue;
+          e.hp > 0 && distance(u, e) <= terrain.attackRange(u) + e.stats.radius && terrain.canAttack(u, e, false) &&
+          legalThrust(behaviorOf(this, u), u, e, index))) continue;
         ready.add(u.id);
         claimed.push({ point: u, radius: u.stats.radius, owner: u.id });
       }
@@ -138,7 +144,9 @@ export class EffectiveFrontage implements ContactPlanner {
         if (!this.zones.has(id)) this.zones.set(id, dot(actual, side));
         const lane = this.contactWrap ? dot(actual, side) : this.zones.get(id)!;
         const radius = Math.max(...p.living.map(u => u.stats.radius));
-        const width = Math.max(42, ...p.living.map(u => Math.abs(u.slotX) + 25));
+        const style = behaviorOf(this, p.squad);
+        const width = Math.min(Math.max(42, ...p.living.map(u => Math.abs(u.slotX) + 25)),
+          style ? radius * style.cohesionRadii : Infinity);
         const foes = nearby
           .filter(e => Math.abs(dot(e, side) - lane) <= width + radius * (this.contactWrap ? 6 : 2))
           .sort((a, b) => dot(a, forward) - dot(b, forward) || a.id - b.id);
@@ -177,7 +185,10 @@ export class EffectiveFrontage implements ContactPlanner {
         if (!this.regroup) for (const u of p.living)
           this.applyRecovery(u, actual, index, terrain, claimed, time, ready.has(u.id), stale.has(u.id));
         if (bySquad && this.shared) {
-          const committed = this.recovery ? new Set([...ready, ...p.living.filter(u => this.orders.get(u.id)?.reengaging).map(u => u.id)]) : ready;
+          const committed = this.recovery ? new Set([...ready, ...p.living.filter(u => {
+            const order = this.orders.get(u.id);
+            return order?.reengaging || order?.role === "pike";
+          }).map(u => u.id)]) : ready;
           for (const leg of this.shared.offer(p, groups, bySquad, commands, this.continuous ? ready : committed, terrain, index, claimed, time, committed)) {
             this.put(leg.unit, "rank", "engage", leg.point, undefined, true, this.orders.get(leg.unit.id)?.row);
           }
@@ -197,7 +208,8 @@ export class EffectiveFrontage implements ContactPlanner {
   private applyRecovery(u: Soldier, actual: Point, index: SpatialIndex, terrain: BattleTerrain,
     claimed: Claim[], time: number, ready: boolean, stale: boolean) {
     if (!this.recovery) return;
-    const repair = this.recovery.order(u, actual, index, terrain, claimed, time, ready, stale);
+    const repair = this.recovery.order(u, actual, index, terrain, claimed, time, ready, stale,
+      behaviorOf(this, u)?.cohesionRadii);
     if (repair.release || repair.leg) {
       this.releaseOrder(u);
       for (let i = claimed.length - 1; i >= 0; i--) if (claimed[i].owner === u.id) claimed.splice(i, 1);
@@ -262,6 +274,7 @@ export class EffectiveFrontage implements ContactPlanner {
       return;
     }
     const range = Math.max(...p.living.map(u => terrain.attackRange(u)));
+    const style = behaviorOf(this, p.squad);
     const front = foes[0];
     const end = front ? dot(front, forward) + radius * (stage === "breakthrough" && !this.proactive ? 3 : 1.8) :
       dot(actual, forward) + 30;
@@ -277,9 +290,11 @@ export class EffectiveFrontage implements ContactPlanner {
     const accepts = (q: Point) => Math.abs(dot(q, side) - lane) < width && dot(q, forward) <= end &&
       distance(q, actual) < 80;
     const windows = attackWindows(radius, range, foes, forward, accepts, terrain, index, this.softCollision);
-    const face = this.twoRanks ? twoRankFront(p.living, foes, forward, side, lane, width, radius, range, terrain) : undefined;
+    const rankCount = style?.ranks ?? 2;
+    const face = this.twoRanks ? twoRankFront(p.living, foes, forward, side, lane, width, radius, range, terrain, rankCount) : undefined;
     const envelope = this.contactWrap && !followThrough ? contactEnvelope(foes, forward, side, radius) : undefined;
-    const acceptsWing = (q: Point, opening?: Point) => !!envelope && distance(q, actual) < 103 && envelope.accepts(q, opening);
+    const acceptsWing = (q: Point, opening?: Point) => !!envelope &&
+      distance(q, actual) < Math.min(103, style ? radius * style.wingRadii : Infinity) && envelope.accepts(q, opening);
     let outerWindows: ReturnType<typeof attackWindows> | undefined;
     const acceptsPressure = (q: Point, opening?: Point, wing = false) => {
       const depth = dot(q, forward);
@@ -287,7 +302,7 @@ export class EffectiveFrontage implements ContactPlanner {
         (depth <= end || !!opening && Math.abs(dot(q, side) - dot(opening, side)) < radius * 1.7 &&
           depth <= Math.min(end + radius * 2, dot(opening, forward) + radius * 2.4));
     };
-    const rowOf = (unit: Soldier) => face ? face.ranks.get(unit.id) ?? 3 : 0;
+    const rowOf = (unit: Soldier) => face ? face.ranks.get(unit.id) ?? rankCount + 1 : 0;
     const ranked = [...p.living].sort((a, b) => rowOf(a) - rowOf(b) ||
       Number(this.routes.has(b.id) || this.pressure.has(b.id)) -
       Number(this.routes.has(a.id) || this.pressure.has(a.id)) ||
@@ -296,7 +311,7 @@ export class EffectiveFrontage implements ContactPlanner {
       const row = rowOf(u);
       const priorPressure = this.pressure.get(u.id);
       const oldWing = priorPressure?.wing ?? (this.twoRanks ? saved?.orders.get(u.id)?.wing : undefined);
-      const wing = followThrough ? undefined : row === 3 || this.contactWrap && oldWing ? face : undefined;
+      const wing = followThrough ? undefined : row > rankCount || this.contactWrap && oldWing ? face : undefined;
       if (ready.has(u.id)) {
         this.routes.delete(u.id);
         this.pressure.delete(u.id);
@@ -307,6 +322,23 @@ export class EffectiveFrontage implements ContactPlanner {
       const opening = this.proactive && front ? openings
         .filter(v => distance(u, v.point) < radius * 6 && dot(u, forward) <= dot(v.point, forward) + radius)
         .sort((a, b) => distance(u, a.point) - distance(u, b.point))[0]?.point : undefined;
+      if (style?.supportFromRear) {
+        const guards = index.nearby(u.x, u.y, radius * 9, u.team)
+          .filter(ally => ally.squad !== u.squad && ally.meleeStyle === "shield" && ready.has(ally.id) &&
+            dot(ally, forward) > dot(u, forward) + radius * .5)
+          .sort((a, b) => distance(u, a) - distance(u, b) || a.id - b.id).slice(0, 4);
+        for (const guard of guards) {
+          const pocket = pikePocket(u, guard, forward, index, terrain,
+            claimed.filter(claim => claim.owner !== u.id && claim.owner !== guard.id).map(claim => claim.point),
+            style, this.softCollision);
+          if (!pocket) continue;
+          claimed.push({ point: pocket.point, radius: u.stats.radius, owner: u.id });
+          this.orders.set(u.id, { lineSquad: u.squad, row, role: "pike", stage, pressure: true,
+            point: pocket.approach ?? pocket.point, guard: guard.id, reservation: pocket.point });
+          break;
+        }
+        if (this.orders.get(u.id)?.role === "pike") continue;
+      }
       const retainLeg = priorPressure && front && distance(u, priorPressure.advance) > u.stats.radius * .34 &&
         (!wing || !!priorPressure.wing) && (envelope && priorPressure.wing ? acceptsWing(priorPressure.advance, opening) :
           acceptsPressure(priorPressure.advance, opening, !!priorPressure.wing)) &&

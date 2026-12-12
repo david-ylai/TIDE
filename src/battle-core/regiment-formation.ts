@@ -36,7 +36,8 @@ export function createRegimentFormation(
   class RegimentFormation {
     private refresh = 0;
     private time = 0;
-    private readonly flanks = rules.regimentFlanks ? new RegimentFlanks(rules.dynamicFrontage?.continuousSupport) : undefined;
+    private readonly flanks = rules.regimentFlanks ? new RegimentFlanks(rules.dynamicFrontage?.continuousSupport,
+      rules.meleeBehaviors) : undefined;
     private readonly zones = rules.regimentFlanks === "b2" || rules.regimentFlanks === "b3"
       ? new RegimentZones(rules.regimentFlanks === "b3", !!rules.sharedFrontage) : undefined;
     readonly commands = new Map<string, RegimentCommand>();

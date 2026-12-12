@@ -20,7 +20,7 @@ export class FrontRecovery {
   reset(id: number) { this.waiting.delete(id); }
 
   order(unit: Soldier, origin: Point, index: SpatialIndex, terrain: BattleTerrain, claims: readonly Claim[],
-    time: number, ready: boolean, lost: boolean) {
+    time: number, ready: boolean, lost: boolean, cohesionRadii = 23) {
     if (ready || unit.attackAt >= 0 || unit.garrison) {
       this.reset(unit.id);
       return { release: false };
@@ -35,7 +35,7 @@ export class FrontRecovery {
       state.since = time;
       state.released = false;
     }
-    const leash = Math.max(unit.stats.radius * 23, distance(unit, origin));
+    const leash = Math.max(unit.stats.radius * cohesionRadii, distance(unit, origin));
     const accepts = (point: Point) => distance(point, origin) <= leash;
     const available = (p: Point) => !claims.some(c => c.owner !== unit.id &&
       distance(c.point, p) < (c.radius + unit.stats.radius) * this.soft);

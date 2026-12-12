@@ -2,6 +2,7 @@ import type { Point, Soldier } from "./domain";
 import type { BattleTerrain } from "./terrain";
 import type { SpatialIndex } from "./spatial-index";
 import { bodyPathClear, forwardOf, segmentDistance } from "./contact-space";
+import { legalThrust, type MeleeBehavior } from "./melee-behavior";
 
 export interface PikePocket {
   point: Point;
@@ -12,7 +13,7 @@ export interface PikePocket {
 /** Physical pockets, not extra weapon reach. A support thrust must have a live screen
  * in the segment and a body-sized approach that does not cross any soldier. */
 export function pikePocket(pike: Soldier, guard: Soldier, forward: Point, index: SpatialIndex,
-  terrain: BattleTerrain, claimed: readonly Point[]): PikePocket | undefined {
+  terrain: BattleTerrain, claimed: readonly Point[], style?: MeleeBehavior, soft?: number): PikePocket | undefined {
   const range = terrain.attackRange(pike);
   const spacing = guard.stats.radius + pike.stats.radius + 0.6;
   const side = { x: -forward.y, y: forward.x };
@@ -21,7 +22,8 @@ export function pikePocket(pike: Soldier, guard: Soldier, forward: Point, index:
   });
   const sign = Math.sign((pike.x - guard.x) * side.x + (pike.y - guard.y) * side.y) || 1;
   const clear = (from: Point, to: Point) =>
-    terrain.canMove(from, to, pike.stats.radius) && bodyPathClear(pike, to, index, true, from, from === pike);
+    terrain.canMove(from, to, pike.stats.radius) && bodyPathClear(pike, to, index, true, from, from === pike,
+      soft, style ? terrain.opposingPathScale : undefined);
   for (const [setback, offset] of [[spacing, 0], [spacing, sign * guard.stats.radius], [spacing, -sign * guard.stats.radius],
     [spacing + guard.stats.radius * 1.6, 0]]) {
     const point = project(setback, offset);
@@ -31,7 +33,7 @@ export function pikePocket(pike: Soldier, guard: Soldier, forward: Point, index:
       enemy.hp > 0 && forwardOf(point, enemy, forward) &&
       Math.hypot(point.x - enemy.x, point.y - enemy.y) <= range + enemy.stats.radius - 0.5 &&
       forwardOf(guard, enemy, forward) && segmentDistance(point, enemy, guard) < guard.stats.radius &&
-      terrain.canAttack(point, enemy, false));
+      terrain.canAttack(point, enemy, false) && legalThrust(style, pike, enemy, index, point));
     if (!opponent) continue;
     if (clear(pike, point)) return { point, guard };
     for (const lateral of [sign, -sign]) {

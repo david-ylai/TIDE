@@ -77,6 +77,15 @@ body {
 .ia-sandbox a {
   color: #f1cd80;
 }
+.ia-review [data-review-entry] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding-inline: 5px;
+}
+@media (max-width: 360px) {
+  .ia-review h1 { font-size: 16px; }
+}
 .ia-sandbox canvas {
   display: block;
   width: 100%;
@@ -160,6 +169,7 @@ body {
 }
 
 @media (orientation: landscape) and (max-height: 510px) {
+  .ia-review { gap: 3px; padding-block-start: 7px; }
   .ia-controls {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(220px, 1fr);

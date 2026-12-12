@@ -74,6 +74,9 @@ class VisualSoldier implements BattleUnitView {
   get kind() {
     return this.#source.kind;
   }
+  get meleeStyle() {
+    return this.#source.meleeStyle;
+  }
   get team() {
     return this.#source.team;
   }

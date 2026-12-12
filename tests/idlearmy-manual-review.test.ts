@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialManualReview, manualReview, reviewPreset } from "../src/idlearmy/data/manual-review";
+import { initialManualReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset } from "../src/idlearmy/data/manual-review";
 import { sandboxScenario } from "../src/idlearmy/data/sandbox";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 
@@ -7,7 +7,7 @@ describe("current manual review entry", () => {
   it("defaults to the new A without allowing historical presets into the active list", () => {
     expect(manualReview.scenes.map(scene => scene.id)).toEqual(["A", "E", "elite"]);
     for (const preset of [undefined, "frontageB", "b5:officer:play", "b5:narrow:play", "b5:A:recovery", "b4:A:play", "unknown"]) {
-      expect(initialManualReview(preset)).toEqual({ scene: manualReview.scenes[0], version: "latest" });
+      expect(initialManualReview(preset)).toEqual({ mode: "rejoin", scene: manualReview.scenes[0], version: "latest" });
     }
   });
 
@@ -23,8 +23,8 @@ describe("current manual review entry", () => {
     expect(latest.rulesVersion).toBe("v4-engagement-local-rejoin-1");
     expect(baseline.rulesVersion).toBe("v4-engagement-continuous-frontage-1");
     expect(latest.setup).toEqual(baseline.setup);
-    expect(initialManualReview(latestPreset)).toEqual({ scene, version: "latest" });
-    expect(initialManualReview(baselinePreset)).toEqual({ scene, version: "baseline" });
+    expect(initialManualReview(latestPreset)).toEqual({ mode: "rejoin", scene, version: "latest" });
+    expect(initialManualReview(baselinePreset)).toEqual({ mode: "rejoin", scene, version: "baseline" });
     const a = new ScenarioBattle(sandboxScenario(baselinePreset));
     const b = new ScenarioBattle(sandboxScenario(latestPreset));
     expect(a.battle.hz).toBe(20);
@@ -38,5 +38,17 @@ describe("current manual review entry", () => {
       expect(unit.stats).toEqual(original);
     }
     a.dispose(); b.dispose();
+  });
+
+  it.each(meleeReview.scenes)("$id keeps the same melee rules and changes only the deployment", scene => {
+    const first = meleeReviewPreset(scene.id, "latest"), other = meleeReviewPreset(scene.id, "baseline");
+    expect(initialManualReview(first)).toEqual({ mode: "melee", scene, version: "latest" });
+    expect(initialManualReview(other)).toEqual({ mode: "melee", scene, version: "baseline" });
+    const a = sandboxScenario(first), b = sandboxScenario(other);
+    expect(a.rulesVersion).toBe("v4-engagement-melee-trial-1");
+    expect(a.rulesVersion).toBe(b.rulesVersion);
+    expect(a.armies.map(x => x.progress)).toEqual(b.armies.map(x => x.progress));
+    expect(a.armies[0].positions).not.toEqual(b.armies[0].positions);
+    expect(a.armies[1].positions).toEqual(b.armies[1].positions);
   });
 });

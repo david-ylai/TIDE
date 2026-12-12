@@ -4,6 +4,7 @@ import { idleArmyRules } from "../data/foundation";
 import type { ArmyBattleConfiguration } from "./contracts";
 import { validateConfiguration } from "./validation";
 import type { BattleRules } from "../../battle-core/rules";
+import { prototypeMeleeBehaviors } from "../data/prototype-melee";
 
 function freezeData<T>(value: T): T {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
@@ -270,4 +271,10 @@ export const meleeArchitectureConfiguration = snapshotBattleConfiguration({
   version: "prototype-v42-c0-melee-140",
   rulesVersion: "v4-engagement-melee-strategies-1",
   rules: { ...rejoinConfiguration.rules, meleeBehaviors: {} },
+});
+export const meleeTrialConfiguration = snapshotBattleConfiguration({
+  ...meleeArchitectureConfiguration,
+  version: "prototype-v42-c1-melee-140",
+  rulesVersion: "v4-engagement-melee-trial-1",
+  rules: { ...meleeArchitectureConfiguration.rules, meleeBehaviors: prototypeMeleeBehaviors },
 });

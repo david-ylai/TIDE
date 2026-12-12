@@ -12,6 +12,13 @@ const cases = [
   ["E", "25 強兵對 75 弱兵", 104],
   ["elite", "精銳方陣連續突破", 126],
 ];
+const meleeRules = "v4-engagement-melee-trial-1";
+const meleeCases = [
+  ["C1", "劍士對盾兵", 42],
+  ["C2", "劍士對長槍兵", 42],
+  ["C3", "盾兵與長槍兵協同", 58],
+  ["C4", "三兵種混合對戰", 102],
+];
 const browser = await chromium.launch({ headless: true, channel: process.platform === "win32" ? "msedge" : undefined });
 try {
   for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 568, height: 320 }]) {
@@ -134,6 +141,35 @@ try {
     assert.equal(await selector.inputValue(), "A");
     assert.equal(await selector.locator("option").count(), cases.length);
     log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, three rejoin cases, equal 140% rules and touch controls passed`);
+    await page.locator("[data-review-entry]").tap();
+    await status.filter({ hasText: meleeRules }).waitFor();
+    assert.equal(await selector.inputValue(), "C1");
+    const meleeStage = await page.locator("canvas").boundingBox();
+    assert.ok(meleeStage.height >= Math.min(120, viewport.height * .45), JSON.stringify({ viewport, meleeStage }));
+    assert.deepEqual(await selector.locator("option").allTextContents(), meleeCases.map(row => row[1]));
+    if (expectedCommit) assert.ok((await status.textContent()).includes(expectedCommit));
+    for (const [key, , count] of meleeCases) {
+      await selector.selectOption(key);
+      for (const variant of ["baseline", "latest"]) {
+        await action(`rule-${variant}`).tap();
+        assert.equal(await selector.inputValue(), key);
+        assert.match(await status.textContent(), /^0\.0 \/ /);
+        assert.ok((await status.textContent()).includes(`繪製 ${count} 人`));
+        assert.equal(await status.getAttribute("data-attack-percent"), "140");
+      }
+    }
+    if (viewport.width === 390) {
+      await selector.selectOption("C3");
+      await action("play").tap();
+      await status.filter({ hasText: "一方陣亡" }).waitFor({ timeout: 45000 });
+      assert.equal(await action("speed").textContent(), "1×");
+      log(`C3: 1× natural settlement at ${parseFloat(await status.textContent())} simulated seconds`);
+    }
+    await page.locator("[data-review-entry]").tap();
+    await status.filter({ hasText: latest }).waitFor();
+    assert.equal(await selector.inputValue(), "A");
+    assert.deepEqual(failures, []);
+    log(`${viewport.width}×${viewport.height}: four C.1 cases, both deployments and B.5.1 link passed`);
     await context.close();
   }
 } finally {

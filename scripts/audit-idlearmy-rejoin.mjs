@@ -1,5 +1,6 @@
-/* global process, document */
+/* global process */
 import assert from "node:assert/strict";
+import { log } from "node:console";
 import { chromium } from "playwright";
 
 const mode = process.argv[2] ?? "b5";
@@ -26,7 +27,7 @@ try {
   }
   const text = await status.textContent();
   const renderedSeconds = parseFloat(text);
-  console.log("EDGE_UI", JSON.stringify({ mode, renderedSeconds, realSeconds: (Date.now() - start) / 1000, status: text }));
+  log("EDGE_UI", JSON.stringify({ mode, renderedSeconds, realSeconds: (Date.now() - start) / 1000, status: text }));
   const result = await page.evaluate(async preset => {
     const { auditFront } = await import("/tests/fixtures/idlearmy-front-audit.ts");
     const { sandboxScenario } = await import("/src/idlearmy/data/sandbox.ts");
@@ -34,7 +35,7 @@ try {
     return { ...summary, hits: impacts.length };
   }, preset);
   assert.ok(Math.abs(result.tick / 20 - renderedSeconds) <= .051);
-  console.log("EDGE_WITNESSES", JSON.stringify(result));
+  log("EDGE_WITNESSES", JSON.stringify(result));
 } finally {
   await browser.close();
 }

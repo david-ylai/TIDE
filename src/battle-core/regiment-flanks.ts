@@ -3,6 +3,8 @@ import type { Point, Soldier } from "./domain";
 import type { RegimentCommand } from "./regiment-formation";
 import type { SquadPosition } from "./squad-tactics";
 import type { BattleTerrain } from "./terrain";
+import type { BattleRules } from "./rules";
+import { behaviorOf, type MeleeStyleId } from "./melee-behavior";
 
 export interface RegimentFlank {
   readonly side: -1 | 1;
@@ -20,7 +22,8 @@ interface Plan {
   offsets: ReadonlyMap<number, Point>;
   phase: RegimentFlank["phase"];
 }
-type Group = { key: string; team: 0 | 1; units: Soldier[]; kind: Soldier["kind"]; target: number | undefined; center: Point };
+type Group = { key: string; team: 0 | 1; units: Soldier[]; kind: Soldier["kind"]; meleeStyle?: MeleeStyleId;
+  target: number | undefined; center: Point };
 const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const axis = (from: Point, to: Point): Point => {
@@ -59,10 +62,11 @@ function routeFit(group: Group, path: readonly Point[], blockers: readonly Soldi
 export class RegimentFlanks {
   private readonly plans = new Map<string, Plan>();
   private readonly leads = new Map<string, string>();
+  private readonly rearProbes = new Map<string, { enemy: string; expires: number }>();
   private nextPlanAt = 0;
   private revision = -1;
 
-  constructor(private readonly continuous = false) {}
+  constructor(private readonly continuous = false, readonly meleeBehaviors?: BattleRules["meleeBehaviors"]) {}
 
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
     terrain: BattleTerrain, time: number): void {
@@ -75,7 +79,8 @@ export class RegimentFlanks {
       cmd.flankManeuver = undefined;
       let g = groups.get(key);
       if (!g) {
-        g = { key, team: p.squad.team, units: [], kind: p.squad.kind, target: cmd.targetSquad, center: p };
+        g = { key, team: p.squad.team, units: [], kind: p.squad.kind, meleeStyle: p.squad.meleeStyle,
+          target: cmd.targetSquad, center: p };
         groups.set(key, g);
       }
       g.units.push(...p.living);
@@ -97,7 +102,8 @@ export class RegimentFlanks {
       const fronts = new Map<string, Group[]>();
       for (const group of groups.values()) {
         const target = targetOf(group);
-        if (group.kind !== "infantry" || !target || group.units.every(u => u.garrison) ||
+        if (group.kind !== "infantry" && !behaviorOf(this, group)?.supportFromRear || !target ||
+            group.units.every(u => u.garrison) ||
             terrain.passages?.squads.has(group.units[0].squad)) continue;
         const followers = fronts.get(target.key) ?? [];
         followers.push(group);
@@ -115,7 +121,24 @@ export class RegimentFlanks {
         const forward = axis(lead.center, enemy.center);
         const lateral = { x: -forward.y, y: forward.x };
         for (const group of eligible) {
-          if (group === lead || inContact(group, enemy, terrain) > 0) continue;
+          const style = behaviorOf(this, group);
+          if (group === lead || style?.flankFormation === false || inContact(group, enemy, terrain) > 0) continue;
+          if (style?.supportFromRear && lead.units.some(ally => ally.meleeStyle === "shield" &&
+              group.units.some(u => distance(u, ally) < terrain.attackRange(u) + ally.stats.radius))) {
+            const prior = this.rearProbes.get(group.key);
+            const probe = prior?.enemy === enemy.key ? prior :
+              { enemy: enemy.key, expires: time + (style.rearProbeSeconds ?? 0) };
+            this.rearProbes.set(group.key, probe);
+            if (time < probe.expires) continue;
+          }
+          if (style?.supportFromRear && lead.units.some(ally => {
+            if (ally.meleeStyle !== "shield") return false;
+            const pike = group.units[0], behind = pike.stats.radius + ally.stats.radius + .6;
+            const pocket = { x: ally.x - forward.x * behind, y: ally.y - forward.y * behind };
+            const reach = terrain.attackRange(pike);
+            return group.units.some(u => distance(u, pocket) < reach && terrain.canMove(u, pocket, u.stats.radius)) &&
+              enemy.units.some(v => distance(pocket, v) <= reach + v.stats.radius && terrain.canAttack(pocket, v, false));
+          })) continue;
           const occupied = [...this.plans.values()].filter(p => p.target === enemy.key).map(p => p.side);
           const choice = this.choose(group, lead, enemy, forward, lateral, occupied, terrain,
             commands.get(group.key)?.joiningZone);

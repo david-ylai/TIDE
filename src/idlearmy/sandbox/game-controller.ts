@@ -6,7 +6,7 @@ import {
   sandboxScenario,
   type SandboxScenario,
 } from "../data/sandbox";
-import { manualReview, initialManualReview, reviewPreset, type ReviewVersion } from "../data/manual-review";
+import { manualReview, initialManualReview, meleeReview, meleeReviewPreset, reviewPreset, type ReviewVersion } from "../data/manual-review";
 import { regimentTacticsConfiguration } from "../battle/runtime";
 import { parseBattleScenario, type BattleScenario } from "../battle/scenario";
 import { describeBattle } from "../battle/diagnostics";
@@ -65,14 +65,17 @@ export class SandboxGameController {
     this.session = new ScenarioBattle(this.initialScenario);
     this.clock = new FixedStepClock(this.battle.hz);
     this.reviewVersion = review?.version ?? "latest";
-    const options = review ? manualReview.scenes.map(({ id, label }) => [id, label]) : Object.entries(sandboxScenarios);
+    const menu = review?.mode === "melee" ? meleeReview : manualReview;
+    const options = review ? menu.scenes.map(({ id, label }) => [id, label]) : Object.entries(sandboxScenarios);
     const selected = review?.scene.id ?? initialPreset;
-    const versionSwitch = review ? `<div class="ia-rule-switch" role="group" aria-label="戰鬥規則比較">${(
+    const versionSwitch = review ? `<div class="ia-rule-switch" role="group" aria-label="${review.mode === "melee" ? "部署比較" : "戰鬥規則比較"}">${(
       ["latest", "baseline"] as const
     ).map(version => `<button type="button" data-action="rule-${version}" aria-pressed="${version === this.reviewVersion}">
-      ${manualReview.versions[version]}</button>`).join("")}</div>` : "";
+      ${menu.versions[version]}</button>`).join("")}</div>` : "";
+    const entrySwitch = review?.mode === "melee" ? '<a data-review-entry href="?version=4">步兵驗收</a>' :
+      review ? `<a data-review-entry href="?version=4&amp;preset=${meleeReviewPreset("C1", "latest")}">三兵種試玩</a>` : "";
     root.innerHTML = `<main class="ia-sandbox${review ? " ia-review" : ""}"><header><h1>IDLEARMY V4.0</h1>${
-      review ? "" : '<a data-legacy-link href="?version=3">返回 V3.1</a>'
+      review ? entrySwitch : '<a data-legacy-link href="?version=3">返回 V3.1</a>'
     }</header>
       <canvas aria-label="測試戰場"></canvas>
       <footer class="ia-footer"><div class="ia-controls"><label>測試場景 <select data-scenario>${options
@@ -156,7 +159,9 @@ export class SandboxGameController {
   private resetScenario(play = false): void {
     const value = this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value;
     const scene = manualReview.scenes.find(candidate => candidate.id === value) ?? manualReview.scenes[0];
-    const preset = this.review ? reviewPreset(scene.id, this.reviewVersion) :
+    const melee = meleeReview.scenes.find(candidate => candidate.id === value) ?? meleeReview.scenes[0];
+    const preset = this.review ? this.review.mode === "melee"
+      ? meleeReviewPreset(melee.id, this.reviewVersion) : reviewPreset(scene.id, this.reviewVersion) :
       Object.hasOwn(sandboxScenarios, value) ? value as SandboxScenario : "contact";
     const next = new ScenarioBattle(preset === this.initialPreset ? this.initialScenario : sandboxScenario(preset));
     this.session.dispose();
@@ -259,7 +264,8 @@ export class SandboxGameController {
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
-    const title = battle.configuration.rules.dynamicFrontage?.rejoin ? "IDLEARMY V4.2 · Phase B.5.1" :
+    const title = battle.configuration.rules.meleeBehaviors && Object.keys(battle.configuration.rules.meleeBehaviors).length
+      ? "IDLEARMY V4.2 · Phase C.1" : battle.configuration.rules.dynamicFrontage?.rejoin ? "IDLEARMY V4.2 · Phase B.5.1" :
       battle.configuration.rules.dynamicFrontage ? "IDLEARMY V4.2 · Phase B.5" :
       battle.configuration.rules.meleeContact ? "IDLEARMY V4.2 · Phase B.4" :
       phase ? `IDLEARMY V4.2 · Phase ${phase.toUpperCase().replace("B", "B.")}` :

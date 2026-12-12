@@ -19,6 +19,29 @@ function marker(unit: BattleUnitView, order?: LineOrder): string {
   return palette.waiting;
 }
 
+function drawPrototypeWeapon(ctx: CanvasRenderingContext2D, unit: BattleUnitView): void {
+  if (!unit.meleeStyle) return;
+  ctx.save();
+  ctx.translate(unit.x, unit.y);
+  ctx.rotate(unit.heading);
+  ctx.lineJoin = "round";
+  if (unit.meleeStyle === "shield") {
+    ctx.beginPath();
+    ctx.moveTo(-6, -7); ctx.lineTo(3, -7); ctx.lineTo(3, -2); ctx.lineTo(-1.5, 1); ctx.lineTo(-6, -2); ctx.closePath();
+    ctx.fillStyle = unit.team === 0 ? "#446882" : "#934f45";
+    ctx.strokeStyle = "#eed7a6";
+    ctx.lineWidth = 1.4;
+    ctx.fill(); ctx.stroke();
+  } else {
+    const blade = unit.meleeStyle === "pike" ? -17 : -8;
+    ctx.beginPath(); ctx.moveTo(4, 5); ctx.lineTo(4, blade);
+    ctx.strokeStyle = "#322d27"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4, blade + (unit.meleeStyle === "pike" ? 4 : 9)); ctx.lineTo(4, blade);
+    ctx.strokeStyle = "#f5e7bd"; ctx.lineWidth = 1.35; ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function drawFrontlineOverlay(ctx: CanvasRenderingContext2D, pass: "ground" | "units", view: BattleView,
   overlay: FrontlineOverlay): void {
   ctx.save();
@@ -40,6 +63,7 @@ export function drawFrontlineOverlay(ctx: CanvasRenderingContext2D, pass: "groun
       const g = groups.get(key) ?? { team: unit.team, number: ++counts[unit.team], x: 0, y: 0, edge: unit.y, n: 0 };
       groups.set(key, g);
       if (unit.hp <= 0) continue;
+      drawPrototypeWeapon(ctx, unit);
       g.x += unit.x;
       g.y += unit.y;
       g.edge = (unit.team === 0 ? Math.max : Math.min)(g.edge, unit.y);

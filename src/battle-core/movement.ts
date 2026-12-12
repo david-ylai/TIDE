@@ -21,6 +21,7 @@ import { angleDelta } from "./movement-policy";
 import { ContactLine, type ContactPlanner } from "./contact-line";
 import { EffectiveFrontage } from "./effective-frontage";
 import { bodyPathClear, forwardOf } from "./contact-space";
+import { behaviorOf, legalThrust } from "./melee-behavior";
 
 export function createMovement(
   rules: BattleRules,
@@ -418,7 +419,9 @@ export function createMovement(
         continue;
       }
       const line = contactLine?.get(unit.id);
-      const radial = !!rules.dynamicFrontage && unit.kind === "infantry" && !!unit.regimentId && !unit.garrison;
+      const style = behaviorOf(rules, unit);
+      const thrust = style?.weapon === "reach" ? (target: Soldier) => legalThrust(style, unit, target, index) : undefined;
+      const radial = !!rules.dynamicFrontage && (unit.kind === "infantry" || !!style) && !!unit.regimentId && !unit.garrison;
       if (contactLine?.stable) unit.supportForward = line?.forward;
       if (line) {
         const committed = store.get(unit.attackTarget);
@@ -427,7 +430,7 @@ export function createMovement(
         const lock = store.get(unit.target);
         const reach = terrain.attackRange(unit);
         const forward = line.forward;
-        const allowed = forward ? (target: Soldier) => forwardOf(unit, target, forward) : undefined;
+        const allowed = forward ? (target: Soldier) => forwardOf(unit, target, forward) && (!thrust || thrust(target)) : thrust;
         let target = lock && (!allowed || allowed(lock)) && canStrike(unit, lock, terrain, reach) ? lock : undefined;
         const holdingLock = !line.pressure && contactLine?.stable && lock && lock.hp > 0 && (!allowed || allowed(lock)) &&
           Math.hypot(lock.x - unit.x, lock.y - unit.y) <= reach + lock.stats.radius + unit.stats.radius * 0.5 &&
@@ -448,11 +451,11 @@ export function createMovement(
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
           if (contactLine?.stable) unit.avoidance = unit.stuck = undefined;
           const contact = rules.meleeContact;
-          if (contact && unit.kind === "infantry" && unit.cooldown - time >= dt) {
+          if (contact && (unit.kind === "infantry" || style) && unit.cooldown - time >= dt) {
             const dx = target.x - unit.x, dy = target.y - unit.y;
             const gap = Math.hypot(dx, dy);
             const preferred = Math.min(reach + target.stats.radius,
-              (unit.stats.radius + target.stats.radius) * contact.enemyScale + contact.preferredGap);
+              (unit.stats.radius + target.stats.radius) * contact.enemyScale + (style?.preferredGap ?? contact.preferredGap));
             if (gap > preferred + B.arrivalEpsilon) {
               // A deliberate short step straight toward the committed target.
               // No detour or movement on windup / the next attack-ready tick.
@@ -478,8 +481,8 @@ export function createMovement(
       if (radial) {
         if (unit.attackAt >= 0) continue;
         const locked = store.get(unit.target);
-        const target = locked && canStrike(unit, locked, terrain) ? locked :
-          nearestAttackTarget(unit, terrain, index, terrain.attackRange(unit));
+        const target = locked && (!thrust || thrust(locked)) && canStrike(unit, locked, terrain) ? locked :
+          nearestAttackTarget(unit, terrain, index, terrain.attackRange(unit), thrust);
         if (target) {
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
@@ -769,6 +772,7 @@ export function createMovement(
   }
 
   return { moveArmy, createContactLine: () => experimentalFrontage ?
-    new EffectiveFrontage(B.softCollision, pressure, twoRanks, contactWrap, rules.sharedFrontage, rules.dynamicFrontage) : rules.frontline ?
+    new EffectiveFrontage(B.softCollision, pressure, twoRanks, contactWrap, rules.sharedFrontage, rules.dynamicFrontage,
+      rules.meleeBehaviors) : rules.frontline ?
     new ContactLine(B.meleeHoldRange, rules.frontline !== "v1", rules.frontline === "v3") : undefined };
 }

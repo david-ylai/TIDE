@@ -23,6 +23,7 @@ import type { BattleRules } from "./rules";
 import type { HeroCombatPolicy } from "./hero-policy";
 import { AttackFacts } from "./attack-facts";
 import { forwardOf } from "./contact-space";
+import { behaviorOf, directionalDefense, legalThrust } from "./melee-behavior";
 
 export function createCombat(
   rules: BattleRules,
@@ -113,7 +114,8 @@ export function createCombat(
         damage *
         (1 - target.stats.armor) *
         (1 - (this.terrain.sample(target.x, target.y).cover ?? 0)) *
-        (1 - this.guards.reduction(target, time));
+        (1 - this.guards.reduction(target, time)) *
+        directionalDefense(behaviorOf(rules, target), target, attackOrigin);
       const previousHp = target.hp;
       this.store.hurt(target, dealt, time, { sourceId: source.id, charge });
       const actual = previousHp - target.hp;
@@ -275,6 +277,12 @@ export function createCombat(
             continue;
           }
           const d = Math.hypot(target.x - u.x, target.y - u.y);
+          const style = behaviorOf(rules, u);
+          if (style?.weapon === "reach" && (d > this.terrain.attackRange(u) + target.stats.radius ||
+              !legalThrust(style, u, target, this.index))) {
+            this.attackFacts?.cancel(u.id, target.id, target, time, attackId);
+            continue;
+          }
           if (forward && (!forwardOf(u, target, forward) ||
               d > this.terrain.attackRange(u) + target.stats.radius)) {
             this.attackFacts?.cancel(u.id, target.id, target, time, attackId);
@@ -427,6 +435,7 @@ export function createCombat(
         const target = this.store.get(u.target);
         if (!target || target.hp <= 0 || (strictEngagement && target.team === u.team)) continue;
         if (u.supportForward && !forwardOf(u, target, u.supportForward)) continue;
+        if (!legalThrust(behaviorOf(rules, u), u, target, this.index)) continue;
         if (!this.terrain.canAttack(u, target, u.kind === "archer")) continue;
         const range = this.terrain.attackRange(u);
         if (
