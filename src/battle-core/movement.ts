@@ -332,7 +332,8 @@ export function createMovement(
       // Arrival of the lead rank releases the march route, not every rider's
       // momentum. Only an existing run-up may finish during the tail window.
       if (contact && !unit.chargeSpent && unit.attackAt < 0 &&
-          (time >= contact.until || unit.chargeDistance <= 0 || (unit.chargeStoppedSeconds ?? 0) >= dt ||
+          (time >= contact.until || unit.chargeDistance <= 0 ||
+            (unit.chargeStoppedSeconds ?? 0) >= dt*(contact.retainMarch?3:1) ||
             unit.chargeDistance + (contact.until-time)*unit.stats.speed*(1+rules.cavalryTrial!.speedGain) < B.chargeRunup ||
             terrain.passages?.squads.has(unit.squad))) {
         unit.chargeSpent = true;
@@ -397,13 +398,17 @@ export function createMovement(
       }
       const squad = squads[unit.squad];
       const flank = command?.flankManeuver;
-      if (command && flank?.phase === "march" && !terrain.passages?.squads.has(unit.squad)) {
+      if (command && flank?.phase === "march" && (!flank.impactLine || !unit.chargeSpent) &&
+          !terrain.passages?.squads.has(unit.squad)) {
         if (unit.attackAt >= 0) continue;
         if (rules.regimentFlanks !== "b1") {
           const reach = terrain.attackRange(unit), locked = store.get(unit.target);
           const threat = locked && canStrike(unit, locked, terrain, reach) ? locked :
             nearestAttackTarget(unit, terrain, index, reach);
-          if (threat) {
+          const runup=!!flank.impactLine && !!threat && !unit.chargeSpent &&
+            terrain.sample(unit.x,unit.y).charge && unit.chargeDistance +
+            Math.max(0,Math.hypot(threat.x-unit.x,threat.y-unit.y)-unit.stats.radius-threat.stats.radius)>=B.chargeRunup;
+          if (threat && (!runup || canCharge(unit,time,terrain))) {
             index.changeTarget(unit, threat.id);
             unit.facing = Math.atan2(threat.x - unit.x, unit.y - threat.y);
             closeMounted(unit, threat, terrain, index, dt, time, previousTravel);
@@ -422,7 +427,8 @@ export function createMovement(
           const forward=(dx*(next.x-unit.x)+dy*(next.y-unit.y))/d;
           if(forward<0) continue;
           const lateral=(dy*(next.x-unit.x)-dx*(next.y-unit.y))/d;
-          const lateralCorrection=Math.sign(lateral)*Math.max(0,Math.abs(lateral)-unit.stats.radius*.15);
+          const correction=Math.max(0,Math.abs(lateral)-unit.stats.radius*(flank.mountedApproach ? .4 : .15));
+          const lateralCorrection=Math.sign(lateral)*Math.min(correction,flank.mountedApproach ? forward*.43 : Infinity);
           next.x=unit.x+(dx*forward+dy*lateralCorrection)/d;
           next.y=unit.y+(dy*forward-dx*lateralCorrection)/d;
           speed*=Math.min(1,forward/Math.max(1,flank.slotLead*.45));
@@ -452,6 +458,7 @@ export function createMovement(
           unit.regimentId ? slot : undefined,
           decisions,
           squad?.holdArea,
+          time,
         );
         if (intent.destination)
           advance(

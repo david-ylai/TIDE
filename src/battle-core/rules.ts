@@ -19,6 +19,7 @@ export interface BattleRules {
   readonly rangedLine?: RangedLineRules;
   readonly rampAssault?: boolean;
   readonly terrainMarch?: true;
+  readonly highlandBowReengage?: true;
   readonly cavalryTrial?: CavalryTrialRules;
   readonly meleeContact?: {
     readonly enemyScale: number;

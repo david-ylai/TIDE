@@ -1,8 +1,6 @@
 import type { B5Preset, RejoinPreset } from "./b5-scenarios";
 import { meleeReviewScenes, type MeleeCase, type MeleePreset } from "./c1-scenarios";
-import type { ArcherPreset } from "./c2-scenarios";
-import type { CavalryPreset } from "./c3-scenarios";
-import { terrainScenes, type TerrainCase, type TerrainPreset } from "./terrain-review-scenarios";
+import { currentReviewScenes, type CurrentReviewKey, type TacticsPreset } from "./tactics-review";
 
 export type ReviewVersion = "latest" | "baseline";
 export type ReviewMode = "rejoin" | "melee" | "arms";
@@ -30,20 +28,18 @@ export function meleeReviewPreset(scene: MeleeCase, version: ReviewVersion): Mel
 }
 
 export const armsReview = {
-  versions: { latest: "修正版", baseline: "原版" },
-  scenes: terrainScenes,
+  versions: { latest: "試驗版", baseline: "74ef9cc 對照" },
+  scenes: currentReviewScenes,
 };
-export function armsReviewPreset(scene: TerrainCase, version: ReviewVersion): ArcherPreset | CavalryPreset | TerrainPreset {
-  if (version==="latest" || !hasArmsComparison(scene)) return `terrain:${scene}`;
-  if (scene==="R1" || scene==="R2" || scene==="R4" || scene==="R4B") return `c23:${scene}:standard`;
-  return scene==="R4D" || scene==="G1" ? `terrain:${scene}` : `c32:${scene}:standard`;
+export function armsReviewPreset(scene: CurrentReviewKey, version: ReviewVersion): TacticsPreset {
+  return `c4:${scene}:${version}`;
 }
-export const hasArmsComparison = (scene: string) => terrainScenes.some(s=>s.id===scene && s.comparison);
+export const hasArmsComparison = (scene: string) => currentReviewScenes.some(s=>s.id===scene);
 
 export function initialManualReview(preset?: string) {
   for (const scene of armsReview.scenes) {
     if (armsReviewPreset(scene.id, "latest") === preset) return { mode: "arms" as const, scene, version: "latest" as const };
-    if (scene.comparison && armsReviewPreset(scene.id, "baseline") === preset)
+    if (armsReviewPreset(scene.id, "baseline") === preset)
       return { mode: "arms" as const, scene, version: "baseline" as const };
   }
   for (const scene of meleeReview.scenes) for (const version of ["latest", "baseline"] as const)

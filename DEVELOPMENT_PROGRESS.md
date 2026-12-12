@@ -1,5 +1,10 @@
 # IDLEARMY V4.0 第一階段交接
 
+## V4.2｜C.3.5～C.4.4 工程試驗
+
+- 以 74ef9cc 為基準，保留 754e170、74ef9cc 規則及同場景證據。見[試驗報告](docs/dev-control/V42_TACTICS_TRIAL_VERIFICATION.md)。
+- Phase D 尚未開始：最新指令中止於 §22 標題，且部分騎兵續戰與轉向仍有差距。正式驗收狀態不變，不進 V4.3 或 V4.8。
+
 ## V4.2｜方陣地形及特殊入口
 
 - 基準 `754e17098a594770950c90c4ff1579e866c20823`。新規則與既有水平、射程、攻速、碰撞設定並存。[實際測量及待驗項目](docs/dev-control/V42_TERRAIN_TACTICS_VERIFICATION.md)。

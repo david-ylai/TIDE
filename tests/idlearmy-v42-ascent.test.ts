@@ -2,12 +2,12 @@ import { it, expect } from "vitest";
 import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { scenarioSetup } from "../src/idlearmy/battle/scenario";
 import { archerScenario, lineScenario } from "../src/idlearmy/data/c2-scenarios";
-import { terrainMarchTrial } from "../src/idlearmy/battle/runtime";
+import { tacticsTrial } from "../src/idlearmy/battle/runtime";
 import { withBattleRules } from "../src/idlearmy/data/support-scenarios";
 
 function assault(mode: "normal"|"navigation"|"endurance", latest: boolean, key: "R4"|"R4B", unified=false) {
   const input=latest?lineScenario(key):archerScenario("R4");
-  const setup=scenarioSetup(unified?withBattleRules(input,terrainMarchTrial):input);
+  const setup=scenarioSetup(unified?withBattleRules(input,tacticsTrial):input);
   const b=new ArmyBattle({...setup, policies:{...setup.policies,unitProfile(...args){
     const p=setup.policies.unitProfile(...args);
     if(mode==="normal")return p;

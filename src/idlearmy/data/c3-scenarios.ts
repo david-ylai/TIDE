@@ -45,3 +45,9 @@ export function cavalryPreset(preset: CavalryPreset) {
   const scene = cavalryScenario(key as CavalryCase, layout === "outer");
   return prefix === "c32" ? withBattleRules(scene,mountedRejoin) : scene;
 }
+export function wideCavalryScenario():BattleScenario {
+  return {...cavalryScenario("K1"),armies:[
+    prototypeArmy("blue",[["cavalry",15,480,810]]),
+    prototypeArmy("red",[["infantry",10,480,406],["infantry",10,385,406],["infantry",10,575,406]]),
+  ]};
+}

@@ -13,6 +13,8 @@ export interface RegimentFlank {
   readonly offsets: ReadonlyMap<number, Point>;
   readonly center: Point;
   readonly slotLead?: number;
+  readonly impactLine?: true;
+  readonly mountedApproach?: true;
 }
 
 interface Plan {

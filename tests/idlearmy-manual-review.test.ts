@@ -4,9 +4,9 @@ import { sandboxScenario } from "../src/idlearmy/data/sandbox";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 
 describe("current manual review entry", () => {
-  it("defaults to the new R1; the infantry and melee lists remain separate", () => {
+  it("defaults to K1; the infantry and melee lists remain separate", () => {
     expect(manualReview.scenes.map(scene => scene.id)).toEqual(["A", "E", "elite"]);
-    expect(armsReview.scenes.map(scene => scene.id)).toEqual(["R1", "R2", "R4", "R4B", "R4D", "K1", "K3", "K5", "M1", "G1"]);
+    expect(armsReview.scenes.map(scene => scene.id)).toEqual(["K1","KW","K2","K3","R4","R4B","G1","M1","screen","cavalry","concentration"]);
     for (const preset of [undefined, "frontageB", "b5:officer:play", "b5:narrow:play", "b5:A:recovery", "b4:A:play", "unknown",
       "c2:R3:forward", "c2:R5:standard", "c3:K2:standard", "c3:K6:standard"]) {
       expect(initialManualReview(preset)).toEqual({ mode: "arms", scene: armsReview.scenes[0], version: "latest" });
@@ -21,19 +21,24 @@ describe("current manual review entry", () => {
     expect(a.armies.map(x => x.progress)).toEqual(b.armies.map(x => x.progress));
     expect(a.armies[1].positions).toEqual(b.armies[1].positions);
     expect(a.armies[0].positions).not.toEqual(b.armies[0].positions);
-    expect(initialManualReview(outer).scene.id).toBe("R1");
+    expect(initialManualReview(outer).scene.id).toBe("K1");
   });
 
-  it.each(armsReview.scenes)("$id switches behavior only; new scenarios have no fictional baseline", ({id,comparison})=>{
+  it.each(armsReview.scenes)("$id compares rules or positions but never both", ({id})=>{
     const a = armsReviewPreset(id,"latest"), b = armsReviewPreset(id,"baseline");
     const latest = sandboxScenario(a), baseline = sandboxScenario(b);
     const current = new ScenarioBattle(latest), previous = new ScenarioBattle(baseline);
     expect(latest.scene).toEqual(baseline.scene);
-    expect(latest.armies).toEqual(baseline.armies);
+    const deployment=id==="screen"||id==="cavalry"||id==="concentration";
+    if(deployment) {
+      expect(latest.armies[1]).toEqual(baseline.armies[1]);
+      expect(latest.armies[0].progress).toEqual(baseline.armies[0].progress);
+      expect(latest.armies[0].positions).not.toEqual(baseline.armies[0].positions);
+    } else expect(latest.armies).toEqual(baseline.armies);
     expect(latest.seed).toBe(baseline.seed);
     expect(current.battle.store.units.map(u=>u.stats)).toEqual(previous.battle.store.units.map(u=>u.stats));
-    expect(latest.rulesVersion===baseline.rulesVersion).toBe(!comparison);
-    expect(initialManualReview(b).version).toBe(comparison?"baseline":"latest");
+    expect(latest.rulesVersion===baseline.rulesVersion).toBe(deployment);
+    expect(initialManualReview(b).version).toBe("baseline");
     current.dispose();previous.dispose();
   });
 

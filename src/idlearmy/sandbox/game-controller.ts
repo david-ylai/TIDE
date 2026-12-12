@@ -8,6 +8,7 @@ import {
 } from "../data/sandbox";
 import { armsReview, armsReviewPreset, hasArmsComparison, initialManualReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset,
   type ReviewVersion } from "../data/manual-review";
+import { reviewLabels } from "../data/tactics-review";
 import { regimentTacticsConfiguration } from "../battle/runtime";
 import { parseBattleScenario, type BattleScenario } from "../battle/scenario";
 import { describeBattle } from "../battle/diagnostics";
@@ -290,7 +291,9 @@ export class SandboxGameController {
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
-    const title = battle.configuration.rules.cavalryTrial?.wedge ? "IDLEARMY V4.2 · C.3.4" :
+    const title = battle.configuration.rules.highlandBowReengage ? "IDLEARMY V4.2 · C.4 試驗" :
+      battle.configuration.rules.cavalryTrial?.impactLine ? "IDLEARMY V4.2 · C.3.6 試驗" :
+      battle.configuration.rules.cavalryTrial?.wedge ? "IDLEARMY V4.2 · C.3.4" :
       battle.configuration.rules.terrainMarch ? "IDLEARMY V4.2 · 地形與固守" :
       battle.configuration.rules.cavalryTrial?.handoff === "rejoin" ? "IDLEARMY V4.2 · C.3.2" :
       battle.configuration.rules.cavalryTrial ? "IDLEARMY V4.2 · C.3" :
@@ -340,6 +343,10 @@ export class SandboxGameController {
     }, null, 2);
     for (const button of this.root.querySelectorAll<HTMLButtonElement>(ui.buttons)) {
       if (button.dataset.action === "rule-latest" || button.dataset.action === "rule-baseline") {
+        if(this.review?.mode==="arms") {
+          const key=this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value;
+          button.textContent=reviewLabels(key)[button.dataset.action==="rule-latest"?0:1];
+        }
         button.setAttribute("aria-pressed", String(button.dataset.action === `rule-${this.reviewVersion}`));
         continue;
       }

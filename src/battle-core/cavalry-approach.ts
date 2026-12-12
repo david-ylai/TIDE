@@ -3,10 +3,12 @@ import type { RegimentCommand } from "./regiment-formation";
 import type { SquadPosition } from "./squad-tactics";
 import type { BattleTerrain } from "./terrain";
 import { segmentDistance } from "./contact-space";
+import { lineFor,lineOffsets,type MountedLine } from "./mounted-line";
 
 export interface CavalryTrialRules {
   readonly handoff?: "contact" | "rejoin";
   readonly wedge?: true;
+  readonly impactLine?: true;
   readonly speedGain: number;
   readonly detourRatio: number;
   readonly laneMargin: number;
@@ -45,6 +47,9 @@ export class CavalryApproach {
   private readonly routes = new Map<string, Approach>();
   private readonly finished = new Set<string>();
   private readonly wedges = new Map<string,Wedge>();
+  private readonly lines = new Map<string,MountedLine>();
+  private readonly lineOrigins = new Map<string,ReadonlyMap<number,Point>>();
+  private readonly tails = new Map<string,number>();
   private nextPlan = 0;
   constructor(private readonly rules: CavalryTrialRules) {}
 
@@ -66,6 +71,9 @@ export class CavalryApproach {
         this.finished.add(id);
         this.routes.delete(id);
         this.wedges.delete(id);
+        this.lines.delete(id);
+        this.lineOrigins.delete(id);
+        this.tails.delete(id);
         if (!this.rules.handoff) return;
         const nearest = enemy.slice().sort((a,b)=>gap(center,a)-gap(center,b))[0];
         const front = enemy.find(p => p.squad.id === lastRoute?.enemy) ?? nearest;
@@ -83,12 +91,23 @@ export class CavalryApproach {
       if (passage) { handoff(true); continue; }
       if (living.some(u => u.chargeSpent) || enemy.some(p => p.living.some(v =>
         living.some(u => gap(u, v) < u.stats.radius + v.stats.radius + 4 && terrain.canAttack(u, v, false))))) {
-        handoff(false); continue;
+        const line=this.lines.get(id);
+        if(!line) { handoff(false); continue; }
+        let until=this.tails.get(id);
+        if(until===undefined) {
+          until=time+this.rules.stallSeconds;
+          this.tails.set(id,until);
+        }
+        cmd.mountedContact={forward:line.forward,until,rejoin:true,retainMarch:true};
+        if(time>=until || living.every(u=>u.chargeSpent)) { handoff(true); continue; }
       }
       const bodies = positions.filter(p => p !== group).flatMap(p => p.living);
       let plan = this.routes.get(id);
       if (plan && (!enemy.some(e => e.squad.id === plan!.enemy) || plan.revision !== terrain.navigation.revision)) {
+        if(this.tails.has(id)) { handoff(true); continue; }
         this.routes.delete(id); plan = undefined;
+        this.lines.delete(id);
+        this.lineOrigins.delete(id);
       }
       if (plan) {
         const d = gap(center, plan.path[0]), radius = living[0].stats.radius;
@@ -116,9 +135,33 @@ export class CavalryApproach {
       cmd.waiting = false;
       cmd.destination = point;
       cmd.heading = Math.atan2(point.x - center.x, center.y - point.y);
-      const offsets=this.rules.wedge ? this.shape(id,living,center,point,terrain,dt) ?? plan.offsets : plan.offsets;
+      let offsets=this.lineOrigins.get(id) ??
+        (this.rules.wedge ? this.shape(id,living,center,point,terrain,dt) ?? plan.offsets : plan.offsets);
+      let line=this.lines.get(id);
+      const radius=living[0].stats.radius;
+      if(this.rules.impactLine && !line && plan.path.length===1) {
+        const d=gap(center,point)||1;
+        const forward={x:(point.x-center.x)/d,y:(point.y-center.y)/d};
+        const available=enemy.flatMap(p=>p.living).filter(u=>gap(u,target)<radius*30);
+        const edge=Math.min(...available.map(u=>(u.x-center.x)*forward.x+(u.y-center.y)*forward.y));
+        const advanceSeconds=target.squad.kind==="archer"?2.2:2;
+        if(edge>radius*3 && edge<living[0].stats.speed*advanceSeconds+radius*3) {
+          line=lineFor(living,center,forward,available,terrain,time);
+          if(line) {
+            this.lines.set(id,line);
+            this.lineOrigins.set(id,offsets);
+          }
+        }
+      }
+      if(line) {
+        offsets=lineOffsets(line,offsets,time,living[0].stats.speed,radius);
+        cmd.destination={x:center.x+line.forward.x*radius*8,y:center.y+line.forward.y*radius*8};
+        cmd.heading=Math.atan2(line.forward.x,-line.forward.y);
+      }
       cmd.flankManeuver = { side: plan.side, phase: "march", center, offsets,
         ...(this.rules.wedge?{slotLead:living[0].stats.radius*2}:{}),
+        ...(this.rules.impactLine?{mountedApproach:true}:{}),
+        ...(line?{impactLine:true}:{}),
         forward: { x: (target.x - center.x) / distance, y: (target.y - center.y) / distance } };
     }
   }
@@ -146,7 +189,8 @@ export class CavalryApproach {
       terrain.canMove(center,{x:center.x+axis.x*step,y:center.y+axis.y*step},wing+radius);
     shape.blend=Math.max(0,Math.min(1,shape.blend+dt*(open?2:-2)));
     const taper=(u: Soldier)=>u===apex ? {x:0,y:nose+radius} : {
-      x:projection(u).x,y:Math.min(projection(u).y,nose-radius*2-Math.abs(projection(u).x)*.75),
+      x:projection(u).x,y:Math.min(projection(u).y,nose-radius*(this.rules.impactLine?1.5:2)-
+        Math.abs(projection(u).x)*(this.rules.impactLine ? .62 : .75)),
     };
     const lift=living.reduce((sum,u)=>sum+projection(u).y-taper(u).y,0)/living.length;
     return new Map(living.map(u=>{

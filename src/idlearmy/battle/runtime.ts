@@ -329,3 +329,13 @@ export const wedgeTrial = snapshotBattleConfiguration({
   rulesVersion: "v4-engagement-wedge-1",
   rules: { ...terrainMarchTrial.rules, cavalryTrial: { ...mountedRejoin.rules.cavalryTrial!, wedge: true } },
 });
+export const impactLineTrial = snapshotBattleConfiguration({
+  ...wedgeTrial, version:"prototype-v42-impact-line-140",
+  rulesVersion:"v4-engagement-impact-line-1",
+  rules:{...wedgeTrial.rules,cavalryTrial:{...wedgeTrial.rules.cavalryTrial!,impactLine:true}},
+});
+export const tacticsTrial = snapshotBattleConfiguration({
+  ...impactLineTrial, version:"prototype-v42-tactics-140",
+  rulesVersion:"v4-engagement-tactics-1",
+  rules:{...impactLineTrial.rules,highlandBowReengage:true},
+});

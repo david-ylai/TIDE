@@ -8,6 +8,7 @@ import type { createLocalTargeting } from "./local-targeting";
 import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
 import { TerrainMarch } from "./terrain-march";
+import { HighlandBows } from "./highland-bows";
 
 export interface AssaultRoute {
   points: Point[];
@@ -23,6 +24,12 @@ export function createHighlandTactics(
   const { balance: B } = rules;
   const { meleeApproach } = localTargeting;
   const marches = new WeakMap<BattleTerrain,TerrainMarch>();
+  const bows = new WeakMap<BattleTerrain,HighlandBows>();
+  function bowPlan(terrain:BattleTerrain) {
+    let planner=bows.get(terrain);
+    if(!planner) bows.set(terrain,planner=new HighlandBows());
+    return planner;
+  }
 
   function planHighlandRoutes(
     positions: readonly SquadPosition[],
@@ -65,6 +72,15 @@ export function createHighlandTactics(
       claims.set(enemy.squad.id, (claims.get(enemy.squad.id) ?? 0) + 1);
       const target = enemy.living[0];
       let destination: Point = { x: target.x, y: target.y };
+      if (rules.highlandBowReengage && group.length===1 && group[0].squad.kind==="archer") {
+        let march=marches.get(terrain);
+        if(!march)marches.set(terrain,march=new TerrainMarch());
+        const aim=bowPlan(terrain).ground(group[0],candidates,terrain,time);
+        const goals=aim.spot && aim.target ?
+          march.goals(group[0],aim.target.squad,aim.spot,terrain,dt,time,decisions) : new Map<number,Point>();
+        result.set(group[0].squad.id,{target:aim.target?.id??-1,points:[],goals});
+        continue;
+      }
       if (rules.terrainMarch && command && group.length === 1 && group[0].squad.kind === "archer" &&
           terrain.elevation(target) >= terrain.highland.height*.95) {
         let march = marches.get(terrain);
@@ -186,6 +202,7 @@ export function createHighlandTactics(
     marchingSlot?: Point,
     decisions?: DecisionSchedule,
     hold?: Squad["holdArea"],
+    time = 0,
   ): { destination?: Point; engaging?: boolean } {
     if (unit.attackAt >= 0) {
       if (rules.rangedLine && unit.kind === "archer" || (store.get(unit.attackTarget)?.hp ?? 0) > 0) return {};
@@ -257,6 +274,11 @@ export function createHighlandTactics(
       return {};
     }
     if (unit.garrison) {
+      if(rules.highlandBowReengage && ranged && terrain.elevation(unit)===terrain.highland!.height) {
+        const destination=bowPlan(terrain).relocate(unit,terrain,index,time);
+        if(destination) unit.movementIntent="repositioning";
+        return {destination};
+      }
       if (
         Math.hypot(unit.x - unit.garrison.home.x, unit.y - unit.garrison.home.y) >
         12

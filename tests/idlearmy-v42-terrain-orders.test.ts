@@ -4,14 +4,14 @@ import { scenarioSetup } from "../src/idlearmy/battle/scenario";
 import { lineScenario } from "../src/idlearmy/data/c2-scenarios";
 import { withBattleRules } from "../src/idlearmy/data/support-scenarios";
 import { prototypeArmy } from "../src/idlearmy/data/c1-scenarios";
-import { terrainMarchTrial } from "../src/idlearmy/battle/runtime";
+import { tacticsTrial } from "../src/idlearmy/battle/runtime";
 import { entranceScenario } from "../src/idlearmy/data/entrance-scenario";
 import { parseBattleScenario } from "../src/idlearmy/battle/scenario";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 
 it.each(["R4","R4B"] as const)("archers exchange legal damage without a climbing order on %s", key=>{
   const scene=lineScenario(key);
-  const input=withBattleRules({...scene,armies:[scene.armies[0],prototypeArmy("red",[["archer",20,845,790]])]},terrainMarchTrial);
+  const input=withBattleRules({...scene,armies:[scene.armies[0],prototypeArmy("red",[["archer",20,845,790]])]},tacticsTrial);
   const setup=scenarioSetup(input);
   const b=new ArmyBattle(setup);
   const launched=new Map<string,number>(), hits=[0,0], first=[0,0];
@@ -40,7 +40,7 @@ it.each(["R4","R4B"] as const)("archers exchange legal damage without a climbing
 });
 
 it.each([false,true])("defends the entrance independently of sortie and officer loss (%s)",officerLoss=>{
-  const scene=entranceScenario();
+  const scene=withBattleRules(entranceScenario(),tacticsTrial);
   const input=officerLoss?{...scene,commands:[{type:"officerDown" as const,tick:8,armyId:"red",formationId:"line-0",expectedAccepted:true}]}:scene;
   expect(parseBattleScenario(JSON.parse(JSON.stringify(input))).armies[1].holds).toEqual({"line-0":49});
   const s=new ScenarioBattle(input),b=s.battle;
@@ -81,7 +81,7 @@ it.each([false,true])("defends the entrance independently of sortie and officer 
 it("retains legal highland-to-highland volleys",()=>{
   const scene=lineScenario("R4B");
   const input=withBattleRules({...scene,armies:[scene.armies[0],
-    prototypeArmy("red",[["archer",10,956,445]])]},terrainMarchTrial);
+    prototypeArmy("red",[["archer",10,956,445]])]},tacticsTrial);
   const s=new ScenarioBattle(input),b=s.battle, hit=[0,0];
   b.events.subscribe(e=>{
     if(e.type==="attackHit" && e.amount>0 && e.sourceId!==null) hit[b.store.require(e.sourceId).team]++;
@@ -94,7 +94,7 @@ it("retains legal highland-to-highland volleys",()=>{
 
 it("rebuilds one shared route on highland closure/reopening and deterministically completes the ascent",()=>{
   const blocker={x:770,y:560,width:160,height:12};
-  const input={...withBattleRules(lineScenario("R4B"),terrainMarchTrial),commands:[
+  const input={...withBattleRules(lineScenario("R4B"),tacticsTrial),commands:[
     {type:"testBlockers" as const, tick:0,obstacles:[blocker],expectedAccepted:true},
     {type:"testBlockers" as const, tick:18,obstacles:[],expectedAccepted:true},
     {type:"testBlockers" as const, tick:22,obstacles:[blocker],expectedAccepted:true},
@@ -128,7 +128,7 @@ it("rebuilds one shared route on highland closure/reopening and deterministicall
 });
 
 it("revisions replace only test blockers, not the highland ramp sides",()=>{
-  const b=new ArmyBattle(scenarioSetup(withBattleRules(lineScenario("R4"),terrainMarchTrial)));
+  const b=new ArmyBattle(scenarioSetup(withBattleRules(lineScenario("R4"),tacticsTrial)));
   const ramp=b.terrain.highland!.ramps[0], r=b.store.units[0].stats.radius;
   const outside={x:ramp.x-r-3,y:ramp.y+12};
   const inside={x:ramp.entry.x,y:outside.y};
