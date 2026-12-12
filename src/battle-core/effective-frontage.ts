@@ -9,6 +9,7 @@ import { pressureLegClear, scoutPressure, type PressureRoute } from "./frontage-
 import { twoRankFront } from "./two-rank-front";
 import { contactEnvelope } from "./contact-envelope";
 import { SharedFrontage, type SharedFrontageRules } from "./shared-frontage";
+import { FrontBearing, type DynamicFrontageRules } from "./front-bearing";
 
 type Stage = NonNullable<LineOrder["stage"]>;
 const center = (units: readonly Point[]) => units.reduce((a, p) =>
@@ -38,10 +39,12 @@ export class EffectiveFrontage implements ContactPlanner {
   private axis?: ReturnType<typeof basis>;
   private terrainRevision = -1;
   private readonly shared?: SharedFrontage;
+  private readonly bearing?: FrontBearing;
 
   constructor(private readonly softCollision: number, private readonly proactive = false, private readonly twoRanks = false,
-    private readonly contactWrap = false, shared?: SharedFrontageRules) {
+    private readonly contactWrap = false, shared?: SharedFrontageRules, dynamic?: DynamicFrontageRules) {
     if (shared) this.shared = new SharedFrontage(shared, softCollision);
+    if (dynamic) this.bearing = new FrontBearing(dynamic);
   }
   get(id: number) { return this.orders.get(id); }
   inspect() {
@@ -94,6 +97,7 @@ export class EffectiveFrontage implements ContactPlanner {
           index.nearby(u.x, u.y, u.stats.radius * 4.5, other).some(v =>
             v.hp > 0 && distance(u, v) < u.stats.radius * 4.5 && terrain.canAttack(u, v, false)));
         if (joining && !threatenedNearby) {
+          this.bearing?.forget(id);
           this.contacted.delete(id);
           this.firstContact.delete(id);
           this.planned.delete(id);
@@ -106,21 +110,28 @@ export class EffectiveFrontage implements ContactPlanner {
           continue;
         }
         const flank = flankFor(p);
-        const forward = flank?.forward ?? teamForward;
-        const side = flank ? { x: -forward.y, y: forward.x } : teamSide;
+        const initialForward = flank?.forward ?? teamForward;
+        const canDefend = p.living.some(u => ready.has(u.id));
+        const wasInContact = this.contacted.has(id);
+        const nearby = index.nearby(actual.x, actual.y, this.contactWrap ? 124 : 102, other)
+          .filter(e => e.hp > 0 && terrain.canAttack(actual, e, false));
+        const contactTime = this.firstContact.get(id) ?? time;
+        const changed = this.bearing && wasInContact && time - contactTime >= .45 ?
+          this.bearing.update(id, actual, nearby.filter(e => p.living.some(u => distance(u, e) <= 78)), initialForward, time) : undefined;
+        if (changed?.changed) this.planned.delete(id);
+        const forward = changed?.forward ?? initialForward;
+        const handedness = !flank && team === 1 ? -1 : 1;
+        const side = flank || forward !== initialForward ? { x: -forward.y * handedness, y: forward.x * handedness } : teamSide;
         if (!this.zones.has(id)) this.zones.set(id, dot(actual, side));
         const lane = this.contactWrap ? dot(actual, side) : this.zones.get(id)!;
         const radius = Math.max(...p.living.map(u => u.stats.radius));
         const width = Math.max(42, ...p.living.map(u => Math.abs(u.slotX) + 25));
-        const foes = index.nearby(actual.x, actual.y, this.contactWrap ? 124 : 102, other)
-          .filter(e => e.hp > 0 && Math.abs(dot(e, side) - lane) <= width + radius * (this.contactWrap ? 6 : 2) &&
-            terrain.canAttack(actual, e, false))
+        const foes = nearby
+          .filter(e => Math.abs(dot(e, side) - lane) <= width + radius * (this.contactWrap ? 6 : 2))
           .sort((a, b) => dot(a, forward) - dot(b, forward) || a.id - b.id);
-        const canDefend = p.living.some(u => ready.has(u.id));
         if (!foes.length && !canDefend) { this.planned.delete(id); continue; }
         const closest = foes.reduce((min, e) =>
           Math.min(min, ...p.living.map(u => distance(u, e))), Infinity);
-        const wasInContact = this.contacted.has(id);
         const infantryClose = closest <= 35 || canDefend;
         if (this.contactWrap) {
           // Leave all pre-contact movement to the normal formation march.

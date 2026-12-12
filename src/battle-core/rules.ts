@@ -4,12 +4,14 @@ import type {
   UnitKind, UnitStats,
 } from "./domain";
 import type { SharedFrontageRules } from "./shared-frontage";
+import type { DynamicFrontageRules } from "./front-bearing";
 
 export interface BattleRules {
   readonly engagement?: "v1";
   readonly regimentFlanks?: "b1" | "b2" | "b3";
   readonly independentFormationCommand?: true;
   readonly sharedFrontage?: SharedFrontageRules;
+  readonly dynamicFrontage?: DynamicFrontageRules;
   readonly meleeContact?: {
     readonly enemyScale: number;
     readonly preferredGap: number;

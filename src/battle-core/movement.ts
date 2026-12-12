@@ -418,10 +418,11 @@ export function createMovement(
         continue;
       }
       const line = contactLine?.get(unit.id);
+      const radial = !!rules.dynamicFrontage && unit.kind === "infantry" && !!unit.regimentId && !unit.garrison;
       if (contactLine?.stable) unit.supportForward = line?.forward;
       if (line) {
         const committed = store.get(unit.attackTarget);
-        if (unit.attackAt >= 0 && (committed?.hp ?? 0) > 0) continue;
+        if (unit.attackAt >= 0 && (radial || (committed?.hp ?? 0) > 0)) continue;
         if (unit.attackAt >= 0) unit.attackAt = -1;
         const lock = store.get(unit.target);
         const reach = terrain.attackRange(unit);
@@ -431,7 +432,7 @@ export function createMovement(
         const holdingLock = !line.pressure && contactLine?.stable && lock && lock.hp > 0 && (!allowed || allowed(lock)) &&
           Math.hypot(lock.x - unit.x, lock.y - unit.y) <= reach + lock.stats.radius + unit.stats.radius * 0.5 &&
           terrain.canAttack(unit, lock, false) && time < unit.thinkAt;
-        if (!target && (line.stage === "engage" || line.pressure || (lock && lock.hp <= 0) || ((decisions?.due("targeting") ?? true) && time >= unit.thinkAt))) {
+        if (!target && (radial || line.stage === "engage" || line.pressure || (lock && lock.hp <= 0) || ((decisions?.due("targeting") ?? true) && time >= unit.thinkAt))) {
           decisions?.record("targeting");
           target = nearestAttackTarget(unit, terrain, index, reach, allowed);
           unit.thinkAt = time + (contactLine?.stable ? Math.max(B.thinkInterval, 0.35) : B.thinkInterval);
@@ -441,7 +442,7 @@ export function createMovement(
         const approaching = contactLine!.shouldMove(unit, line);
         const keepMarching = contactLine?.activeFronts && (line.role === "extension" || line.role === "fill");
         const keepFormation = !!line.stage && line.stage !== "engage" && !line.pressure && approaching;
-        if (target && (!keepFormation && (!approaching || line.role === "rank" || (contactLine?.stable && line.role !== "fill" && !keepMarching)) ||
+        if (target && (radial || !keepFormation && (!approaching || line.role === "rank" || (contactLine?.stable && line.role !== "fill" && !keepMarching)) ||
           Math.hypot(unit.x - target.x, unit.y - target.y) < unit.stats.radius + target.stats.radius + 1)) {
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
@@ -473,6 +474,17 @@ export function createMovement(
           }
         }
         continue;
+      }
+      if (radial) {
+        if (unit.attackAt >= 0) continue;
+        const locked = store.get(unit.target);
+        const target = locked && canStrike(unit, locked, terrain) ? locked :
+          nearestAttackTarget(unit, terrain, index, terrain.attackRange(unit));
+        if (target) {
+          index.changeTarget(unit, target.id);
+          unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
+          continue;
+        }
       }
       const raidGoal =
         squad &&
@@ -757,6 +769,6 @@ export function createMovement(
   }
 
   return { moveArmy, createContactLine: () => experimentalFrontage ?
-    new EffectiveFrontage(B.softCollision, pressure, twoRanks, contactWrap, rules.sharedFrontage) : rules.frontline ?
+    new EffectiveFrontage(B.softCollision, pressure, twoRanks, contactWrap, rules.sharedFrontage, rules.dynamicFrontage) : rules.frontline ?
     new ContactLine(B.meleeHoldRange, rules.frontline !== "v1", rules.frontline === "v3") : undefined };
 }

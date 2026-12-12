@@ -82,6 +82,11 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     positive(rules.sharedFrontage.reachRadii, "rules.sharedFrontage.reachRadii");
     number(rules.sharedFrontage.surplusFraction, "rules.sharedFrontage.surplusFraction", 0, .5);
   }
+  if (rules.dynamicFrontage !== undefined) {
+    if (rules.frontline !== "contact-wrap") invalid("rules.dynamicFrontage");
+    positive(rules.dynamicFrontage.reconsiderSeconds, "rules.dynamicFrontage.reconsiderSeconds");
+    number(rules.dynamicFrontage.turnDot, "rules.dynamicFrontage.turnDot", 0, 1);
+  }
   const { balance: b, charge, ai } = rules;
   if (b.hz !== idleArmyPrototypeRules.balance.hz) throw new Error("V4 foundation requires the standard battle tick rate");
   if (limits.initialSoldiers !== idleArmyRules.initialSoldiers ||

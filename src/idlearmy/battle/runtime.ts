@@ -233,3 +233,10 @@ export const sharedFrontageConfiguration = snapshotBattleConfiguration({
   },
 });
 export const sharedFrontageFastConfiguration = b4CadenceTrial(sharedFrontageConfiguration);
+
+export const bearingConfiguration = snapshotBattleConfiguration({
+  ...sharedFrontageFastConfiguration,
+  version: "prototype-v42-b5-bearing-140",
+  rulesVersion: "v4-engagement-local-bearing-1",
+  rules: { ...sharedFrontageFastConfiguration.rules, dynamicFrontage: { reconsiderSeconds: .6, turnDot: .58 } },
+});
