@@ -43,6 +43,7 @@ body {
   gap: 4px;
   min-width: 0;
 }
+.ia-rule-switch[hidden] { display: none; }
 .ia-rule-switch button {
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -83,6 +84,7 @@ body {
   min-height: 36px;
   padding-inline: 5px;
 }
+.ia-review nav { display: flex; gap: 6px; }
 @media (max-width: 360px) {
   .ia-review h1 { font-size: 16px; }
 }

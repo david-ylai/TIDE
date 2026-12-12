@@ -1,14 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { initialManualReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset } from "../src/idlearmy/data/manual-review";
+import { armsReview, armsReviewPreset, initialManualReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset } from "../src/idlearmy/data/manual-review";
 import { sandboxScenario } from "../src/idlearmy/data/sandbox";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 
 describe("current manual review entry", () => {
-  it("defaults to the new A without allowing historical presets into the active list", () => {
+  it("defaults to the new R1; the infantry and melee lists remain separate", () => {
     expect(manualReview.scenes.map(scene => scene.id)).toEqual(["A", "E", "elite"]);
-    for (const preset of [undefined, "frontageB", "b5:officer:play", "b5:narrow:play", "b5:A:recovery", "b4:A:play", "unknown"]) {
-      expect(initialManualReview(preset)).toEqual({ mode: "rejoin", scene: manualReview.scenes[0], version: "latest" });
+    expect(armsReview.scenes.map(scene => scene.id)).toEqual(["R1", "R2", "R4", "K1", "K3", "K5", "K4", "M1"]);
+    for (const preset of [undefined, "frontageB", "b5:officer:play", "b5:narrow:play", "b5:A:recovery", "b4:A:play", "unknown",
+      "c2:R3:forward", "c2:R5:standard", "c3:K2:standard", "c3:K6:standard"]) {
+      expect(initialManualReview(preset)).toEqual({ mode: "arms", scene: armsReview.scenes[0], version: "latest" });
     }
+  });
+
+  it("changes only cavalry deployment when comparing centre and outside", () => {
+    const inner = armsReviewPreset("K4", "latest"), outer = armsReviewPreset("K4", "baseline");
+    const a = sandboxScenario(inner), b = sandboxScenario(outer);
+    expect(a.rulesVersion).toBe("v4-engagement-cavalry-trial-1");
+    expect(a.rulesVersion).toBe(b.rulesVersion);
+    expect(a.armies.map(x => x.progress)).toEqual(b.armies.map(x => x.progress));
+    expect(a.armies[1].positions).toEqual(b.armies[1].positions);
+    expect(a.armies[0].positions).not.toEqual(b.armies[0].positions);
+    expect(initialManualReview(outer).version).toBe("baseline");
   });
 
   it.each(manualReview.scenes)("$id starts both versions from the exact same configuration inputs", scene => {

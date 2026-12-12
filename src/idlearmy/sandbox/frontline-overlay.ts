@@ -3,6 +3,7 @@ import type { LineOrder } from "../../battle-core/contact-line";
 
 export interface FrontlineOverlay {
   readonly statuses: boolean;
+  readonly mountedTrial?: boolean;
   readonly orders: readonly (LineOrder & { id: number })[];
   readonly obstacles: readonly Rect[];
 }
@@ -64,6 +65,18 @@ export function drawFrontlineOverlay(ctx: CanvasRenderingContext2D, pass: "groun
       groups.set(key, g);
       if (unit.hp <= 0) continue;
       drawPrototypeWeapon(ctx, unit);
+      if (overlay.mountedTrial && unit.kind === "cavalry" && unit.chargeArmed && unit.moving) {
+        ctx.save();
+        ctx.translate(unit.x, unit.y);
+        ctx.rotate(unit.heading);
+        ctx.strokeStyle = "#ffdb91";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-6, -2); ctx.lineTo(-6, 7);
+        ctx.moveTo(6, -2); ctx.lineTo(6, 7);
+        ctx.stroke();
+        ctx.restore();
+      }
       g.x += unit.x;
       g.y += unit.y;
       g.edge = (unit.team === 0 ? Math.max : Math.min)(g.edge, unit.y);

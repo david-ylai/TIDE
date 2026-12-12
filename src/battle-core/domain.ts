@@ -259,6 +259,7 @@ export type SoldierVisualView = Readonly<
     | "id"
     | "kind"
     | "meleeStyle"
+    | "chargeArmed"
     | "team"
     | "hero"
     | "x"

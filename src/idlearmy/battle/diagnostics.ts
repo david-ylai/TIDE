@@ -24,6 +24,8 @@ export function describeBattle(battle: ArmyBattle) {
       attackTarget: unit.attackTarget, attackAt: unit.attackAt, cooldown: unit.cooldown,
       motion: unit.movementIntent, movementWait: unit.movementWait,
       actualDisplacement: { x: unit.x - unit.prevX, y: unit.y - unit.prevY },
+      ...(unit.kind === "cavalry" ? { charge: { distance: unit.chargeDistance,
+        armed: !!unit.chargeArmed, spent: !!unit.chargeSpent } } : {}),
     })),
   });
 }

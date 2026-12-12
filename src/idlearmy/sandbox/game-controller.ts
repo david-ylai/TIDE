@@ -6,7 +6,8 @@ import {
   sandboxScenario,
   type SandboxScenario,
 } from "../data/sandbox";
-import { manualReview, initialManualReview, meleeReview, meleeReviewPreset, reviewPreset, type ReviewVersion } from "../data/manual-review";
+import { armsReview, armsReviewPreset, initialManualReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset,
+  type ReviewVersion } from "../data/manual-review";
 import { regimentTacticsConfiguration } from "../battle/runtime";
 import { parseBattleScenario, type BattleScenario } from "../battle/scenario";
 import { describeBattle } from "../battle/diagnostics";
@@ -24,6 +25,7 @@ const ui = {
   diagnostics: "[data-diagnostics]",
   overlay: '[data-action="overlay"]',
   legend: "[data-frontline-legend]",
+  comparison: "[data-comparison]",
 };
 
 type SandboxAction = "load" | "play" | "speed" | "tick" | "finish" | "officer" | "replay" | "overlay" |
@@ -65,22 +67,28 @@ export class SandboxGameController {
     this.session = new ScenarioBattle(this.initialScenario);
     this.clock = new FixedStepClock(this.battle.hz);
     this.reviewVersion = review?.version ?? "latest";
-    const menu = review?.mode === "melee" ? meleeReview : manualReview;
-    const options = review ? menu.scenes.map(({ id, label }) => [id, label]) : Object.entries(sandboxScenarios);
+    const menu = review?.mode === "arms" ? armsReview : review?.mode === "melee" ? meleeReview : manualReview;
     const selected = review?.scene.id ?? initialPreset;
-    const versionSwitch = review ? `<div class="ia-rule-switch" role="group" aria-label="${review.mode === "melee" ? "部署比較" : "戰鬥規則比較"}">${(
+    const option = (id: string, label: string) => `<option value="${id}"${id === selected ? " selected" : ""}>${label}</option>`;
+    const options = review?.mode === "arms" ? [...new Set(armsReview.scenes.map(s => s.group))].map(group =>
+      `<optgroup label="${group}">${armsReview.scenes.filter(s => s.group === group).map(s => option(s.id, s.label)).join("")}</optgroup>`
+    ).join("") : (review ? menu.scenes.map(({ id, label }) => [id, label]) : Object.entries(sandboxScenarios))
+      .map(([id, label]) => option(id, label)).join("");
+    const versionSwitch = review ? `<div class="ia-rule-switch" data-comparison role="group"
+      aria-label="${review.mode === "rejoin" ? "戰鬥規則比較" : "部署比較"}"
+      ${review.mode === "arms" && selected !== "K4" ? "hidden" : ""}>${(
       ["latest", "baseline"] as const
     ).map(version => `<button type="button" data-action="rule-${version}" aria-pressed="${version === this.reviewVersion}">
       ${menu.versions[version]}</button>`).join("")}</div>` : "";
-    const entrySwitch = review?.mode === "melee" ? '<a data-review-entry href="?version=4">步兵驗收</a>' :
-      review ? `<a data-review-entry href="?version=4&amp;preset=${meleeReviewPreset("C1", "latest")}">三兵種試玩</a>` : "";
+    const entrySwitch = review?.mode === "arms" ? `<nav aria-label="歷史驗收">
+      <a data-review-entry="rejoin" href="?version=4&amp;preset=${reviewPreset("A", "latest")}">步兵</a>
+      <a data-review-entry="melee" href="?version=4&amp;preset=${meleeReviewPreset("C1", "latest")}">近戰</a></nav>` :
+      review ? '<a data-review-entry="arms" href="?version=4">弓騎試玩</a>' : "";
     root.innerHTML = `<main class="ia-sandbox${review ? " ia-review" : ""}"><header><h1>IDLEARMY V4.0</h1>${
       review ? entrySwitch : '<a data-legacy-link href="?version=3">返回 V3.1</a>'
     }</header>
       <canvas aria-label="測試戰場"></canvas>
-      <footer class="ia-footer"><div class="ia-controls"><label>測試場景 <select data-scenario>${options
-        .map(([key, label]) => `<option value="${key}"${key === selected ? " selected" : ""}>${label}</option>`)
-        .join("")}</select></label>${versionSwitch}
+      <footer class="ia-footer"><div class="ia-controls"><label>測試場景 <select data-scenario>${options}</select></label>${versionSwitch}
       <div class="ia-primary"><button data-action="play">開始</button>
       <button data-action="speed" aria-label="戰鬥倍速：1×">1×</button>
       <button data-action="load">${review ? "重置" : "載入／重置"}</button></div></div>
@@ -160,9 +168,12 @@ export class SandboxGameController {
     const value = this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value;
     const scene = manualReview.scenes.find(candidate => candidate.id === value) ?? manualReview.scenes[0];
     const melee = meleeReview.scenes.find(candidate => candidate.id === value) ?? meleeReview.scenes[0];
-    const preset = this.review ? this.review.mode === "melee"
+    const arms = armsReview.scenes.find(candidate => candidate.id === value) ?? armsReview.scenes[0];
+    const preset = this.review ? this.review.mode === "arms" ? armsReviewPreset(arms.id, this.reviewVersion) : this.review.mode === "melee"
       ? meleeReviewPreset(melee.id, this.reviewVersion) : reviewPreset(scene.id, this.reviewVersion) :
       Object.hasOwn(sandboxScenarios, value) ? value as SandboxScenario : "contact";
+    const comparison = this.root.querySelector<HTMLElement>(ui.comparison);
+    if (comparison && this.review?.mode === "arms") comparison.hidden = value !== "K4";
     const next = new ScenarioBattle(preset === this.initialPreset ? this.initialScenario : sandboxScenario(preset));
     this.session.dispose();
     this.session = next;
@@ -217,6 +228,7 @@ export class SandboxGameController {
       const marked = this.battle.configuration.rules.frontline;
       this.renderer.draw(view, marked ? {
         statuses: this.showOrders,
+        mountedTrial: !!this.battle.configuration.rules.cavalryTrial,
         orders: this.showOrders ? this.battle.describeContactLine() ?? [] : [],
         obstacles: this.battle.terrain.definition.obstacles,
       } : undefined, this.battle.configuration.attackCadenceTrial ? 1 / this.battle.hz : undefined);
@@ -264,7 +276,9 @@ export class SandboxGameController {
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
-    const title = battle.configuration.rules.meleeBehaviors && Object.keys(battle.configuration.rules.meleeBehaviors).length
+    const title = battle.configuration.rules.cavalryTrial ? "IDLEARMY V4.2 · C.3" :
+      battle.configuration.rules.rangedLine ? "IDLEARMY V4.2 · C.2" :
+      battle.configuration.rules.meleeBehaviors && Object.keys(battle.configuration.rules.meleeBehaviors).length
       ? "IDLEARMY V4.2 · Phase C.1" : battle.configuration.rules.dynamicFrontage?.rejoin ? "IDLEARMY V4.2 · Phase B.5.1" :
       battle.configuration.rules.dynamicFrontage ? "IDLEARMY V4.2 · Phase B.5" :
       battle.configuration.rules.meleeContact ? "IDLEARMY V4.2 · Phase B.4" :

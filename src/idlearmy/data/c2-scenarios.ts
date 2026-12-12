@@ -8,7 +8,7 @@ export const archerLabels = {
   R1: "弓箭手對劍士", R2: "盾兵保護弓箭手", R3: "弓箭手前後排對照", R4: "高地弓箭手", R5: "弓兵重新接敵",
 } as const;
 export type ArcherCase = keyof typeof archerLabels;
-export type ArcherPreset = `c2:${ArcherCase}:${"standard" | "forward"}`;
+export type ArcherPreset = `c2:${ArcherCase}:standard` | "c2:R3:forward";
 const setups: Record<ArcherCase, { blue: readonly PrototypePlacement[]; red: readonly PrototypePlacement[] }> = {
   R1: { blue: [["archer", 20, 480, 756]], red: [["infantry", 20, 480, 425]] },
   R2: { blue: [["shield", 15, 480, 632], ["archer", 15, 480, 710]], red: [["infantry", 25, 480, 470]] },
@@ -17,7 +17,7 @@ const setups: Record<ArcherCase, { blue: readonly PrototypePlacement[]; red: rea
   R5: { blue: [["archer", 25, 480, 930]], red: [["infantry", 10, 480, 660], ["infantry", 10, 480, 127]] },
 };
 export const archerPresets = Object.fromEntries(Object.entries(archerLabels).flatMap(([k, label]) =>
-  (k === "R3" ? ["standard", "forward"] : ["standard"]).map(v => [`c2:${k}:${v}`, `C.2｜${label}${v === "forward" ? "・弓兵在前" : ""}`]))) as Partial<Record<ArcherPreset, string>>;
+  (k === "R3" ? ["standard", "forward"] : ["standard"]).map(v => [`c2:${k}:${v}`, `C.2｜${label}${v === "forward" ? "・弓兵在前" : ""}`]))) as Record<ArcherPreset, string>;
 export function archerScenario(key: ArcherCase, forward = false): BattleScenario {
   const { blue, red } = setups[key];
   const facing = key === "R3" && forward

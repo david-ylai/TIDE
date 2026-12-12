@@ -20,7 +20,7 @@ import { cavalryPreset, cavalryPresets, type CavalryPreset } from "./c3-scenario
 export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement" | "traversal" | "passage" | "engagement" |
   keyof typeof frontlineScenarios | keyof typeof qualityScenarios | FrontagePreset | ExperimentPreset | PressurePreset |
   TwoRankPreset | WrapPreset | RegimentPreset | SupportPreset | TacticPreset | B4Preset | B5Preset | RejoinPreset | MeleePreset |
-  Exclude<ArcherPreset, `c2:${"R1" | "R2" | "R4" | "R5"}:forward`> | CavalryPreset;
+  ArcherPreset | CavalryPreset;
 
 export const sandboxScenarios: Record<SandboxScenario, string> = {
   contact: "小規模接戰",
@@ -41,7 +41,7 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
   ...supportPresets,
   ...tacticPresets,
   ...cavalryPresets,
-  ...archerPresets as Record<Exclude<ArcherPreset, `c2:${"R1" | "R2" | "R4" | "R5"}:forward`>, string>,
+  ...archerPresets,
   ...meleePresets,
   ...rejoinPresets,
   ...b5Presets,

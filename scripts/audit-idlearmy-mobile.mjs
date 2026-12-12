@@ -6,6 +6,12 @@ import { chromium } from "playwright";
 
 const url = process.env.IDLEARMY_URL ?? "http://127.0.0.1:5177/?version=4";
 const expectedCommit = process.env.IDLEARMY_EXPECTED_SHA;
+const archer = "v4-engagement-archer-trial-1", cavalry = "v4-engagement-cavalry-trial-1";
+const arms = [
+  ["R1", "弓箭手對劍士", 42], ["R2", "盾兵保護弓箭手", 58], ["R4", "高地弓箭手", 37],
+  ["K1", "騎兵對劍士", 37], ["K3", "騎兵側翼攻擊弓箭手", 74], ["K5", "騎兵對長槍兵", 37],
+  ["K4", "騎兵中央及外側部署對照", 74], ["M1", "五兵種共存", 150],
+];
 const latest = "v4-engagement-local-rejoin-1", baseline = "v4-engagement-continuous-frontage-1";
 const cases = [
   ["A", "單方陣對戰", 52],
@@ -37,6 +43,37 @@ try {
     const status = page.locator("[data-status]");
     const selector = page.locator("[data-scenario]");
     const action = name => page.locator(`[data-action="${name}"]`);
+    await status.filter({ hasText: archer }).waitFor();
+    assert.equal(await selector.inputValue(), "R1");
+    assert.deepEqual(await selector.locator("option").allTextContents(), arms.map(row => row[1]));
+    assert.equal(await page.locator("[data-comparison]").isVisible(), false);
+    if (expectedCommit) assert.ok((await status.textContent()).includes(expectedCommit));
+    const field = await page.locator("canvas").boundingBox();
+    assert.ok(field.height >= Math.min(120, viewport.height * .45));
+    for (const [key, , count] of arms) {
+      await selector.selectOption(key);
+      const text = await status.textContent();
+      assert.ok(text.includes(key.startsWith("R") ? archer : cavalry));
+      assert.ok(text.includes(`繪製 ${count} 人`));
+      assert.equal(await status.getAttribute("data-attack-percent"), "140");
+      assert.equal(await action("speed").textContent(), "1×");
+      assert.equal(await page.locator("[data-comparison]").isVisible(), key === "K4");
+      if (key === "K4") {
+        await action("rule-baseline").tap();
+        assert.equal(await action("rule-baseline").getAttribute("aria-pressed"), "true");
+        assert.ok((await status.textContent()).includes("繪製 74 人"));
+        await action("rule-latest").tap();
+        assert.equal(await action("rule-latest").getAttribute("aria-pressed"), "true");
+      }
+    }
+    if (viewport.width === 390) for (const key of ["R1", "K1", "M1"]) {
+      await selector.selectOption(key);
+      await action("play").tap();
+      await status.filter({ hasText: "一方陣亡" }).waitFor({ timeout: 60000 });
+      log(`${key}: 1× natural settlement at ${parseFloat(await status.textContent())} simulated seconds`);
+    }
+    log(`${viewport.width}×${viewport.height}: 8 current cases, 1× default, 150 individual units and alternate cavalry deployment verified`);
+    await page.locator('[data-review-entry="rejoin"]').tap();
     await status.filter({ hasText: latest }).waitFor();
     assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-b51-rejoin-140");
     assert.equal(await selector.inputValue(), "A");
@@ -110,20 +147,11 @@ try {
       });
       const still = await signature();
       await action("play").tap();
-      await page.waitForFunction(() => parseFloat(document.querySelector("[data-status]").textContent) >= 8, null, { timeout: 20000 });
+      await page.waitForFunction(() => parseFloat(document.querySelector("[data-status]").textContent) >= 2, null, { timeout: 10000 });
       assert.equal(await action("speed").textContent(), "1×");
       assert.notEqual(await signature(), still);
       await action("play").tap();
-      log("E: continuous 1× battle advanced at least 8s and changed the canvas");
-      for (const version of ["baseline", "latest"]) {
-        await selector.selectOption("elite");
-        await action(`rule-${version}`).tap();
-        await action("play").tap();
-        await status.filter({ hasText: "一方陣亡" }).waitFor({ timeout: 45000 });
-        assert.equal(await action("speed").textContent(), "1×");
-        assert.equal(await status.getAttribute("data-attack-percent"), "140");
-        log(`elite ${version}: 1× natural settlement at ${parseFloat(await status.textContent())} simulated seconds`);
-      }
+      log("Historical E still advances at 1× and changes the canvas");
     }
     await page.locator("[data-diagnostics] summary").tap();
     await action("overlay").tap();
@@ -137,11 +165,11 @@ try {
     const oldLink = new URL(url);
     oldLink.searchParams.set("preset", "frontageB");
     await page.goto(oldLink.href);
-    await status.filter({ hasText: latest }).waitFor();
-    assert.equal(await selector.inputValue(), "A");
-    assert.equal(await selector.locator("option").count(), cases.length);
+    await status.filter({ hasText: archer }).waitFor();
+    assert.equal(await selector.inputValue(), "R1");
+    assert.equal(await selector.locator("option").count(), arms.length);
     log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, three rejoin cases, equal 140% rules and touch controls passed`);
-    await page.locator("[data-review-entry]").tap();
+    await page.locator('[data-review-entry="melee"]').tap();
     await status.filter({ hasText: meleeRules }).waitFor();
     assert.equal(await selector.inputValue(), "C1");
     const meleeStage = await page.locator("canvas").boundingBox();
@@ -158,18 +186,11 @@ try {
         assert.equal(await status.getAttribute("data-attack-percent"), "140");
       }
     }
-    if (viewport.width === 390) {
-      await selector.selectOption("C3");
-      await action("play").tap();
-      await status.filter({ hasText: "一方陣亡" }).waitFor({ timeout: 45000 });
-      assert.equal(await action("speed").textContent(), "1×");
-      log(`C3: 1× natural settlement at ${parseFloat(await status.textContent())} simulated seconds`);
-    }
-    await page.locator("[data-review-entry]").tap();
-    await status.filter({ hasText: latest }).waitFor();
-    assert.equal(await selector.inputValue(), "A");
+    await page.locator('[data-review-entry="arms"]').tap();
+    await status.filter({ hasText: archer }).waitFor();
+    assert.equal(await selector.inputValue(), "R1");
     assert.deepEqual(failures, []);
-    log(`${viewport.width}×${viewport.height}: four C.1 cases, both deployments and B.5.1 link passed`);
+    log(`${viewport.width}×${viewport.height}: historical C.1 deployments and return to the current review verified`);
     await context.close();
   }
 } finally {

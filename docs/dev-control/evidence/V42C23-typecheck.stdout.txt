@@ -1,0 +1,5 @@
+npm run typecheck
+
+> idlearmy@4.0.0-alpha.1 typecheck
+> tsc -p tsconfig.json --noEmit
+

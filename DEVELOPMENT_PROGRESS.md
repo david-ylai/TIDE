@@ -2,6 +2,11 @@
 
 - 2026-12-12：使用者在 C.1 基準初步接受 B.5.1 與三近戰戰鬥原型，授權 C.2、C.3；混戰兵種辨識度留至 [V4.6 正式美術待辦](docs/dev-control/V42_COMBAT_QUALITY_DESIGN.md)。不更動正式驗收狀態。
 
+## V4.2 C.2、C.3｜弓騎及共存原型
+
+- [C.2 合法射位、射後重接敵及高地](docs/dev-control/V42_C2_ARCHERS.md)，程式提交 `8a161a4`。[C.3 整陣側翼、單輪衝鋒、普通近戰與五兵種](docs/dev-control/V42_C3_CAVALRY.md)，程式提交 `5044bcf`。
+- [整合試玩與交付](docs/dev-control/V42_C23_VERIFICATION.md)。保留獨立歷史入口、研發回歸場及原型規則。等待技術複驗及使用者試玩；不進 C.4、D 或 V4.3。
+
 ## V4.2 B.5.1、C.0、C.1｜重新接戰與三兵種原型
 
 - [本批整合與實測](docs/dev-control/V42_B51_C1_VERIFICATION.md)：B.5.1 追蹤 Edge 原始精銳場的落單士兵；C.0 建立可選策略且無策略逐 tick 等效；C.1 以獨立規則驗證劍、盾、槍及部署差異。不代表人工接受或正式兵種節點完成。
