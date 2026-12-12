@@ -92,6 +92,13 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
       number(recovery.reposition, "rules.dynamicFrontage.recovery.reposition", recovery.rescan);
       number(recovery.release, "rules.dynamicFrontage.recovery.release", recovery.reposition);
     }
+    const rejoin = rules.dynamicFrontage.rejoin;
+    if (rejoin !== undefined) {
+      if (!recovery) invalid("rules.dynamicFrontage.rejoin requires recovery");
+      number(rejoin.searchRadii, "rules.dynamicFrontage.rejoin.searchRadii", 8, 32);
+      integer(rejoin.maxLegs, "rules.dynamicFrontage.rejoin.maxLegs", 1, 6);
+      positive(rejoin.detourSeconds, "rules.dynamicFrontage.rejoin.detourSeconds");
+    }
   }
   const { balance: b, charge, ai } = rules;
   if (b.hz !== idleArmyPrototypeRules.balance.hz) throw new Error("V4 foundation requires the standard battle tick rate");

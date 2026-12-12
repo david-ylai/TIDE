@@ -6,11 +6,10 @@ import { chromium } from "playwright";
 
 const url = process.env.IDLEARMY_URL ?? "http://127.0.0.1:5177/?version=4";
 const expectedCommit = process.env.IDLEARMY_EXPECTED_SHA;
-const latest = "v4-engagement-continuous-frontage-1", baseline = "v4-engagement-shared-frontage-1";
+const latest = "v4-engagement-local-rejoin-1", baseline = "v4-engagement-continuous-frontage-1";
 const cases = [
   ["A", "單方陣對戰", 52],
   ["E", "25 強兵對 75 弱兵", 104],
-  ["reinforce", "原始多方陣突破及支援", 118],
   ["elite", "精銳方陣連續突破", 126],
 ];
 const browser = await chromium.launch({ headless: true, channel: process.platform === "win32" ? "msedge" : undefined });
@@ -32,7 +31,7 @@ try {
     const selector = page.locator("[data-scenario]");
     const action = name => page.locator(`[data-action="${name}"]`);
     await status.filter({ hasText: latest }).waitFor();
-    assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-b5-continuous-140");
+    assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-b51-rejoin-140");
     assert.equal(await selector.inputValue(), "A");
     assert.deepEqual(await selector.locator("option").allTextContents(), cases.map(c => c[1]));
     assert.equal(await action("rule-latest").getAttribute("aria-pressed"), "true");
@@ -134,7 +133,7 @@ try {
     await status.filter({ hasText: latest }).waitFor();
     assert.equal(await selector.inputValue(), "A");
     assert.equal(await selector.locator("option").count(), cases.length);
-    log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, four cases, equal 140% rules and touch controls passed`);
+    log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, three rejoin cases, equal 140% rules and touch controls passed`);
     await context.close();
   }
 } finally {

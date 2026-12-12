@@ -259,7 +259,8 @@ export class SandboxGameController {
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
-    const title = battle.configuration.rules.dynamicFrontage ? "IDLEARMY V4.2 · Phase B.5" :
+    const title = battle.configuration.rules.dynamicFrontage?.rejoin ? "IDLEARMY V4.2 · Phase B.5.1" :
+      battle.configuration.rules.dynamicFrontage ? "IDLEARMY V4.2 · Phase B.5" :
       battle.configuration.rules.meleeContact ? "IDLEARMY V4.2 · Phase B.4" :
       phase ? `IDLEARMY V4.2 · Phase ${phase.toUpperCase().replace("B", "B.")}` :
       battle.configuration.rules.frontline === "contact-wrap" ? "IDLEARMY V4.2 · Phase A.3" :

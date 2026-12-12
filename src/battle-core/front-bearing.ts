@@ -1,10 +1,12 @@
 import type { Point, Soldier } from "./domain";
+import type { RejoinRules } from "./front-rejoin";
 
 export interface DynamicFrontageRules {
   readonly reconsiderSeconds: number;
   readonly turnDot: number;
   readonly recovery?: { readonly rescan: number; readonly reposition: number; readonly release: number };
   readonly continuousSupport?: true;
+  readonly rejoin?: RejoinRules;
 }
 type Bearing = { forward: Point; focus: number; next: number };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);

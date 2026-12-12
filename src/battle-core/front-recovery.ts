@@ -3,9 +3,10 @@ import type { DynamicFrontageRules } from "./front-bearing";
 import type { SpatialIndex } from "./spatial-index";
 import type { BattleTerrain } from "./terrain";
 import { pressureLegClear } from "./frontage-pressure";
+import { rejoinRoute, type RejoinRules } from "./front-rejoin";
 
 type Claim = { point: Point; radius: number; owner?: number };
-type Approach = { advance: Point; space: Point; foe: Soldier };
+type Approach = { advance: Point; space: Point; foe: Soldier; following?: Point[] };
 type Idle = { since: number; next: number; released: boolean; leg?: Approach };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const angles = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6].map(a => a * Math.PI / 6);
@@ -13,7 +14,8 @@ const angles = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6].map(a => a * Math.PI / 
 /** Bounded repair of a local order; never changes a soldier or chooses an army route. */
 export class FrontRecovery {
   private readonly waiting = new Map<number, Idle>();
-  constructor(private readonly timing: NonNullable<DynamicFrontageRules["recovery"]>, private readonly soft: number) {}
+  constructor(private readonly timing: NonNullable<DynamicFrontageRules["recovery"]>, private readonly soft: number,
+    private readonly rejoin?: RejoinRules) {}
 
   reset(id: number) { this.waiting.delete(id); }
 
@@ -29,7 +31,7 @@ export class FrontRecovery {
       this.waiting.set(unit.id, state);
     }
     const advanced = unit.moving && Math.hypot(unit.x - unit.prevX, unit.y - unit.prevY) > .12;
-    if (advanced || time < unit.cooldown) {
+    if (advanced || !this.rejoin && time < unit.cooldown) {
       state.since = time;
       state.released = false;
     }
@@ -44,8 +46,9 @@ export class FrontRecovery {
     let invalid = lost;
     if (state.leg) {
       const leg = state.leg;
-      if (distance(leg.advance, unit) < unit.stats.radius * .34) leg.advance = leg.space;
-      if (inReach(leg.space, leg.foe) && available(leg.space) && clear(unit, leg.advance)) {
+      if (distance(leg.advance, unit) < unit.stats.radius * .34) leg.advance = leg.following?.shift() ?? leg.space;
+      const useful = leg.following ? leg.foe.hp > 0 && distance(unit, leg.space) > unit.stats.radius * .34 : inReach(leg.space, leg.foe);
+      if (useful && available(leg.space) && clear(unit, leg.advance)) {
         return { leg, release: false, idleSeconds: time - state.since };
       }
       state.leg = undefined;
@@ -54,7 +57,8 @@ export class FrontRecovery {
     const elapsed = time - state.since;
     const release = invalid || (elapsed >= this.timing.rescan && !!unit.movementWait && !state.released);
     if (release) state.released = true;
-    if (!(invalid || elapsed >= this.timing.reposition && time >= state.next)) return { release, idleSeconds: elapsed };
+    if (!(invalid && (!this.rejoin || time >= state.next) || elapsed >= this.timing.reposition && time >= state.next))
+      return { release, idleSeconds: elapsed };
     state.next = time + this.timing.rescan;
     const reach = terrain.attackRange(unit);
     const local = index.nearby(unit.x, unit.y, unit.stats.radius * 14, unit.team === 0 ? 1 : 0)
@@ -87,6 +91,11 @@ export class FrontRecovery {
           best = detour;
         }
       }
+    }
+    if (!state.leg && this.rejoin && elapsed >= this.rejoin.detourSeconds) {
+      const route = rejoinRoute(unit, index, terrain, this.rejoin, accepts, available, this.soft);
+      if (route) state.leg = { advance: route.path[0], space: route.path.at(-1)!,
+        foe: route.foe, following: route.path.slice(1) };
     }
     return { leg: state.leg, release, idleSeconds: elapsed };
   }

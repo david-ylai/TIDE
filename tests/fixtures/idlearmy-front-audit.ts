@@ -10,7 +10,7 @@ const attacks = (u: Soldier, v: Soldier, b: ArmyBattle) => v.hp > 0 && u.team !=
   distance(u, v) <= b.terrain.attackRange(u) + v.stats.radius && b.terrain.canAttack(u, v, false);
 
 /** Independent positive witnesses, not a proof that an unobserved route is impossible. */
-function opportunity(u: Soldier, b: ArmyBattle) {
+function opportunity(u: Soldier, b: ArmyBattle, extended: boolean) {
   const reach = b.terrain.attackRange(u);
   const foes = b.index.nearby(u.x, u.y, 62, u.team === 0 ? 1 : 0)
     .filter(v => v.hp > 0 && distance(u, v) <= 62).sort((a, b) => distance(a, u) - distance(b, u) || a.id - b.id);
@@ -26,13 +26,30 @@ function opportunity(u: Soldier, b: ArmyBattle) {
         return { mode: "route" as const, foe: foe.id, end };
     }
   }
+  if (extended) {
+    const fronts = b.index.nearby(u.x, u.y, 110, u.team).filter(a =>
+      a.hp > 0 && a.id !== u.id && distance(a, u) <= 110 &&
+      (a.attackAt >= 0 || attacks(a, b.store.get(a.target) ?? a, b)));
+    for (const ally of fronts.sort((a, z) => distance(u, a) - distance(u, z) || a.id - z.id).slice(0, 4)) {
+      for (const angle of angles) {
+        const end = { x: u.x + 8 * Math.cos(angle), y: u.y + 8 * Math.sin(angle) };
+        if (distance(end, ally) + 2 > distance(u, ally) || !clear(u, end)) continue;
+        for (const second of angles) {
+          const onward = { x: end.x + 8 * Math.cos(second), y: end.y + 8 * Math.sin(second) };
+          if (distance(onward, ally) + 4 < distance(u, ally) && clear(end, onward))
+            return { mode: "route" as const, foe: ally.attackTarget >= 0 ? ally.attackTarget : ally.target, end, ally: ally.id };
+        }
+      }
+    }
+  }
   return null;
 }
 
 const turnDelta = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const STALL = 20;
+const edgeWitnesses = new Set([0, 1, 6, 9, 13, 19, 20, 21, 40, 115, 124]);
 
-export function auditFront(input: BattleScenario, maximum = 2400) {
+export function auditFront(input: BattleScenario, maximum = 2400, extended = false) {
   const s = new ScenarioBattle(input), b = s.battle, units = b.store.units;
   const trails = new Map<number, { start: number; max: number; count: number; resolved: number; hits: number;
     opportunity?: "route" | "strike"; witness?: unknown; recoveryAt?: number }>();
@@ -46,6 +63,8 @@ export function auditFront(input: BattleScenario, maximum = 2400) {
   let walls = 0, repeat = 0, turns = 0, reversals = 0, cancellations = 0, maxStrikeWait = 0;
   let longestSilence = 0, silence = 0, lastImpact = 0, sampledIdle = 0, severe = 0;
   const lastMotion = new Map<number, { x: number; y: number; turn: number }>();
+  const perUnit = new Map<number, unknown[]>();
+  const lastHits = new Map<number, number>();
   b.events.subscribe(e => {
     if (e.type === "attackCancelled") cancellations++;
     if (e.type !== "attackHit" || e.amount <= 0 || e.sourceId === null || e.targetId === null) return;
@@ -54,6 +73,7 @@ export function auditFront(input: BattleScenario, maximum = 2400) {
     if (attacksSeen.has(key)) repeat++;
     attacksSeen.add(key);
     lastImpact = b.tick;
+    lastHits.set(u.id, b.tick);
     impacts.push({ tick: b.tick, id: u.id, target: foe.id, team: u.team, from: u.squad, to: foe.squad });
     const route = matchup.get(`${u.squad}:${foe.squad}`) ?? { first: b.tick, last: b.tick, hits: 0, alongX: 0 };
     route.hits++; route.last = b.tick;
@@ -100,8 +120,19 @@ export function auditFront(input: BattleScenario, maximum = 2400) {
       if (u.attackAt >= 0) sample.windup++;
       else if (b.time < u.cooldown) sample.cooldown++;
       else if (motion > .12) sample.moving++;
+      const coolingWithTarget = u.cooldown > b.time && (!extended || legal);
       const chance = lastImpact && (engaged.has(u.squad) || b.tick >= 80) && u.attackAt < 0 &&
-        u.cooldown <= b.time && motion <= .12 ? opportunity(u, b) : null;
+        !coolingWithTarget && motion <= .12 ? opportunity(u, b, extended) : null;
+      if (extended && b.tick % 5 === 0) {
+        let rows = perUnit.get(u.id);
+        if (!rows) perUnit.set(u.id, rows = []);
+        const active = units.filter(a => a.team === u.team && a.id !== u.id && a.hp > 0 && a.attackAt >= 0);
+        const frontDistance = active.reduce((min, a) => Math.min(min, distance(a, u)), Infinity);
+        rows.push({ tick: b.tick, position: { x: u.x, y: u.y }, motion, chance, lastHit: lastHits.get(u.id),
+          target: u.target, pending: u.attackTarget, cooldown: u.cooldown, frontDistance: Number.isFinite(frontDistance) ? frontDistance : null,
+          wait: u.movementWait ?? order?.reason, intent: u.movementIntent, order: order?.point, reserved: order?.reservation,
+          command: b.regimentalFormation.commands.get(u.regimentId!)?.targetSquad });
+      }
       if (!chance) {
         if (sample.tick > 30 && u.attackAt < 0 && u.cooldown <= b.time && motion <= .12 && engaged.has(u.squad)) sample.blocked++;
         if (wait.count >= STALL && (motion > .12 || u.attackAt >= 0)) {
@@ -140,7 +171,10 @@ export function auditFront(input: BattleScenario, maximum = 2400) {
     recovered: stalled.reduce((n, s) => n + s.resolved, 0), hitAfter: stalled.reduce((n, s) => n + s.hits, 0),
     causes: stalled.map(({ max, witness, resolved, hits }) => ({ max, witness, resolved, hits })),
     contacts: Object.fromEntries(contacts), cleared: Object.fromEntries(cleared), axes: axisChanges,
-    transitions, timeline, matchup: Object.fromEntries(matchup), impacts, lastImpact };
+    transitions, timeline, matchup: Object.fromEntries(matchup), impacts, lastImpact,
+    ...(extended ? { over: [20, 40, 60].map(n => [...trails.values()].filter(row => row.max > n).length),
+      individual: [...trails].map(([id, row]) => ({ id, ticks: row.max, recovered: row.resolved, hitsAfterRecovery: row.hits })),
+      details: Object.fromEntries([...perUnit].filter(([id]) => edgeWitnesses.has(id) || (trails.get(id)?.max ?? 0) >= STALL)) } : {}) };
   s.dispose();
   return result;
 }

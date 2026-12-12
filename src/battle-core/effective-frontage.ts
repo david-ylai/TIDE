@@ -44,13 +44,15 @@ export class EffectiveFrontage implements ContactPlanner {
   private readonly bearing?: FrontBearing;
   private readonly recovery?: FrontRecovery;
   private readonly continuous: boolean;
+  private readonly regroup: boolean;
 
   constructor(private readonly softCollision: number, private readonly proactive = false, private readonly twoRanks = false,
     private readonly contactWrap = false, shared?: SharedFrontageRules, dynamic?: DynamicFrontageRules) {
     this.continuous = dynamic?.continuousSupport === true;
+    this.regroup = dynamic?.rejoin !== undefined;
     if (shared) this.shared = new SharedFrontage(shared, softCollision, this.continuous);
     if (dynamic) this.bearing = new FrontBearing(dynamic);
-    if (dynamic?.recovery) this.recovery = new FrontRecovery(dynamic.recovery, softCollision);
+    if (dynamic?.recovery) this.recovery = new FrontRecovery(dynamic.recovery, softCollision, dynamic.rejoin);
   }
   get(id: number) { return this.orders.get(id); }
   inspect() {
@@ -90,6 +92,7 @@ export class EffectiveFrontage implements ContactPlanner {
         !transit?.has(p.squad.id) && flankFor(p)?.phase !== "march" && p.living.some(u => u.stats.speed > 0 && !u.garrison));
       const ready = new Set<number>();
       const claimed: Claim[] = [];
+      const detachedStale = new Set<number>();
       for (const p of groups) for (const u of p.living) {
         if (!index.nearby(u.x, u.y, terrain.attackRange(u), other).some(e =>
           e.hp > 0 && distance(u, e) <= terrain.attackRange(u) + e.stats.radius && terrain.canAttack(u, e, false))) continue;
@@ -115,7 +118,7 @@ export class EffectiveFrontage implements ContactPlanner {
           for (const u of p.living) {
             this.routes.delete(u.id);
             this.pressure.delete(u.id);
-            this.recovery?.reset(u.id);
+            if (!this.regroup) this.recovery?.reset(u.id);
           }
           continue;
         }
@@ -164,28 +167,15 @@ export class EffectiveFrontage implements ContactPlanner {
             const assigned = this.routes.get(u.id)?.target ?? this.pressure.get(u.id)?.target;
             if (assigned !== undefined && !live.has(assigned)) {
               stale.add(u.id);
+              if (this.regroup) detachedStale.add(u.id);
               this.releaseOrder(u);
             }
           }
         }
         this.frameAxes.set(id, forward);
         this.engage(p, foes, lane, actual, forward, side, radius, width, ready, claimed, terrain, index, time, stage);
-        for (const u of p.living) {
-          if (!this.recovery) break;
-          const repair = this.recovery.order(u, actual, index, terrain, claimed, time, ready.has(u.id), stale.has(u.id));
-          if (repair.release || repair.leg) {
-            this.releaseOrder(u);
-            for (let i = claimed.length - 1; i >= 0; i--) if (claimed[i].owner === u.id) claimed.splice(i, 1);
-          }
-          if (repair.leg) {
-            const { advance, space, foe } = repair.leg;
-            claimed.push({ point: space, radius: u.stats.radius, owner: u.id });
-            this.orders.set(u.id, { lineSquad: id, row: 0, role: "rank", stage: "engage", point: { ...advance },
-              pressure: true, reservation: { ...space }, approachTarget: foe.id, reengaging: true, idleSeconds: repair.idleSeconds });
-          } else if (repair.idleSeconds && this.orders.get(u.id)?.reason) {
-            this.orders.set(u.id, { ...this.orders.get(u.id)!, idleSeconds: repair.idleSeconds });
-          }
-        }
+        if (!this.regroup) for (const u of p.living)
+          this.applyRecovery(u, actual, index, terrain, claimed, time, ready.has(u.id), stale.has(u.id));
         if (bySquad && this.shared) {
           const committed = this.recovery ? new Set([...ready, ...p.living.filter(u => this.orders.get(u.id)?.reengaging).map(u => u.id)]) : ready;
           for (const leg of this.shared.offer(p, groups, bySquad, commands, this.continuous ? ready : committed, terrain, index, claimed, time, committed)) {
@@ -193,6 +183,32 @@ export class EffectiveFrontage implements ContactPlanner {
           }
         }
       }
+      // A soldier from a formation that has seen combat is eligible even
+      // when its current frontage planner produced no orders this tick.
+      if (this.regroup) for (const group of groups) {
+        if (!this.contacted.has(group.squad.id)) continue;
+        const actual = center(group.living);
+        for (const u of group.living)
+          this.applyRecovery(u, actual, index, terrain, claimed, time, ready.has(u.id), detachedStale.has(u.id));
+      }
+    }
+  }
+
+  private applyRecovery(u: Soldier, actual: Point, index: SpatialIndex, terrain: BattleTerrain,
+    claimed: Claim[], time: number, ready: boolean, stale: boolean) {
+    if (!this.recovery) return;
+    const repair = this.recovery.order(u, actual, index, terrain, claimed, time, ready, stale);
+    if (repair.release || repair.leg) {
+      this.releaseOrder(u);
+      for (let i = claimed.length - 1; i >= 0; i--) if (claimed[i].owner === u.id) claimed.splice(i, 1);
+    }
+    if (repair.leg) {
+      const { advance, space, foe } = repair.leg;
+      claimed.push({ point: space, radius: u.stats.radius, owner: u.id });
+      this.orders.set(u.id, { lineSquad: u.squad, row: 0, role: "rank", stage: "engage", point: { ...advance },
+        pressure: true, reservation: { ...space }, approachTarget: foe.id, reengaging: true, idleSeconds: repair.idleSeconds });
+    } else if (repair.idleSeconds && this.orders.get(u.id)?.reason) {
+      this.orders.set(u.id, { ...this.orders.get(u.id)!, idleSeconds: repair.idleSeconds });
     }
   }
 

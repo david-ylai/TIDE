@@ -256,3 +256,12 @@ export const continuousFrontageConfiguration = snapshotBattleConfiguration({
     dynamicFrontage: { ...recoveryConfiguration.rules.dynamicFrontage!, continuousSupport: true },
   },
 });
+export const rejoinConfiguration = snapshotBattleConfiguration({
+  ...continuousFrontageConfiguration,
+  version: "prototype-v42-b51-rejoin-140",
+  rulesVersion: "v4-engagement-local-rejoin-1",
+  rules: { ...continuousFrontageConfiguration.rules,
+    dynamicFrontage: { ...continuousFrontageConfiguration.rules.dynamicFrontage!,
+      rejoin: { searchRadii: 24, maxLegs: 4, detourSeconds: .5 } },
+  },
+});

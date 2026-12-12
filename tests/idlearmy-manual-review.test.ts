@@ -5,7 +5,7 @@ import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 
 describe("current manual review entry", () => {
   it("defaults to the new A without allowing historical presets into the active list", () => {
-    expect(manualReview.scenes.map(scene => scene.id)).toEqual(["A", "E", "reinforce", "elite"]);
+    expect(manualReview.scenes.map(scene => scene.id)).toEqual(["A", "E", "elite"]);
     for (const preset of [undefined, "frontageB", "b5:officer:play", "b5:narrow:play", "b5:A:recovery", "b4:A:play", "unknown"]) {
       expect(initialManualReview(preset)).toEqual({ scene: manualReview.scenes[0], version: "latest" });
     }
@@ -20,8 +20,8 @@ describe("current manual review entry", () => {
     const baselinePreset = reviewPreset(scene.id, "baseline");
     const latest = resolve(latestPreset);
     const baseline = resolve(baselinePreset);
-    expect(latest.rulesVersion).toBe("v4-engagement-continuous-frontage-1");
-    expect(baseline.rulesVersion).toBe("v4-engagement-shared-frontage-1");
+    expect(latest.rulesVersion).toBe("v4-engagement-local-rejoin-1");
+    expect(baseline.rulesVersion).toBe("v4-engagement-continuous-frontage-1");
     expect(latest.setup).toEqual(baseline.setup);
     expect(initialManualReview(latestPreset)).toEqual({ scene, version: "latest" });
     expect(initialManualReview(baselinePreset)).toEqual({ scene, version: "baseline" });

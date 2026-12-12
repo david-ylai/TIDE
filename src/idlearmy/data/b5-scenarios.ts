@@ -1,6 +1,6 @@
-import { bearingConfiguration, continuousFrontageConfiguration, recoveryConfiguration } from "../battle/runtime";
+import { bearingConfiguration, continuousFrontageConfiguration, recoveryConfiguration, rejoinConfiguration } from "../battle/runtime";
 import { b4Scenario, type B4Case } from "./b4-scenarios";
-import { bearingShowcase, continuousFrontageShowcase, eliteTrialConfiguration, recoveryShowcase } from "./sandbox-configurations";
+import { bearingShowcase, continuousFrontageShowcase, eliteTrialConfiguration, recoveryShowcase, rejoinShowcase } from "./sandbox-configurations";
 import { withBattleRules } from "./support-scenarios";
 
 export type B5Variant = "b4" | "bearing" | "recovery" | "play";
@@ -26,4 +26,15 @@ export function b5Scenario(key: B4Case, variant: B5Variant) {
     play: [continuousFrontageConfiguration, continuousFrontageShowcase],
   }[variant];
   return withBattleRules(baseline, key === "E" ? showcase : key === "elite" ? eliteTrialConfiguration(config) : config);
+}
+
+export type RejoinPreset = `b51:${B4Case}:play`;
+export const rejoinPresets = Object.fromEntries(Object.entries(labels).map(([key, label]) =>
+  [`b51:${key}:play`, `B.5.1｜${label}`])) as Record<RejoinPreset, string>;
+export function rejoinPreset(preset: RejoinPreset) {
+  return rejoinScenario(preset.split(":")[1] as B4Case);
+}
+export function rejoinScenario(key: B4Case) {
+  const config = key === "E" ? rejoinShowcase : key === "elite" ? eliteTrialConfiguration(rejoinConfiguration) : rejoinConfiguration;
+  return withBattleRules(b4Scenario(key, "play"), config);
 }
