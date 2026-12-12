@@ -47,7 +47,7 @@ export function createFormationMarch(
   ): void {
     for (const p of positions) {
       const { squad, living } = p;
-      if (!squad.regimentId || passageSquads?.has(squad.id)) continue;
+      if (!squad.regimentId || squad.holdArea || passageSquads?.has(squad.id)) continue;
       const command = commands.get(squad.regimentId),
         offset = command?.squadOffsets.get(squad.id);
       if (!command || !offset) continue;
@@ -59,6 +59,7 @@ export function createFormationMarch(
       }
       const radius = Math.max(...living.map((u) => u.stats.radius));
       const assault = assaults.get(squad.id);
+      if (assault?.goals) continue;
       const flank = squad.kind === "cavalry" && squad.order?.phase !== "advance";
       const origin = terrain.isFree(squad, radius) ? squad : living[0];
       const hold = command.waiting && !flank;

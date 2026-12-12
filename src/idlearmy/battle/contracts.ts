@@ -18,6 +18,7 @@ export interface ArmyDeployment {
   readonly progress: ArmyProgress;
   /** World-space front-rank centers, keyed by the owning army's formation ID. */
   readonly positions: Readonly<Record<string, Readonly<Point>>>;
+  readonly holds?: Readonly<Record<string, number>>;
 }
 
 export interface UnitProfile {

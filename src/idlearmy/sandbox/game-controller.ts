@@ -6,7 +6,7 @@ import {
   sandboxScenario,
   type SandboxScenario,
 } from "../data/sandbox";
-import { armsReview, armsReviewPreset, initialManualReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset,
+import { armsReview, armsReviewPreset, hasArmsComparison, initialManualReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset,
   type ReviewVersion } from "../data/manual-review";
 import { regimentTacticsConfiguration } from "../battle/runtime";
 import { parseBattleScenario, type BattleScenario } from "../battle/scenario";
@@ -77,7 +77,7 @@ export class SandboxGameController {
       .map(([id, label]) => option(id, label)).join("");
     const versionSwitch = review ? `<div class="ia-rule-switch" data-comparison role="group"
       aria-label="${review.mode === "rejoin" ? "戰鬥規則比較" : "部署比較"}"
-      ${review.mode === "arms" && selected === "R4B" ? "hidden" : ""}>${(
+      ${review.mode === "arms" && !hasArmsComparison(selected) ? "hidden" : ""}>${(
       ["latest", "baseline"] as const
     ).map(version => `<button type="button" data-action="rule-${version}" aria-pressed="${version === this.reviewVersion}">
       ${menu.versions[version]}</button>`).join("")}</div>` : "";
@@ -170,12 +170,12 @@ export class SandboxGameController {
     const scene = manualReview.scenes.find(candidate => candidate.id === value) ?? manualReview.scenes[0];
     const melee = meleeReview.scenes.find(candidate => candidate.id === value) ?? meleeReview.scenes[0];
     const arms = armsReview.scenes.find(candidate => candidate.id === value) ?? armsReview.scenes[0];
-    if (this.review?.mode==="arms" && value==="R4B") this.reviewVersion="latest";
+    if (this.review?.mode==="arms" && !hasArmsComparison(value)) this.reviewVersion="latest";
     const preset = this.review ? this.review.mode === "arms" ? armsReviewPreset(arms.id, this.reviewVersion) : this.review.mode === "melee"
       ? meleeReviewPreset(melee.id, this.reviewVersion) : reviewPreset(scene.id, this.reviewVersion) :
       Object.hasOwn(sandboxScenarios, value) ? value as SandboxScenario : "contact";
     const comparison = this.root.querySelector<HTMLElement>(ui.comparison);
-    if (comparison && this.review?.mode === "arms") comparison.hidden = value === "R4B";
+    if (comparison && this.review?.mode === "arms") comparison.hidden = !hasArmsComparison(value);
     const next = new ScenarioBattle(preset === this.initialPreset ? this.initialScenario : sandboxScenario(preset));
     this.session.dispose();
     this.session = next;
@@ -290,7 +290,9 @@ export class SandboxGameController {
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
-    const title = battle.configuration.rules.cavalryTrial?.handoff === "rejoin" ? "IDLEARMY V4.2 · C.3.2" :
+    const title = battle.configuration.rules.cavalryTrial?.wedge ? "IDLEARMY V4.2 · C.3.4" :
+      battle.configuration.rules.terrainMarch ? "IDLEARMY V4.2 · 地形與固守" :
+      battle.configuration.rules.cavalryTrial?.handoff === "rejoin" ? "IDLEARMY V4.2 · C.3.2" :
       battle.configuration.rules.cavalryTrial ? "IDLEARMY V4.2 · C.3" :
       battle.configuration.rules.rampAssault ? "IDLEARMY V4.2 · C.2.3" :
       battle.configuration.rules.rangedLine ? "IDLEARMY V4.2 · C.2" :

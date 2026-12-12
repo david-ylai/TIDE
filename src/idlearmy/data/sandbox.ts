@@ -16,11 +16,12 @@ import { b5Preset, b5Presets, rejoinPreset, rejoinPresets, type B5Preset, type R
 import { meleePreset, meleePresets, type MeleePreset } from "./c1-scenarios";
 import { archerPreset, archerPresets, type ArcherPreset } from "./c2-scenarios";
 import { cavalryPreset, cavalryPresets, type CavalryPreset } from "./c3-scenarios";
+import { terrainPreset, terrainPresets, type TerrainPreset } from "./terrain-review-scenarios";
 
 export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement" | "traversal" | "passage" | "engagement" |
   keyof typeof frontlineScenarios | keyof typeof qualityScenarios | FrontagePreset | ExperimentPreset | PressurePreset |
   TwoRankPreset | WrapPreset | RegimentPreset | SupportPreset | TacticPreset | B4Preset | B5Preset | RejoinPreset | MeleePreset |
-  ArcherPreset | CavalryPreset;
+  ArcherPreset | CavalryPreset | TerrainPreset;
 
 export const sandboxScenarios: Record<SandboxScenario, string> = {
   contact: "小規模接戰",
@@ -42,6 +43,7 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
   ...tacticPresets,
   ...cavalryPresets,
   ...archerPresets,
+  ...terrainPresets,
   ...meleePresets,
   ...rejoinPresets,
   ...b5Presets,
@@ -50,6 +52,7 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
 
 /** Temporary debug profiles, not V4 unit balance or a production power formula. */
 export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
+  if (Object.hasOwn(terrainPresets, scenario)) return terrainPreset(scenario as TerrainPreset);
   if (Object.hasOwn(cavalryPresets, scenario)) return cavalryPreset(scenario as CavalryPreset);
   if (Object.hasOwn(archerPresets, scenario)) return archerPreset(scenario as ArcherPreset);
   if (Object.hasOwn(meleePresets, scenario)) return meleePreset(scenario as MeleePreset);

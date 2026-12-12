@@ -12,6 +12,7 @@ export interface RegimentFlank {
   readonly forward: Point;
   readonly offsets: ReadonlyMap<number, Point>;
   readonly center: Point;
+  readonly slotLead?: number;
 }
 
 interface Plan {
@@ -74,6 +75,7 @@ export class RegimentFlanks {
     const groups = new Map<string, Group>();
     const bySquad = new Map<number, Group>();
     for (const p of positions) {
+      if(p.squad.holdArea) continue;
       const key = p.squad.regimentId, cmd = key && commands.get(key);
       if (!key || !cmd) continue;
       cmd.flankManeuver = undefined;

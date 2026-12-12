@@ -95,7 +95,8 @@ export class EffectiveFrontage implements ContactPlanner {
       const groups = sides[team].filter(p => p.squad.regimentId &&
         (p.squad.kind === "infantry" || behaviorOf(this, p.squad)?.supportFromRear ||
           p.squad.kind === "cavalry" && commands.get(p.squad.regimentId)?.mountedContact?.rejoin) &&
-        !transit?.has(p.squad.id) && flankFor(p)?.phase !== "march" && p.living.some(u => u.stats.speed > 0 && !u.garrison));
+        !p.squad.holdArea && !transit?.has(p.squad.id) && flankFor(p)?.phase !== "march" &&
+        p.living.some(u => u.stats.speed > 0 && !u.garrison));
       const ready = new Set<number>();
       const claimed: Claim[] = [];
       const detachedStale = new Set<number>();

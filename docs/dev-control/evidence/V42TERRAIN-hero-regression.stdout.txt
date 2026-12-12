@@ -1,0 +1,54 @@
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/idlearmy-v42-terrain-orders.test.ts > archers exchange legal damage without a climbing order on R4
+BOW-HEIGHT R4 { first: [ 21, 63 ], hits: [ 52, 48 ], shooters: [ 16, 20 ] }
+
+stdout | tests/idlearmy-v42-terrain-orders.test.ts > archers exchange legal damage without a climbing order on R4B
+BOW-HEIGHT R4B { first: [ 21, 63 ], hits: [ 52, 48 ], shooters: [ 16, 20 ] }
+
+stdout | tests/idlearmy-v42-terrain-orders.test.ts > defends an entrance without sending the shield regiment out with other troops
+ENTRANCE {
+  hits: [
+    [ '1:archer', 115 ],
+    [ '1:sword', 49 ],
+    [ '1:pike', 53 ],
+    [ '0:sword', 108 ],
+    [ '1:shield', 31 ],
+    [ '0:archer', 63 ],
+    [ '0:cavalry', 21 ]
+  ],
+  shieldMax: 26.133128376317675,
+  shieldLoss: 52,
+  afterLoss: 20,
+  support: 6,
+  attackerTop: 41,
+  tops: 23,
+  sortie: 300.6182710731831
+}
+
+stdout | tests/idlearmy-v42-terrain-orders.test.ts > rebuilds one shared route on highland closure/reopening and deterministically completes the ascent
+GATE { tops: 15, searches: 6, revision: 4 }
+
+ ✓ tests/idlearmy-v42-terrain-orders.test.ts (5 tests) 1728ms
+   ✓ defends an entrance without sending the shield regiment out with other troops  938ms
+   ✓ rebuilds one shared route on highland closure/reopening and deterministically completes the ascent  326ms
+stdout | tests/expedition-highland.test.ts > Real highland assault > infantry really goes behind, ascends and kills a defender
+assault {"kind":"infantry","behind":85,"ascended":85,"damage":589.8239999999994,"kills":102,"throughWall":0,"result":"victory","alive":[74,0],"searches":18}
+
+stdout | tests/expedition-highland.test.ts > Real highland assault > cavalry really goes behind, ascends and kills a defender
+assault {"kind":"cavalry","behind":68,"ascended":68,"damage":589.8239999999994,"kills":102,"throughWall":0,"result":"victory","alive":[77,0],"searches":26}
+
+stdout | tests/expedition-highland.test.ts > Real highland assault > pikes support the assault before all infantry die and never strike through a cliff
+pike-assault {"secondLineDamage":46.07999999999999,"secondLineAttacks":8,"result":"victory"}
+
+ ✓ tests/expedition-highland.test.ts (13 tests) 20147ms
+   ✓ Real highland assault > infantry really goes behind, ascends and kills a defender  6904ms
+   ✓ Real highland assault > cavalry really goes behind, ascends and kills a defender  4451ms
+   ✓ Real highland assault > pikes support the assault before all infantry die and never strike through a cliff  8400ms
+
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  22:51:14
+   Duration  22.55s (transform 814ms, setup 0ms, collect 3.47s, tests 21.87s, environment 1ms, prepare 485ms)
+

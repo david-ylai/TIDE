@@ -1,4 +1,4 @@
-import type { Point, Soldier } from "./domain";
+import type { Point, Soldier, Squad } from "./domain";
 import type { SquadPosition } from "./squad-tactics";
 import type { BattleTerrain } from "./terrain";
 import type { SpatialIndex } from "./spatial-index";
@@ -7,11 +7,13 @@ import type { FormationCommandPlanner, RegimentCommand } from "./regiment-format
 import type { createLocalTargeting } from "./local-targeting";
 import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
+import { TerrainMarch } from "./terrain-march";
 
 export interface AssaultRoute {
   points: Point[];
   target: number;
   laneScale?: number;
+  goals?: ReadonlyMap<number,Point>;
 }
 
 export function createHighlandTactics(
@@ -20,18 +22,21 @@ export function createHighlandTactics(
 ) {
   const { balance: B } = rules;
   const { meleeApproach } = localTargeting;
+  const marches = new WeakMap<BattleTerrain,TerrainMarch>();
 
   function planHighlandRoutes(
     positions: readonly SquadPosition[],
     terrain: BattleTerrain,
     commands?: ReadonlyMap<string, RegimentCommand>,
     decisions?: DecisionSchedule,
+    dt = 1 / B.hz,
+    time = 0,
   ): Map<number, AssaultRoute> {
     const result = new Map<number, AssaultRoute>();
     if (!terrain.highland) return result;
     const groups = new Map<string, SquadPosition[]>();
     for (const p of positions) {
-      if (p.living.every((u) => u.garrison)) continue;
+      if (p.squad.holdArea || p.living.every((u) => u.garrison)) continue;
       const key = `${p.squad.team}:${p.squad.regimentId ?? p.squad.id}`;
       const list = groups.get(key) ?? [];
       list.push(p);
@@ -60,6 +65,25 @@ export function createHighlandTactics(
       claims.set(enemy.squad.id, (claims.get(enemy.squad.id) ?? 0) + 1);
       const target = enemy.living[0];
       let destination: Point = { x: target.x, y: target.y };
+      if (rules.terrainMarch && command && group.length === 1 && group[0].squad.kind === "archer" &&
+          terrain.elevation(target) >= terrain.highland.height*.95) {
+        let march = marches.get(terrain);
+        if (!march) marches.set(terrain,march=new TerrainMarch());
+        const center={x,y}, reach=Math.min(...units.map(u=>terrain.attackRange(u)));
+        const normal=Math.atan2(y-target.y,x-target.x);
+        const clearance=Math.max(...units.map(u=>Math.abs(u.slotX)+u.stats.radius));
+        const ground=[0,1,-1,2,-2,3,-3,4,-4,5,-5,6].flatMap(turn=>[.78,.92,.62].map(f=>{
+          const a=normal+turn*Math.PI/6;
+          return {x:target.x+Math.cos(a)*reach*f,y:target.y+Math.sin(a)*reach*f};
+        })).filter(p=>terrain.elevation(p)===0 && terrain.isFree(p,clearance) &&
+          terrain.canArrowTravel(p,target))
+          .sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));
+        const spot=ground.find(p=>terrain.canMove(center,p,clearance)) ?? ground[0];
+        // Bows never choose an uphill march just because the opposing unit is on a platform.
+        const goals=spot?march.goals(group[0],enemy.squad.id,spot,terrain,dt,time,decisions):new Map<number,Point>();
+        result.set(group[0].squad.id,{points:[],target:target.id,goals});
+        continue;
+      }
       if (
         group[0].squad.kind === "archer" &&
         enemy.living.some((u) => u.garrison) &&
@@ -118,6 +142,19 @@ export function createHighlandTactics(
           : best,
       );
       const assault = rules.rampAssault && destinationAbove && group[0].squad.kind !== "archer";
+      if (rules.terrainMarch && assault && command && group.length === 1) {
+        let march = marches.get(terrain);
+        if (!march) marches.set(terrain,march=new TerrainMarch());
+        const approach = terrain.highland.ramps
+          .slice().sort((a,b)=>Math.hypot(a.exit.x-target.x,a.exit.y-target.y)-
+            Math.hypot(b.exit.x-target.x,b.exit.y-target.y))[0].exit;
+        const gap=Math.hypot(approach.x-target.x,approach.y-target.y)||1;
+        const stop=Math.min(gap,units[0].stats.range+target.stats.radius-1);
+        const staging={x:target.x+(approach.x-target.x)*stop/gap,y:target.y+(approach.y-target.y)*stop/gap};
+        const goals=march.goals(group[0],enemy.squad.id,staging,terrain,dt,time,decisions);
+        result.set(group[0].squad.id,{points:[],target:target.id,goals});
+        continue;
+      }
       const radius = Math.max(...units.map(u => u.stats.radius));
       const span = Math.max(radius, ...units.map(u => Math.abs(u.slotX)));
       const clearance = assault ? Math.max(radius, Math.min(span + radius + 2,
@@ -148,6 +185,7 @@ export function createHighlandTactics(
     regiments?: FormationCommandPlanner,
     marchingSlot?: Point,
     decisions?: DecisionSchedule,
+    hold?: Squad["holdArea"],
   ): { destination?: Point; engaging?: boolean } {
     if (unit.attackAt >= 0) {
       if (rules.rangedLine && unit.kind === "archer" || (store.get(unit.attackTarget)?.hp ?? 0) > 0) return {};
@@ -159,9 +197,10 @@ export function createHighlandTactics(
     let target: Soldier | undefined,
       distance = Infinity;
     let refresh = decisions?.due("targeting") ?? true;
+    const inside=(at: Point, margin = 0)=>!hold || Math.hypot(at.x-hold.center.x,at.y-hold.center.y)<=hold.radius-margin;
     if ((!refresh || rules.engagement === "v1") && unit.target >= 0) {
       const locked = store.get(unit.target);
-      if (locked && locked.hp > 0 && terrain.canAttack(unit, locked, ranged)) {
+      if (locked && locked.hp > 0 && inside(locked) && terrain.canAttack(unit, locked, ranged)) {
         const d = Math.hypot(locked.x - unit.x, locked.y - unit.y);
         const legal = ranged
           ? d <= range + locked.stats.radius
@@ -184,7 +223,7 @@ export function createHighlandTactics(
         unit.team === 0 ? 1 : 0,
       );
       for (const candidate of nearby) {
-        if (candidate.hp <= 0 || !terrain.canAttack(unit, candidate, ranged)) continue;
+        if (candidate.hp <= 0 || !inside(candidate) || !terrain.canAttack(unit, candidate, ranged)) continue;
         const d = Math.hypot(candidate.x - unit.x, candidate.y - unit.y);
         if (
           d < distance &&
@@ -227,6 +266,16 @@ export function createHighlandTactics(
       }
       return {};
     }
+    if(hold) {
+      const destination=target&&!ranged?meleeApproach(unit,target,range):{
+        x:hold.center.x+unit.slotX,y:hold.center.y+unit.slotY,
+      };
+      if(inside(destination,unit.stats.radius) && terrain.canMove(unit,destination,unit.stats.radius)) {
+        unit.movementIntent=target?"engaging":"repositioning";
+        return {destination,engaging:!!target};
+      }
+      return {};
+    }
     const command = unit.regimentId && regiments?.commands.get(unit.regimentId);
     const offset = command && command.squadOffsets.get(unit.squad);
     const slot =
@@ -250,6 +299,10 @@ export function createHighlandTactics(
       return {
         destination: terrain.waypoint(unit, heroAnchor, unit.stats.radius),
       };
+    }
+    if (route?.goals) {
+      unit.movementIntent = "marching";
+      return { destination: route.goals.get(unit.id), engaging: true };
     }
     if (route?.laneScale !== undefined && route.points.length) {
       // Follow the last visible leg of the shared route. A reachable old slot

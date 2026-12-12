@@ -319,3 +319,13 @@ export const mountedRejoin = snapshotBattleConfiguration({
   rulesVersion: "v4-engagement-mounted-rejoin-1",
   rules: { ...mountedContact.rules, cavalryTrial: { ...mountedContact.rules.cavalryTrial!, handoff: "rejoin" } },
 });
+export const terrainMarchTrial = snapshotBattleConfiguration({
+  ...mountedRejoin, version: "prototype-v42-formation-terrain-140",
+  rulesVersion: "v4-engagement-formation-terrain-1",
+  rules: { ...mountedRejoin.rules, terrainMarch: true },
+});
+export const wedgeTrial = snapshotBattleConfiguration({
+  ...terrainMarchTrial, version: "prototype-v42-wedge-140",
+  rulesVersion: "v4-engagement-wedge-1",
+  rules: { ...terrainMarchTrial.rules, cavalryTrial: { ...mountedRejoin.rules.cavalryTrial!, wedge: true } },
+});

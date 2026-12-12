@@ -33,7 +33,9 @@ export function deployArmies(
   const squads: Squad[] = [];
   const armyIds = new Set<string>();
   const build = (side: Team): BattleArmy => {
-    const { progress, positions } = setup.armies[side];
+    const { progress, positions, holds } = setup.armies[side];
+    if(holds && Object.keys(holds).some(id=>!progress.formations.some(f=>f.id===id)))
+      throw new Error("Hold must refer to a deployed formation");
     if (!progress.id.trim() || armyIds.has(progress.id))
       throw new Error("Army IDs must be nonempty and distinct");
     armyIds.add(progress.id);
@@ -68,6 +70,10 @@ export function deployArmies(
       )
         throw new Error(`Invalid formation or deployment: ${formation.id}`);
       ids.add(formation.id);
+      const holdRadius=holds?.[formation.id];
+      if (holdRadius!==undefined && (!configuration.rules.terrainMarch || !Number.isFinite(holdRadius) || holdRadius<=0 ||
+          holdRadius>Math.min(terrain.world.width,terrain.world.height)/4))
+        throw new Error(`Invalid defensive area: ${formation.id}`);
 
       // Existing movement addresses simulation groups by ID. One group per V4 formation.
       const squad: Squad = {
@@ -81,6 +87,7 @@ export function deployArmies(
         members: [],
         reformAt: 0,
         formation: "standard",
+        ...(holdRadius===undefined?{}:{holdArea:{center:{...point},radius:holdRadius}}),
       };
       const base = configuration.rules.unitProfiles[kind];
       const baseStats = behavior?.range === undefined ? base : { ...base, range: behavior.range };
@@ -110,6 +117,8 @@ export function deployArmies(
       const spawn = (slot: Point, role: UnitRole): BattleSoldier => {
         const { stats, basePower } = role === "officer" ? officer : member;
         const location = { x: point.x + slot.x, y: point.y + slot.y };
+        if (holdRadius!==undefined && Math.hypot(slot.x,slot.y)+stats.radius>holdRadius)
+          throw new Error(`Defensive area too small: ${formation.id}`);
         if (!terrain.isFree(location, stats.radius))
           throw new Error(`Blocked formation deployment: ${formation.id}`);
         const unit = store.add(kind, side, location.x, location.y, {

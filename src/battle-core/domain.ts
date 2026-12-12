@@ -157,6 +157,7 @@ export interface Soldier extends Point {
   };
 }
 export interface Squad extends Point {
+  holdArea?: { readonly center: Point; readonly radius: number };
   meleeStyle?: MeleeStyleId;
   regimentId?: string;
   deploymentHome?: Point;

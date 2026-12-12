@@ -19,6 +19,7 @@ export function createTerrain(
   class BattleTerrain {
     private terrainDefinition;
     private readonly baseWalls: readonly Rect[];
+    private readonly navigationRails: readonly Rect[];
     private obstacleBounds?: { left: number; right: number; top: number; bottom: number };
     get definition() { return this.terrainDefinition; }
     get localBodyClearance() {
@@ -68,18 +69,18 @@ export function createTerrain(
       this.baseWalls = this.terrainDefinition.obstacles;
       this.measureObstacleBounds();
       // Ramp sides separate grades for walking, but do not block arrows.
-      const rails = rules.rampAssault && this.highland ? this.highland.ramps.flatMap(r => {
+      this.navigationRails = rules.rampAssault && this.highland ? this.highland.ramps.flatMap(r => {
         const top = r.entry.y < r.exit.y ? this.highland!.platform.y : this.highland!.platform.y + this.highland!.platform.height;
         const foot = r.entry.y < r.exit.y ? r.y : r.y + r.height;
         return [r.x - .1, r.x + r.width].map(x => ({ x, y: Math.min(foot, top), width: .1, height: Math.abs(top-foot) }));
       }) : [];
-      this.navigation = new TerrainNavigation([...this.baseWalls, ...rails], (p, r) =>
+      this.navigation = new TerrainNavigation([...this.baseWalls, ...this.navigationRails], (p, r) =>
         this.isFree(p, r),
       );
       if (traversal?.passage && !this.highland) this.passages = new FormationPassages(this);
     }
     setTestBlockers(input: readonly Rect[], units: readonly Soldier[]): boolean {
-      if (!this.traversal?.passage || this.highland || input.length > 8) return false;
+      if (!this.traversal?.passage || (this.highland && !rules.terrainMarch) || input.length > 8) return false;
       const changed = input.map(({ x, y, width, height }) => ({ x, y, width, height }));
       if (changed.some(o => ![o.x, o.y, o.width, o.height].every(Number.isFinite) ||
           o.x < 0 || o.y < 0 || o.width <= 0 || o.height <= 0 ||
@@ -93,7 +94,7 @@ export function createTerrain(
       })) return true;
       this.terrainDefinition = { ...this.terrainDefinition, obstacles };
       this.measureObstacleBounds();
-      this.navigation.replaceWalls(obstacles);
+      this.navigation.replaceWalls([...obstacles, ...this.navigationRails]);
       return true;
     }
     private measureObstacleBounds(): void {

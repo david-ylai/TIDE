@@ -113,6 +113,15 @@ export function createRegimentFormation(
           count += p.living.length;
         }
         command.center = { x: x / count, y: y / count };
+        const hold=group[0].squad.holdArea;
+        if(hold) {
+          command.destination=hold.center;
+          command.targetSquad=undefined;
+          command.flankManeuver=undefined;
+          command.joiningZone=false;
+          command.waiting=true;
+          continue;
+        }
         const enemies = sides[1 - group[0].squad.team];
         const backline = enemies.filter((p) => p.squad.kind === "archer");
         const candidates =
@@ -248,7 +257,7 @@ export function createRegimentFormation(
         this.time += dt;
         this.flanks.update(positions, this.commands, terrain, this.time);
       }
-      this.cavalry?.update(positions, this.commands, terrain, this.time);
+      this.cavalry?.update(positions, this.commands, terrain, this.time, dt);
     }
     allowsPursuit(unit: Soldier, target: Point, slot: Point): boolean {
       if (!unit.regimentId) return true;

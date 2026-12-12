@@ -48,7 +48,7 @@ function point(value: unknown, path: string): Point {
 }
 
 function readArmy(value: unknown, side: number, shield: boolean): ArmyDeployment {
-  const { progress, positions } = object(value, `armies[${side}]`);
+  const { progress, positions, holds } = object(value, `armies[${side}]`);
   const army = object(progress, "progress");
   if (!Array.isArray(army.formations)) throw new Error("Invalid formations");
   const formations = army.formations.map((entry): FormationProgress => {
@@ -69,6 +69,10 @@ function readArmy(value: unknown, side: number, shield: boolean): ArmyDeployment
   return {
     progress: { id: name(army.id, "army.id"), formations },
     positions: Object.fromEntries(Object.entries(slots).map(([id, p]) => [id, point(p, `positions.${id}`)])),
+    ...(holds===undefined?{}:{holds:Object.fromEntries(Object.entries(object(holds,"holds")).map(([id,r])=>{
+      if(!ids.has(id)) throw new Error("Hold must refer to a deployed formation");
+      return [id,finite(r,`holds.${id}`)];
+    }))}),
   };
 }
 

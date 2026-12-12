@@ -18,6 +18,7 @@ export interface BattleRules {
   readonly meleeBehaviors?: Readonly<Partial<Record<MeleeStyleId, MeleeBehavior>>>;
   readonly rangedLine?: RangedLineRules;
   readonly rampAssault?: boolean;
+  readonly terrainMarch?: true;
   readonly cavalryTrial?: CavalryTrialRules;
   readonly meleeContact?: {
     readonly enemyScale: number;

@@ -6,6 +6,7 @@ import { segmentDistance } from "./contact-space";
 
 export interface CavalryTrialRules {
   readonly handoff?: "contact" | "rejoin";
+  readonly wedge?: true;
   readonly speedGain: number;
   readonly detourRatio: number;
   readonly laneMargin: number;
@@ -15,6 +16,7 @@ export interface CavalryTrialRules {
 
 type Approach = { enemy: number; side: -1 | 1; path: Point[]; offsets: Map<number, Point>;
   bestGap: number; lastProgress: number; revision: number; closing?: boolean };
+type Wedge = { axis: Point; frame: Map<number,Point>; blend: number };
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const average = (units: readonly Soldier[]): Point => units.reduce((p, u) =>
   ({ x: p.x + u.x / units.length, y: p.y + u.y / units.length }), { x: 0, y: 0 });
@@ -42,16 +44,17 @@ function corridor(origin: Point, offsets: ReadonlyMap<number, Point>, group: rea
 export class CavalryApproach {
   private readonly routes = new Map<string, Approach>();
   private readonly finished = new Set<string>();
+  private readonly wedges = new Map<string,Wedge>();
   private nextPlan = 0;
   constructor(private readonly rules: CavalryTrialRules) {}
 
-  update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>, terrain: BattleTerrain, time: number) {
+  update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>, terrain: BattleTerrain, time: number, dt: number) {
     if (terrain.highland) return;
     const refresh = time >= this.nextPlan;
     if (refresh) this.nextPlan = time + .35;
     for (const group of positions) {
       const { squad, living } = group, id = squad.regimentId;
-      if (!id || squad.kind !== "cavalry" || this.finished.has(id)) continue;
+      if (!id || squad.holdArea || squad.kind !== "cavalry" || this.finished.has(id)) continue;
       const cmd = commands.get(id);
       if (!cmd) continue;
       const passage = terrain.passages?.squads.has(squad.id);
@@ -62,6 +65,7 @@ export class CavalryApproach {
         const lastRoute = this.routes.get(id);
         this.finished.add(id);
         this.routes.delete(id);
+        this.wedges.delete(id);
         if (!this.rules.handoff) return;
         const nearest = enemy.slice().sort((a,b)=>gap(center,a)-gap(center,b))[0];
         const front = enemy.find(p => p.squad.id === lastRoute?.enemy) ?? nearest;
@@ -112,9 +116,44 @@ export class CavalryApproach {
       cmd.waiting = false;
       cmd.destination = point;
       cmd.heading = Math.atan2(point.x - center.x, center.y - point.y);
-      cmd.flankManeuver = { side: plan.side, phase: "march", center, offsets: plan.offsets,
+      const offsets=this.rules.wedge ? this.shape(id,living,center,point,terrain,dt) ?? plan.offsets : plan.offsets;
+      cmd.flankManeuver = { side: plan.side, phase: "march", center, offsets,
+        ...(this.rules.wedge?{slotLead:living[0].stats.radius*2}:{}),
         forward: { x: (target.x - center.x) / distance, y: (target.y - center.y) / distance } };
     }
+  }
+
+  private shape(id: string, living: readonly Soldier[], center: Point, goal: Point, terrain: BattleTerrain, dt: number) {
+    const d=gap(center,goal);
+    if(d<1) return undefined;
+    const axis={x:(goal.x-center.x)/d,y:(goal.y-center.y)/d};
+    const side={x:axis.y,y:-axis.x};
+    let shape=this.wedges.get(id);
+    if(!shape || axis.x*shape.axis.x+axis.y*shape.axis.y<.85) {
+      shape={axis,blend:0,frame:new Map(living.map(u=>{
+        const x=u.x-center.x,y=u.y-center.y;
+        return [u.id,{x:x*side.x+y*side.y,y:x*axis.x+y*axis.y}];
+      }))};
+      this.wedges.set(id,shape);
+    }
+    const radius=Math.max(...living.map(u=>u.stats.radius));
+    const projection=(u: Soldier)=>shape.frame.get(u.id)!;
+    const wing=Math.max(...living.map(u=>Math.abs(projection(u).x)));
+    const nose=Math.max(...living.map(u=>projection(u).y));
+    const apex=living.find(u=>u.leader)??living.reduce((a,b)=>projection(a).y>=projection(b).y?a:b);
+    const step=Math.min(d,radius*6);
+    const open=terrain.sample(center.x,center.y).charge &&
+      terrain.canMove(center,{x:center.x+axis.x*step,y:center.y+axis.y*step},wing+radius);
+    shape.blend=Math.max(0,Math.min(1,shape.blend+dt*(open?2:-2)));
+    const taper=(u: Soldier)=>u===apex ? {x:0,y:nose+radius} : {
+      x:projection(u).x,y:Math.min(projection(u).y,nose-radius*2-Math.abs(projection(u).x)*.75),
+    };
+    const lift=living.reduce((sum,u)=>sum+projection(u).y-taper(u).y,0)/living.length;
+    return new Map(living.map(u=>{
+      const a=projection(u),b=taper(u);
+      const x=a.x+(b.x-a.x)*shape.blend,y=a.y+(b.y+lift-a.y)*shape.blend;
+      return [u.id,{x:x*side.x+y*axis.x,y:x*side.y+y*axis.y}];
+    }));
   }
 
   private find(group: SquadPosition, origin: Point, enemy: readonly SquadPosition[], bodies: readonly Soldier[],
@@ -123,7 +162,9 @@ export class CavalryApproach {
     const extent = Math.max(...group.living.map(u => Math.abs(u.x - origin.x) + u.stats.radius));
     const archers = enemy.filter(p => p.squad.kind === "archer").sort((a,b)=>gap(a,origin)-gap(b,origin)).slice(0,3);
     let best: Approach | undefined, score = Infinity;
-    for (const archer of archers) {
+    const closest=this.rules.wedge ? enemy.slice().sort((a,b)=>gap(a,origin)-gap(b,origin))[0] : undefined;
+    for (const archer of [...new Set(closest?[...archers,closest]:archers)]) {
+      if(best && archer.squad.kind!=="archer") continue;
       const goal = average(archer.living);
       const direction = group.squad.team === 0 ? -1 : 1;
       const initial = gap(origin, goal);

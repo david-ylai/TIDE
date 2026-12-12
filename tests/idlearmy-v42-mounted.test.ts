@@ -2,11 +2,11 @@ import { it,expect } from "vitest";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 import { cavalryScenario, type CavalryCase } from "../src/idlearmy/data/c3-scenarios";
 import { motion, sample, over } from "./fixtures/arms-motion";
-import { mountedRejoin } from "../src/idlearmy/battle/runtime";
+import { mountedRejoin, wedgeTrial } from "../src/idlearmy/battle/runtime";
 import { withBattleRules } from "../src/idlearmy/data/support-scenarios";
 
-function trace(key:CavalryCase,outer=false){
-  const input=withBattleRules(cavalryScenario(key,outer),mountedRejoin);
+function trace(key:CavalryCase,outer=false,wedge=true){
+  const input=withBattleRules(cavalryScenario(key,outer),wedge?wedgeTrial:mountedRejoin);
   const s=new ScenarioBattle(input),b=s.battle;
   const riders=b.store.units.filter(u=>u.kind==="cavalry");
   const traces=new Map(riders.map(u=>[u.id,{...motion(u),team:u.team,rear:u.slotY*(u.team===0?1:-1)>0,
@@ -14,6 +14,8 @@ function trace(key:CavalryCase,outer=false){
     death:0, queue:0, queueIdle:0, run:0, reason:"", path:[] as unknown[], starts:[] as number[] }]));
   const roles=new Set<string>(),seen=new Set<string>();
   let firstBow=0,repeats=0,raid=0,penetrations=0;
+  let narrowNose=0,sideHits=0;
+  const sideRiders=new Set<number>();
   b.events.subscribe(e=>{
     const t=traces.get(e.sourceId??-1),v=traces.get(e.targetId??-1);
     if(v&&e.type==="chargeBlocked")v.blocked=b.tick;
@@ -33,10 +35,18 @@ function trace(key:CavalryCase,outer=false){
     if(e.type==="damage"&&e.observation&&!e.observation.charge&&e.amount>0){
       t.attack||=t.starts.at(-1)??0;
       t.hits.push(b.tick);
+      const source=b.store.require(e.sourceId!),target=b.store.require(e.targetId!);
+      if(Math.abs(source.x-target.x)>Math.abs(source.y-target.y)) {sideRiders.add(source.id);sideHits++;}
     }
   });
   while(b.tick<900&&b.acceptsCommands){
     s.advance();
+    if(key==="K1"&&b.tick<70) {
+      const live=riders.filter(u=>u.hp>0), lead=Math.min(...live.map(u=>u.y));
+      const nose=live.filter(u=>u.y<lead+9), back=live.filter(u=>u.y>=lead+12);
+      const width=(us:typeof live)=>us.length?Math.max(...us.map(u=>u.x))-Math.min(...us.map(u=>u.x)):0;
+      if(nose.length<=2 && nose.some(u=>u.leader) && back.length>=8 && width(back)-width(nose)>18) narrowNose++;
+    }
     for(const u of riders){
       const t=traces.get(u.id)!;
       if(u.hp<=0)continue;
@@ -64,7 +74,8 @@ function trace(key:CavalryCase,outer=false){
     walls:rows.reduce((n,t)=>n+t.walls,0),blocked:rows.filter(t=>t.blocked).length,
     impacts:rows.filter(t=>t.impact).length,ordinary:rows.filter(t=>t.hits.length).length,
     follow:rows.filter(t=>t.impact&&t.hits.length).length,rear:rear.length,rearHits:rear.filter(t=>t.hits.length).length,
-    idle:over(rows),turns:rows.reduce((n,t)=>n+t.turns,0),reversals:rows.reduce((n,t)=>n+t.reversals,0)};
+    idle:over(rows),turns:rows.reduce((n,t)=>n+t.turns,0),reversals:rows.reduce((n,t)=>n+t.reversals,0),
+    narrowNose,sideHits,sideRiders:sideRiders.size};
   console.info("RIDERS",JSON.stringify(report),JSON.stringify(rows));
   s.dispose();
   return report;
@@ -75,6 +86,11 @@ it.each(["K1","K2","K3","K4","K5","K6","M1"] as const)("mounted transition %s",k
   expect(a.ordinary).toBeGreaterThan(0);
   expect(a.rearHits).toBeGreaterThanOrEqual(a.rear/2);
   if(key==="K1"||key==="K2")expect(a.follow).toBeGreaterThan(0);
+  if(key==="K1"){
+    const old=trace(key,false,false);
+    expect(a.narrowNose).toBeGreaterThan(old.narrowNose+10);
+    expect(a.sideRiders).toBeGreaterThan(1);
+  }
   if(key==="K3")expect(a.firstBow).toBeGreaterThan(0);
   if(key==="K5")expect(a.blocked).toBeGreaterThan(0);
   if(key==="K6")expect(a.impacts).toBe(0);

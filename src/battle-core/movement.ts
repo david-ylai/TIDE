@@ -209,6 +209,8 @@ export function createMovement(
       terrain,
       regiments?.commands,
       decisions,
+      dt,
+      time,
     );
     const routes = terrain.highland
       ? new Map<number, Point>()
@@ -412,12 +414,25 @@ export function createMovement(
         unit.movementIntent = "marching";
         const offset = flank.offsets.get(unit.id)!;
         const dx = command.destination.x - flank.center.x, dy = command.destination.y - flank.center.y;
-        const lead = Math.min(1, B.anchorLead / (Math.hypot(dx, dy) || 1));
-        advance(unit, { x: flank.center.x + dx * lead + offset.x, y: flank.center.y + dy * lead + offset.y },
-          unit.stats.speed, dt, terrain, index, time, true, undefined, false, true, true, previousTravel);
+        const lead = Math.min(1, (flank.slotLead??B.anchorLead) / (Math.hypot(dx, dy) || 1));
+        const next = { x: flank.center.x + dx * lead + offset.x, y: flank.center.y + dy * lead + offset.y };
+        let speed=unit.stats.speed;
+        if(flank.slotLead!==undefined) {
+          const d=Math.hypot(dx,dy)||1;
+          const forward=(dx*(next.x-unit.x)+dy*(next.y-unit.y))/d;
+          if(forward<0) continue;
+          const lateral=(dy*(next.x-unit.x)-dx*(next.y-unit.y))/d;
+          const lateralCorrection=Math.sign(lateral)*Math.max(0,Math.abs(lateral)-unit.stats.radius*.15);
+          next.x=unit.x+(dx*forward+dy*lateralCorrection)/d;
+          next.y=unit.y+(dy*forward-dx*lateralCorrection)/d;
+          speed*=Math.min(1,forward/Math.max(1,flank.slotLead*.45));
+        }
+        advance(unit, next,
+          speed, dt, terrain, index, time, true, undefined, false, true, true, previousTravel);
         continue;
       }
-      if (terrain.highland) {
+      if (terrain.highland || squad?.holdArea) {
+        const assault = assaultRoutes.get(unit.squad);
         const slot = unit.hero
           ? heroAnchor
           : terrain.formationSlot(
@@ -428,7 +443,7 @@ export function createMovement(
             );
         const intent = highlandIntent(
           unit,
-          assaultRoutes.get(unit.squad),
+          assault,
           terrain,
           index,
           store,
@@ -436,6 +451,7 @@ export function createMovement(
           regiments,
           unit.regimentId ? slot : undefined,
           decisions,
+          squad?.holdArea,
         );
         if (intent.destination)
           advance(
@@ -447,6 +463,8 @@ export function createMovement(
             index,
             time,
             intent.engaging,
+            undefined,
+            !!squad?.holdArea || !!assault?.goals && intent.destination===assault.goals.get(unit.id),
           );
         continue;
       }
