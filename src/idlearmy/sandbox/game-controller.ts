@@ -259,7 +259,8 @@ export class SandboxGameController {
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
-    const title = battle.configuration.rules.meleeContact ? "IDLEARMY V4.2 · Phase B.4" :
+    const title = battle.configuration.rules.dynamicFrontage ? "IDLEARMY V4.2 · Phase B.5" :
+      battle.configuration.rules.meleeContact ? "IDLEARMY V4.2 · Phase B.4" :
       phase ? `IDLEARMY V4.2 · Phase ${phase.toUpperCase().replace("B", "B.")}` :
       battle.configuration.rules.frontline === "contact-wrap" ? "IDLEARMY V4.2 · Phase A.3" :
       battle.configuration.rules.frontline === "two-rank" ? "IDLEARMY V4.2 · Phase A.2" :
@@ -279,14 +280,12 @@ export class SandboxGameController {
     const status = this.root.querySelector<HTMLOutputElement>(ui.status)!;
     const attackPercent = Math.round(regimentTacticsConfiguration.rules.unitProfiles.infantry.interval /
       battle.configuration.rules.unitProfiles.infantry.interval * 100);
-    const officerTrial = this.review && this.root.querySelector<HTMLSelectElement>(ui.scenario)?.value === "officer";
-    const officer = officerTrial ? `｜左路士官：${battle.armies[0].formations[0].officer.hp > 0 ? "存活" : "陣亡"}` : "";
     if (this.review) {
       status.dataset.configuration = battle.configuration.version;
       status.dataset.attackPercent = String(attackPercent);
     }
     status.textContent =
-      `${(end?.seconds ?? Math.min(battleSeconds, battle.time)).toFixed(1)} / ${battleSeconds} 秒${verdict}｜攻速 ${attackPercent}%${officer}｜${sides.join("｜")}｜繪製 ${this.renderer.drawnSoldiers} 人｜${battle.configuration.rulesVersion}｜Git ${battleProgram.commit ?? "未知"}${battleProgram.dirty ? "（含未提交）" : ""}`;
+      `${(end?.seconds ?? Math.min(battleSeconds, battle.time)).toFixed(1)} / ${battleSeconds} 秒${verdict}｜攻速 ${attackPercent}%｜${sides.join("｜")}｜繪製 ${this.renderer.drawnSoldiers} 人｜${battle.configuration.rulesVersion}｜Git ${battleProgram.commit ?? "未知"}${battleProgram.dirty ? "（含未提交）" : ""}`;
     this.root.querySelector(ui.play)!.textContent = this.playing
       ? "暫停"
       : "開始";

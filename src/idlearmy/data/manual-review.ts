@@ -1,21 +1,20 @@
-import type { B4Case, B4Preset } from "./b4-scenarios";
+import type { B5Preset } from "./b5-scenarios";
 
 export type ReviewVersion = "latest" | "baseline";
 
 // The public menu is this allowlist, not the complete debug preset registry.
 export const manualReview = {
-  versions: { latest: "B.4 新版", baseline: "B.3 原版" },
+  versions: { latest: "B.5 新版", baseline: "B.4 原版" },
   scenes: [
     { id: "A", label: "單方陣對戰" },
     { id: "E", label: "25 強兵對 75 弱兵" },
     { id: "reinforce", label: "原始多方陣突破及支援" },
     { id: "elite", label: "精銳方陣連續突破" },
-    { id: "officer", label: "士官死亡測試" },
   ] as const,
 };
 
-export function reviewPreset(scene: B4Case, version: ReviewVersion): B4Preset {
-  return `b4:${scene}:${version === "latest" ? "play" : "b3"}`;
+export function reviewPreset(scene: (typeof manualReview.scenes)[number]["id"], version: ReviewVersion): B5Preset {
+  return `b5:${scene}:${version === "latest" ? "play" : "b4"}`;
 }
 
 export function initialManualReview(preset?: string) {

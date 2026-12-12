@@ -6,13 +6,12 @@ import { chromium } from "playwright";
 
 const url = process.env.IDLEARMY_URL ?? "http://127.0.0.1:5177/?version=4";
 const expectedCommit = process.env.IDLEARMY_EXPECTED_SHA;
-const latest = "v4-engagement-shared-frontage-1", baseline = "v4-engagement-regiment-tactics-1";
+const latest = "v4-engagement-continuous-frontage-1", baseline = "v4-engagement-shared-frontage-1";
 const cases = [
   ["A", "單方陣對戰", 52],
   ["E", "25 強兵對 75 弱兵", 104],
   ["reinforce", "原始多方陣突破及支援", 118],
   ["elite", "精銳方陣連續突破", 126],
-  ["officer", "士官死亡測試", 118],
 ];
 const browser = await chromium.launch({ headless: true, channel: process.platform === "win32" ? "msedge" : undefined });
 try {
@@ -33,7 +32,7 @@ try {
     const selector = page.locator("[data-scenario]");
     const action = name => page.locator(`[data-action="${name}"]`);
     await status.filter({ hasText: latest }).waitFor();
-    assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-b4-shared-140");
+    assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-b5-continuous-140");
     assert.equal(await selector.inputValue(), "A");
     assert.deepEqual(await selector.locator("option").allTextContents(), cases.map(c => c[1]));
     assert.equal(await action("rule-latest").getAttribute("aria-pressed"), "true");
@@ -88,7 +87,7 @@ try {
         assert.ok(text.includes(rules) && text.includes(`繪製 ${count} 人`));
         assert.equal(await selector.inputValue(), key);
         assert.match(text, /^0\.0 \/ /);
-        assert.equal(await status.getAttribute("data-attack-percent"), version === "latest" ? "140" : "100");
+        assert.equal(await status.getAttribute("data-attack-percent"), "140");
         assert.equal(await action("speed").textContent(), "1×");
       }
     }
@@ -110,13 +109,15 @@ try {
       assert.notEqual(await signature(), still);
       await action("play").tap();
       log("E: continuous 1× battle advanced at least 8s and changed the canvas");
-      await selector.selectOption("officer");
-      assert.match(await status.textContent(), /左路士官：存活/);
-      await action("play").tap();
-      await status.filter({ hasText: "左路士官：陣亡" }).waitFor();
-      await action("play").tap();
-      assert.ok(parseFloat(await status.textContent()) >= 3.25);
-      log("Officer scene: configured officer loss was visible in the 1× battle");
+      for (const version of ["baseline", "latest"]) {
+        await selector.selectOption("elite");
+        await action(`rule-${version}`).tap();
+        await action("play").tap();
+        await status.filter({ hasText: "一方陣亡" }).waitFor({ timeout: 45000 });
+        assert.equal(await action("speed").textContent(), "1×");
+        assert.equal(await status.getAttribute("data-attack-percent"), "140");
+        log(`elite ${version}: 1× natural settlement at ${parseFloat(await status.textContent())} simulated seconds`);
+      }
     }
     await page.locator("[data-diagnostics] summary").tap();
     await action("overlay").tap();
@@ -133,7 +134,7 @@ try {
     await status.filter({ hasText: latest }).waitFor();
     assert.equal(await selector.inputValue(), "A");
     assert.equal(await selector.locator("option").count(), cases.length);
-    log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, five cases, 140%/100% rules and touch controls passed`);
+    log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, four cases, equal 140% rules and touch controls passed`);
     await context.close();
   }
 } finally {

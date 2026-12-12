@@ -3,8 +3,9 @@ import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 import type { BattleScenario } from "../src/idlearmy/battle/scenario";
 import { angleDelta } from "../src/battle-core/movement-policy";
 import { b4Scenario } from "../src/idlearmy/data/b4-scenarios";
+import { b5Scenario } from "../src/idlearmy/data/b5-scenarios";
 import { timedAttackPose } from "../src/expedition/rendering/unit-cache";
-import { sharedFrontageConfiguration } from "../src/idlearmy/battle/runtime";
+import { continuousFrontageConfiguration, sharedFrontageConfiguration } from "../src/idlearmy/battle/runtime";
 import { makeBattle, tickTrace } from "./fixtures/idlearmy-movement";
 
 const quantile = (values: readonly number[], q: number) => {
@@ -205,10 +206,11 @@ it.each(["reinforce", "elite"] as const)("B.4-4 measures pre-clear adjacent supp
   expect(nextRelief.remainingFrontHits).toBeGreaterThan(1);
 }, 20_000);
 
-it("B.4-4 cannot pass straight through an intact advancing enemy screen", () => {
+it.each([sharedFrontageConfiguration, continuousFrontageConfiguration])(
+  "$rulesVersion cannot pass straight through an intact advancing enemy screen", configuration => {
   const b = makeBattle([{ x: 480, y: 677, count: 20 }], [
     { x: 432, y: 424 }, { x: 480, y: 424 }, { x: 528, y: 424 },
-  ], { configuration: sharedFrontageConfiguration, profile: stats => ({ ...stats, damage: 0 }) });
+  ], { configuration, profile: stats => ({ ...stats, damage: 0 }) });
   const blue = b.store.units.filter(u => u.team === 0), red = b.store.units.filter(u => u.team === 1);
   const bypass = new Set<number>(), leaked = new Set<number>();
   let starts = 0, advance = 0;
@@ -223,7 +225,7 @@ it("B.4-4 cannot pass straight through an intact advancing enemy screen", () => 
         leaked.add(u.id);
     }
   });
-  console.info("B4_INTACT_SCREEN", JSON.stringify({ starts, advance, bypass: [...bypass], leaked: [...leaked] }));
+  console.info("INTACT_SCREEN", configuration.rulesVersion, JSON.stringify({ starts, advance, bypass: [...bypass], leaked: [...leaked] }));
   expect(red.every(u => u.hp > 0)).toBe(true);
   expect(starts).toBeGreaterThan(0);
   expect(advance).toBeGreaterThan(60);
@@ -241,6 +243,20 @@ it("B.4-4 does not share a front through a solid dividing wall, and keeps the or
   expect(separated.attacks.some(a => a.squad === 0 && a.targetSquad !== 3)).toBe(false);
   expect(narrowed.walls).toBe(0);
   expect(narrowed.participants.every(n => n > 10)).toBe(true);
+}, 20_000);
+
+it("B.5 keeps real windup, narrow terrain and attacks after officer loss", () => {
+  const narrow = trace(b5Scenario("narrow", "play"), 340);
+  const officer = trace(b5Scenario("officer", "play"));
+  expect(narrow.participants.every(n => n > 10)).toBe(true);
+  expect(narrow.walls + narrow.repeat + officer.walls + officer.repeat).toBe(0);
+  expect(narrow.windupMotion + officer.windupMotion).toBe(0);
+  expect(officer.delay).toEqual([4, 4]);
+  expect(officer.starts).toEqual([12, 12]);
+  expect(officer.attacks.filter(a => a.tick > 65 && a.squad === 0).length).toBeGreaterThan(5);
+  console.info("B5_GUARDS", JSON.stringify({ narrow: narrow.participants,
+    windupMotion: officer.windupMotion, delay: officer.delay, starts: officer.starts,
+    postOfficerHits: officer.attacks.filter(a => a.tick > 65 && a.squad === 0).length }));
 }, 20_000);
 
 it("B.4-2 lands a real 4-tick windup and a 12-tick weapon cadence without late wings", () => {
