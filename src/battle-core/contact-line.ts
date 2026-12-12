@@ -27,6 +27,9 @@ export interface LineOrder {
   readonly pressure?: boolean;
   readonly planningAxis?: Point;
   readonly reservation?: Point;
+  readonly reengaging?: boolean;
+  readonly idleSeconds?: number;
+  readonly approachTarget?: number;
 }
 
 export interface ContactPlanner {

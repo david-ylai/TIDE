@@ -240,3 +240,11 @@ export const bearingConfiguration = snapshotBattleConfiguration({
   rulesVersion: "v4-engagement-local-bearing-1",
   rules: { ...sharedFrontageFastConfiguration.rules, dynamicFrontage: { reconsiderSeconds: .6, turnDot: .58 } },
 });
+export const recoveryConfiguration = snapshotBattleConfiguration({
+  ...bearingConfiguration,
+  version: "prototype-v42-b5-recovery-140",
+  rulesVersion: "v4-engagement-active-recovery-1",
+  rules: { ...bearingConfiguration.rules,
+    dynamicFrontage: { ...bearingConfiguration.rules.dynamicFrontage!, recovery: { rescan: .3, reposition: .5, release: 1 } },
+  },
+});

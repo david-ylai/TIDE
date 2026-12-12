@@ -10,8 +10,10 @@ import { twoRankFront } from "./two-rank-front";
 import { contactEnvelope } from "./contact-envelope";
 import { SharedFrontage, type SharedFrontageRules } from "./shared-frontage";
 import { FrontBearing, type DynamicFrontageRules } from "./front-bearing";
+import { FrontRecovery } from "./front-recovery";
 
 type Stage = NonNullable<LineOrder["stage"]>;
+type Claim = { point: Point; radius: number; owner?: number };
 const center = (units: readonly Point[]) => units.reduce((a, p) =>
   ({ x: a.x + p.x / units.length, y: a.y + p.y / units.length }), { x: 0, y: 0 });
 const basis = (a: Point, b: Point) => {
@@ -40,17 +42,19 @@ export class EffectiveFrontage implements ContactPlanner {
   private terrainRevision = -1;
   private readonly shared?: SharedFrontage;
   private readonly bearing?: FrontBearing;
+  private readonly recovery?: FrontRecovery;
 
   constructor(private readonly softCollision: number, private readonly proactive = false, private readonly twoRanks = false,
     private readonly contactWrap = false, shared?: SharedFrontageRules, dynamic?: DynamicFrontageRules) {
     if (shared) this.shared = new SharedFrontage(shared, softCollision);
     if (dynamic) this.bearing = new FrontBearing(dynamic);
+    if (dynamic?.recovery) this.recovery = new FrontRecovery(dynamic.recovery, softCollision);
   }
   get(id: number) { return this.orders.get(id); }
   inspect() {
     return [...this.orders].map(([id, order]) => {
       const axis = this.frameAxes.get(order.lineSquad);
-      const reservation = this.routes.get(id)?.space ?? this.pressure.get(id)?.space;
+      const reservation = order.reservation ?? this.routes.get(id)?.space ?? this.pressure.get(id)?.space;
       return { ...order, id, point: { ...order.point },
         ...(axis ? { planningAxis: { ...axis } } : {}),
         ...(reservation ? { reservation: { ...reservation } } : {}) };
@@ -83,12 +87,12 @@ export class EffectiveFrontage implements ContactPlanner {
       const groups = sides[team].filter(p => p.squad.regimentId && p.squad.kind === "infantry" &&
         !transit?.has(p.squad.id) && flankFor(p)?.phase !== "march" && p.living.some(u => u.stats.speed > 0 && !u.garrison));
       const ready = new Set<number>();
-      const claimed: { point: Point; radius: number }[] = [];
+      const claimed: Claim[] = [];
       for (const p of groups) for (const u of p.living) {
         if (!index.nearby(u.x, u.y, terrain.attackRange(u), other).some(e =>
           e.hp > 0 && distance(u, e) <= terrain.attackRange(u) + e.stats.radius && terrain.canAttack(u, e, false))) continue;
         ready.add(u.id);
-        claimed.push({ point: u, radius: u.stats.radius });
+        claimed.push({ point: u, radius: u.stats.radius, owner: u.id });
       }
       for (const p of groups) {
         const actual = center(p.living), id = p.squad.id;
@@ -106,6 +110,7 @@ export class EffectiveFrontage implements ContactPlanner {
           for (const u of p.living) {
             this.routes.delete(u.id);
             this.pressure.delete(u.id);
+            this.recovery?.reset(u.id);
           }
           continue;
         }
@@ -147,15 +152,49 @@ export class EffectiveFrontage implements ContactPlanner {
           continue;
         }
         const stage: Stage = infantryClose || closest <= 49 ? "engage" : "breakthrough";
+        const stale = new Set<number>();
+        if (this.recovery) {
+          const live = new Set(foes.map(e => e.id));
+          for (const u of p.living) {
+            const assigned = this.routes.get(u.id)?.target ?? this.pressure.get(u.id)?.target;
+            if (assigned !== undefined && !live.has(assigned)) {
+              stale.add(u.id);
+              this.releaseOrder(u);
+            }
+          }
+        }
         this.frameAxes.set(id, forward);
         this.engage(p, foes, lane, actual, forward, side, radius, width, ready, claimed, terrain, index, time, stage);
+        for (const u of p.living) {
+          if (!this.recovery) break;
+          const repair = this.recovery.order(u, actual, index, terrain, claimed, time, ready.has(u.id), stale.has(u.id));
+          if (repair.release || repair.leg) {
+            this.releaseOrder(u);
+            for (let i = claimed.length - 1; i >= 0; i--) if (claimed[i].owner === u.id) claimed.splice(i, 1);
+          }
+          if (repair.leg) {
+            const { advance, space, foe } = repair.leg;
+            claimed.push({ point: space, radius: u.stats.radius, owner: u.id });
+            this.orders.set(u.id, { lineSquad: id, row: 0, role: "rank", stage: "engage", point: { ...advance },
+              pressure: true, reservation: { ...space }, approachTarget: foe.id, reengaging: true, idleSeconds: repair.idleSeconds });
+          } else if (repair.idleSeconds && this.orders.get(u.id)?.reason) {
+            this.orders.set(u.id, { ...this.orders.get(u.id)!, idleSeconds: repair.idleSeconds });
+          }
+        }
         if (bySquad && this.shared) {
-          for (const leg of this.shared.offer(p, groups, bySquad, commands, ready, terrain, index, claimed, time)) {
+          const committed = this.recovery ? new Set([...ready, ...p.living.filter(u => this.orders.get(u.id)?.reengaging).map(u => u.id)]) : ready;
+          for (const leg of this.shared.offer(p, groups, bySquad, commands, committed, terrain, index, claimed, time)) {
             this.put(leg.unit, "rank", "engage", leg.point, undefined, true, this.orders.get(leg.unit.id)?.row);
           }
         }
       }
     }
+  }
+
+  private releaseOrder(u: Soldier) {
+    this.routes.delete(u.id);
+    this.pressure.delete(u.id);
+    this.planned.get(u.squad)?.orders.delete(u.id);
   }
 
   private prepare(p: SquadPosition, actual: Point, forward: Point, side: Point, radius: number, terrain: BattleTerrain) {
@@ -173,7 +212,7 @@ export class EffectiveFrontage implements ContactPlanner {
   }
 
   private engage(p: SquadPosition, foes: readonly Soldier[], lane: number, actual: Point, forward: Point,
-    side: Point, radius: number, width: number, ready: ReadonlySet<number>, claimed: { point: Point; radius: number }[],
+    side: Point, radius: number, width: number, ready: ReadonlySet<number>, claimed: Claim[],
     terrain: BattleTerrain, index: SpatialIndex, time: number, stage: Stage) {
     const id = p.squad.id;
     const live = new Map(foes.map(u => [u.id, u]));
@@ -192,11 +231,11 @@ export class EffectiveFrontage implements ContactPlanner {
         if (ready.has(u.id)) this.put(u, this.twoRanks && order?.wing ? "outer" : "rank", "engage", u,
           undefined, false, this.twoRanks ? order?.row : undefined, this.twoRanks ? order?.wing : undefined);
         else if (order) this.orders.set(u.id, order);
-        if (route && !ready.has(u.id)) claimed.push({ point: route.space, radius: u.stats.radius });
+        if (route && !ready.has(u.id)) claimed.push({ point: route.space, radius: u.stats.radius, owner: u.id });
         if (order?.pressure && !ready.has(u.id)) {
-          claimed.push({ point: order.point, radius: u.stats.radius });
+          claimed.push({ point: order.point, radius: u.stats.radius, owner: u.id });
           const pressure = this.pressure.get(u.id);
-          if (pressure) claimed.push({ point: pressure.space, radius: u.stats.radius });
+          if (pressure) claimed.push({ point: pressure.space, radius: u.stats.radius, owner: u.id });
         }
       }
       return;
@@ -259,7 +298,7 @@ export class EffectiveFrontage implements ContactPlanner {
       if (this.contactWrap && !wing && old && live.has(old.target) &&
           distance(u, old.advance) > u.stats.radius * .34 && accepts(old.advance) &&
           pressureLegClear(u, u, old.advance, terrain, index, this.softCollision)) {
-        claimed.push({ point: old.space, radius: u.stats.radius });
+        claimed.push({ point: old.space, radius: u.stats.radius, owner: u.id });
         this.put(u, "rank", stage, old.advance, undefined, false, row);
         continue;
       }
@@ -272,7 +311,7 @@ export class EffectiveFrontage implements ContactPlanner {
           outerWindows ??= attackWindows(radius, range, foes, forward, q => acceptsWing(q), terrain, index,
             this.softCollision, true), claimed, terrain, index, wingAccepts, this.softCollision, undefined, true, radius * 3.4) : undefined;
         if (direct && outward) {
-          this.setPressure(u, { advance: direct.advance, space: direct.space, direction: outward, wing: outward }, stage, claimed, row);
+          this.setPressure(u, { advance: direct.advance, space: direct.space, direction: outward, wing: outward, target: direct.target }, stage, claimed, row);
           continue;
         }
         const travel = u.moving ? u.intendedTravel : undefined;
@@ -317,17 +356,17 @@ export class EffectiveFrontage implements ContactPlanner {
         continue;
       }
       this.routes.set(u.id, route);
-      claimed.push({ point: route.space, radius: u.stats.radius });
+      claimed.push({ point: route.space, radius: u.stats.radius, owner: u.id });
       this.put(u, "rank", stage, route.advance, undefined, false, row);
     }
     this.planned.set(id, { expires: time + .18, topology,
       orders: new Map(p.living.map(u => [u.id, this.orders.get(u.id)!])) });
   }
 
-  private setPressure(u: Soldier, route: PressureRoute, stage: Stage, claimed: { point: Point; radius: number }[], row = 0) {
+  private setPressure(u: Soldier, route: PressureRoute, stage: Stage, claimed: Claim[], row = 0) {
     this.routes.delete(u.id);
     this.pressure.set(u.id, route);
-    claimed.push({ point: route.advance, radius: u.stats.radius }, { point: route.space, radius: u.stats.radius });
+    claimed.push({ point: route.advance, radius: u.stats.radius, owner: u.id }, { point: route.space, radius: u.stats.radius, owner: u.id });
     this.put(u, route.wing ? "outer" : "rank", stage, route.advance, undefined, true, row, route.wing);
   }
 

@@ -17,6 +17,7 @@ export interface PressureRoute {
   readonly space: Point;
   readonly direction: number;
   readonly wing?: -1 | 1;
+  readonly target?: number;
 }
 
 export function pressureLegClear(unit: Soldier, from: Point, to: Point, terrain: BattleTerrain,
@@ -96,7 +97,7 @@ export function scoutPressure(unit: Soldier, foes: readonly Soldier[], forward: 
       }
       if (score <= bestScore) continue;
       bestScore = score;
-      best = { advance: first, space: point, direction: wing ?? firstSide, ...(wing ? { wing } : {}) };
+      best = { advance: first, space: point, direction: wing ?? firstSide, target: target.id, ...(wing ? { wing } : {}) };
     }
   }
   return best;

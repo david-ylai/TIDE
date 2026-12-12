@@ -31,3 +31,11 @@ it("B.5-2 turns in the real elite late engagement and strikes around its local f
   expect(impacts.some(a => a.tick > 170 && (a.from === 5 && a.to === 0 || a.from === 0 && a.to === 5))).toBe(true);
   expect(next.maxStrikeWait).toBeLessThan(3);
 }, 30_000);
+
+it.each(["A", "E", "elite"] as const)("B.5-3 measures real movement and strikes after local order recovery: %s", key => {
+  const { impacts, ...result } = auditFront(b5Scenario(key, "recovery"));
+  console.info("B5_RECOVERY", key, JSON.stringify({ ...result, hits: impacts.length }));
+  expect(impacts.length).toBeGreaterThan(100);
+  expect(result.walls + result.repeat).toBe(0);
+  expect(result.maxStrikeWait).toBeLessThan(3);
+}, 30_000);

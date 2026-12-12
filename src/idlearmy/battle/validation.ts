@@ -86,6 +86,12 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     if (rules.frontline !== "contact-wrap") invalid("rules.dynamicFrontage");
     positive(rules.dynamicFrontage.reconsiderSeconds, "rules.dynamicFrontage.reconsiderSeconds");
     number(rules.dynamicFrontage.turnDot, "rules.dynamicFrontage.turnDot", 0, 1);
+    const recovery = rules.dynamicFrontage.recovery;
+    if (recovery !== undefined) {
+      positive(recovery.rescan, "rules.dynamicFrontage.recovery.rescan");
+      number(recovery.reposition, "rules.dynamicFrontage.recovery.reposition", recovery.rescan);
+      number(recovery.release, "rules.dynamicFrontage.recovery.release", recovery.reposition);
+    }
   }
   const { balance: b, charge, ai } = rules;
   if (b.hz !== idleArmyPrototypeRules.balance.hz) throw new Error("V4 foundation requires the standard battle tick rate");
