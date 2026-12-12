@@ -44,7 +44,7 @@ export function createCombat(
   const { RunGuards } = runGuards;
   const { piercingPath, stepPiercing } = runProjectiles;
   const { braceExtension, chargeOptions, reformRider, skillDamageMultiplier } = runTactics;
-  const { canCharge, chargeTargets, finishRaidImpact, isBracedAgainst, isControlled, stagger } = charge;
+  const { canCharge, closeForCharge, chargeTargets, finishRaidImpact, isBracedAgainst, isControlled, stagger } = charge;
 
   class CombatSystem {
     observeAttackStart?: (
@@ -244,6 +244,7 @@ export function createCombat(
               this.damage(pike, u, pike.stats.damage * retaliation.amount, time);
             }
             resetChargeDistance(u);
+            if (rules.cavalryTrial) u.chargeSpent = true;
             u.chargeReadyAt = time + B.chargeCooldown;
             u.attackAt = -1;
             this.attackFacts?.interrupt(u, time);
@@ -408,10 +409,15 @@ export function createCombat(
                 u,
               );
               resetChargeDistance(u);
+              if (rules.cavalryTrial) u.chargeSpent = true;
               u.chargeReadyAt = time + B.chargeCooldown;
               finishRaidImpact(u, time);
-              reformRider(u, time, this.runEffects, this.terrain);
-            } else
+              if (!rules.cavalryTrial) reformRider(u, time, this.runEffects, this.terrain);
+            } else {
+              if (rules.cavalryTrial && u.kind === "cavalry") {
+                u.chargeSpent = true;
+                resetChargeDistance(u);
+              }
               this.damage(
                 u,
                 target,
@@ -422,6 +428,7 @@ export function createCombat(
                 u,
                 attackId,
               );
+            }
           } else {
             this.attackFacts?.cancel(u.id, target.id, target, time, attackId);
           }
@@ -435,6 +442,7 @@ export function createCombat(
         const target = this.store.get(u.target);
         if (!target || target.hp <= 0 || (strictEngagement && target.team === u.team)) continue;
         if (u.supportForward && !forwardOf(u, target, u.supportForward)) continue;
+        if (rules.cavalryTrial && canCharge(u, time, this.terrain) && !closeForCharge(u, target)) continue;
         if (!legalThrust(behaviorOf(rules, u), u, target, this.index)) continue;
         if (!this.terrain.canAttack(u, target, u.kind === "archer")) continue;
         const range = this.terrain.attackRange(u);

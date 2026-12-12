@@ -123,7 +123,7 @@ export function createSquadTactics(
       const backline = backlines[1 - squad.team];
       const defenders = frontlines[1 - squad.team];
       let flank =
-        squad.kind === "cavalry" &&
+        !rules.cavalryTrial && squad.kind === "cavalry" &&
         terrain.definition.obstacles.length === 0 &&
         time >= (squad.order?.fallbackUntil ?? 0);
       let target = squad.order && byId.get(squad.order.targetSquad);

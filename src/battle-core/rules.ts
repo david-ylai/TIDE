@@ -7,6 +7,7 @@ import type { SharedFrontageRules } from "./shared-frontage";
 import type { DynamicFrontageRules } from "./front-bearing";
 import type { MeleeBehavior, MeleeStyleId } from "./melee-behavior";
 import type { RangedLineRules } from "./ranged-line";
+import type { CavalryTrialRules } from "./cavalry-approach";
 
 export interface BattleRules {
   readonly engagement?: "v1";
@@ -16,6 +17,7 @@ export interface BattleRules {
   readonly dynamicFrontage?: DynamicFrontageRules;
   readonly meleeBehaviors?: Readonly<Partial<Record<MeleeStyleId, MeleeBehavior>>>;
   readonly rangedLine?: RangedLineRules;
+  readonly cavalryTrial?: CavalryTrialRules;
   readonly meleeContact?: {
     readonly enemyScale: number;
     readonly preferredGap: number;

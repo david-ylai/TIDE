@@ -44,7 +44,7 @@ export function createMovement(
   const { steerAroundAllies } = steering;
   const { advanceRegimentSquads } = formationMarch;
   const { recoverBlockedMovement } = movementRecovery;
-  const { isControlled } = charge;
+  const { isControlled, canCharge, closeForCharge } = charge;
   const { rangedSupportPositions } = rangedSupport;
   const { pikeSupportPositions } = pikeSupport;
   const { rangedRetreat } = rangedDistance;
@@ -91,9 +91,13 @@ export function createMovement(
     if (distance < B.arrivalEpsilon) return;
     let step = Math.min(
       distance,
-      speed * terrain.sample(unit.x, unit.y).speed * dt,
+      speed * terrain.sample(unit.x, unit.y).speed * dt *
+        (!inFile && rules.cavalryTrial && unit.kind === "cavalry" && !unit.chargeSpent &&
+          terrain.sample(unit.x, unit.y).charge ? 1 + rules.cavalryTrial.speedGain *
+          Math.min(1, unit.chargeDistance / B.chargeRunup) : 1),
     );
-    const experimental = protectBodies && experimentalFrontage;
+    const cavalrySweep = !!rules.cavalryTrial && unit.kind === "cavalry";
+    const experimental = (protectBodies || cavalrySweep) && experimentalFrontage;
     if (experimental && terrain.traversal && !committedLeg) {
       const heading = Math.atan2(dx, -dy);
       const turn = angleDelta(heading, unit.heading), limit = B.facingTurnRate * dt * terrain.traversal.turnScale[unit.kind];
@@ -104,7 +108,7 @@ export function createMovement(
         dx = Math.sin(angle); dy = -Math.cos(angle); distance = 1;
       }
     }
-    if (protectBodies && (rules.frontline === "v3" || experimental)) {
+    if ((protectBodies || cavalrySweep) && (rules.frontline === "v3" || experimental)) {
       const legalStep = (x: number, y: number): boolean => {
         const next = { x: unit.x + x, y: unit.y + y };
         return terrain.canMove(unit, next, unit.stats.radius) &&
@@ -161,6 +165,14 @@ export function createMovement(
     unit.moving = true;
     terrain.constrain(unit);
     unit.intendedTravel = { x: unit.x - unit.prevX, y: unit.y - unit.prevY };
+  }
+
+  function closeMounted(unit: Soldier, target: Soldier, terrain: BattleTerrain, index: SpatialIndex, dt: number, time: number,
+    travel?: Point) {
+    if (!rules.cavalryTrial || !canCharge(unit, time, terrain) || closeForCharge(unit, target)) return;
+    unit.movementIntent = "engaging";
+    advance(unit, meleeApproach(unit, target, 0), unit.stats.speed, dt, terrain, index, time,
+      true, undefined, false, true, true, travel);
   }
 
   function moveArmy(
@@ -374,6 +386,7 @@ export function createMovement(
           if (threat) {
             index.changeTarget(unit, threat.id);
             unit.facing = Math.atan2(threat.x - unit.x, unit.y - threat.y);
+            closeMounted(unit, threat, terrain, index, dt, time, previousTravel);
             continue;
           }
         }
@@ -422,7 +435,8 @@ export function createMovement(
       const line = contactLine?.get(unit.id);
       const style = behaviorOf(rules, unit);
       const thrust = style?.weapon === "reach" ? (target: Soldier) => legalThrust(style, unit, target, index) : undefined;
-      const radial = !!rules.dynamicFrontage && (unit.kind === "infantry" || !!style) && !!unit.regimentId && !unit.garrison;
+      const radial = !!rules.dynamicFrontage && (unit.kind === "infantry" || !!style ||
+        !!rules.cavalryTrial && unit.kind === "cavalry") && !!unit.regimentId && !unit.garrison;
       if (contactLine?.stable) unit.supportForward = line?.forward;
       if (line) {
         const committed = store.get(unit.attackTarget);
@@ -487,10 +501,11 @@ export function createMovement(
         if (target) {
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
+          closeMounted(unit, target, terrain, index, dt, time, previousTravel);
           continue;
         }
       }
-      const raidGoal =
+      const raidGoal = !rules.cavalryTrial &&
         squad &&
         riderDestination(
           unit,

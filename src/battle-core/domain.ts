@@ -123,6 +123,7 @@ export interface Soldier extends Point {
   chargeHeading?: number;
   chargeStoppedSeconds?: number;
   chargeArmed?: boolean;
+  chargeSpent?: boolean;
   brace?: { heading: number; readyAt: number };
   control?: { untilTick: number; immuneUntilTick: number };
   avoidance?: {

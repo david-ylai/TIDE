@@ -284,3 +284,11 @@ export const archerTrialConfiguration = snapshotBattleConfiguration({
   rulesVersion: "v4-engagement-archer-trial-1",
   rules: { ...meleeTrialConfiguration.rules, rangedLine: { approachRadii: 2.4 } },
 });
+export const cavalryTrialConfiguration = snapshotBattleConfiguration({
+  ...archerTrialConfiguration,
+  version: "prototype-v42-c3-cavalry-140",
+  rulesVersion: "v4-engagement-cavalry-trial-1",
+  rules: { ...archerTrialConfiguration.rules,
+    cavalryTrial: { speedGain: .18, detourRatio: 1.55, laneMargin: 11, stallSeconds: 1.8, contactMargin: 2.8 },
+  },
+});

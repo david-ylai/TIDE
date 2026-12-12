@@ -81,12 +81,18 @@ export function createCharge(
   ): boolean {
     return (
       unit.kind === "cavalry" &&
+      (!rules.cavalryTrial || !unit.chargeSpent && !terrain.passages?.squads.has(unit.squad)) &&
       unit.hp > 0 &&
       time >= unit.chargeReadyAt &&
       unit.chargeDistance >= B.chargeRunup &&
       !isControlled(unit, time) &&
       terrain.sample(unit.x, unit.y).charge
     );
+  }
+
+  function closeForCharge(unit: Soldier, target: Soldier): boolean {
+    return !rules.cavalryTrial ||
+      Math.hypot(unit.x - target.x, unit.y - target.y) <= unit.stats.radius + target.stats.radius + rules.cavalryTrial.contactMargin;
   }
 
   function chargeTargets(
@@ -117,7 +123,8 @@ export function createCharge(
         Math.hypot(waypoint.x - unit.x, waypoint.y - unit.y) < B.arrivalEpsilon
       );
     };
-    if (!forward(primary)) return [];
+    if (!forward(primary) || !closeForCharge(rider, primary)) return [];
+    if (rules.cavalryTrial) return [primary];
     const others = index
       .nearby(rider.x, rider.y, reach, rider.team === 0 ? 1 : 0)
       .filter((u) => u.id !== primary.id && forward(u))
@@ -136,5 +143,5 @@ export function createCharge(
     }
   }
 
-  return { isControlled, stagger, isBracedAgainst, canCharge, chargeTargets, finishRaidImpact };
+  return { isControlled, stagger, isBracedAgainst, canCharge, closeForCharge, chargeTargets, finishRaidImpact };
 }

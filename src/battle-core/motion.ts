@@ -101,7 +101,7 @@ export function createMotion(
           u.walkDistance = (u.walkDistance ?? 0) + distance;
         u.facing = Math.atan2(intended?.x ?? dx, -(intended?.y ?? dy));
       }
-      if (u.kind === "cavalry") {
+      if (u.kind === "cavalry" && (!rules.cavalryTrial || !u.chargeSpent)) {
         const surface = terrain.sample(u.x, u.y).charge;
         if (!surface || isControlled(u, time)) resetChargeDistance(u);
         else if (u.moving) {

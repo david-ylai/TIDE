@@ -5,6 +5,7 @@ import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
 import { RegimentFlanks, type RegimentFlank } from "./regiment-flanks";
 import { RegimentZones } from "./regiment-zones";
+import { CavalryApproach } from "./cavalry-approach";
 
 export interface RegimentCommand {
   center: Point;
@@ -36,6 +37,7 @@ export function createRegimentFormation(
   class RegimentFormation {
     private refresh = 0;
     private time = 0;
+    private readonly cavalry = rules.cavalryTrial ? new CavalryApproach(rules.cavalryTrial) : undefined;
     private readonly flanks = rules.regimentFlanks ? new RegimentFlanks(rules.dynamicFrontage?.continuousSupport,
       rules.meleeBehaviors) : undefined;
     private readonly zones = rules.regimentFlanks === "b2" || rules.regimentFlanks === "b3"
@@ -113,7 +115,7 @@ export function createRegimentFormation(
         const enemies = sides[1 - group[0].squad.team];
         const backline = enemies.filter((p) => p.squad.kind === "archer");
         const candidates =
-          kind === "cavalry" &&
+          !this.cavalry && kind === "cavalry" &&
           !terrain.definition.obstacles.length &&
           backline.length
             ? backline
@@ -245,6 +247,7 @@ export function createRegimentFormation(
         this.time += dt;
         this.flanks.update(positions, this.commands, terrain, this.time);
       }
+      this.cavalry?.update(positions, this.commands, terrain, this.time);
     }
     allowsPursuit(unit: Soldier, target: Point, slot: Point): boolean {
       if (!unit.regimentId) return true;

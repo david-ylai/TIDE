@@ -124,6 +124,14 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     }
   }
   if (rules.rangedLine !== undefined) number(rules.rangedLine.approachRadii, "rules.rangedLine.approachRadii", 1, 6);
+  if (rules.cavalryTrial !== undefined) {
+    if (!rules.rangedLine) invalid("rules.cavalryTrial requires the archer prototype");
+    number(rules.cavalryTrial.speedGain, "rules.cavalryTrial.speedGain", 0, .5);
+    number(rules.cavalryTrial.detourRatio, "rules.cavalryTrial.detourRatio", 1, 2);
+    positive(rules.cavalryTrial.laneMargin, "rules.cavalryTrial.laneMargin");
+    positive(rules.cavalryTrial.stallSeconds, "rules.cavalryTrial.stallSeconds");
+    number(rules.cavalryTrial.contactMargin, "rules.cavalryTrial.contactMargin", 0, 5);
+  }
   const { balance: b, charge, ai } = rules;
   if (b.hz !== idleArmyPrototypeRules.balance.hz) throw new Error("V4 foundation requires the standard battle tick rate");
   if (limits.initialSoldiers !== idleArmyRules.initialSoldiers ||
