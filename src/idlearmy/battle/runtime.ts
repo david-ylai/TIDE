@@ -314,3 +314,8 @@ export const mountedContact = snapshotBattleConfiguration({
   rulesVersion: "v4-engagement-mounted-contact-1",
   rules: { ...slopeArchers.rules, cavalryTrial: { ...cavalryTrialConfiguration.rules.cavalryTrial!, handoff: "contact" } },
 });
+export const mountedRejoin = snapshotBattleConfiguration({
+  ...mountedContact, version: "prototype-v42-c32-rejoin-140",
+  rulesVersion: "v4-engagement-mounted-rejoin-1",
+  rules: { ...mountedContact.rules, cavalryTrial: { ...mountedContact.rules.cavalryTrial!, handoff: "rejoin" } },
+});

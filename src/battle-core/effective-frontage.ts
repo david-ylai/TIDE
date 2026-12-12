@@ -93,7 +93,8 @@ export class EffectiveFrontage implements ContactPlanner {
       const teamForward = team === 0 ? this.axis.forward : { x: -this.axis.forward.x, y: -this.axis.forward.y };
       const other = team === 0 ? 1 : 0;
       const groups = sides[team].filter(p => p.squad.regimentId &&
-        (p.squad.kind === "infantry" || behaviorOf(this, p.squad)?.supportFromRear) &&
+        (p.squad.kind === "infantry" || behaviorOf(this, p.squad)?.supportFromRear ||
+          p.squad.kind === "cavalry" && commands.get(p.squad.regimentId)?.mountedContact?.rejoin) &&
         !transit?.has(p.squad.id) && flankFor(p)?.phase !== "march" && p.living.some(u => u.stats.speed > 0 && !u.garrison));
       const ready = new Set<number>();
       const claimed: Claim[] = [];
@@ -129,7 +130,8 @@ export class EffectiveFrontage implements ContactPlanner {
           continue;
         }
         const flank = flankFor(p);
-        const initialForward = flank?.forward ?? teamForward;
+        const mounted = p.squad.regimentId ? commands.get(p.squad.regimentId)?.mountedContact : undefined;
+        const initialForward = flank?.forward ?? mounted?.forward ?? teamForward;
         const canDefend = p.living.some(u => ready.has(u.id));
         const wasInContact = this.contacted.has(id);
         const nearby = index.nearby(actual.x, actual.y, this.contactWrap ? 124 : 102, other)
@@ -140,7 +142,7 @@ export class EffectiveFrontage implements ContactPlanner {
         if (changed?.changed) this.planned.delete(id);
         const forward = changed?.forward ?? initialForward;
         const handedness = !flank && team === 1 ? -1 : 1;
-        const side = flank || forward !== initialForward ? { x: -forward.y * handedness, y: forward.x * handedness } : teamSide;
+        const side = flank || mounted || forward !== initialForward ? { x: -forward.y * handedness, y: forward.x * handedness } : teamSide;
         if (!this.zones.has(id)) this.zones.set(id, dot(actual, side));
         const lane = this.contactWrap ? dot(actual, side) : this.zones.get(id)!;
         const radius = Math.max(...p.living.map(u => u.stats.radius));
@@ -156,8 +158,8 @@ export class EffectiveFrontage implements ContactPlanner {
         const infantryClose = closest <= 35 || canDefend;
         if (this.contactWrap) {
           // Leave all pre-contact movement to the normal formation march.
-          if (!wasInContact && !canDefend) continue;
-          if (canDefend && !wasInContact) this.firstContact.set(id, time);
+          if (!wasInContact && !canDefend && !mounted) continue;
+          if ((canDefend || mounted) && !wasInContact) this.firstContact.set(id, time);
         }
         if (infantryClose) this.contacted.add(id);
         if (!infantryClose && !(wasInContact && closest <= (this.proactive ? 80 : 49)) && closest > 53) continue;
@@ -290,7 +292,10 @@ export class EffectiveFrontage implements ContactPlanner {
     const accepts = (q: Point) => Math.abs(dot(q, side) - lane) < width && dot(q, forward) <= end &&
       distance(q, actual) < 80;
     const windows = attackWindows(radius, range, foes, forward, accepts, terrain, index, this.softCollision);
-    const rankCount = style?.ranks ?? 2;
+    const reachInRanks = range / (2 * radius * this.softCollision);
+    const rankCount = p.squad.kind === "cavalry"
+      ? reachInRanks >= 3 ? 3 : reachInRanks >= 2 ? 2 : 1
+      : style?.ranks ?? 2;
     const face = this.twoRanks ? twoRankFront(p.living, foes, forward, side, lane, width, radius, range, terrain, rankCount) : undefined;
     const envelope = this.contactWrap && !followThrough ? contactEnvelope(foes, forward, side, radius) : undefined;
     const acceptsWing = (q: Point, opening?: Point) => !!envelope &&

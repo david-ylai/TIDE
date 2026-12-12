@@ -5,9 +5,12 @@ import { meleeTrialConfiguration } from "../src/idlearmy/battle/runtime";
 import { segmentDistance } from "../src/battle-core/contact-space";
 import { createCharge } from "../src/battle-core/charge";
 import { createTiming } from "../src/battle-core/timing";
+import { mountedRejoin } from "../src/idlearmy/battle/runtime";
+import { withBattleRules } from "../src/idlearmy/data/support-scenarios";
 
-function observe(key: CavalryCase, outer = false, officerDown = false) {
-  const input = cavalryScenario(key, outer);
+function observe(key: CavalryCase, outer = false, officerDown = false, rejoin = false) {
+  const scene = cavalryScenario(key, outer);
+  const input = rejoin ? withBattleRules(scene, mountedRejoin) : scene;
   const session = new ScenarioBattle(officerDown ? { ...input, commands: [{
     type: "officerDown", tick: 17, armyId: "blue", formationId: input.armies[0].progress.formations.at(-1)!.id, expectedAccepted: true,
   }] } : input);
@@ -171,6 +174,19 @@ it.each(["K1", "K2", "K3", "K4", "K5", "K6", "M1"] as const)(
       expect(commandLoss.allOrdinary).toBeGreaterThan(10);
     }
   }, 40000);
+
+it("C.3.2 mixed formation still supports over shields and fights after officer loss", () => {
+  for (const lost of [false,true]) {
+    const a=observe("M1",false,lost,true);
+    console.info("C32_MIX",JSON.stringify(a));
+    expect(a.total).toBe(150);
+    expect(a.kinds.length).toBe(10);
+    expect(a.shieldPikeHits).toBeGreaterThan(0);
+    expect(a.blueImpact).toBeGreaterThan(0);
+    expect(a.allOrdinary).toBeGreaterThan(30);
+    expect(a.repeats+a.raid+a.walls+a.regularKnockback).toBe(0);
+  }
+},30000);
 
 it("C.3 pike brace rejects a flank or a pike not yet braced", () => {
   const session = new ScenarioBattle(cavalryScenario("K5"));

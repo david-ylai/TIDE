@@ -19,7 +19,7 @@ export interface RegimentCommand {
   waiting: boolean;
   bracing: boolean;
   flankManeuver?: RegimentFlank;
-  mountedContact?: { until: number; forward: Point };
+  mountedContact?: { until: number; forward: Point; rejoin: boolean };
   joiningZone?: boolean;
   coordinating?: boolean;
 }

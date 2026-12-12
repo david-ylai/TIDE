@@ -450,7 +450,7 @@ export function createMovement(
           );
         continue;
       }
-      const line = contactLine?.get(unit.id);
+      const line = contact && !unit.chargeSpent ? undefined : contactLine?.get(unit.id);
       const style = behaviorOf(rules, unit);
       const thrust = style?.weapon === "reach" ? (target: Soldier) => legalThrust(style, unit, target, index) : undefined;
       const radial = !!rules.dynamicFrontage && (unit.kind === "infantry" || !!style ||
@@ -506,7 +506,7 @@ export function createMovement(
               : contactLine?.activeFronts ? line.role === "rank" || line.role === "fill"
               : !contactLine?.stable || line.role === "extension" || line.role === "fill";
             advance(unit, line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false,
-              !!line.forward || !!contactLine?.activeFronts, pressure && !!line.stage && line.stage !== "prepare", previousTravel);
+              !!line.forward || !!contactLine?.activeFronts, !contact && pressure && !!line.stage && line.stage !== "prepare", previousTravel);
           }
         }
         continue;
