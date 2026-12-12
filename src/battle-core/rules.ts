@@ -5,6 +5,7 @@ import type {
 } from "./domain";
 import type { SharedFrontageRules } from "./shared-frontage";
 import type { DynamicFrontageRules } from "./front-bearing";
+import type { MeleeBehavior, MeleeStyleId } from "./melee-behavior";
 
 export interface BattleRules {
   readonly engagement?: "v1";
@@ -12,6 +13,7 @@ export interface BattleRules {
   readonly independentFormationCommand?: true;
   readonly sharedFrontage?: SharedFrontageRules;
   readonly dynamicFrontage?: DynamicFrontageRules;
+  readonly meleeBehaviors?: Readonly<Partial<Record<MeleeStyleId, MeleeBehavior>>>;
   readonly meleeContact?: {
     readonly enemyScale: number;
     readonly preferredGap: number;

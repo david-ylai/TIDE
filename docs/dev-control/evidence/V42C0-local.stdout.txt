@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+···············
+
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Start at  12:19:03
+   Duration  6.78s (transform 960ms, setup 0ms, collect 3.72s, tests 2.23s, environment 1ms, prepare 328ms)
+

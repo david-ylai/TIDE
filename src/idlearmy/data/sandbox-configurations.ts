@@ -5,7 +5,8 @@ import { contactWrapConfiguration, fasterRegimentTrial, regimentFlankConfigurati
 import { regimentSupportConfiguration, regimentSupportFastConfiguration, regimentTacticsConfiguration, regimentTacticsFastConfiguration } from "../battle/runtime";
 import { b4CadenceTrial, compactCadenceConfiguration, compactContactConfiguration, independentCommandConfiguration } from "../battle/runtime";
 import { sharedFrontageConfiguration, sharedFrontageFastConfiguration } from "../battle/runtime";
-import { bearingConfiguration, continuousFrontageConfiguration, recoveryConfiguration, rejoinConfiguration } from "../battle/runtime";
+import { bearingConfiguration, continuousFrontageConfiguration, meleeArchitectureConfiguration, recoveryConfiguration, rejoinConfiguration } from "../battle/runtime";
+import { coreUnitKind } from "../progression";
 
 interface SandboxConfiguration {
   readonly configuration: ArmyBattleConfiguration;
@@ -25,7 +26,7 @@ function withProfiles(change: (stats: Readonly<UnitStats>, kind: UnitKind) => Re
 const basic: BattlePolicies = Object.freeze<BattlePolicies>({
   stopOnElimination: true, // Debug scenes only; this is not a production outcome policy.
   unitProfile: (formation, _role, _side, stats) => ({
-    stats: stats ?? foundationBattleConfiguration.rules.unitProfiles[formation.kind],
+    stats: stats ?? foundationBattleConfiguration.rules.unitProfiles[coreUnitKind(formation.kind)],
     basePower: 1,
   }),
 });
@@ -138,7 +139,7 @@ const entries: readonly SandboxConfiguration[] = [
     regimentTacticsConfiguration, regimentTacticsFastConfiguration, contactWrapFastConfiguration,
     compactContactConfiguration, compactCadenceConfiguration, independentCommandConfiguration,
     sharedFrontageConfiguration, sharedFrontageFastConfiguration, bearingConfiguration, recoveryConfiguration,
-    continuousFrontageConfiguration, rejoinConfiguration].map(configuration =>
+    continuousFrontageConfiguration, rejoinConfiguration, meleeArchitectureConfiguration].map(configuration =>
     ({ configuration, policies: basic, strategyVersion: "debug-basic-v1" })),
   ...[...Object.values(twoRankShowcaseConfigurations), contactWrapShowcaseConfiguration, regimentFlankShowcase, regimentFlankFastShowcase,
     regimentSupportShowcase, regimentSupportFastShowcase, regimentTacticsShowcase, regimentTacticsFastShowcase,
@@ -168,7 +169,7 @@ const entries: readonly SandboxConfiguration[] = [
     strategyVersion: "debug-stationary-v1",
     policies: Object.freeze<BattlePolicies>({
       ...basic, unitProfile: (formation, _role, _side, stats) => ({
-        stats: stats ?? frozenTime.rules.unitProfiles[formation.kind], basePower: 1,
+        stats: stats ?? frozenTime.rules.unitProfiles[coreUnitKind(formation.kind)], basePower: 1,
       }),
     }),
   },

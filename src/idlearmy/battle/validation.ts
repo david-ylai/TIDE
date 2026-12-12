@@ -1,5 +1,6 @@
 import type { BattlefieldGeometry, Point, Rect, UnitStats } from "../../battle-core/domain";
 import { validateDecisionIntervals } from "../../battle-core/decision-schedule";
+import { meleeStyleIds } from "../../battle-core/melee-behavior";
 import { idleArmyRules } from "../data/foundation";
 import { idleArmyPrototypeRules } from "../data/prototype-battle-rules";
 import type { ArmyBattleConfiguration, ArmyBattleSetup } from "./contracts";
@@ -98,6 +99,24 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
       number(rejoin.searchRadii, "rules.dynamicFrontage.rejoin.searchRadii", 8, 32);
       integer(rejoin.maxLegs, "rules.dynamicFrontage.rejoin.maxLegs", 1, 6);
       positive(rejoin.detourSeconds, "rules.dynamicFrontage.rejoin.detourSeconds");
+    }
+  }
+  if (rules.meleeBehaviors !== undefined) {
+    if (!rules.dynamicFrontage?.rejoin || rules.meleeBehaviors === null) invalid("rules.meleeBehaviors requires local rejoin");
+    for (const [id, style] of Object.entries(rules.meleeBehaviors)) {
+      const path = `rules.meleeBehaviors.${id}`;
+      if (!meleeStyleIds.some(key => key === id) || !style ||
+          (style.weapon !== "short" && style.weapon !== "reach") || typeof style.flankFormation !== "boolean" ||
+          typeof style.supportFromRear !== "boolean" || style.supportFromRear && style.weapon !== "reach") invalid(path);
+      if (style.range !== undefined) positive(style.range, `${path}.range`);
+      number(style.preferredGap, `${path}.preferredGap`, 0, 40);
+      integer(style.ranks, `${path}.ranks`, 1, 3);
+      number(style.cohesionRadii, `${path}.cohesionRadii`, 4, 32);
+      number(style.wingRadii, `${path}.wingRadii`, 0, style.cohesionRadii);
+      if (style.frontDefense) {
+        number(style.frontDefense.dot, `${path}.frontDefense.dot`, 0, 1);
+        number(style.frontDefense.damageFactor, `${path}.frontDefense.damageFactor`, 0, 1);
+      }
     }
   }
   const { balance: b, charge, ai } = rules;

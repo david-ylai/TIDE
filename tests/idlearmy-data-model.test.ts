@@ -3,7 +3,7 @@ import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import type { ArmyDeployment } from "../src/idlearmy/battle/contracts";
 import { sandboxSetup } from "../src/idlearmy/data/sandbox";
 import { prototypeUnitProfiles } from "../src/idlearmy/data/prototype-battle-rules";
-import { initialFormation } from "../src/idlearmy/progression";
+import { coreUnitKind, initialFormation } from "../src/idlearmy/progression";
 
 function deployGrid(id: string, count: number, firstRow: number): ArmyDeployment {
   const formations = Array.from({ length: count }, (_, index) =>
@@ -85,7 +85,7 @@ describe("R004 formation data", () => {
     expect(new Set(groups.flatMap((group) => group.units.map((u) => u.id))).size).toBe(58);
     for (const [index, group] of groups.entries()) {
       const side = index < 2 ? 0 : 1;
-      const baseStats = battle.configuration.rules.unitProfiles[group.progress.kind];
+      const baseStats = battle.configuration.rules.unitProfiles[coreUnitKind(group.progress.kind)];
       expect(profile).toHaveBeenCalledWith(group.progress, "officer", side, baseStats);
       expect(profile).toHaveBeenCalledWith(group.progress, "soldier", side, baseStats);
       expect(group.units.filter((unit) => unit.role === "officer")).toEqual([group.officer]);

@@ -10,6 +10,7 @@ import type { BattleKernel } from "../../battle-core/kernel";
 import { BattleFormation, type BattleSoldier } from "./formation";
 import type { ArmyBattleConfiguration, ArmyBattleSetup, UnitRole } from "./contracts";
 import { validateUnitProfile } from "./validation";
+import { coreUnitKind, formationMeleeStyle } from "../progression";
 
 export interface BattleArmy {
   readonly id: string;
@@ -41,6 +42,9 @@ export function deployArmies(
     const ids = new Set<string>();
     const formations = progress.formations.map((input) => {
       const formation = Object.freeze({ ...input });
+      const kind = coreUnitKind(formation.kind);
+      const style = formationMeleeStyle(formation.kind);
+      const behavior = style && configuration.rules.meleeBehaviors?.[style];
       const limits =
         Object.hasOwn(rules.tiers, formation.tier) &&
         rules.tiers[formation.tier];
@@ -51,7 +55,7 @@ export function deployArmies(
         !limits ||
         !formation.id.trim() ||
         ids.has(formation.id) ||
-        !unitKinds.includes(formation.kind) ||
+        !unitKinds.includes(kind) || formation.kind === "shield" && !behavior ||
         !Number.isInteger(formation.level) ||
         formation.level < 1 ||
         formation.level > limits.levelLimit ||
@@ -70,14 +74,16 @@ export function deployArmies(
         id: squads.length,
         regimentId: `idlearmy-${squads.length}`,
         team: side,
-        kind: formation.kind,
+        kind,
+        ...(behavior ? { meleeStyle: style } : {}),
         x: point.x,
         y: point.y,
         members: [],
         reformAt: 0,
         formation: "standard",
       };
-      const baseStats = configuration.rules.unitProfiles[formation.kind];
+      const base = configuration.rules.unitProfiles[kind];
+      const baseStats = behavior?.range === undefined ? base : { ...base, range: behavior.range };
       const member = setup.policies.unitProfile(formation, "soldier", side, baseStats);
       const officer = setup.policies.unitProfile(formation, "officer", side, baseStats);
       validateUnitProfile(member.stats, member.basePower);
@@ -106,12 +112,13 @@ export function deployArmies(
         const location = { x: point.x + slot.x, y: point.y + slot.y };
         if (!terrain.isFree(location, stats.radius))
           throw new Error(`Blocked formation deployment: ${formation.id}`);
-        const unit = store.add(formation.kind, side, location.x, location.y, {
+        const unit = store.add(kind, side, location.x, location.y, {
           stats,
         });
         unit.squad = squad.id;
         unit.regimentId = squad.regimentId;
         unit.leader = role === "officer";
+        if (behavior) unit.meleeStyle = style;
         squad.members.push(unit.id);
         return Object.assign(unit, {
           armyId: progress.id,

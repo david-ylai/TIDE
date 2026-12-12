@@ -1,4 +1,5 @@
 import type { GameplayEvent } from "./events";
+import type { MeleeStyleId } from "./melee-behavior";
 
 export const unitKinds = ["infantry", "spearman", "archer", "cavalry"] as const;
 export type UnitKind = (typeof unitKinds)[number];
@@ -71,6 +72,7 @@ export interface UnitStats {
   windup: number;
 }
 export interface Soldier extends Point {
+  meleeStyle?: MeleeStyleId;
   armyId?: string;
   formationId?: string;
   role?: "officer" | "soldier";
@@ -154,6 +156,7 @@ export interface Soldier extends Point {
   };
 }
 export interface Squad extends Point {
+  meleeStyle?: MeleeStyleId;
   regimentId?: string;
   deploymentHome?: Point;
   deploymentSlots?: Point[];

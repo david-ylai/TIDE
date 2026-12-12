@@ -265,3 +265,9 @@ export const rejoinConfiguration = snapshotBattleConfiguration({
       rejoin: { searchRadii: 24, maxLegs: 4, detourSeconds: .5 } },
   },
 });
+export const meleeArchitectureConfiguration = snapshotBattleConfiguration({
+  ...rejoinConfiguration,
+  version: "prototype-v42-c0-melee-140",
+  rulesVersion: "v4-engagement-melee-strategies-1",
+  rules: { ...rejoinConfiguration.rules, meleeBehaviors: {} },
+});

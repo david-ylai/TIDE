@@ -1,11 +1,11 @@
 import { expect } from "vitest";
-import type { BattleScene, Point, TerrainKind, UnitKind, UnitStats } from "../../src/battle-core/domain";
+import type { BattleScene, Point, TerrainKind, UnitStats } from "../../src/battle-core/domain";
 import type { ArmyBattleConfiguration, ArmyDeployment } from "../../src/idlearmy/battle/contracts";
 import { ArmyBattle } from "../../src/idlearmy/battle/army-battle";
 import { firstMovementConfiguration } from "../../src/idlearmy/battle/runtime";
-import { initialFormation } from "../../src/idlearmy/progression";
+import { coreUnitKind, initialFormation, type FormationKind } from "../../src/idlearmy/progression";
 
-export type Form = Point & { kind?: UnitKind; count?: number; advanced?: boolean };
+export type Form = Point & { kind?: FormationKind; count?: number; advanced?: boolean };
 
 export function makeBattle(
   blue: readonly Form[], red: readonly Form[],
@@ -26,7 +26,7 @@ export function makeBattle(
   return new ArmyBattle({
     armies: [army("blue", blue), army("red", red)],
     scene: scene ?? { terrain }, configuration, seed,
-    policies: { ...policies, unitProfile: (f, _, side, base = configuration.rules.unitProfiles[f.kind]) => {
+    policies: { ...policies, unitProfile: (f, _, side, base = configuration.rules.unitProfiles[coreUnitKind(f.kind)]) => {
       const stats = stationaryRed && side === 1 ? { ...base, speed: 0 } : base;
       return { stats: profile ? profile(stats, side) : stats, basePower: basePower?.(side) ?? 1 };
     } },
