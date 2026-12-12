@@ -6,7 +6,7 @@ import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 describe("current manual review entry", () => {
   it("defaults to the new R1; the infantry and melee lists remain separate", () => {
     expect(manualReview.scenes.map(scene => scene.id)).toEqual(["A", "E", "elite"]);
-    expect(armsReview.scenes.map(scene => scene.id)).toEqual(["R1", "R2", "R4", "K1", "K3", "K5", "K4", "M1"]);
+    expect(armsReview.scenes.map(scene => scene.id)).toEqual(["R1", "R2", "R4", "R4B", "K1", "K3", "K5", "M1"]);
     for (const preset of [undefined, "frontageB", "b5:officer:play", "b5:narrow:play", "b5:A:recovery", "b4:A:play", "unknown",
       "c2:R3:forward", "c2:R5:standard", "c3:K2:standard", "c3:K6:standard"]) {
       expect(initialManualReview(preset)).toEqual({ mode: "arms", scene: armsReview.scenes[0], version: "latest" });
@@ -14,14 +14,27 @@ describe("current manual review entry", () => {
   });
 
   it("changes only cavalry deployment when comparing centre and outside", () => {
-    const inner = armsReviewPreset("K4", "latest"), outer = armsReviewPreset("K4", "baseline");
+    const inner = "c3:K4:standard", outer = "c3:K4:outer";
     const a = sandboxScenario(inner), b = sandboxScenario(outer);
     expect(a.rulesVersion).toBe("v4-engagement-cavalry-trial-1");
     expect(a.rulesVersion).toBe(b.rulesVersion);
     expect(a.armies.map(x => x.progress)).toEqual(b.armies.map(x => x.progress));
     expect(a.armies[1].positions).toEqual(b.armies[1].positions);
     expect(a.armies[0].positions).not.toEqual(b.armies[0].positions);
-    expect(initialManualReview(outer).version).toBe("baseline");
+    expect(initialManualReview(outer).scene.id).toBe("R1");
+  });
+
+  it.each(armsReview.scenes)("$id switches behavior only; no fictional front-slope baseline", ({id})=>{
+    const a = armsReviewPreset(id,"latest"), b = armsReviewPreset(id,"baseline");
+    const latest = sandboxScenario(a), baseline = sandboxScenario(b);
+    const current = new ScenarioBattle(latest), previous = new ScenarioBattle(baseline);
+    expect(latest.scene).toEqual(baseline.scene);
+    expect(latest.armies).toEqual(baseline.armies);
+    expect(latest.seed).toBe(baseline.seed);
+    expect(current.battle.store.units.map(u=>u.stats)).toEqual(previous.battle.store.units.map(u=>u.stats));
+    expect(latest.rulesVersion===baseline.rulesVersion).toBe(id==="R4B");
+    expect(initialManualReview(b).version).toBe(id==="R4B"?"latest":"baseline");
+    current.dispose();previous.dispose();
   });
 
   it.each(manualReview.scenes)("$id starts both versions from the exact same configuration inputs", scene => {

@@ -8,7 +8,8 @@ export const archerLabels = {
   R1: "弓箭手對劍士", R2: "盾兵保護弓箭手", R3: "弓箭手前後排對照", R4: "高地弓箭手", R5: "弓兵重新接敵",
 } as const;
 export type ArcherCase = keyof typeof archerLabels;
-export type ArcherPreset = `c2:${ArcherCase}:standard` | "c2:R3:forward";
+export type ArcherPreset = `c2:${ArcherCase}:standard` | "c2:R3:forward" |
+  `c23:${ArcherCase | "R4B"}:standard` | "c23:R3:forward";
 const setups: Record<ArcherCase, { blue: readonly PrototypePlacement[]; red: readonly PrototypePlacement[] }> = {
   R1: { blue: [["archer", 20, 480, 756]], red: [["infantry", 20, 480, 425]] },
   R2: { blue: [["shield", 15, 480, 632], ["archer", 15, 480, 710]], red: [["infantry", 25, 480, 470]] },
@@ -16,8 +17,11 @@ const setups: Record<ArcherCase, { blue: readonly PrototypePlacement[]; red: rea
   R4: { blue: [["archer", 15, 854, 446]], red: [["infantry", 20, 845, 640]] },
   R5: { blue: [["archer", 25, 480, 930]], red: [["infantry", 10, 480, 660], ["infantry", 10, 480, 127]] },
 };
-export const archerPresets = Object.fromEntries(Object.entries(archerLabels).flatMap(([k, label]) =>
-  (k === "R3" ? ["standard", "forward"] : ["standard"]).map(v => [`c2:${k}:${v}`, `C.2｜${label}${v === "forward" ? "・弓兵在前" : ""}`]))) as Record<ArcherPreset, string>;
+export const lineLabels = { ...archerLabels, R4: "高地 A：後方坡道", R4B: "高地 B：正面斜坡（新增）" };
+export const archerPresets = Object.fromEntries(([["c23",lineLabels],["c2",archerLabels]] as const).flatMap(
+  ([prefix, labels]) => Object.entries(labels).flatMap(([k,label]) =>
+    (k === "R3" ? ["standard","forward"] : ["standard"]).map(v =>
+      [`${prefix}:${k}:${v}`, `${prefix==="c23"?"C.2.3":"C.2"}｜${label}${v==="forward"?"・弓兵在前":""}`])))) as Record<ArcherPreset,string>;
 export function archerScenario(key: ArcherCase, forward = false): BattleScenario {
   const { blue, red } = setups[key];
   const facing = key === "R3" && forward
@@ -31,7 +35,8 @@ export function archerScenario(key: ArcherCase, forward = false): BattleScenario
   }, archerTrialConfiguration);
 }
 export function archerPreset(preset: ArcherPreset) {
-  const [, key, layout] = preset.split(":");
+  const [prefix, key, layout] = preset.split(":");
+  if (prefix==="c23") return lineScenario(key as ArcherCase | "R4B",layout==="forward");
   return archerScenario(key as ArcherCase, layout === "forward");
 }
 

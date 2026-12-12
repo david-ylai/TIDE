@@ -1,5 +1,5 @@
 import type { BattleScenario } from "../battle/scenario";
-import { cavalryTrialConfiguration } from "../battle/runtime";
+import { cavalryTrialConfiguration, mountedRejoin } from "../battle/runtime";
 import { prototypeArmy, type PrototypePlacement } from "./c1-scenarios";
 import { withBattleRules } from "./support-scenarios";
 
@@ -8,7 +8,7 @@ export const cavalryLabels = {
   K4: "騎兵中央及外側部署對照", K5: "騎兵對長槍兵", K6: "窄橋阻擋衝鋒", M1: "五兵種共存",
 } as const;
 export type CavalryCase = keyof typeof cavalryLabels;
-export type CavalryPreset = `c3:${CavalryCase}:standard` | "c3:K4:outer";
+export type CavalryPreset = `${"c3"|"c32"}:${CavalryCase}:standard` | `${"c3"|"c32"}:K4:outer`;
 const setups: Record<CavalryCase, { blue: readonly PrototypePlacement[]; red: readonly PrototypePlacement[] }> = {
   K1: { blue: [["cavalry", 20, 480, 760]], red: [["infantry", 15, 480, 431]] },
   K2: { blue: [["cavalry", 20, 490, 765]], red: [["archer", 15, 490, 392]] },
@@ -24,6 +24,8 @@ const setups: Record<CavalryCase, { blue: readonly PrototypePlacement[]; red: re
       ["archer", 14, 601, 338], ["cavalry", 14, 248, 370]] },
 };
 export const cavalryPresets = {
+  ...Object.fromEntries(Object.entries(cavalryLabels).map(([k, label]) => [`c32:${k}:standard`, `C.3.2｜${label}`])),
+  "c32:K4:outer": "C.3.2｜外側部署對照",
   ...Object.fromEntries(Object.entries(cavalryLabels).map(([k, label]) => [`c3:${k}:standard`, `C.3｜${label}`])),
   "c3:K4:outer": "C.3｜外側部署對照",
 } as Record<CavalryPreset, string>;
@@ -39,6 +41,7 @@ export function cavalryScenario(key: CavalryCase, outer = false): BattleScenario
   }, cavalryTrialConfiguration);
 }
 export function cavalryPreset(preset: CavalryPreset) {
-  const [, key, layout] = preset.split(":");
-  return cavalryScenario(key as CavalryCase, layout === "outer");
+  const [prefix, key, layout] = preset.split(":");
+  const scene = cavalryScenario(key as CavalryCase, layout === "outer");
+  return prefix === "c32" ? withBattleRules(scene,mountedRejoin) : scene;
 }

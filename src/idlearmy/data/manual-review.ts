@@ -1,6 +1,6 @@
 import type { B5Preset, RejoinPreset } from "./b5-scenarios";
 import { meleeReviewScenes, type MeleeCase, type MeleePreset } from "./c1-scenarios";
-import { archerLabels, type ArcherPreset } from "./c2-scenarios";
+import { lineLabels, type ArcherPreset } from "./c2-scenarios";
 import { cavalryLabels, type CavalryPreset } from "./c3-scenarios";
 
 export type ReviewVersion = "latest" | "baseline";
@@ -28,22 +28,24 @@ export function meleeReviewPreset(scene: MeleeCase, version: ReviewVersion): Mel
   return `c1:${scene}:${version === "latest" ? "standard" : "alternate"}`;
 }
 
-const rangedScenes = (["R1", "R2", "R4"] as const).map(id => ({ id, label: archerLabels[id], group: "弓箭手" }));
-const cavalryScenes = (["K1", "K3", "K5", "K4", "M1"] as const).map(id =>
+const rangedScenes = (["R1", "R2", "R4", "R4B"] as const).map(id => ({ id, label: lineLabels[id], group: "弓箭手" }));
+const cavalryScenes = (["K1", "K3", "K5", "M1"] as const).map(id =>
   ({ id, label: cavalryLabels[id], group: id === "M1" ? "共存" : "騎兵" }));
 export const armsReview = {
-  versions: { latest: "中央部署", baseline: "外側部署" },
+  versions: { latest: "修正版", baseline: "原版" },
   scenes: [...rangedScenes, ...cavalryScenes],
 };
 export function armsReviewPreset(scene: (typeof armsReview.scenes)[number]["id"], version: ReviewVersion): ArcherPreset | CavalryPreset {
-  if (scene === "R1" || scene === "R2" || scene === "R4") return `c2:${scene}:standard`;
-  return scene === "K4" && version === "baseline" ? "c3:K4:outer" : `c3:${scene}:standard`;
+  if (scene === "R4B") return "c23:R4B:standard";
+  if (scene === "R1" || scene === "R2" || scene === "R4")
+    return `${version==="latest"?"c23":"c2"}:${scene}:standard`;
+  return `${version==="latest"?"c32":"c3"}:${scene}:standard`;
 }
 
 export function initialManualReview(preset?: string) {
   for (const scene of armsReview.scenes) {
     if (armsReviewPreset(scene.id, "latest") === preset) return { mode: "arms" as const, scene, version: "latest" as const };
-    if (scene.id === "K4" && armsReviewPreset(scene.id, "baseline") === preset)
+    if (scene.id !== "R4B" && armsReviewPreset(scene.id, "baseline") === preset)
       return { mode: "arms" as const, scene, version: "baseline" as const };
   }
   for (const scene of meleeReview.scenes) for (const version of ["latest", "baseline"] as const)

@@ -77,7 +77,7 @@ export class SandboxGameController {
       .map(([id, label]) => option(id, label)).join("");
     const versionSwitch = review ? `<div class="ia-rule-switch" data-comparison role="group"
       aria-label="${review.mode === "rejoin" ? "戰鬥規則比較" : "部署比較"}"
-      ${review.mode === "arms" && selected !== "K4" ? "hidden" : ""}>${(
+      ${review.mode === "arms" && selected === "R4B" ? "hidden" : ""}>${(
       ["latest", "baseline"] as const
     ).map(version => `<button type="button" data-action="rule-${version}" aria-pressed="${version === this.reviewVersion}">
       ${menu.versions[version]}</button>`).join("")}</div>` : "";
@@ -170,11 +170,12 @@ export class SandboxGameController {
     const scene = manualReview.scenes.find(candidate => candidate.id === value) ?? manualReview.scenes[0];
     const melee = meleeReview.scenes.find(candidate => candidate.id === value) ?? meleeReview.scenes[0];
     const arms = armsReview.scenes.find(candidate => candidate.id === value) ?? armsReview.scenes[0];
+    if (this.review?.mode==="arms" && value==="R4B") this.reviewVersion="latest";
     const preset = this.review ? this.review.mode === "arms" ? armsReviewPreset(arms.id, this.reviewVersion) : this.review.mode === "melee"
       ? meleeReviewPreset(melee.id, this.reviewVersion) : reviewPreset(scene.id, this.reviewVersion) :
       Object.hasOwn(sandboxScenarios, value) ? value as SandboxScenario : "contact";
     const comparison = this.root.querySelector<HTMLElement>(ui.comparison);
-    if (comparison && this.review?.mode === "arms") comparison.hidden = value !== "K4";
+    if (comparison && this.review?.mode === "arms") comparison.hidden = value === "R4B";
     const next = new ScenarioBattle(preset === this.initialPreset ? this.initialScenario : sandboxScenario(preset));
     this.session.dispose();
     this.session = next;
@@ -289,7 +290,9 @@ export class SandboxGameController {
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
-    const title = battle.configuration.rules.cavalryTrial ? "IDLEARMY V4.2 · C.3" :
+    const title = battle.configuration.rules.cavalryTrial?.handoff === "rejoin" ? "IDLEARMY V4.2 · C.3.2" :
+      battle.configuration.rules.cavalryTrial ? "IDLEARMY V4.2 · C.3" :
+      battle.configuration.rules.rampAssault ? "IDLEARMY V4.2 · C.2.3" :
       battle.configuration.rules.rangedLine ? "IDLEARMY V4.2 · C.2" :
       battle.configuration.rules.meleeBehaviors && Object.keys(battle.configuration.rules.meleeBehaviors).length
       ? "IDLEARMY V4.2 · Phase C.1" : battle.configuration.rules.dynamicFrontage?.rejoin ? "IDLEARMY V4.2 · Phase B.5.1" :

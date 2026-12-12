@@ -6,11 +6,12 @@ import { chromium } from "playwright";
 
 const url = process.env.IDLEARMY_URL ?? "http://127.0.0.1:5177/?version=4";
 const expectedCommit = process.env.IDLEARMY_EXPECTED_SHA;
-const archer = "v4-engagement-archer-trial-1", cavalry = "v4-engagement-cavalry-trial-1";
+const archer = "v4-engagement-archer-slope-1", cavalry = "v4-engagement-mounted-rejoin-1";
 const arms = [
-  ["R1", "弓箭手對劍士", 42], ["R2", "盾兵保護弓箭手", 58], ["R4", "高地弓箭手", 37],
+  ["R1", "弓箭手對劍士", 42], ["R2", "盾兵保護弓箭手", 58], ["R4", "高地 A：後方坡道", 37],
+  ["R4B", "高地 B：正面斜坡（新增）", 37],
   ["K1", "騎兵對劍士", 37], ["K3", "騎兵側翼攻擊弓箭手", 74], ["K5", "騎兵對長槍兵", 37],
-  ["K4", "騎兵中央及外側部署對照", 74], ["M1", "五兵種共存", 150],
+  ["M1", "五兵種共存", 150],
 ];
 const latest = "v4-engagement-local-rejoin-1", baseline = "v4-engagement-continuous-frontage-1";
 const cases = [
@@ -46,7 +47,7 @@ try {
     await status.filter({ hasText: archer }).waitFor();
     assert.equal(await selector.inputValue(), "R1");
     assert.deepEqual(await selector.locator("option").allTextContents(), arms.map(row => row[1]));
-    assert.equal(await page.locator("[data-comparison]").isVisible(), false);
+    assert.equal(await page.locator("[data-comparison]").isVisible(), true);
     if (expectedCommit) assert.ok((await status.textContent()).includes(expectedCommit));
     const field = await page.locator("canvas").boundingBox();
     assert.ok(field.height >= Math.min(120, viewport.height * .45));
@@ -57,11 +58,12 @@ try {
       assert.ok(text.includes(`繪製 ${count} 人`));
       assert.equal(await status.getAttribute("data-attack-percent"), "140");
       assert.equal(await action("speed").textContent(), "1×");
-      assert.equal(await page.locator("[data-comparison]").isVisible(), key === "K4");
-      if (key === "K4") {
+      assert.equal(await page.locator("[data-comparison]").isVisible(), key !== "R4B");
+      if (key !== "R4B") {
         await action("rule-baseline").tap();
         assert.equal(await action("rule-baseline").getAttribute("aria-pressed"), "true");
-        assert.ok((await status.textContent()).includes("繪製 74 人"));
+        assert.ok((await status.textContent()).includes(`繪製 ${count} 人`));
+        assert.ok((await status.textContent()).includes(key.startsWith("R") ? "archer-trial-1" : "cavalry-trial-1"));
         await action("rule-latest").tap();
         assert.equal(await action("rule-latest").getAttribute("aria-pressed"), "true");
       }
@@ -72,7 +74,7 @@ try {
       await status.filter({ hasText: "一方陣亡" }).waitFor({ timeout: 60000 });
       log(`${key}: 1× natural settlement at ${parseFloat(await status.textContent())} simulated seconds`);
     }
-    log(`${viewport.width}×${viewport.height}: 8 current cases, 1× default, 150 individual units and alternate cavalry deployment verified`);
+    log(`${viewport.width}×${viewport.height}: 8 current cases, 1× default, 150 individual units and seven baseline switches verified`);
     await page.locator('[data-review-entry="rejoin"]').tap();
     await status.filter({ hasText: latest }).waitFor();
     assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-b51-rejoin-140");
