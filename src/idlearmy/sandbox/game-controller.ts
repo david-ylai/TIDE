@@ -43,6 +43,7 @@ export class SandboxGameController {
   private hudTime = -1;
   private readonly initialScenario: BattleScenario;
   private reviewVersion: ReviewVersion;
+  private readonly tracks = new Map<number, { x:number; y:number }[]>();
   private frameId = 0;
   private disposed = false;
   private cursor?: BattleEventCursor;
@@ -177,6 +178,7 @@ export class SandboxGameController {
     const next = new ScenarioBattle(preset === this.initialPreset ? this.initialScenario : sandboxScenario(preset));
     this.session.dispose();
     this.session = next;
+    this.tracks.clear();
     this.consumerFailure = undefined;
     this.rendererFailure = undefined;
     this.renderer.resetCamera();
@@ -187,7 +189,17 @@ export class SandboxGameController {
 
   private advanceStep(measure: boolean): boolean {
     try {
-      return this.session.advance(measure);
+      const advanced = this.session.advance(measure);
+      if (advanced && this.battle.terrain.highland && this.battle.tick % 5 === 1) {
+        for (const u of this.battle.view.store.units) {
+          if (u.hp <= 0 || u.kind === "archer") continue;
+          const points = this.tracks.get(u.id) ?? [];
+          points.push({x:u.x,y:u.y});
+          if (points.length > 128) points.shift();
+          this.tracks.set(u.id,points);
+        }
+      }
+      return advanced;
     } catch (error) {
       if (!this.battle.fault) throw error;
       this.playing = this.fast = false;
@@ -231,6 +243,7 @@ export class SandboxGameController {
         mountedTrial: !!this.battle.configuration.rules.cavalryTrial,
         orders: this.showOrders ? this.battle.describeContactLine() ?? [] : [],
         obstacles: this.battle.terrain.definition.obstacles,
+        highland: this.battle.terrain.highland, tracks: this.tracks,
       } : undefined, this.battle.configuration.attackCadenceTrial ? 1 / this.battle.hz : undefined);
     } catch (error) {
       this.rendererFailure = error instanceof Error ? error.message : "Renderer draw failed";

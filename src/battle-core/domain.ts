@@ -317,6 +317,7 @@ export interface BattlefieldGeometry {
 }
 
 export type HighlandId = "single-rear" | "twin-rear" | "narrow-rear";
+export type BattleHighlandId = HighlandId | "single-front";
 export interface Rect {
   x: number;
   y: number;
@@ -324,7 +325,7 @@ export interface Rect {
   height: number;
 }
 export interface HighlandDefinition {
-  id: HighlandId;
+  id: BattleHighlandId;
   name: string;
   platform: Rect;
   height: number;
@@ -357,6 +358,6 @@ export interface Obstacle {
 export interface BattleScene {
   readonly terrain: TerrainKind;
   readonly world?: Readonly<BattlefieldGeometry>;
-  readonly highlandId?: HighlandId;
+  readonly highlandId?: BattleHighlandId;
   readonly hero?: HeroKind;
 }

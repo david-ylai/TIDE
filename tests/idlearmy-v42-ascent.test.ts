@@ -1,13 +1,10 @@
 import { it, expect } from "vitest";
 import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { scenarioSetup } from "../src/idlearmy/battle/scenario";
-import { archerScenario } from "../src/idlearmy/data/c2-scenarios";
-import { withBattleRules } from "../src/idlearmy/data/support-scenarios";
-import { rampArchers } from "../src/idlearmy/battle/runtime";
+import { archerScenario, lineScenario } from "../src/idlearmy/data/c2-scenarios";
 
-function assault(mode: "normal"|"navigation"|"endurance", latest: boolean) {
-  const scene=archerScenario("R4");
-  const setup=scenarioSetup(latest?withBattleRules(scene,rampArchers):scene);
+function assault(mode: "normal"|"navigation"|"endurance", latest: boolean, key: "R4"|"R4B") {
+  const setup=scenarioSetup(latest?lineScenario(key):archerScenario("R4"));
   const b=new ArmyBattle({...setup, policies:{...setup.policies,unitProfile(...args){
     const p=setup.policies.unitProfile(...args);
     if(mode==="normal")return p;
@@ -40,17 +37,18 @@ function assault(mode: "normal"|"navigation"|"endurance", latest: boolean) {
     if(mode==="navigation"&&rows.every(r=>r.top)&&rows.some(r=>r.engage))break;
     if(mode==="endurance"&&hitCount>=10)break;
   }
-  const summary={mode,latest,tick:b.tick,walls,jumps,firstHit,hitCount,
+  const summary={mode,key,latest,tick:b.tick,walls,jumps,firstHit,hitCount,
     climbed:rows.filter(r=>r.top).length,dead:units.filter(u=>u.hp<=0).length,firstRoute};
   console.info("ASCENT",JSON.stringify(summary),JSON.stringify(rows));
   unsubscribe();
   return summary;
 }
-it("separates route failure from losses",()=>{
+it.each(["R4","R4B"] as const)("%s separates route failure from losses",key=>{
   for(const mode of ["navigation","normal","endurance"] as const){
-    if(mode!=="endurance")assault(mode,false);
-    const r=assault(mode,true);
+    if(key==="R4"&&mode!=="endurance")assault(mode,false,key);
+    const r=assault(mode,true,key);
     expect(r.walls+r.jumps).toBe(0);
+    if(key==="R4B"&& mode==="normal")expect(r.hitCount).toBeGreaterThan(0);
     if(mode==="navigation")expect(r.climbed).toBe(21);
     if(mode==="endurance")expect(r.hitCount).toBeGreaterThanOrEqual(10);
   }

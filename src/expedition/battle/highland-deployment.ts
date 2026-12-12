@@ -8,7 +8,7 @@ export function deployHighlandGuards(
   store: SoldierStore,
   terrain: BattleTerrain,
 ): void {
-  const highland = terrain.highland && highlands[terrain.highland.id];
+  const highland = terrain.highland && terrain.highland.id !== "single-front" && highlands[terrain.highland.id];
   if (!highland) return;
   if (squads.some((s) => s.team === 1 && s.regimentId)) {
     const groups = [

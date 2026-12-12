@@ -1,4 +1,5 @@
 import { createBattleKernel } from "../../battle-core/kernel";
+import { frontPlateau } from "../data/prototype-terrain";
 import { idleArmyPrototypeRules } from "../data/prototype-battle-rules";
 import { idleArmyRules } from "../data/foundation";
 import type { ArmyBattleConfiguration } from "./contracts";
@@ -302,4 +303,9 @@ export const rampArchers = snapshotBattleConfiguration({
   ...coordinatedArchers, version: "prototype-v42-c22-ramp-140",
   rulesVersion: "v4-engagement-ramp-1",
   rules: { ...coordinatedArchers.rules, rampAssault: true },
+});
+export const slopeArchers = snapshotBattleConfiguration({
+  ...rampArchers, version: "prototype-v42-c23-slope-140",
+  rulesVersion: "v4-engagement-archer-slope-1",
+  rules: { ...rampArchers.rules, highlands: { ...rampArchers.rules.highlands, "single-front": frontPlateau } },
 });

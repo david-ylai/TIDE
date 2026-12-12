@@ -1,6 +1,6 @@
 import type { Point, Rect, Soldier, TerrainKind } from "./domain";
 import type { BattlefieldGeometry } from "./domain";
-import type { HighlandId } from "./domain";
+import type { BattleHighlandId } from "./domain";
 import type { createTerrainNavigation } from "./terrain-navigation";
 import type { createArrowTrajectory } from "./arrow-trajectory";
 import type { BattleRules } from "./rules";
@@ -31,7 +31,7 @@ export function createTerrain(
     constructor(
       readonly kind: TerrainKind,
       readonly world: BattlefieldGeometry = battlefields.legacy,
-      highlandId?: HighlandId,
+      highlandId?: BattleHighlandId,
       private readonly blockMeleeThroughObstacles = false,
       private readonly keepObstacleExitBounded = false,
       readonly traversal?: BattleMovementPolicy,
@@ -275,7 +275,8 @@ export function createTerrain(
         point.x <= this.highland.platform.x + this.highland.platform.width
       ) {
         const ramp = this.highland.ramps
-          .filter((r) => point.y >= r.y - radius && point.y <= r.exit.y + radius)
+          .filter((r) => point.y >= Math.min(r.y, r.exit.y) - radius &&
+            point.y <= (r.entry.y < r.exit.y ? r.exit.y : r.y + r.height) + radius)
           .sort(
             (a, b) =>
               Math.abs(a.entry.x - point.x) - Math.abs(b.entry.x - point.x),

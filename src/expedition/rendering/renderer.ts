@@ -138,10 +138,14 @@ export class BattleRenderer {
     ctx.translate(width / 2, height / 2);
     ctx.scale(this.renderScale, this.renderScale);
     ctx.translate(-this.camera.x, -this.camera.y);
-    const terrainKey = `${battle.setup.terrain}:${battle.setup.highlandId ?? ""}:${world.width}:${world.height}`;
+    // The Sandbox overlay supplies its own plateau, without campaign roads or garrison icons.
+    const hill = battle.setup.highlandId;
+    const localHill = hill && (overlay || hill === "single-front");
+    const terrainKey = `${battle.setup.terrain}:${localHill ? "overlay" : hill ?? ""}:${world.width}:${world.height}`;
     const terrain =
       this.terrainArt.get(terrainKey) ??
-      createTerrainArt(battle.setup.terrain, world, battle.setup.highlandId);
+      createTerrainArt(localHill ? "plains" : battle.setup.terrain, world,
+        overlay || hill === "single-front" ? undefined : hill);
     this.terrainArt.set(terrainKey, terrain);
     ctx.drawImage(terrain, 0, 0, world.width, world.height);
     overlay?.(ctx, "ground");

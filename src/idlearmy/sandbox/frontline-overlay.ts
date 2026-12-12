@@ -1,4 +1,4 @@
-import type { BattleUnitView, BattleView, Point, Rect } from "../../battle-core/domain";
+import type { BattleUnitView, BattleView, Point, Rect, HighlandDefinition } from "../../battle-core/domain";
 import type { LineOrder } from "../../battle-core/contact-line";
 
 export interface FrontlineOverlay {
@@ -6,6 +6,8 @@ export interface FrontlineOverlay {
   readonly mountedTrial?: boolean;
   readonly orders: readonly (LineOrder & { id: number })[];
   readonly obstacles: readonly Rect[];
+  readonly highland?: Readonly<HighlandDefinition>;
+  readonly tracks?: ReadonlyMap<number, readonly Point[]>;
 }
 
 const colors = ["#a5effd", "#ffbc8c"] as const;
@@ -47,6 +49,32 @@ export function drawFrontlineOverlay(ctx: CanvasRenderingContext2D, pass: "groun
   overlay: FrontlineOverlay): void {
   ctx.save();
   if (pass === "ground") {
+    if (overlay.highland) {
+      const p = overlay.highland.platform;
+      ctx.fillStyle = "#728969";
+      ctx.fillRect(p.x,p.y,p.width,p.height);
+      ctx.fillStyle = "#f8f4dd";
+      ctx.font = "bold 16px system-ui";
+      ctx.fillText("高地",p.x+12,p.y+24);
+      for (const r of overlay.highland.ramps) {
+        const sign = Math.sign(r.exit.y-r.entry.y);
+        ctx.fillStyle = "#cfb688";
+        ctx.fillRect(r.x,r.y,r.width,r.height);
+        ctx.fillStyle = "#55452b";
+        ctx.fillText(sign>0?"後坡入口":"正坡入口",r.x+4,r.entry.y+sign*6);
+        for (let i=0;i<3;i++) {
+          const x=r.x+r.width-17, y=r.entry.y+sign*i*14;
+          ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x,y+sign*6);ctx.lineTo(x+7,y);ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = "#ffdbc166";
+      ctx.lineWidth = 1.6;
+      for (const points of overlay.tracks?.values() ?? []) {
+        ctx.beginPath();
+        for (const p of points) ctx.lineTo(p.x,p.y);
+        ctx.stroke();
+      }
+    }
     ctx.fillStyle = "#332b28";
     ctx.strokeStyle = "#aa8971";
     ctx.lineWidth = 2;

@@ -193,7 +193,7 @@ export interface BattleRules {
     readonly zones: readonly TerrainZone[];
     readonly obstacles: readonly Obstacle[];
   }>>;
-  readonly highlands: Readonly<Record<HighlandId, HighlandDefinition>>;
+  readonly highlands: Readonly<Record<HighlandId, HighlandDefinition> & { "single-front"?: HighlandDefinition }>;
   readonly regiment: { readonly formation: {
     readonly laneSpacing: number;
     readonly commandRefresh: number;

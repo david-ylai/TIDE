@@ -1,5 +1,5 @@
 import type { BattleScenario } from "../battle/scenario";
-import { archerTrialConfiguration } from "../battle/runtime";
+import { archerTrialConfiguration, slopeArchers } from "../battle/runtime";
 import { prototypeArmy, type PrototypePlacement } from "./c1-scenarios";
 import { prototypeWorld } from "./prototype-terrain";
 import { withBattleRules } from "./support-scenarios";
@@ -33,4 +33,10 @@ export function archerScenario(key: ArcherCase, forward = false): BattleScenario
 export function archerPreset(preset: ArcherPreset) {
   const [, key, layout] = preset.split(":");
   return archerScenario(key as ArcherCase, layout === "forward");
+}
+
+export function lineScenario(key: ArcherCase | "R4B", forward = false) {
+  const original = archerScenario(key === "R4B" ? "R4" : key, forward);
+  return withBattleRules(key === "R4B" ?
+    { ...original, scene: { ...original.scene, highlandId: "single-front" } } : original, slopeArchers);
 }

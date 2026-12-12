@@ -61,6 +61,14 @@ export const prototypeHighlands: Record<HighlandId, HighlandDefinition> = {
   },
 };
 
+export const frontPlateau: HighlandDefinition = {
+  ...common, id: "single-front", name: "正坡石寨", hint: "正面寬坡可進攻，兩側與後方為山壁。",
+  walls: [sides[0], sides[1], { x: 630, y: 290, width: 440, height: 20 },
+    { x: 630, y: 530, width: 140, height: 20 }, { x: 930, y: 530, width: 140, height: 20 }],
+  ramps: [{ x: 770, y: 518, width: 160, height: 72,
+    entry: { x: 850, y: 580 }, exit: { x: 850, y: 500 } }],
+};
+
 export const prototypeTerrains: Record<
   TerrainKind,
   {
