@@ -22,6 +22,7 @@ import { ContactLine, type ContactPlanner } from "./contact-line";
 import { EffectiveFrontage } from "./effective-frontage";
 import { bodyPathClear, forwardOf } from "./contact-space";
 import { behaviorOf, legalThrust } from "./melee-behavior";
+import { firingApproach } from "./ranged-line";
 
 export function createMovement(
   rules: BattleRules,
@@ -532,6 +533,33 @@ export function createMovement(
       const marchSlot = sharedPath && !terrain.canMove(unit, slot, unit.stats.radius)
         ? terrain.navigation.waypoint(unit, sharedPath, unit.stats.radius) : slot;
       const range = terrain.attackRange(unit);
+      if (rules.rangedLine && unit.kind === "archer") {
+        if (unit.attackAt >= 0) continue;
+        const lock = store.get(unit.target);
+        const target = lock && canStrike(unit, lock, terrain, range) ? lock :
+          nearestAttackTarget(unit, terrain, index, range);
+        index.changeTarget(unit, target?.id ?? -1);
+        if (target) {
+          unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
+          unit.stuck = unit.avoidance = undefined;
+          continue;
+        }
+        const foe = bySquad.get(command?.targetSquad ?? -1);
+        if (!foe) continue;
+        const dx = foe.x - unit.x, dy = foe.y - unit.y;
+        const improves = (p: Point) => (p.x - unit.x) * dx + (p.y - unit.y) * dy > 0;
+        const routed = !!sharedPath && !terrain.canMove(unit, slot, unit.stats.radius);
+        const following = (routed || improves(marchSlot)) &&
+          Math.hypot(unit.x - marchSlot.x, unit.y - marchSlot.y) > B.slotArrival;
+        const goal = following ? marchSlot : firingApproach(unit, foe, command?.center ?? squad, terrain,
+          index, B.softCollision, rules.rangedLine);
+        if (goal) {
+          unit.movementIntent = "marching";
+          advance(unit, goal, unit.stats.speed, dt, terrain, index, time, true, undefined,
+            false, false, true, previousTravel);
+        }
+        continue;
+      }
       if (
         ((decisions?.due("targeting") ?? true) &&
           time >= unit.thinkAt &&

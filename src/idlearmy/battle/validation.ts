@@ -123,6 +123,7 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
       }
     }
   }
+  if (rules.rangedLine !== undefined) number(rules.rangedLine.approachRadii, "rules.rangedLine.approachRadii", 1, 6);
   const { balance: b, charge, ai } = rules;
   if (b.hz !== idleArmyPrototypeRules.balance.hz) throw new Error("V4 foundation requires the standard battle tick rate");
   if (limits.initialSoldiers !== idleArmyRules.initialSoldiers ||

@@ -1,0 +1,36 @@
+import type { BattleScenario } from "../battle/scenario";
+import { archerTrialConfiguration } from "../battle/runtime";
+import { prototypeArmy, type PrototypePlacement } from "./c1-scenarios";
+import { prototypeWorld } from "./prototype-terrain";
+import { withBattleRules } from "./support-scenarios";
+
+export const archerLabels = {
+  R1: "弓箭手對劍士", R2: "盾兵保護弓箭手", R3: "弓箭手前後排對照", R4: "高地弓箭手", R5: "弓兵重新接敵",
+} as const;
+export type ArcherCase = keyof typeof archerLabels;
+export type ArcherPreset = `c2:${ArcherCase}:${"standard" | "forward"}`;
+const setups: Record<ArcherCase, { blue: readonly PrototypePlacement[]; red: readonly PrototypePlacement[] }> = {
+  R1: { blue: [["archer", 20, 480, 756]], red: [["infantry", 20, 480, 425]] },
+  R2: { blue: [["shield", 15, 480, 632], ["archer", 15, 480, 710]], red: [["infantry", 25, 480, 470]] },
+  R3: { blue: [["shield", 15, 480, 632], ["archer", 15, 480, 710]], red: [["infantry", 25, 480, 470]] },
+  R4: { blue: [["archer", 15, 854, 446]], red: [["infantry", 20, 845, 640]] },
+  R5: { blue: [["archer", 25, 480, 930]], red: [["infantry", 10, 480, 660], ["infantry", 10, 480, 127]] },
+};
+export const archerPresets = Object.fromEntries(Object.entries(archerLabels).flatMap(([k, label]) =>
+  (k === "R3" ? ["standard", "forward"] : ["standard"]).map(v => [`c2:${k}:${v}`, `C.2｜${label}${v === "forward" ? "・弓兵在前" : ""}`]))) as Partial<Record<ArcherPreset, string>>;
+export function archerScenario(key: ArcherCase, forward = false): BattleScenario {
+  const { blue, red } = setups[key];
+  const facing = key === "R3" && forward
+    ? blue.map(([kind, count, x, y]): PrototypePlacement => [kind, count, x, 1342 - y]) : blue;
+  const scene: BattleScenario["scene"] = key === "R4" ? {
+    terrain: "highland", highlandId: "single-rear", world: { ...prototypeWorld, width: 1280 },
+  } : { terrain: "plains" };
+  return withBattleRules({
+    schemaVersion: 1, seed: 0, configurationVersion: "", rulesVersion: "", scene,
+    armies: [prototypeArmy("blue", facing), prototypeArmy("red", red)],
+  }, archerTrialConfiguration);
+}
+export function archerPreset(preset: ArcherPreset) {
+  const [, key, layout] = preset.split(":");
+  return archerScenario(key as ArcherCase, layout === "forward");
+}

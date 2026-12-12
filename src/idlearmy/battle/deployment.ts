@@ -118,6 +118,9 @@ export function deployArmies(
         unit.squad = squad.id;
         unit.regimentId = squad.regimentId;
         unit.leader = role === "officer";
+        if (configuration.rules.rangedLine && kind === "archer" && terrain.highland &&
+            terrain.elevation(location) >= terrain.highland.height * .95)
+          unit.garrison = { regimentId: squad.regimentId!, home: location };
         if (behavior) unit.meleeStyle = style;
         squad.members.push(unit.id);
         return Object.assign(unit, {

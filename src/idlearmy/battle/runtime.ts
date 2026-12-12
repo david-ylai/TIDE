@@ -278,3 +278,9 @@ export const meleeTrialConfiguration = snapshotBattleConfiguration({
   rulesVersion: "v4-engagement-melee-trial-1",
   rules: { ...meleeArchitectureConfiguration.rules, meleeBehaviors: prototypeMeleeBehaviors },
 });
+export const archerTrialConfiguration = snapshotBattleConfiguration({
+  ...meleeTrialConfiguration,
+  version: "prototype-v42-c2-archer-140",
+  rulesVersion: "v4-engagement-archer-trial-1",
+  rules: { ...meleeTrialConfiguration.rules, rangedLine: { approachRadii: 2.4 } },
+});

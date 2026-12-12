@@ -143,7 +143,7 @@ export function createHighlandTactics(
     decisions?: DecisionSchedule,
   ): { destination?: Point; engaging?: boolean } {
     if (unit.attackAt >= 0) {
-      if ((store.get(unit.attackTarget)?.hp ?? 0) > 0) return {};
+      if (rules.rangedLine && unit.kind === "archer" || (store.get(unit.attackTarget)?.hp ?? 0) > 0) return {};
       unit.attackAt = -1;
       unit.attackTarget = -1;
     }
@@ -194,7 +194,7 @@ export function createHighlandTactics(
     }
     if (target && distance <= range + target.stats.radius) {
       unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
-      if (unit.kind === "archer" && distance < 40) {
+      if (!rules.rangedLine && unit.kind === "archer" && distance < 40) {
         const d = distance || 1,
           p = {
             x: unit.x + ((unit.x - target.x) / d) * 20,

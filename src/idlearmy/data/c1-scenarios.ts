@@ -15,8 +15,8 @@ export type MeleeCase = (typeof meleeReviewScenes)[number]["id"];
 export type MeleeLayout = "standard" | "alternate";
 export type MeleePreset = `c1:${MeleeCase}:${MeleeLayout}`;
 
-type Placement = readonly [FormationKind, number, number, number];
-const army = (id: string, placements: readonly Placement[]): ArmyDeployment => {
+export type PrototypePlacement = readonly [FormationKind, number, number, number];
+export const prototypeArmy = (id: string, placements: readonly PrototypePlacement[]): ArmyDeployment => {
   const formations = placements.map(([kind, soldiers], i) => ({
     ...initialFormation(`line-${i}`, kind), soldierCount: soldiers,
     tier: soldiers > 20 ? "advanced" as const : "normal" as const,
@@ -24,7 +24,7 @@ const army = (id: string, placements: readonly Placement[]): ArmyDeployment => {
   return { progress: { id, formations }, positions: Object.fromEntries(placements.map(([, , x, y], i) =>
     [formations[i].id, { x, y }])) };
 };
-const layouts: Record<MeleeCase, { blue: readonly Placement[]; alternative: readonly Placement[]; red: readonly Placement[] }> = {
+const layouts: Record<MeleeCase, { blue: readonly PrototypePlacement[]; alternative: readonly PrototypePlacement[]; red: readonly PrototypePlacement[] }> = {
   C1: { blue: [["infantry", 20, 480, 605]], alternative: [["infantry", 20, 435, 590]], red: [["shield", 20, 480, 468]] },
   C2: { blue: [["infantry", 20, 480, 605]], alternative: [["infantry", 20, 520, 590]], red: [["spearman", 20, 480, 468]] },
   C3: { blue: [["shield", 15, 480, 565], ["spearman", 15, 480, 614]],
@@ -39,8 +39,8 @@ export const meleePresets = Object.fromEntries(meleeReviewScenes.flatMap(({ id, 
 
 export function meleeScenario(key: MeleeCase, layout: MeleeLayout = "standard"): BattleScenario {
   const { blue, alternative, red } = layouts[key];
-  return withBattleRules({ ...rejoinScenario("A"), armies: [army("blue", layout === "standard" ? blue : alternative),
-    army("red", red)] }, meleeTrialConfiguration);
+  return withBattleRules({ ...rejoinScenario("A"), armies: [prototypeArmy("blue", layout === "standard" ? blue : alternative),
+    prototypeArmy("red", red)] }, meleeTrialConfiguration);
 }
 
 export function meleePreset(preset: MeleePreset) {
