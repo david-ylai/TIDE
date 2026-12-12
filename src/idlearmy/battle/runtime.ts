@@ -248,3 +248,11 @@ export const recoveryConfiguration = snapshotBattleConfiguration({
     dynamicFrontage: { ...bearingConfiguration.rules.dynamicFrontage!, recovery: { rescan: .3, reposition: .5, release: 1 } },
   },
 });
+export const continuousFrontageConfiguration = snapshotBattleConfiguration({
+  ...recoveryConfiguration,
+  version: "prototype-v42-b5-continuous-140",
+  rulesVersion: "v4-engagement-continuous-frontage-1",
+  rules: { ...recoveryConfiguration.rules,
+    dynamicFrontage: { ...recoveryConfiguration.rules.dynamicFrontage!, continuousSupport: true },
+  },
+});

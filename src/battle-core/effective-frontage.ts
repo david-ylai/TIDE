@@ -43,10 +43,12 @@ export class EffectiveFrontage implements ContactPlanner {
   private readonly shared?: SharedFrontage;
   private readonly bearing?: FrontBearing;
   private readonly recovery?: FrontRecovery;
+  private readonly continuous: boolean;
 
   constructor(private readonly softCollision: number, private readonly proactive = false, private readonly twoRanks = false,
     private readonly contactWrap = false, shared?: SharedFrontageRules, dynamic?: DynamicFrontageRules) {
-    if (shared) this.shared = new SharedFrontage(shared, softCollision);
+    this.continuous = dynamic?.continuousSupport === true;
+    if (shared) this.shared = new SharedFrontage(shared, softCollision, this.continuous);
     if (dynamic) this.bearing = new FrontBearing(dynamic);
     if (dynamic?.recovery) this.recovery = new FrontRecovery(dynamic.recovery, softCollision);
   }
@@ -97,13 +99,16 @@ export class EffectiveFrontage implements ContactPlanner {
       for (const p of groups) {
         const actual = center(p.living), id = p.squad.id;
         const joining = p.squad.regimentId && commands.get(p.squad.regimentId)?.joiningZone;
+        const localReach = this.continuous && this.contacted.has(id) ? 14 : 4.5;
         const threatenedNearby = joining && p.living.some(u => ready.has(u.id) ||
-          index.nearby(u.x, u.y, u.stats.radius * 4.5, other).some(v =>
-            v.hp > 0 && distance(u, v) < u.stats.radius * 4.5 && terrain.canAttack(u, v, false)));
+          index.nearby(u.x, u.y, u.stats.radius * localReach, other).some(v =>
+            v.hp > 0 && distance(u, v) < u.stats.radius * localReach && terrain.canAttack(u, v, false)));
         if (joining && !threatenedNearby) {
           this.bearing?.forget(id);
-          this.contacted.delete(id);
-          this.firstContact.delete(id);
+          if (!this.continuous) {
+            this.contacted.delete(id);
+            this.firstContact.delete(id);
+          }
           this.planned.delete(id);
           this.openings.delete(id);
           this.observedFoes.delete(id);
@@ -183,7 +188,7 @@ export class EffectiveFrontage implements ContactPlanner {
         }
         if (bySquad && this.shared) {
           const committed = this.recovery ? new Set([...ready, ...p.living.filter(u => this.orders.get(u.id)?.reengaging).map(u => u.id)]) : ready;
-          for (const leg of this.shared.offer(p, groups, bySquad, commands, committed, terrain, index, claimed, time)) {
+          for (const leg of this.shared.offer(p, groups, bySquad, commands, this.continuous ? ready : committed, terrain, index, claimed, time, committed)) {
             this.put(leg.unit, "rank", "engage", leg.point, undefined, true, this.orders.get(leg.unit.id)?.row);
           }
         }

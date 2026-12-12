@@ -5,7 +5,7 @@ import { contactWrapConfiguration, fasterRegimentTrial, regimentFlankConfigurati
 import { regimentSupportConfiguration, regimentSupportFastConfiguration, regimentTacticsConfiguration, regimentTacticsFastConfiguration } from "../battle/runtime";
 import { b4CadenceTrial, compactCadenceConfiguration, compactContactConfiguration, independentCommandConfiguration } from "../battle/runtime";
 import { sharedFrontageConfiguration, sharedFrontageFastConfiguration } from "../battle/runtime";
-import { bearingConfiguration, recoveryConfiguration } from "../battle/runtime";
+import { bearingConfiguration, continuousFrontageConfiguration, recoveryConfiguration } from "../battle/runtime";
 
 interface SandboxConfiguration {
   readonly configuration: ArmyBattleConfiguration;
@@ -89,6 +89,9 @@ export const bearingShowcase = snapshotBattleConfiguration({
 export const recoveryShowcase = snapshotBattleConfiguration({
   ...recoveryConfiguration, version: recoveryConfiguration.version + "-showcase",
 });
+export const continuousFrontageShowcase = snapshotBattleConfiguration({
+  ...continuousFrontageConfiguration, version: continuousFrontageConfiguration.version + "-showcase",
+});
 export function eliteTrialConfiguration(configuration: ArmyBattleConfiguration): ArmyBattleConfiguration {
   return snapshotBattleConfiguration({ ...configuration, version: configuration.version + "-elite" });
 }
@@ -131,16 +134,18 @@ const entries: readonly SandboxConfiguration[] = [
   ...[regimentFlankConfiguration, regimentFlankFastConfiguration, regimentSupportConfiguration, regimentSupportFastConfiguration,
     regimentTacticsConfiguration, regimentTacticsFastConfiguration, contactWrapFastConfiguration,
     compactContactConfiguration, compactCadenceConfiguration, independentCommandConfiguration,
-    sharedFrontageConfiguration, sharedFrontageFastConfiguration, bearingConfiguration, recoveryConfiguration].map(configuration =>
+    sharedFrontageConfiguration, sharedFrontageFastConfiguration, bearingConfiguration, recoveryConfiguration,
+    continuousFrontageConfiguration].map(configuration =>
     ({ configuration, policies: basic, strategyVersion: "debug-basic-v1" })),
   ...[...Object.values(twoRankShowcaseConfigurations), contactWrapShowcaseConfiguration, regimentFlankShowcase, regimentFlankFastShowcase,
     regimentSupportShowcase, regimentSupportFastShowcase, regimentTacticsShowcase, regimentTacticsFastShowcase,
     contactWrapFastShowcase, compactContactShowcase, compactCadenceShowcase, independentCommandShowcase,
-    sharedFrontageShowcase, sharedFrontageFastShowcase, bearingShowcase, recoveryShowcase].map(configuration => ({
+    sharedFrontageShowcase, sharedFrontageFastShowcase, bearingShowcase, recoveryShowcase, continuousFrontageShowcase].map(configuration => ({
     configuration, policies: showcase, strategyVersion: "debug-two-rank-25v75-v1",
   })),
   ...[regimentTacticsConfiguration, compactContactConfiguration, compactCadenceConfiguration, independentCommandConfiguration,
-    sharedFrontageConfiguration, sharedFrontageFastConfiguration, bearingConfiguration, recoveryConfiguration].map(configuration => ({
+    sharedFrontageConfiguration, sharedFrontageFastConfiguration, bearingConfiguration, recoveryConfiguration,
+    continuousFrontageConfiguration].map(configuration => ({
     configuration: eliteTrialConfiguration(configuration), policies: eliteTrial, strategyVersion: "debug-b4-left-elite-v1",
   })),
   { configuration: frontlineLoss, strategyVersion: "debug-frontline-loss-v1", policies: {

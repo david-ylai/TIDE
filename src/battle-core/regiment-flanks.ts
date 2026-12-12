@@ -60,6 +60,9 @@ export class RegimentFlanks {
   private readonly plans = new Map<string, Plan>();
   private readonly leads = new Map<string, string>();
   private nextPlanAt = 0;
+  private revision = -1;
+
+  constructor(private readonly continuous = false) {}
 
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
     terrain: BattleTerrain, time: number): void {
@@ -80,7 +83,15 @@ export class RegimentFlanks {
     }
     for (const group of groups.values()) group.center = mean(group.units);
     const targetOf = (g: Group) => g.target !== undefined ? bySquad.get(g.target) : undefined;
-    for (const [key, plan] of this.plans) if (!groups.has(key) || !groups.has(plan.target)) this.plans.delete(key);
+    const changed = this.revision !== terrain.navigation.revision;
+    this.revision = terrain.navigation.revision;
+    for (const [key, plan] of this.plans) {
+      const group = groups.get(key), enemy = groups.get(plan.target);
+      if (!group || !enemy || this.continuous && (
+        plan.phase === "contact" && targetOf(group) !== enemy && !inContact(group, enemy, terrain) ||
+        plan.phase === "march" && changed && !routeFit(group, plan.path, [], terrain)
+      )) this.plans.delete(key);
+    }
     if (time >= this.nextPlanAt) {
       this.nextPlanAt = time + .2;
       const fronts = new Map<string, Group[]>();

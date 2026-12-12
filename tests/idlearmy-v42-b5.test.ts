@@ -39,3 +39,27 @@ it.each(["A", "E", "elite"] as const)("B.5-3 measures real movement and strikes 
   expect(result.walls + result.repeat).toBe(0);
   expect(result.maxStrikeWait).toBeLessThan(3);
 }, 30_000);
+
+it.each([["A", 9], ["E", 15], ["reinforce", 16], ["elite", 34]] as const)(
+  "B.5-4 finishes a same-input 140%% natural battle with less prolonged inactivity: %s", (key, oldStalled) => {
+    const { impacts, ...result } = auditFront(b5Scenario(key, "play"));
+    console.info("B5_CONTINUOUS", key, JSON.stringify({ ...result, hits: impacts.length }));
+    expect(result.result).not.toBeNull();
+    expect(result.walls + result.repeat + result.severe).toBe(0);
+    expect(result.maxStrikeWait).toBeLessThan(3);
+    expect(result.stalled).toBeLessThan(oldStalled);
+    if (key === "elite") {
+      expect(result.axes.some(a => a.tick > 130 && Math.abs(a.to.x) > .8)).toBe(true);
+      expect(impacts.some(a => a.tick > 170 && (a.from === 0 && a.to === 5 || a.from === 5 && a.to === 0))).toBe(true);
+    }
+  }, 30_000);
+
+it("B.5-4 does not use local support to shortcut through a partition", () => {
+  const scene = b5Scenario("reinforce", "play");
+  const { impacts, ...result } = auditFront({ ...scene, commands: [{
+    type: "testBlockers", tick: 0, obstacles: [{ x: 412, y: 40, width: 20, height: 880 }], expectedAccepted: true,
+  }] }, 230);
+  expect(result.walls + result.repeat).toBe(0);
+  expect(impacts.length).toBeGreaterThan(0);
+  expect(impacts.some(a => a.from === 0 && a.to === 4)).toBe(false);
+}, 30_000);
