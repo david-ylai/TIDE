@@ -10,7 +10,20 @@ const attacks = (u: Soldier, v: Soldier, b: ArmyBattle) => v.hp > 0 && u.team !=
   distance(u, v) <= b.terrain.attackRange(u) + v.stats.radius && b.terrain.canAttack(u, v, false);
 
 /** Independent positive witnesses, not a proof that an unobserved route is impossible. */
-function opportunity(u: Soldier, b: ArmyBattle, extended: boolean) {
+export function opportunity(u: Soldier, b: ArmyBattle, extended: boolean) {
+  if (u.kind === "archer") {
+    const enemies = b.store.units.filter(v => v.team !== u.team && v.hp > 0);
+    const direct = enemies.find(v => distance(u,v) <= b.terrain.attackRange(u) + v.stats.radius && b.terrain.canAttack(u,v,true));
+    if (direct) return { mode: "strike" as const, foe: direct.id };
+    for (const angle of angles) {
+      const end = { x: u.x + 8 * Math.cos(angle), y: u.y + 8 * Math.sin(angle) };
+      const foe = enemies.find(v => distance(end,v) + 4 < distance(u,v));
+      if (foe && !u.garrison && b.terrain.canMove(u,end,u.stats.radius) &&
+          bodyPathClear(u,end,b.index,true,u,true,b.configuration.rules.balance.softCollision,b.terrain.opposingPathScale))
+        return { mode: "route" as const, foe: foe.id, end };
+    }
+    return null;
+  }
   const reach = b.terrain.attackRange(u);
   const foes = b.index.nearby(u.x, u.y, 62, u.team === 0 ? 1 : 0)
     .filter(v => v.hp > 0 && distance(u, v) <= 62).sort((a, b) => distance(a, u) - distance(b, u) || a.id - b.id);

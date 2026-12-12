@@ -5,6 +5,7 @@ import { pressureLegClear } from "./frontage-pressure";
 
 export interface RangedLineRules {
   readonly approachRadii: number;
+  readonly coordinated?: boolean;
 }
 
 /** Extra local progress when an archer's normal formation waypoint has stopped moving. */

@@ -292,3 +292,9 @@ export const cavalryTrialConfiguration = snapshotBattleConfiguration({
     cavalryTrial: { speedGain: .18, detourRatio: 1.55, laneMargin: 11, stallSeconds: 1.8, contactMargin: 2.8 },
   },
 });
+export const coordinatedArchers = snapshotBattleConfiguration({
+  ...archerTrialConfiguration,
+  version: "prototype-v42-c21-line-140",
+  rulesVersion: "v4-engagement-archer-line-1",
+  rules: { ...archerTrialConfiguration.rules, rangedLine: { ...archerTrialConfiguration.rules.rangedLine!, coordinated: true } },
+});

@@ -214,6 +214,11 @@ export function createMovement(
       ? new Map<number, Point>()
       : planSquadRoutes(positions, terrain, time, regiments?.commands, decisions);
     const bySquad = new Map(positions.map((p) => [p.squad.id, p]));
+    // Snapshot contact before any soldier moves, independent of iteration order.
+    const firing = rules.rangedLine?.coordinated && !terrain.highland
+      ? new Set(positions.filter(p => p.squad.kind === "archer" &&
+        p.living.some(u => nearestAttackTarget(u, terrain, index, terrain.attackRange(u)))).map(p => p.squad.id))
+      : undefined;
     const constrained = terrain.definition.obstacles.length > 0;
     const clearances = new Map(
       constrained ? positions.map((p) => [p.squad.id, squadClearance(p)]) : [],
@@ -561,6 +566,12 @@ export function createMovement(
         }
         const foe = bySquad.get(command?.targetSquad ?? -1);
         if (!foe) continue;
+        if (firing && !firing.has(unit.squad)) {
+          unit.movementIntent = "marching";
+          advance(unit, marchSlot, unit.stats.speed, dt, terrain, index, time, constrained, undefined,
+            false, !constrained);
+          continue;
+        }
         const dx = foe.x - unit.x, dy = foe.y - unit.y;
         const improves = (p: Point) => (p.x - unit.x) * dx + (p.y - unit.y) * dy > 0;
         const routed = !!sharedPath && !terrain.canMove(unit, slot, unit.stats.radius);

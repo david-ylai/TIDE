@@ -5,7 +5,7 @@ import { contactWrapConfiguration, fasterRegimentTrial, regimentFlankConfigurati
 import { regimentSupportConfiguration, regimentSupportFastConfiguration, regimentTacticsConfiguration, regimentTacticsFastConfiguration } from "../battle/runtime";
 import { b4CadenceTrial, compactCadenceConfiguration, compactContactConfiguration, independentCommandConfiguration } from "../battle/runtime";
 import { sharedFrontageConfiguration, sharedFrontageFastConfiguration } from "../battle/runtime";
-import { archerTrialConfiguration, bearingConfiguration, cavalryTrialConfiguration, continuousFrontageConfiguration, meleeArchitectureConfiguration, meleeTrialConfiguration, recoveryConfiguration, rejoinConfiguration } from "../battle/runtime";
+import { archerTrialConfiguration, bearingConfiguration, cavalryTrialConfiguration, coordinatedArchers, continuousFrontageConfiguration, meleeArchitectureConfiguration, meleeTrialConfiguration, recoveryConfiguration, rejoinConfiguration } from "../battle/runtime";
 import { coreUnitKind } from "../progression";
 
 interface SandboxConfiguration {
@@ -140,7 +140,7 @@ const entries: readonly SandboxConfiguration[] = [
     compactContactConfiguration, compactCadenceConfiguration, independentCommandConfiguration,
     sharedFrontageConfiguration, sharedFrontageFastConfiguration, bearingConfiguration, recoveryConfiguration,
     continuousFrontageConfiguration, rejoinConfiguration, meleeArchitectureConfiguration, meleeTrialConfiguration, archerTrialConfiguration,
-    cavalryTrialConfiguration].map(configuration =>
+    cavalryTrialConfiguration, coordinatedArchers].map(configuration =>
     ({ configuration, policies: basic, strategyVersion: "debug-basic-v1" })),
   ...[...Object.values(twoRankShowcaseConfigurations), contactWrapShowcaseConfiguration, regimentFlankShowcase, regimentFlankFastShowcase,
     regimentSupportShowcase, regimentSupportFastShowcase, regimentTacticsShowcase, regimentTacticsFastShowcase,
