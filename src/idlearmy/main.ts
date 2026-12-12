@@ -11,7 +11,7 @@ export function mountSandbox(root: HTMLElement, createRenderer: CreateSandboxRen
   manual = false): () => void {
   mounted.get(root)?.dispose();
   const review = manual ? initialManualReview(preset) : undefined;
-  const key = review ? reviewPreset(review.scene.id, review.version, review.fast, review.layout) :
+  const key = review ? reviewPreset(review.scene.id, review.version) :
     preset && Object.hasOwn(sandboxScenarios, preset) ? preset as SandboxScenario : "contact";
   const controller = new SandboxGameController(root, createRenderer, scenario ?? sandboxScenario(key), key, review);
   mounted.set(root, controller);

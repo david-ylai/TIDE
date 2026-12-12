@@ -1,0 +1,5 @@
+320×568: canvas 300×188, five cases, 140%/100% rules and touch controls passed
+E: continuous 1× battle advanced at least 8s and changed the canvas
+Officer scene: configured officer loss was visible in the 1× battle
+390×844: canvas 370×485, five cases, 140%/100% rules and touch controls passed
+568×320: canvas 548×128, five cases, 140%/100% rules and touch controls passed

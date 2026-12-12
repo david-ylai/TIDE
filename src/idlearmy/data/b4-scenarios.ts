@@ -15,6 +15,21 @@ const configurations = {
   shared: [sharedFrontageConfiguration, sharedFrontageShowcase],
   play: [sharedFrontageFastConfiguration, sharedFrontageFastShowcase],
 };
+const labels: Record<B4Case, string> = {
+  A: "單方陣對戰", E: "25 強兵對 75 弱兵", reinforce: "原始多方陣突破及支援",
+  elite: "精銳方陣連續突破", officer: "士官死亡測試", narrow: "窄橋回歸",
+};
+const variantLabels: Record<B4Variant, string> = {
+  b3: "B.3 原攻速", density: "僅碰撞與站位", cadence: "碰撞＋140% 攻速",
+  command: "士官獨立・原攻速", shared: "共享戰區・原攻速", play: "B.4 完整・140% 攻速",
+};
+export type B4Preset = `b4:${B4Case}:${B4Variant}`;
+export const b4Presets = Object.fromEntries(Object.entries(labels).flatMap(([key, label]) =>
+  Object.entries(variantLabels).map(([variant, name]) => [`b4:${key}:${variant}`, `${name}｜${label}`]))) as Record<B4Preset, string>;
+export function b4Preset(preset: B4Preset) {
+  const [, key, variant] = preset.split(":");
+  return b4Scenario(key as B4Case, variant as B4Variant);
+}
 
 export function b4Scenario(key: B4Case, variant: B4Variant) {
   const scene = tacticalScenario(key === "officer" || key === "elite" ? "reinforce" : key);

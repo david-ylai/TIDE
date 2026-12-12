@@ -1,5 +1,10 @@
 # IDLEARMY V4.0 第一階段交接
 
+## V4.2 Phase B.4｜戰鬥品質整合
+
+- 沿用 B.3 多方陣架構，依序獨立提交：碰撞與站位、140% 試玩攻速、士官陣亡後的基本協調、相鄰共享戰線、手機整合。見 [B.4 驗收與重現](docs/dev-control/V42_PHASE_B4_VERIFICATION.md)。
+- B.4 的規則、原 E、歷史 B.3 及原始測試輸出均可對照。R045～R049 待複驗；不自動進入 Phase C、D 或 V4.3。
+
 ## V4.2 Phase B.1～B.3｜整陣戰術實驗
 
 - [B.1 整陣側翼與攻速](docs/dev-control/V42_PHASE_B1_VERIFICATION.md)（`cc2c160`），[B.2 動態戰區及支援](docs/dev-control/V42_PHASE_B2_VERIFICATION.md)（`7a03312`）及 [B.3 布陣、窄橋與包圍](docs/dev-control/V42_PHASE_B3_VERIFICATION.md)分開留存。20 Hz、120 秒、原始 E 配置、A.3 回放及既有碰撞不變。待技術複驗與使用者人工試玩，未開始 Phase C、Phase D 或 V4.3。

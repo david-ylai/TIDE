@@ -137,6 +137,26 @@ const overview = ({ attacks, initial: _initial, units: _units, ...stats }: Retur
   })),
 });
 
+it("B.4-5 measures integrated E pressure, faster hit cadence and arrival before the front collapses", () => {
+  const results = (["b3", "shared", "play"] as const).map(preset => trace(b4Scenario("E", preset), 440));
+  console.info("B4_E_INTEGRATION", JSON.stringify(results.map(overview)));
+  const [old, equal, fast] = results;
+  for (const result of [equal, fast]) {
+    expect(result.initial).toEqual(old.initial);
+    expect(result.walls + result.repeat + result.severe).toBe(0);
+    expect(result.distance[1]).toBeLessThan(old.distance[1]);
+    expect(result.threeSides[1]).toBeGreaterThan(45);
+    expect(result.longest[1]).toBeGreaterThan(20);
+    for (const lane of [2, 3]) {
+      const wing = result.attacks.filter(a => a.squad === lane);
+      expect(wing[0].tick).toBeLessThan(result.depleted[1] ?? result.tick);
+      expect(new Set(wing.map(a => a.unit)).size).toBeGreaterThan(18);
+    }
+  }
+  expect(fast.starts[1]).toBeLessThan(equal.starts[1]);
+  expect(fast.delay[0]).toBe(4);
+}, 20_000);
+
 it("B.4-1 compares actual A and E contact at identical attack speed and legal geometry", () => {
   for (const key of ["A", "E"] as const) {
     const a = b4Scenario(key, "b3"), b = b4Scenario(key, "density");
