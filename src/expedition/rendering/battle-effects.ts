@@ -9,6 +9,7 @@ import { arrowArcHeightFor } from "../../battle-core/arrow-trajectory";
 import { highlandNavigationRules as H } from "../data/highlands";
 
 export interface PresentationOptions {
+  attackTickSeconds?: number;
   elapsed?: number;
   paused?: boolean;
   shake?: boolean;

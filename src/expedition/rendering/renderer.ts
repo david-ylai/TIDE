@@ -174,12 +174,12 @@ export class BattleRenderer {
     }
     const remains = selectRemains(battle.store.units, time);
     for (const unit of remains.corpses)
-      this.cache.draw(ctx, unit, time, lod, battle.setup.hero);
+      this.cache.draw(ctx, unit, time, lod, battle.setup.hero, options.attackTickSeconds);
     drawGraves(ctx, remains.graves, time);
     // No culling or population sampling: one draw call for every living soldier at every LOD.
     for (const unit of battle.store.units) {
       if (unit.hp <= 0) continue;
-      this.cache.draw(ctx, unit, time, lod, battle.setup.hero);
+      this.cache.draw(ctx, unit, time, lod, battle.setup.hero, options.attackTickSeconds);
       if (unit.hero) {
         this.audit.drawnHero++;
         ctx.strokeStyle = "#f0d991";

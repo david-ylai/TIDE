@@ -3,6 +3,7 @@ import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 import type { BattleScenario } from "../src/idlearmy/battle/scenario";
 import { angleDelta } from "../src/battle-core/movement-policy";
 import { b4Scenario } from "../src/idlearmy/data/b4-scenarios";
+import { timedAttackPose } from "../src/expedition/rendering/unit-cache";
 
 const quantile = (values: readonly number[], q: number) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -120,4 +121,29 @@ it("B.4-1 compares actual A and E contact at identical attack speed and legal ge
       expect(first?.tick ?? Infinity).toBeLessThan(next.depleted[1] ?? next.tick);
     }
   }
+}, 20_000);
+
+it("B.4-2 lands a real 4-tick windup and a 12-tick weapon cadence without late wings", () => {
+  const normal = b4Scenario("E", "density"), fast = b4Scenario("E", "cadence");
+  expect(fast.armies).toEqual(normal.armies);
+  const a = new ScenarioBattle(normal), b = new ScenarioBattle(fast);
+  b.battle.store.units.forEach((u, i) => {
+    const ordinary = a.battle.store.units[i].stats;
+    expect(u.stats).toEqual({ ...ordinary, interval: ordinary.interval / 1.4, windup: ordinary.windup * .75 });
+  });
+  a.dispose(); b.dispose();
+  const old = trace(normal), next = trace(fast);
+  console.info("B4_CADENCE", JSON.stringify([overview(old), overview(next)]));
+  expect(old.starts).toEqual([17, 17]);
+  expect(next.starts).toEqual([12, 12]);
+  expect(next.impacts).toEqual([12, 12]);
+  expect(next.delay).toEqual([4, 4]);
+  expect(next.repeat).toBe(0);
+  expect(next.windupMotion).toBe(0);
+  expect(next.walls).toBe(0);
+  for (const lane of [2, 3]) expect(next.attacks.find(a => a.squad === lane)?.tick ?? Infinity)
+    .toBeLessThan(next.depleted[1] ?? next.tick);
+  expect(timedAttackPose(.15, .18, .82 / 1.4, .05)).toBeLessThan(.5);
+  expect(timedAttackPose(.20, .18, .82 / 1.4, .05)).toBe(.5);
+  expect(timedAttackPose(.38, .18, .82 / 1.4, .05)).toBeUndefined();
 }, 20_000);

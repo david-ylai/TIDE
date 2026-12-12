@@ -61,6 +61,7 @@ export function validateUnitProfile(stats: Readonly<UnitStats>, basePower: numbe
 export function validateConfiguration(config: ArmyBattleConfiguration): void {
   label(config.version, "version");
   label(config.rulesVersion, "rulesVersion");
+  if (config.attackCadenceTrial !== undefined && config.attackCadenceTrial !== true) invalid("attackCadenceTrial");
   const { rules, limits, movement } = config;
   shape(idleArmyPrototypeRules, rules, "rules");
   if (rules.engagement !== undefined && rules.engagement !== "v1") invalid("rules.engagement");

@@ -11,7 +11,7 @@ if (mobilePlaytest || version === "4") {
   mountSandbox(document.querySelector<HTMLElement>("#app")!, (canvas) => {
     const renderer = new BattleRenderer(canvas);
     return {
-      draw: (view, overlay) => renderer.render(view, false, undefined, { shake: false },
+      draw: (view, overlay, attackTickSeconds) => renderer.render(view, false, undefined, { shake: false, attackTickSeconds },
         overlay && ((ctx, pass) => drawFrontlineOverlay(ctx, pass, view, overlay))),
       resetCamera: () => renderer.resetCamera(),
       get drawnSoldiers() {

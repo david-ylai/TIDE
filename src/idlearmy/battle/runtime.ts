@@ -203,3 +203,16 @@ export const compactContactConfiguration = snapshotBattleConfiguration({
     meleeContact: { enemyScale: .84, preferredGap: 3.5 },
   },
 });
+
+export const phaseB4AttackFrequency = 1.4;
+const phaseB4WindupRatio = .75;
+export function b4CadenceTrial(configuration: ArmyBattleConfiguration): ArmyBattleConfiguration {
+  return snapshotBattleConfiguration({
+    ...configuration, version: configuration.version + "-140",
+    attackCadenceTrial: true,
+    rules: { ...configuration.rules, unitProfiles: Object.fromEntries(Object.entries(configuration.rules.unitProfiles)
+      .map(([kind, stats]) => [kind, { ...stats, interval: stats.interval / phaseB4AttackFrequency,
+        windup: Math.min(stats.windup * phaseB4WindupRatio, stats.interval / phaseB4AttackFrequency) }])) as BattleRules["unitProfiles"] },
+  });
+}
+export const compactCadenceConfiguration = b4CadenceTrial(compactContactConfiguration);

@@ -15,6 +15,14 @@ import { expeditionBalance as B } from "../data/balance";
 
 const visuals = [...expeditionUnitVisuals, ...expeditionHeroVisuals];
 
+export function timedAttackPose(elapsed: number, windup: number, interval: number, step: number): number | undefined {
+  const impact = Math.max(step, Math.ceil(windup / step - 1e-9) * step);
+  const recovery = Math.min(.16, Math.max(step, interval - impact));
+  if (elapsed < 0 || elapsed > impact + recovery + 1e-9) return undefined;
+  if (elapsed + 1e-9 < impact) return .5 * elapsed / impact;
+  return Math.min(1, .5 + .5 * (elapsed - impact) / recovery);
+}
+
 export class UnitFrameCache {
   private readonly atlas = new SpriteAtlas(visuals);
   private readonly sprite = new SpriteUnitRenderer(this.atlas);
@@ -107,6 +115,7 @@ export class UnitFrameCache {
     time: number,
     lod: UnitLod,
     heroKind: HeroKind = "warrior",
+    attackTickSeconds?: number,
   ): void {
     const dead = unit.hp <= 0;
     const attackPhase = time - unit.attackStarted;
@@ -114,18 +123,20 @@ export class UnitFrameCache {
       unit.stats.windup,
       (unit.castUntil ?? 0) - unit.attackStarted,
     );
+    const synced = attackTickSeconds === undefined ? undefined :
+      timedAttackPose(attackPhase, windup, unit.stats.interval, attackTickSeconds);
     const state: UnitAnimationState = dead
       ? "death"
       : time < unit.hitUntil
         ? "hit"
-        : unit.attackStarted >= 0 && attackPhase <= windup + 0.16
+        : unit.attackStarted >= 0 && (attackTickSeconds === undefined ? attackPhase <= windup + 0.16 : synced !== undefined)
           ? "attack"
           : unit.moving
             ? "walk"
             : "idle";
     const phase =
       state === "attack"
-        ? attackPhase / (windup + 0.16)
+        ? synced ?? attackPhase / (windup + 0.16)
         : dead
           ? Math.min(0.85, (time - unit.deathAt) / 0.6)
           : ((state === "walk" && unit.walkDistance !== undefined ? unit.walkDistance / (unit.stats.radius * 5.5)

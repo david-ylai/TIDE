@@ -227,7 +227,7 @@ export class SandboxGameController {
         statuses: this.showOrders,
         orders: this.showOrders ? this.battle.describeContactLine() ?? [] : [],
         obstacles: this.battle.terrain.definition.obstacles,
-      } : undefined);
+      } : undefined, this.battle.configuration.attackCadenceTrial ? 1 / this.battle.hz : undefined);
     } catch (error) {
       this.rendererFailure = error instanceof Error ? error.message : "Renderer draw failed";
     }

@@ -3,7 +3,7 @@ import type { BattleEventPage } from "../../battle-core/event-window";
 import type { FrontlineOverlay } from "./frontline-overlay";
 
 export interface SandboxRenderer {
-  draw(view: BattleView, overlay?: FrontlineOverlay): void;
+  draw(view: BattleView, overlay?: FrontlineOverlay, attackTickSeconds?: number): void;
   resetCamera(): void;
   consumeEvents?(page: BattleEventPage): void;
   dispose?(): void;

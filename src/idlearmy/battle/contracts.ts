@@ -42,6 +42,7 @@ export interface ArmySkillOrder {
 }
 
 export interface ArmyBattleConfiguration {
+  readonly attackCadenceTrial?: true;
   readonly version: string;
   readonly rulesVersion: string;
   readonly rules: BattleRules;
