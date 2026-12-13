@@ -20,6 +20,7 @@ export interface BattleRules {
   readonly rampAssault?: boolean;
   readonly terrainMarch?: true;
   readonly highlandBowReengage?: true;
+  readonly highlandBowAscent?: true;
   readonly cavalryTrial?: CavalryTrialRules;
   readonly meleeContact?: {
     readonly enemyScale: number;

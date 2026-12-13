@@ -6,7 +6,7 @@ import {
   sandboxScenario,
   type SandboxScenario,
 } from "../data/sandbox";
-import { armsReview, armsReviewPreset, hasArmsComparison, initialManualReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset,
+import { armsReview, armsReviewPreset, hasArmsComparison, initialManualReview, isBowReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset,
   type ReviewVersion } from "../data/manual-review";
 import { reviewLabels } from "../data/tactics-review";
 import { regimentTacticsConfiguration } from "../battle/runtime";
@@ -291,7 +291,8 @@ export class SandboxGameController {
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
-    const title = battle.configuration.rules.highlandBowReengage ? "IDLEARMY V4.2 · C.4 試驗" :
+    const title = battle.configuration.rules.highlandBowAscent ? "IDLEARMY V4.2 · C.4.1.1" :
+      battle.configuration.rules.highlandBowReengage ? "IDLEARMY V4.2 · C.4 試驗" :
       battle.configuration.rules.cavalryTrial?.impactLine ? "IDLEARMY V4.2 · C.3.6 試驗" :
       battle.configuration.rules.cavalryTrial?.wedge ? "IDLEARMY V4.2 · C.3.4" :
       battle.configuration.rules.terrainMarch ? "IDLEARMY V4.2 · 地形與固守" :
@@ -345,7 +346,8 @@ export class SandboxGameController {
       if (button.dataset.action === "rule-latest" || button.dataset.action === "rule-baseline") {
         if(this.review?.mode==="arms") {
           const key=this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value;
-          button.textContent=reviewLabels(key)[button.dataset.action==="rule-latest"?0:1];
+          const labels=isBowReview(key)?["修正版","0b03185 原版"]:reviewLabels(key);
+          button.textContent=labels[button.dataset.action==="rule-latest"?0:1];
         }
         button.setAttribute("aria-pressed", String(button.dataset.action === `rule-${this.reviewVersion}`));
         continue;

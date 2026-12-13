@@ -38,6 +38,7 @@ export function createHighlandTactics(
     decisions?: DecisionSchedule,
     dt = 1 / B.hz,
     time = 0,
+    index?: SpatialIndex,
   ): Map<number, AssaultRoute> {
     const result = new Map<number, AssaultRoute>();
     if (!terrain.highland) return result;
@@ -72,6 +73,16 @@ export function createHighlandTactics(
       claims.set(enemy.squad.id, (claims.get(enemy.squad.id) ?? 0) + 1);
       const target = enemy.living[0];
       let destination: Point = { x: target.x, y: target.y };
+      if(rules.highlandBowAscent && index && group.length===1 && group[0].squad.kind==="archer") {
+        let march=marches.get(terrain);
+        if(!march)marches.set(terrain,march=new TerrainMarch());
+        const {aim,shooting}=bowPlan(terrain).advance(group[0],candidates,terrain,index,march,time,decisions);
+        const goals=aim?.route && aim.spot && aim.target ?
+          march.goals(group[0],aim.target.squad,aim.spot,terrain,dt,time,decisions,false,{route:aim.route,shooting}) :
+          new Map<number,Point>();
+        result.set(group[0].squad.id,{target:aim?.target?.id??-1,points:[],goals});
+        continue;
+      }
       if (rules.highlandBowReengage && group.length===1 && group[0].squad.kind==="archer") {
         let march=marches.get(terrain);
         if(!march)marches.set(terrain,march=new TerrainMarch());
@@ -215,7 +226,7 @@ export function createHighlandTactics(
       distance = Infinity;
     let refresh = decisions?.due("targeting") ?? true;
     const inside=(at: Point, margin = 0)=>!hold || Math.hypot(at.x-hold.center.x,at.y-hold.center.y)<=hold.radius-margin;
-    if ((!refresh || rules.engagement === "v1") && unit.target >= 0) {
+    if ((!refresh || rules.engagement === "v1" || ranged && rules.highlandBowAscent) && unit.target >= 0) {
       const locked = store.get(unit.target);
       if (locked && locked.hp > 0 && inside(locked) && terrain.canAttack(unit, locked, ranged)) {
         const d = Math.hypot(locked.x - unit.x, locked.y - unit.y);
@@ -275,7 +286,7 @@ export function createHighlandTactics(
     }
     if (unit.garrison) {
       if(rules.highlandBowReengage && ranged && terrain.elevation(unit)===terrain.highland!.height) {
-        const destination=bowPlan(terrain).relocate(unit,terrain,index,time);
+        const destination=bowPlan(terrain).relocate(unit,terrain,index,time,rules.highlandBowAscent);
         if(destination) unit.movementIntent="repositioning";
         return {destination};
       }
@@ -324,7 +335,9 @@ export function createHighlandTactics(
     }
     if (route?.goals) {
       unit.movementIntent = "marching";
-      return { destination: route.goals.get(unit.id), engaging: true };
+      const waypoint=route.goals.get(unit.id);
+      const lane=rules.highlandBowAscent&&ranged ? bowPlan(terrain).settleLane(unit,waypoint,terrain,index,time) : undefined;
+      return { destination: lane??waypoint, engaging: true };
     }
     if (route?.laneScale !== undefined && route.points.length) {
       // Follow the last visible leg of the shared route. A reachable old slot

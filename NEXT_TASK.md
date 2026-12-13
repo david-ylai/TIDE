@@ -1,15 +1,15 @@
-# 目前任務｜V4.2 戰術試驗完成，Phase D 門檻待確認
+# 目前任務｜V4.2 C.4.1.1 已提供試玩，等待複驗
 
-**狀態：完成 C.3.5～C.4.4 的原型與測量，尚未正式通過。** 騎兵部分續戰／朝向差距仍須複驗；指令中止於第 22 節，等候後段規格。
+**狀態：弓兵修正已做局部驗證，尚未正式驗收。** 請先試玩原部署「特殊入口固守」，再操作平地互射、必須登坡及兩波對照。
 
-- **本批交付**：[衝撞展寬、弓兵續戰與異部署](docs/dev-control/V42_TACTICS_TRIAL_VERIFICATION.md)。主入口為試驗版，提供 74ef9cc 或同規則異部署對照。
+- **本批交付**：[必要時合法登坡與逐兵證據](docs/dev-control/V42_BOW_ASCENT_VERIFICATION.md)。弓兵組四場可與 0b03185 同配置切換，其他歷史入口仍在。
 - **手機入口**：[V4 獨立試玩網站](https://david-ylai.github.io/idlearmy-v4-playtest/)與[發布及驗證流程](docs/dev-control/V4_MOBILE_PLAYTEST.md)。不取代人工驗收。
-- **限制**：K6 保留實體通行許可，後坡傷亡與騎兵轉向見報告。未開始正式攻城、Phase D 或 V4.3。
+- **限制**：並非所有弓兵都有登頂或射擊機會。坡口可發生實體壅塞，局部取樣仍有等待。未修改騎兵、140% 攻速或傷害規則。
 - **已登錄**：[V4.2 第一批](docs/dev-control/V42_ENGAGEMENT_VERIFICATION.md)七節點各 A／B 通過，通道許可及 V4.1 描述修正亦通過。正式寬度以正常方陣為尺度。
 - **待確認及未授權**：R042 正式傷害公式仍未決；不開始 V4.3 或其他發展節點。
 - **已登錄、未開工**：[V4.3 正式試玩 22 節完整規格](docs/dev-control/V43_FIRST_PLAYTEST_SPEC.md)與[交付規劃](docs/dev-control/V43_FIRST_PLAYTEST_PLAN.md)。先完成 V4.3 正式兵種與戰術 AI，才接試玩專用養成、自由部署、平原／三路峽谷與重挑。
 - **Git 同步**：依 `AGENTS.md` 提交並推送本次授權範圍到 `nightly/idlearmy-v4-v01`，以遠端 SHA 核對。不合併 `main`、不發布 Release、不 Force Push。
-- **停止條件**：試驗交付後停止，等待第 22 節後規格、Phase D 門檻及正式複驗。不開始 V4.3 或 V4.8。
+- **停止條件**：完成 C.4.1.1 後停止，等待技術複驗及手機人工試玩。Phase D 暫停；不開始其他 Phase C、騎兵、V4.3 或 V4.8。
 
 ## 人工驗收關卡
 

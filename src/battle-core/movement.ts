@@ -211,6 +211,7 @@ export function createMovement(
       decisions,
       dt,
       time,
+      index,
     );
     const routes = terrain.highland
       ? new Map<number, Point>()
@@ -472,6 +473,9 @@ export function createMovement(
             intent.engaging,
             undefined,
             !!squad?.holdArea || !!assault?.goals && intent.destination===assault.goals.get(unit.id),
+            !!rules.highlandBowAscent && unit.kind==="archer" && !unit.garrison,
+            false,
+            previousTravel,
           );
         continue;
       }

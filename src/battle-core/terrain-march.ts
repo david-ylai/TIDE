@@ -64,33 +64,66 @@ interface March {
   progress: number;
 }
 
+const CENTER = {x:0,y:0};
+const centerOf = (group:SquadPosition) =>
+  group.living.reduce((p,u)=>add(p,u,1/group.living.length),CENTER);
+
+function formationSpace(group:SquadPosition, terrain:BattleTerrain) {
+  const radius=Math.max(...group.living.map(u=>u.stats.radius));
+  const span=Math.max(radius,...group.living.map(u=>Math.abs(u.slotX)));
+  const capacity=Math.min(...terrain.highland!.ramps.map(r=>r.width/2-2));
+  const scale=Math.min(1,Math.max(0,(capacity-radius)/(span*1.4)));
+  const clearance=Math.ceil(Math.min(capacity,radius+span*scale*1.4));
+  const center=centerOf(group);
+  return {span,scale,clearance,origin:terrain.isFree(center,clearance)?center:group};
+}
+
+export interface FiringMarch {
+  readonly points: readonly Point[];
+  readonly clearance: number;
+  readonly revision: number;
+  readonly distance: number;
+}
+
 /** One ordered ground route per V4 formation, not one route or waypoint choice per soldier. */
 export class TerrainMarch {
   private readonly marches = new Map<number,March>();
   private readonly retries = new Map<number,{ enemy:number; revision:number; at:number }>();
 
+  preview(group:SquadPosition, destination:Point, terrain:BattleTerrain, probe:number,
+    decisions?:DecisionSchedule): FiringMarch | undefined {
+    const {origin,clearance}=formationSpace(group,terrain);
+    if(!terrain.isFree(origin,clearance) || !terrain.canMove(destination,destination,clearance))return undefined;
+    const found=terrain.canMove(origin,destination,clearance)?[origin,destination]:
+      terrain.navigation.route(`firing:${group.squad.id}:${probe}`,origin,destination,clearance,decisions,undefined,true);
+    let first=found.length-1;
+    while(first>=0&&!terrain.canMove(origin,found[first],clearance))first--;
+    if(first<0)return undefined;
+    const points=[origin,...found.slice(first)];
+    if(distance(points.at(-1)!,destination)>.01 ||
+      points.some((p,i)=>i>0&&!terrain.canMove(points[i-1],p,clearance))) return undefined;
+    const length=points.reduce((n,p,i)=>i?n+distance(points[i-1],p):0,0);
+    return {points:points.map(p=>({x:p.x,y:p.y})),clearance,revision:terrain.navigation.revision,distance:length};
+  }
+
   goals(group: SquadPosition, enemy: number, destination: Point, terrain: BattleTerrain, dt: number, time: number,
-    decisions?: DecisionSchedule, pause = false): ReadonlyMap<number,Point> {
+    decisions?: DecisionSchedule, pause = false, firing?:{route:FiringMarch; shooting:ReadonlySet<number>}): ReadonlyMap<number,Point> {
     const {squad,living}=group, radius=Math.max(...living.map(u=>u.stats.radius));
     let march=this.marches.get(squad.id);
     if(!march || march.enemy!==enemy || march.revision!==terrain.navigation.revision ||
-        distance(march.destination,destination)>radius*10) {
+        distance(march.destination,destination)>(firing?.route ? .01 : radius*10)) {
       this.marches.delete(squad.id);
       const retry=this.retries.get(squad.id);
-      if(retry?.enemy===enemy && retry.revision===terrain.navigation.revision && time<retry.at) return new Map();
+      if(!firing && retry?.enemy===enemy && retry.revision===terrain.navigation.revision && time<retry.at) return new Map();
       this.retries.set(squad.id,{enemy,revision:terrain.navigation.revision,at:time+.75});
-      const span=Math.max(radius,...living.map(u=>Math.abs(u.slotX)));
-      const capacity=Math.min(...terrain.highland!.ramps.map(r=>r.width/2-2));
-      const scale=Math.min(1,Math.max(0,(capacity-radius)/(span*1.4)));
-      const clearance=Math.ceil(Math.min(capacity,radius+span*scale*1.4));
-      const center=living.reduce((p,u)=>add(p,u,1/living.length),{x:0,y:0});
-      const origin=terrain.isFree(center,clearance)?center:group;
-      const points=terrain.navigation.route(`terrain-march:${squad.id}`,origin,destination,clearance,decisions,enemy);
+      const {span,scale,clearance,origin}=formationSpace(group,terrain);
+      const points=firing?.route.points ??
+        terrain.navigation.route(`terrain-march:${squad.id}`,origin,destination,clearance,decisions,enemy);
       const path=new MarchPath(points.filter((p,i)=>!i || distance(p,points[i-1])>.01));
       if(!path.axes.length) return new Map();
       const axis=path.axes[0], side=right(axis);
       const slots=new Map(living.map(u=>{
-        const offset=minus(u,origin);
+        const offset=minus(u,firing?.route.points[0]??origin);
         return [u.id,{x:Math.max(-span,Math.min(span,dot(offset,side))),y:-dot(offset,axis)}];
       }));
       march={enemy,destination:{...destination},revision:terrain.navigation.revision,path,scale,slots,
@@ -105,7 +138,7 @@ export class TerrainMarch {
       const offset=slots.get(u.id)??{x:0,y:0};
       const s=path.measure(u,march.actual.get(u.id)??0,leash,offset.x*scale);
       march.actual.set(u.id,s);
-      if(u.attackAt<0) projected.push(s+offset.y);
+      if(u.attackAt<0&&!firing?.shooting.has(u.id)) projected.push(s+offset.y);
     }
     projected.sort((a,b)=>a-b);
     const actual=projected[Math.floor(projected.length*.65)]??march.progress;

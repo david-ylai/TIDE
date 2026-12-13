@@ -124,6 +124,9 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     }
   }
   if (rules.rangedLine !== undefined) number(rules.rangedLine.approachRadii, "rules.rangedLine.approachRadii", 1, 6);
+  if (rules.highlandBowAscent !== undefined &&
+      (rules.highlandBowAscent !== true || !rules.terrainMarch || !rules.highlandBowReengage || !rules.rangedLine))
+    invalid("rules.highlandBowAscent");
   if (rules.cavalryTrial !== undefined) {
     if (!rules.rangedLine) invalid("rules.cavalryTrial requires the archer prototype");
     number(rules.cavalryTrial.speedGain, "rules.cavalryTrial.speedGain", 0, .5);

@@ -339,3 +339,8 @@ export const tacticsTrial = snapshotBattleConfiguration({
   rulesVersion:"v4-engagement-tactics-1",
   rules:{...impactLineTrial.rules,highlandBowReengage:true},
 });
+export const bowAscentTrial = snapshotBattleConfiguration({
+  ...tacticsTrial, version:"prototype-v42-bow-ascent-140",
+  rulesVersion:"v4-engagement-bow-ascent-1",
+  rules:{...tacticsTrial.rules,highlandBowAscent:true},
+});

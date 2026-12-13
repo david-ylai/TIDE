@@ -1,5 +1,10 @@
 # IDLEARMY V4.0 第一階段交接
 
+## 2026-12-13｜C.4.1.1 弓兵索敵與登坡
+
+- 在 0b03185 原部署，以低地與駐守分組稽核至自然結算。新規則試玩用原有數值與地圖，另加兩波、原地互射及坡口開閉證據。見[逐兵複驗報告](docs/dev-control/V42_BOW_ASCENT_VERIFICATION.md)。
+- 仍有局部等待及導航成本差異。交付後等待使用者人工試玩及技術複驗；Phase D、騎兵下一輪與 V4.3 都不開始。
+
 ## V4.2｜C.3.5～C.4.4 工程試驗
 
 - 以 74ef9cc 為基準，保留 754e170、74ef9cc 規則及同場景證據。見[試驗報告](docs/dev-control/V42_TACTICS_TRIAL_VERIFICATION.md)。

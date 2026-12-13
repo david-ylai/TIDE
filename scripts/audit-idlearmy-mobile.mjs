@@ -7,9 +7,12 @@ import { chromium } from "playwright";
 const url = process.env.IDLEARMY_URL ?? "http://127.0.0.1:5177/?version=4";
 const expectedCommit = process.env.IDLEARMY_EXPECTED_SHA;
 const integrated = "v4-engagement-tactics-1", impact = "v4-engagement-impact-line-1";
+const bows = "v4-engagement-bow-ascent-1";
+const bowCases = ["G1","R4D","BA","R5"];
 const arms = [
+  ["G1","特殊入口固守",97], ["R4D","高低地弓兵互射",37], ["BA","沿坡道重新接戰",27], ["R5","弓兵重新接敵",48],
   ["K1", "騎兵對劍士", 37], ["KW","寬戰線衝撞",49], ["K2","騎兵對弓箭手",37], ["K3", "騎兵側翼攻擊弓箭手", 74],
-  ["R4", "高地 A：後方坡道", 37], ["R4B", "高地 B：正面斜坡", 37], ["G1","特殊入口固守",97],
+  ["R4", "高地 A：後方坡道", 37], ["R4B", "高地 B：正面斜坡", 37],
   ["M1", "五兵種共存", 150], ["screen", "盾槍掩護",132], ["cavalry","騎兵機動",132], ["concentration","方陣戰線",132],
 ];
 const latest = "v4-engagement-local-rejoin-1", baseline = "v4-engagement-continuous-frontage-1";
@@ -43,8 +46,8 @@ try {
     const status = page.locator("[data-status]");
     const selector = page.locator("[data-scenario]");
     const action = name => page.locator(`[data-action="${name}"]`);
-    await status.filter({ hasText: integrated }).waitFor();
-    assert.equal(await selector.inputValue(), "K1");
+    await status.filter({ hasText: bows }).waitFor();
+    assert.equal(await selector.inputValue(), "G1");
     assert.deepEqual(await selector.locator("option").allTextContents(), arms.map(row => row[1]));
     assert.equal(await page.locator("[data-comparison]").isVisible(), true);
     if (expectedCommit) assert.ok((await status.textContent()).includes(expectedCommit));
@@ -53,7 +56,7 @@ try {
     for (const [key, , count] of arms) {
       await selector.selectOption(key);
       const text = await status.textContent();
-      assert.ok(text.includes(key==="KW" || key==="K2" ? impact : integrated));
+      assert.ok(text.includes(bowCases.includes(key) ? bows : key==="KW" || key==="K2" ? impact : integrated));
       assert.ok(text.includes(`繪製 ${count} 人`));
       assert.equal(await status.getAttribute("data-attack-percent"), "140");
       assert.equal(await action("speed").textContent(), "1×");
@@ -62,25 +65,29 @@ try {
         await action("rule-baseline").tap();
         assert.equal(await action("rule-baseline").getAttribute("aria-pressed"), "true");
         assert.ok((await status.textContent()).includes(`繪製 ${count} 人`));
-        const before = key === "G1" || key.startsWith("R") ? "formation-terrain-1" :
+        const before = bowCases.includes(key) ? integrated : key.startsWith("R") ? "formation-terrain-1" :
           ["screen","cavalry","concentration"].includes(key)?integrated:"wedge-1";
         assert.ok((await status.textContent()).includes(before));
         await action("rule-latest").tap();
         assert.equal(await action("rule-latest").getAttribute("aria-pressed"), "true");
       }
     }
-    if (viewport.width === 390) for (const key of ["KW", "K1", "M1"]) {
+    if (viewport.width === 390) for (const key of ["G1","BA"]) {
+      if (key === "BA") assert.ok((await page.goto(url))?.ok());
       await selector.selectOption(key);
+      const count = arms.find(row => row[0] === key)[2];
+      await status.filter({ hasText: `繪製 ${count} 人` }).waitFor();
       assert.equal(await action("play").textContent(), "開始");
       await action("play").tap();
+      await action("play").filter({ hasText: "暫停" }).waitFor();
       try {
         await status.filter({ hasText: "一方陣亡" }).waitFor({ timeout: 60000 });
       } catch (error) {
-        throw new Error(`${key} did not settle at 1×: ${await status.textContent()}`, { cause: error });
+        throw new Error(`${key} did not settle at 1×: ${await status.textContent()} ${failures.join("; ")}`, { cause: error });
       }
       log(`${key}: 1× natural settlement at ${parseFloat(await status.textContent())} simulated seconds`);
     }
-    log(`${viewport.width}×${viewport.height}: 11 current cases, 1× default, 150 individual units and rules/deployment switches verified`);
+    log(`${viewport.width}×${viewport.height}: 14 current cases, 1× default, 150 individual units and rules/deployment switches verified`);
     await page.locator('[data-review-entry="rejoin"]').tap();
     await status.filter({ hasText: latest }).waitFor();
     assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-b51-rejoin-140");
@@ -173,8 +180,8 @@ try {
     const oldLink = new URL(url);
     oldLink.searchParams.set("preset", "frontageB");
     await page.goto(oldLink.href);
-    await status.filter({ hasText: integrated }).waitFor();
-    assert.equal(await selector.inputValue(), "K1");
+    await status.filter({ hasText: bows }).waitFor();
+    assert.equal(await selector.inputValue(), "G1");
     assert.equal(await selector.locator("option").count(), arms.length);
     log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, three rejoin cases, equal 140% rules and touch controls passed`);
     await page.locator('[data-review-entry="melee"]').tap();
@@ -195,8 +202,8 @@ try {
       }
     }
     await page.locator('[data-review-entry="arms"]').tap();
-    await status.filter({ hasText: integrated }).waitFor();
-    assert.equal(await selector.inputValue(), "K1");
+    await status.filter({ hasText: bows }).waitFor();
+    assert.equal(await selector.inputValue(), "G1");
     assert.deepEqual(failures, []);
     log(`${viewport.width}×${viewport.height}: historical C.1 deployments and return to the current review verified`);
     await context.close();

@@ -1,6 +1,7 @@
 import type { B5Preset, RejoinPreset } from "./b5-scenarios";
 import { meleeReviewScenes, type MeleeCase, type MeleePreset } from "./c1-scenarios";
 import { currentReviewScenes, type CurrentReviewKey, type TacticsPreset } from "./tactics-review";
+import { bowReviewScenes,type BowReviewKey,type BowPreset } from "./bow-review-scenarios";
 
 export type ReviewVersion = "latest" | "baseline";
 export type ReviewMode = "rejoin" | "melee" | "arms";
@@ -29,12 +30,17 @@ export function meleeReviewPreset(scene: MeleeCase, version: ReviewVersion): Mel
 
 export const armsReview = {
   versions: { latest: "試驗版", baseline: "74ef9cc 對照" },
-  scenes: currentReviewScenes,
+  scenes: [...bowReviewScenes.map(scene=>({...scene,group:"弓兵修正"})),
+    ...currentReviewScenes.filter(scene=>scene.id!=="G1")],
 };
-export function armsReviewPreset(scene: CurrentReviewKey, version: ReviewVersion): TacticsPreset {
+export function isBowReview(scene:string):scene is BowReviewKey {
+  return bowReviewScenes.some(s=>s.id===scene);
+}
+export function armsReviewPreset(scene: CurrentReviewKey|BowReviewKey, version: ReviewVersion): TacticsPreset|BowPreset {
+  if(isBowReview(scene))return `bow:${scene}:${version}`;
   return `c4:${scene}:${version}`;
 }
-export const hasArmsComparison = (scene: string) => currentReviewScenes.some(s=>s.id===scene);
+export const hasArmsComparison = (scene: string) => armsReview.scenes.some(s=>s.id===scene);
 
 export function initialManualReview(preset?: string) {
   for (const scene of armsReview.scenes) {
