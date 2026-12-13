@@ -82,6 +82,21 @@ export function drawFrontlineOverlay(ctx: CanvasRenderingContext2D, pass: "groun
       ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
       ctx.strokeRect(wall.x, wall.y, wall.width, wall.height);
     }
+    if (view.setup.terrain === "bridge" && overlay.obstacles.length === 2) {
+      const [first, second] = overlay.obstacles;
+      const [west, east] = first.x < second.x ? [first, second] : [second, first];
+      const left = west.x + west.width, width = east.x - left;
+      if (width > 0 && west.y === east.y && west.height === east.height) {
+        // Cover the legacy backdrop deck with the actual passable deck.
+        ctx.fillStyle = "#a99b82";
+        ctx.fillRect(left, west.y, width, west.height);
+        ctx.fillStyle = "#8a7c69";
+        for (let y = west.y + 16; y < west.y + west.height; y += 16)
+          ctx.fillRect(left, y, width, 1);
+        ctx.strokeStyle = "#665545";
+        ctx.strokeRect(left, west.y, width, west.height);
+      }
+    }
   } else {
     const groups = new Map<string, { team: 0 | 1; number: number; x: number; y: number; edge: number; n: number; axis?: Point }>();
     const lookup = new Map(overlay.orders.map(o => [o.id, o]));

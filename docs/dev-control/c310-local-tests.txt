@@ -1,0 +1,42 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run tests/idlearmy-v42-formation-bridge.test.ts tests/idlearmy-manual-review.test.ts tests/idlearmy-v42-cavalry-crossing.test.ts --maxWorkers=1
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/idlearmy-v42-formation-bridge.test.ts > walks real formations through bridge of width 1
+C310 {"lanes":1,"queued":0,"illegal":0,"parallel":1,"redInBridge":0,"groups":[{"entry":21,"exit":55,"entered":26,"crossed":26,"hits":26,"wait":7,"exitSpan":94,"exitDepth":68}]}
+
+stdout | tests/idlearmy-v42-formation-bridge.test.ts > walks real formations through bridge of width 2
+C310 {"lanes":2,"queued":0,"illegal":0,"parallel":2,"redInBridge":0,"groups":[{"entry":37,"exit":97,"entered":26,"crossed":26,"hits":26,"wait":0,"exitSpan":66,"exitDepth":55},{"entry":73,"exit":135,"entered":26,"crossed":26,"hits":26,"wait":0,"exitSpan":87,"exitDepth":52},{"entry":19,"exit":48,"entered":26,"crossed":26,"hits":25,"wait":7,"exitSpan":97,"exitDepth":84}]}
+
+stdout | tests/idlearmy-v42-formation-bridge.test.ts > walks real formations through bridge of width 4
+C310 {"lanes":4,"queued":0,"illegal":0,"parallel":4,"redInBridge":0,"groups":[{"entry":39,"exit":99,"entered":26,"crossed":26,"hits":26,"wait":0,"exitSpan":65,"exitDepth":54},{"entry":39,"exit":99,"entered":26,"crossed":26,"hits":26,"wait":0,"exitSpan":65,"exitDepth":54},{"entry":39,"exit":99,"entered":26,"crossed":26,"hits":26,"wait":0,"exitSpan":65,"exitDepth":54},{"entry":39,"exit":99,"entered":26,"crossed":26,"hits":26,"wait":0,"exitSpan":65,"exitDepth":54}]}
+
+ ✓ tests/idlearmy-v42-formation-bridge.test.ts (4 tests) 3479ms
+   ✓ walks real formations through bridge of width 1  313ms
+   ✓ walks real formations through bridge of width 2  1288ms
+   ✓ walks real formations through bridge of width 4  1873ms
+stdout | tests/idlearmy-v42-cavalry-crossing.test.ts > advances through the published K6 approach (stationary guard: false)
+C39-BRIDGE {"rule":"v4-engagement-mounted-footprint-1","stationary":false,"firstForward":1,"firstQueue":1,"firstFile":0,"firstEntry":0,"firstExit":0,"entered":0,"exited":0,"queued":16,"maxFile":0,"advancedBy120":12.853408300928663,"advanceBeforeEntry":57.85815598807608,"impacts":0,"walls":0,"tick":460}
+C39-BRIDGE {"rule":"v4-engagement-mounted-routing-1","stationary":false,"firstForward":1,"firstQueue":1,"firstFile":0,"firstEntry":0,"firstExit":0,"entered":0,"exited":0,"queued":16,"maxFile":0,"advancedBy120":45.200000000000045,"advanceBeforeEntry":74.00000000000011,"impacts":0,"walls":0,"tick":451}
+
+stdout | tests/idlearmy-v42-cavalry-crossing.test.ts > advances through the published K6 approach (stationary guard: true)
+C39-BRIDGE {"rule":"v4-engagement-mounted-footprint-1","stationary":true,"firstForward":1,"firstQueue":1,"firstFile":1,"firstEntry":20,"firstExit":53,"entered":16,"exited":16,"queued":14,"maxFile":2,"advancedBy120":298.6,"advanceBeforeEntry":87.77981295077097,"impacts":0,"walls":0,"tick":251}
+C39-BRIDGE {"rule":"v4-engagement-mounted-routing-1","stationary":true,"firstForward":1,"firstQueue":1,"firstFile":1,"firstEntry":20,"firstExit":53,"entered":16,"exited":16,"queued":14,"maxFile":2,"advancedBy120":298.6,"advanceBeforeEntry":87.77981295077097,"impacts":0,"walls":0,"tick":252}
+
+stdout | tests/idlearmy-v42-cavalry-crossing.test.ts > gets through once the closed K6 throat is opened
+C39-BRIDGE {"rule":"v4-engagement-mounted-routing-1","stationary":true,"reopenAt":80,"firstForward":81,"firstQueue":81,"firstFile":81,"firstEntry":100,"firstExit":133,"entered":16,"exited":16,"queued":14,"maxFile":2,"advancedBy120":175.55962590154195,"advanceBeforeEntry":87.77981295077097,"impacts":0,"walls":0,"tick":332}
+
+ ✓ tests/idlearmy-v42-cavalry-crossing.test.ts (3 tests) 1917ms
+   ✓ advances through the published K6 approach (stationary guard: false)  1006ms
+   ✓ advances through the published K6 approach (stationary guard: true)  559ms
+   ✓ gets through once the closed K6 throat is opened  351ms
+ ✓ tests/idlearmy-manual-review.test.ts (34 tests) 178ms
+
+ Test Files  3 passed (3)
+      Tests  41 passed (41)
+   Start at  17:14:07
+   Duration  9.84s (transform 1.41s, setup 0ms, collect 3.05s, tests 5.57s, environment 1ms, prepare 463ms)
+

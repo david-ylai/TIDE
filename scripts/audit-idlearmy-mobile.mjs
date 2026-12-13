@@ -11,14 +11,17 @@ const bows = "v4-engagement-bow-ascent-1";
 const mounted = "v4-engagement-mounted-envelope-1";
 const footprint = "v4-engagement-mounted-footprint-1";
 const routing = "v4-engagement-mounted-routing-1";
-const routingCases = ["M1R","K6R"];
-const footprintCases = ["K1F","K3F","M1F","K13F","K6F"];
+const bridge = "v4-engagement-formation-bridges-1";
+const bridgeCases = ["B1","B2","B4"];
+const routingCases = ["M1R"];
+const footprintCases = ["K1F","K3F","M1F","K13F"];
 const mountedCases = ["K1M","K13","S13","KX","K3M","K5M"];
 const bowCases = ["G1","R4D","BA","R5"];
 const arms = [
-  ["M1R","五兵種混戰：騎兵索敵",150], ["K6R","騎兵窄橋：橋頭列隊",42],
+  ["B1","一陣寬橋｜騎兵過橋",52], ["B2","兩陣寬橋｜盾槍騎通行",130], ["B4","四陣寬橋｜多方陣並行",208],
+  ["M1R","五兵種混戰：騎兵索敵",150],
   ["K1F","騎兵對劍士：友軍碰撞",37], ["K3F","騎兵側翼攻弓：衝後補位",74],
-  ["M1F","五兵種混戰：騎兵續戰",150], ["K13F","騎兵一對三：包圍與補位",104], ["K6F","騎兵窄橋通行",42],
+  ["M1F","五兵種混戰：騎兵續戰",150], ["K13F","騎兵一對三：包圍與補位",104],
   ["K1M","騎兵對劍士：衝後近戰",37], ["K13","騎兵一對三：錐形衝撞",104], ["S13","劍士一對三：包圍對照",104],
   ["KX","騎兵橫向衝撞",52], ["K3M","騎兵側翼攻擊弓兵",74], ["K5M","騎兵對長槍兵",37],
   ["G1","特殊入口固守",97], ["R4D","高低地弓兵互射",37], ["BA","沿坡道重新接戰",27], ["R5","弓兵重新接敵",48],
@@ -61,10 +64,10 @@ try {
     const status = page.locator("[data-status]");
     const selector = page.locator("[data-scenario]");
     const action = name => page.locator(`[data-action="${name}"]`);
-    await status.filter({ hasText: routing }).waitFor();
-    assert.equal(await selector.inputValue(), "M1R");
+    await status.filter({ hasText: bridge }).waitFor();
+    assert.equal(await selector.inputValue(), "B1");
     assert.deepEqual(await selector.locator("option").allTextContents(), arms.map(row => row[1]));
-    assert.equal(await page.locator("[data-comparison]").isVisible(), true);
+    assert.equal(await page.locator("[data-comparison]").isVisible(), false);
     if (expectedCommit) assert.ok((await status.textContent()).includes(expectedCommit));
     const release = await page.locator("[data-playtest-version]").textContent();
     assert.match(release, /^試玩 \d{10}$/);
@@ -76,25 +79,25 @@ try {
       const build = await manifest.json();
       assert.equal(build.commit, expectedCommit);
       assert.equal(build.branch, "nightly/idlearmy-v4-v01");
-      assert.equal(build.rulesVersion, routing);
+      assert.equal(build.rulesVersion, bridge);
       assert.match(build.completedAt, /\+08:00$/);
       assert.equal(release, `試玩 ${build.playtestVersion}`);
     }
     const field = await page.locator("canvas").boundingBox();
     assert.ok(field.height >= Math.min(120, viewport.height * .45));
-    const checkedArms = viewports.length > 1 ? arms : arms.filter(([key]) => routingCases.includes(key) || key === "BA");
+    const checkedArms = viewports.length > 1 ? arms : arms.filter(([key]) => bridgeCases.includes(key) || key === "M1R" || key === "BA");
     for (const [key, , count] of checkedArms) {
       await selector.selectOption(key);
       const text = await status.textContent();
-      assert.ok(text.includes(routingCases.includes(key) ? routing : footprintCases.includes(key) ? footprint :
+      assert.ok(text.includes(bridgeCases.includes(key) ? bridge : routingCases.includes(key) ? routing : footprintCases.includes(key) ? footprint :
         mountedCases.includes(key) ? mounted : bowCases.includes(key) ? bows :
         key==="KW" || key==="K2" ? impact : integrated));
       assert.ok(text.includes(`繪製 ${count} 人`));
       assert.equal(await status.getAttribute("data-attack-percent"), "140");
       assert.equal(await action("speed").textContent(), "1×");
-      assert.equal(await page.locator("[data-comparison]").isVisible(), true);
+      assert.equal(await page.locator("[data-comparison]").isVisible(), !bridgeCases.includes(key));
+      if (bridgeCases.includes(key)) continue;
       {
-        if (routingCases.includes(key)) assert.ok((await action("rule-latest").textContent()).includes(release.slice(3)));
         await action("rule-baseline").tap();
         assert.equal(await action("rule-baseline").getAttribute("aria-pressed"), "true");
         assert.ok((await status.textContent()).includes(`繪製 ${count} 人`));
@@ -107,25 +110,21 @@ try {
       }
     }
     if (viewport.width === 390) {
-      await selector.selectOption("M1R");
-      await action("play").tap();
-      await page.waitForFunction(() => parseFloat(document.querySelector("[data-status]").textContent) >= 2);
-      await action("play").tap();
-      await selector.selectOption("K6R");
+      await selector.selectOption("B1");
       await page.locator("[data-diagnostics] summary").tap();
       await page.waitForFunction(() => document.querySelector("[data-diagnostics] pre").textContent.startsWith("{"));
       const read = async () => JSON.parse(await page.locator("[data-diagnostics] pre").textContent());
-      const starting = (await read()).units.filter(u => u.charge && u.armyId === "blue");
+      assert.equal((await read()).units.filter(u => u.charge && u.armyId === "blue").length, 26);
       await action("play").tap();
-      await page.waitForFunction(() => JSON.parse(document.querySelector("[data-diagnostics] pre").textContent).tick >= 80);
+      await page.waitForFunction(() => JSON.parse(document.querySelector("[data-diagnostics] pre").textContent)
+        .units.some(u => u.charge && u.armyId === "blue" && u.y < 478.8));
       await action("play").tap();
-      const sample = await read(), orders = new Map(sample.passageOrders);
-      const staged = sample.units.filter(u => starting.some(origin => origin.id === u.id && origin.y - u.y > 25) &&
-        orders.get(u.id)?.phase === "queue").length;
-      assert.ok(staged > 0, `K6 moved no riders toward the crossing at 1× (tick ${sample.tick})`);
-      log(`K6R: ${staged} riders advanced >25 while waiting for passage at tick ${sample.tick}; M1R runs at 1×`);
+      const sample = await read();
+      assert.equal(sample.passageOrders.length, 0);
+      assert.equal(await action("speed").textContent(), "1×");
+      log(`B1: the first rider cleared the far bank at 1× by tick ${sample.tick}, without file orders`);
     }
-    log(`${viewport.width}×${viewport.height}: ${checkedArms.length} rule comparisons, ${release}, 1× default verified`);
+    log(`${viewport.width}×${viewport.height}: ${checkedArms.length} scenarios, ${release}, 1× default verified`);
     await page.locator('[data-review-entry="rejoin"]').tap();
     await status.filter({ hasText: latest }).waitFor();
     assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-b51-rejoin-140");
@@ -218,8 +217,8 @@ try {
     const oldLink = new URL(url);
     oldLink.searchParams.set("preset", "frontageB");
     await page.goto(oldLink.href);
-    await status.filter({ hasText: routing }).waitFor();
-    assert.equal(await selector.inputValue(), "M1R");
+    await status.filter({ hasText: bridge }).waitFor();
+    assert.equal(await selector.inputValue(), "B1");
     assert.equal(await selector.locator("option").count(), arms.length);
     log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, three rejoin cases, equal 140% rules and touch controls passed`);
     await page.locator('[data-review-entry="melee"]').tap();
@@ -240,8 +239,8 @@ try {
       }
     }
     await page.locator('[data-review-entry="arms"]').tap();
-    await status.filter({ hasText: routing }).waitFor();
-    assert.equal(await selector.inputValue(), "M1R");
+    await status.filter({ hasText: bridge }).waitFor();
+    assert.equal(await selector.inputValue(), "B1");
     assert.deepEqual(failures, []);
     log(`${viewport.width}×${viewport.height}: historical C.1 deployments and return to the current review verified`);
     await context.close();

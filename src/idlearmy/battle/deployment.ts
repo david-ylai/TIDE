@@ -11,6 +11,7 @@ import { BattleFormation, type BattleSoldier } from "./formation";
 import type { ArmyBattleConfiguration, ArmyBattleSetup, UnitRole } from "./contracts";
 import { validateUnitProfile } from "./validation";
 import { coreUnitKind, formationMeleeStyle } from "../progression";
+import { normalFormationGeometry } from "./formation-geometry";
 
 export interface BattleArmy {
   readonly id: string;
@@ -96,8 +97,7 @@ export function deployArmies(
       validateUnitProfile(member.stats, member.basePower);
       validateUnitProfile(officer.stats, officer.basePower);
       const count = formation.soldierCount + 1;
-      const columns = Math.ceil(Math.sqrt(count));
-      const pitch = Math.max(member.stats.radius, officer.stats.radius) * 2 + 2;
+      const { columns, pitch } = normalFormationGeometry(count, Math.max(member.stats.radius, officer.stats.radius));
       const slots: Point[] = [];
       for (let i = 0; i < count; i++) {
         const column = i % columns,
