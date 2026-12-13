@@ -1,0 +1,15 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run tests/idlearmy-v42-phase-d-feedback.test.ts --maxWorkers=1
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+ ✓ tests/idlearmy-v42-phase-d-feedback.test.ts (1 test) 900ms
+   ✓ consumes multi-tick facts once, clears on disabling and isolates redeployment  899ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:00:53
+   Duration  2.63s (transform 524ms, setup 0ms, collect 1.48s, tests 900ms, environment 0ms, prepare 91ms)
+

@@ -3,16 +3,22 @@ const mode = new URLSearchParams(location.search);
 const version = mode.get("version");
 const mobilePlaytest = import.meta.env.VITE_V4_PLAYTEST === "1";
 if (mobilePlaytest || version === "4") {
-  const [{ mountSandbox }, { BattleRenderer }, { drawFrontlineOverlay }] = await Promise.all([
+  const [{ mountSandbox }, { BattleRenderer }, { drawFrontlineOverlay }, { TrialFeedback }] = await Promise.all([
     import("./idlearmy/main"),
     import("./expedition/rendering/renderer"),
     import("./idlearmy/sandbox/frontline-overlay"),
+    import("./idlearmy/sandbox/trial-feedback"),
   ]);
   mountSandbox(document.querySelector<HTMLElement>("#app")!, (canvas) => {
     const renderer = new BattleRenderer(canvas);
+    const feedback = new TrialFeedback();
     return {
+      consumeEvents: page => feedback.consume(page),
       draw: (view, overlay, attackTickSeconds) => renderer.render(view, false, undefined, { shake: false, attackTickSeconds },
-        overlay && ((ctx, pass) => drawFrontlineOverlay(ctx, pass, view, overlay))),
+        overlay && ((ctx, pass) => {
+          drawFrontlineOverlay(ctx, pass, view, overlay);
+          if (pass === "units") feedback.draw(ctx,view,overlay.feedback === true);
+        })),
       resetCamera: () => renderer.resetCamera(),
       get drawnSoldiers() {
         return renderer.audit.drawnSoldiers;

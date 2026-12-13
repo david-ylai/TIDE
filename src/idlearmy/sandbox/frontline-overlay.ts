@@ -2,6 +2,7 @@ import type { BattleUnitView, BattleView, Point, Rect, HighlandDefinition } from
 import type { LineOrder } from "../../battle-core/contact-line";
 
 export interface FrontlineOverlay {
+  readonly feedback?: boolean;
   readonly statuses: boolean;
   readonly mountedTrial?: boolean;
   readonly orders: readonly (LineOrder & { id: number })[];

@@ -16,3 +16,18 @@ No numerical experiment is justified without a measured problem and player feedb
 
 Raw evidence: phase-d-rhythm.txt. Outcomes and limitations will be consolidated after D.4.
 
+## D.2 event feedback
+
+Independent bounded (192 cues / 0.45 simulation seconds) renderer consumer uses the existing cross-tick
+event cursor. Attack starts, actual positive damage, projectile launch, death, first-charge damage and
+chargeBlocked produce distinct temporary marks; charge rings are stronger than normal hits. Existing
+projectile flight rendering remains authoritative. No ordinary attack displacement is added.
+Repeated frames do not consume facts again, pauses do not replay, redeployment clears the session,
+and settlement clears outstanding cues. The logic event log is unaffected by cosmetic capacity.
+
+Shield arcs indicate an actual shield soldier receiving damage, NOT a confirmed directional block:
+the protocol has no independent shield-block fact. No invented immunity or fake block is shown.
+This is a disclosed visual limitation, not grounds for modifying damage formulas.
+Raw local consumer test: phase-d-feedback.txt. Phase D baseline comparison disables these extra cues
+on the exact same scenario/rules; it is a presentation comparison, not a claim of improved battle AI.
+
