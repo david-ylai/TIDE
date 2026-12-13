@@ -1,5 +1,6 @@
 import type { Point,Soldier } from "./domain";
 import type { BattleTerrain } from "./terrain";
+import type { SquadPosition } from "./squad-tactics";
 
 export interface MountedLine {
   readonly forward: Point;
@@ -8,6 +9,24 @@ export interface MountedLine {
 }
 
 const projection=(a:Point,b:Point,axis:Point)=>(a.x-b.x)*axis.x+(a.y-b.y)*axis.y;
+
+export function crowdedChargeFront(living: readonly Soldier[], center: Point, forward: Point,
+  enemies: readonly SquadPosition[], edge: number, terrain: BattleTerrain): boolean {
+  const radius = Math.max(...living.map(u => u.stats.radius));
+  const side = { x: forward.y, y: -forward.x };
+  const shoulder = Math.max(...living.map(u => Math.abs(projection(u, center, side)))) + radius * 10;
+  const formations = new Set<string | number>();
+  for (const { squad, living: foes } of enemies) {
+    const local = foes.filter(v => {
+      const depth = projection(v, center, forward);
+      return depth >= 0 && depth <= edge + 6 * radius && Math.abs(projection(v, center, side)) <= shoulder;
+    });
+    if (local.length < Math.min(3, foes.length) ||
+        !local.some(v => terrain.canMove(center, v, radius))) continue;
+    formations.add(squad.regimentId ?? squad.id);
+  }
+  return formations.size >= 3;
+}
 
 /** Capture stable lateral lanes once; moving enemies cannot reshuffle the riders every tick. */
 export function lineFor(living:readonly Soldier[], center:Point, forward:Point, enemy:readonly Soldier[],

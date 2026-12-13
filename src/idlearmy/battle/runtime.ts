@@ -349,3 +349,8 @@ export const mountedMeleeTrial = snapshotBattleConfiguration({
   rulesVersion: "v4-engagement-mounted-melee-1",
   rules: { ...bowAscentTrial.rules, cavalryTrial: { ...bowAscentTrial.rules.cavalryTrial!, individualMelee: true } },
 });
+export const mountedEnvelopeTrial = snapshotBattleConfiguration({
+  ...mountedMeleeTrial, version: "prototype-v42-mounted-envelope-140",
+  rulesVersion: "v4-engagement-mounted-envelope-1",
+  rules: { ...mountedMeleeTrial.rules, cavalryTrial: { ...mountedMeleeTrial.rules.cavalryTrial!, conditionalLine: true } },
+});

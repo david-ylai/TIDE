@@ -51,3 +51,15 @@ export function wideCavalryScenario():BattleScenario {
     prototypeArmy("red",[["infantry",10,480,406],["infantry",10,385,406],["infantry",10,575,406]]),
   ]};
 }
+
+export function mountedEnvelopeScenario(layout: "local" | "distant" | "foot" | "open"): BattleScenario {
+  const red: PrototypePlacement[] = [["infantry",25,480,431]];
+  if (layout !== "open") {
+    const depth = layout === "distant" ? 185 : 431;
+    red.push(["infantry",25,392,depth],["infantry",25,568,depth]);
+  }
+  return { ...cavalryScenario("K1"), armies: [
+    prototypeArmy("blue",[[layout==="foot"?"infantry":"cavalry",25,480,765]]),
+    prototypeArmy("red",red),
+  ] };
+}

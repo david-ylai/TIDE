@@ -3,13 +3,14 @@ import type { RegimentCommand } from "./regiment-formation";
 import type { SquadPosition } from "./squad-tactics";
 import type { BattleTerrain } from "./terrain";
 import { segmentDistance } from "./contact-space";
-import { lineFor,lineOffsets,type MountedLine } from "./mounted-line";
+import { crowdedChargeFront,lineFor,lineOffsets,type MountedLine } from "./mounted-line";
 
 export interface CavalryTrialRules {
   readonly handoff?: "contact" | "rejoin";
   readonly wedge?: true;
   readonly impactLine?: true;
   readonly individualMelee?: true;
+  readonly conditionalLine?: true;
   readonly speedGain: number;
   readonly detourRatio: number;
   readonly laneMargin: number;
@@ -18,7 +19,7 @@ export interface CavalryTrialRules {
 }
 
 type Approach = { enemy: number; side: -1 | 1; path: Point[]; offsets: Map<number, Point>;
-  bestGap: number; lastProgress: number; revision: number; closing?: boolean };
+  bestGap: number; lastProgress: number; revision: number; closing?: boolean; concentrated?: boolean };
 type Wedge = { axis: Point; frame: Map<number,Point>; blend: number };
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const average = (units: readonly Soldier[]): Point => units.reduce((p, u) =>
@@ -94,13 +95,14 @@ export class CavalryApproach {
       if (living.some(u => u.chargeSpent) || enemy.some(p => p.living.some(v =>
         living.some(u => gap(u, v) < u.stats.radius + v.stats.radius + 4 && terrain.canAttack(u, v, false))))) {
         const line=this.lines.get(id);
-        if(!line) { handoff(false); continue; }
+        const wedge=this.routes.get(id)?.concentrated ? this.wedges.get(id) : undefined;
+        if(!line && !wedge) { handoff(false); continue; }
         let until=this.tails.get(id);
         if(until===undefined) {
           until=time+this.rules.stallSeconds;
           this.tails.set(id,until);
         }
-        cmd.mountedContact={forward:line.forward,until,rejoin:true,retainMarch:true,
+        cmd.mountedContact={forward:line?.forward ?? wedge!.axis,until,rejoin:true,retainMarch:true,
           individualMelee:this.rules.individualMelee};
         if(time>=until || living.every(u=>u.chargeSpent)) { handoff(true); continue; }
       }
@@ -138,23 +140,31 @@ export class CavalryApproach {
       cmd.waiting = false;
       cmd.destination = point;
       cmd.heading = Math.atan2(point.x - center.x, center.y - point.y);
+      const wedgeAxis=plan.concentrated&&this.tails.has(id)?cmd.mountedContact!.forward:undefined;
+      const wedgeGoal=wedgeAxis ? {x:center.x+wedgeAxis.x*living[0].stats.radius*8,
+        y:center.y+wedgeAxis.y*living[0].stats.radius*8} : point;
       let offsets=this.lineOrigins.get(id) ??
-        (this.rules.wedge ? this.shape(id,living,center,point,terrain,dt) ?? plan.offsets : plan.offsets);
+        (this.rules.wedge ? this.shape(id,living,center,wedgeGoal,terrain,dt) ?? plan.offsets : plan.offsets);
       let line=this.lines.get(id);
       const radius=living[0].stats.radius;
-      if(this.rules.impactLine && !line && plan.path.length===1) {
+      if(this.rules.impactLine && !line && !plan.concentrated && plan.path.length===1) {
         const d=gap(center,point)||1;
         const forward={x:(point.x-center.x)/d,y:(point.y-center.y)/d};
         const available=enemy.flatMap(p=>p.living).filter(u=>gap(u,target)<radius*30);
         const edge=Math.min(...available.map(u=>(u.x-center.x)*forward.x+(u.y-center.y)*forward.y));
         const advanceSeconds=target.squad.kind==="archer"?2.2:2;
         if(edge>radius*3 && edge<living[0].stats.speed*advanceSeconds+radius*3) {
-          line=lineFor(living,center,forward,available,terrain,time);
+          plan.concentrated = this.rules.conditionalLine && crowdedChargeFront(living,center,forward,enemy,edge,terrain);
+          if (!plan.concentrated) line=lineFor(living,center,forward,available,terrain,time);
           if(line) {
             this.lines.set(id,line);
             this.lineOrigins.set(id,offsets);
           }
         }
+      }
+      if (wedgeAxis) {
+        cmd.destination = wedgeGoal;
+        cmd.heading = Math.atan2(wedgeAxis.x,-wedgeAxis.y);
       }
       if(line) {
         offsets=lineOffsets(line,offsets,time,living[0].stats.speed,radius);
