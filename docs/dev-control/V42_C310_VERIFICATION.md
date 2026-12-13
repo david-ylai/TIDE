@@ -1,6 +1,6 @@
 # C.3.10 formation-width bridge verification
 
-Playtest: 2612131715. Baseline: e514367d1f0c408782332de3ba68b6ee99112f6d (2612131625).
+Playtest: 2612131717. Baseline: e514367d1f0c408782332de3ba68b6ee99112f6d (2612131625).
 Rules: v4-engagement-formation-bridges-1, inheriting mounted-routing-1 without AI or collision changes.
 Formal node count and approval status unchanged. Human acceptance pending.
 
@@ -47,11 +47,14 @@ These show real multi-column formations rather than single/double file. They do 
 - Mounted preservation: [c310-mounted-regression.txt](c310-mounted-regression.txt): 7/7 selected tests
   passed (25 unrelated tests skipped), including K1/K3/M1/one-versus-three/pike and historical bow isolation.
 - Lint/build raw output: [c310-lint.txt](c310-lint.txt), [c310-build.txt](c310-build.txt).
-- Typecheck passed. Targeted mobile smoke runs at 390x844 with actual 1x movement, pause/reset/speed,
+- [Typecheck raw output](c310-typecheck.txt) passed. Targeted mobile smoke runs at 390x844 with actual 1x movement, pause/reset/speed,
   historical comparisons, resource errors and release identity checks.
 - Local mobile output: [c310-mobile.txt](c310-mobile.txt). First rider cleared the north bank at tick 57
-  in Edge at 1x with zero file orders; five current/adjacent scenarios and retained infantry/melee controls passed.
+  in Edge at 1x with zero file orders (57/58 browser ticks in repeated smoke runs); five current/adjacent
+  scenarios and retained infantry/melee controls passed.
   Browser and Node ticks are recorded separately, not claimed bit-identical.
+- Visual review found the inherited C.3.9 title despite correct bridge rules; the title now identifies C.3.10,
+  with a smoke assertion. Final build completed at 17:17:45 +08:00; no earlier candidate was publicly delivered.
 - K6 stays available locally at `?version=4&sandbox=dev&preset=c39:K6R:latest`.
   Three-lane geometry/configuration is also registered at `bridge:B3`; primary menu exposes 1/2/4 only.
 - Existing mixed-battle circling candidates were not changed. No large-army or full-game testing performed.

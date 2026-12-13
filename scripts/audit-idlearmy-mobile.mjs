@@ -66,6 +66,7 @@ try {
     const action = name => page.locator(`[data-action="${name}"]`);
     await status.filter({ hasText: bridge }).waitFor();
     assert.equal(await selector.inputValue(), "B1");
+    assert.ok((await page.locator("h1").textContent()).includes("C.3.10"));
     assert.deepEqual(await selector.locator("option").allTextContents(), arms.map(row => row[1]));
     assert.equal(await page.locator("[data-comparison]").isVisible(), false);
     if (expectedCommit) assert.ok((await status.textContent()).includes(expectedCommit));

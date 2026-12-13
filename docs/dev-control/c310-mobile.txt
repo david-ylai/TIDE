@@ -1,5 +1,5 @@
-B1: the first rider cleared the far bank at 1× by tick 57, without file orders
-390×844: 5 scenarios, 試玩 2612131715, 1× default verified
+B1: the first rider cleared the far bank at 1× by tick 58, without file orders
+390×844: 5 scenarios, 試玩 2612131717, 1× default verified
 Historical E still advances at 1× and changes the canvas
 390×844: canvas 370×441, three rejoin cases, equal 140% rules and touch controls passed
 390×844: historical C.1 deployments and return to the current review verified

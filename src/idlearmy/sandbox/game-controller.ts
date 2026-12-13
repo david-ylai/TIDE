@@ -297,7 +297,8 @@ export class SandboxGameController {
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
-    const title = battle.configuration.rules.cavalryTrial?.stableMeleeRoute ? "IDLEARMY V4.2 · C.3.9" :
+    const title = battle.configuration.rulesVersion === "v4-engagement-formation-bridges-1" ? "IDLEARMY V4.2 · C.3.10" :
+      battle.configuration.rules.cavalryTrial?.stableMeleeRoute ? "IDLEARMY V4.2 · C.3.9" :
       battle.configuration.rules.cavalryTrial?.infantryFriendlyFootprint ? "IDLEARMY V4.2 · C.3.8" :
       battle.configuration.rules.cavalryTrial?.conditionalLine ? "IDLEARMY V4.2 · C.3.7" :
       battle.configuration.rules.highlandBowAscent ? "IDLEARMY V4.2 · C.4.1.1" :
