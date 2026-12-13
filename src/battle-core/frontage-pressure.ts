@@ -23,7 +23,7 @@ export interface PressureRoute {
 export function pressureLegClear(unit: Soldier, from: Point, to: Point, terrain: BattleTerrain,
   index: SpatialIndex, soft: number, leaving = true): boolean {
   return terrain.canMove(from, to, unit.stats.radius) &&
-    bodyPathClear(unit, to, index, true, from, leaving, soft, terrain.opposingPathScale);
+    bodyPathClear(unit, to, index, true, from, leaving, soft, terrain.opposingPathScale, terrain.friendlyRadius);
 }
 
 /** Scout a local forward field, not a route to a weapon slot. A side step is only
@@ -37,7 +37,7 @@ export function scoutPressure(unit: Soldier, foes: readonly Soldier[], forward: 
   const initialGap = distance(unit, target);
   const offsetFromOpening = opening ? Math.abs(dot(unit, side) - dot(opening, side)) : 0;
   const claimed = (point: Point) =>
-    reserved.some(c => distance(c.point, point) < (c.radius + unit.stats.radius) * soft + .2);
+    reserved.some(c => distance(c.point, point) < (c.radius + terrain.friendlyRadius(unit)) * soft + .2);
   const open = (from: Point, point: Point, leaving: boolean) => accepts(point) &&
     (!leaving || !claimed(point)) && pressureLegClear(unit, from, point, terrain, index, soft, leaving);
   const offsets = [[0, 1], [-1, 1], [1, 1], [-1, 0], [1, 0]] as const;

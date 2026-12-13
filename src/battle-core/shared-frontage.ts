@@ -97,11 +97,11 @@ export class SharedFrontage {
     const reach = radius * this.rules.reachRadii;
     const accepts = (point: Point) => distance(point, origin) <= reach;
     const free = (point: Point, u: Soldier) => !claims.some(c => (!this.continuous || c.owner !== u.id) &&
-      distance(c.point, point) < (c.radius + u.stats.radius) * this.soft);
+      distance(c.point, point) < (c.radius + terrain.friendlyRadius(u)) * this.soft);
     const record = (legs: Leg[], leg: Leg) => {
       legs.push(leg);
-      claims.push({ point: leg.point, radius: leg.unit.stats.radius, owner: leg.unit.id },
-        { point: leg.space, radius: leg.unit.stats.radius, owner: leg.unit.id });
+      claims.push({ point: leg.point, radius: terrain.friendlyRadius(leg.unit), owner: leg.unit.id },
+        { point: leg.space, radius: terrain.friendlyRadius(leg.unit), owner: leg.unit.id });
     };
     const legs: Leg[] = [];
     for (const prev of previous) {
@@ -124,7 +124,8 @@ export class SharedFrontage {
       const near = enemy.living.filter(u => accepts(u));
       if (!near.length) continue;
       const range = Math.max(...actors.map(u => terrain.attackRange(u)));
-      const windows = attackWindows(radius, range, near, forward, accepts, terrain, index, this.soft, true);
+      const windows = attackWindows(radius, range, near, forward, accepts, terrain, index, this.soft, true,
+        terrain.friendlyRadius(group.living[0]));
       const eligible = actors.filter(u => !legs.some(leg => leg.unit === u))
         .sort((a, b) => distance(a, midpoint) - distance(b, midpoint) || a.id - b.id);
       for (const u of eligible) {

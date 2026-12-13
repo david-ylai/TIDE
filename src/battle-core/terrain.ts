@@ -26,6 +26,11 @@ export function createTerrain(
       return rules.meleeContact ? { friendly: B.softCollision, enemy: rules.meleeContact.enemyScale } : undefined;
     }
     get opposingPathScale() { return rules.meleeContact?.enemyScale ?? 1; }
+    // Spatial queries and hard terrain continue to use the physical radius.
+    readonly friendlyRadius = (unit: Soldier) => rules.cavalryTrial?.infantryFriendlyFootprint &&
+      unit.kind === "cavalry" && unit.chargeSpent
+      ? Math.min(unit.stats.radius, rules.unitProfiles.infantry.radius)
+      : unit.stats.radius;
     readonly highland;
     readonly navigation;
     readonly passages?: FormationPassages;

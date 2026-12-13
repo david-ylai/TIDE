@@ -2,12 +2,12 @@
 
 使用者已授權把 V4 的瀏覽器建置公開到 [獨立的 GitHub Pages](https://david-ylai.github.io/idlearmy-v4-playtest/)。這是手機瀏覽器版，非原生 App；可使用行動網路，不必讓開發機持續執行。
 
-- 本期預設騎兵對劍士、1×／140%。「騎兵修正」首列六場，可與 `6e2addd` 同設定切換。弓兵原場景、雙向射擊、沿坡重新接戰與兩波試玩仍在「弓兵修正」，其他場景與部署比較亦保留。
-- 方向、閒置恢復的獨立變因及士官／窄橋不列於主頁；例如 `?version=4&sandbox=dev&preset=b5:elite:recovery` 為接戰恢復變因、`b5:officer:play` 在第 65 tick 執行擊倒士官測試指令。
+- 本期預設騎兵對劍士、1×／140%。「C.3.8 友軍碰撞」首列五場，可與 `2612131053` 同設定切換。弓兵與 C.3.7 原場景仍保留。
+- 未列於當期白名單的變因及士官測試保留在開發入口；例如 `?version=4&sandbox=dev&preset=b5:elite:recovery` 為接戰恢復變因、`b5:officer:play` 在第 65 tick 執行擊倒士官測試指令。
 - [本機開發入口](http://127.0.0.1:5177/?version=4&sandbox=dev) 才有歷史場景、開發場景、單步、快進至結算、士官指令與重播匯出。歷史直連請加上 `sandbox=dev`，例如 `?version=4&sandbox=dev&preset=frontageB`。正式建置不會因為帶了此參數就顯示開發介面。
 - [獨立發布流程](https://github.com/david-ylai/idlearmy-v4-playtest/actions)：每小時核對 `david-ylai/TIDE` 的 `nightly/idlearmy-v4-v01`，SHA 有變才建置並部署。需即時交付時，可在該儲存庫手動執行 `Publish IDLEARMY V4 playtest`，再驗證公開頁。Vite 的 base 是 `/idlearmy-v4-playtest/`，不更動原 `TIDE` Pages 或其發布環境。
-- 每次交付比對 [發布資訊](https://david-ylai.github.io/idlearmy-v4-playtest/playtest-build.json)、來源分支及頁面名稱與 SHA。C.3.7 用 `v4-engagement-mounted-envelope-1`，基準為 `v4-engagement-bow-ascent-1`；弓兵組不切至新騎兵規則。
-- 發布前，以觸控瀏覽器檢查 320×568、390×844、568×320；發布後以公開網址執行同一煙霧測試：將 `IDLEARMY_URL` 設為試玩網址、`IDLEARMY_EXPECTED_SHA` 設為來源 SHA，執行 `node scripts/audit-idlearmy-mobile.mjs`。模擬尺寸不等同手機真機；使用者仍負責人工觀感驗收。
+- 每次交付比對 [發布資訊](https://david-ylai.github.io/idlearmy-v4-playtest/playtest-build.json)、來源分支及頁面名稱與 SHA。C.3.8 用 `v4-engagement-mounted-footprint-1`，基準為 `v4-engagement-mounted-envelope-1`；弓兵組不切至新騎兵規則。
+- 發布前後以 390×844 觸控視窗跑煙霧測試：將 `IDLEARMY_URL` 設為試玩網址、`IDLEARMY_EXPECTED_SHA` 設為來源 SHA，執行 `node scripts/audit-idlearmy-mobile.mjs`。重大介面改動加設 `IDLEARMY_SMOKE_ALL_VIEWPORTS=1` 納入 320×568 與 568×320。模擬尺寸不等同手機真機，仍須人工試玩。
 - `D:\IDLEARMY` 本機人工驗收使用 `http://127.0.0.1:5177/?version=4`；局域網路只作備援，不需要用它開啟公開手機版。
 
 ## 切換下一階段

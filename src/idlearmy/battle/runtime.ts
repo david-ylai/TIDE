@@ -354,3 +354,10 @@ export const mountedEnvelopeTrial = snapshotBattleConfiguration({
   rulesVersion: "v4-engagement-mounted-envelope-1",
   rules: { ...mountedMeleeTrial.rules, cavalryTrial: { ...mountedMeleeTrial.rules.cavalryTrial!, conditionalLine: true } },
 });
+export const mountedFootprintTrial = snapshotBattleConfiguration({
+  ...mountedEnvelopeTrial, version: "prototype-v42-mounted-footprint-140",
+  rulesVersion: "v4-engagement-mounted-footprint-1",
+  rules: { ...mountedEnvelopeTrial.rules, cavalryTrial: {
+    ...mountedEnvelopeTrial.rules.cavalryTrial!, infantryFriendlyFootprint: true,
+  } },
+});

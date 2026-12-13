@@ -1,0 +1,33 @@
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+ ✓ tests/idlearmy-sandbox-controls.test.ts (6 tests) 4348ms
+   ✓ R014 Sandbox speed > keeps all same-tick state across 1x, 2x, 4x and mid-battle changes with pause  3100ms
+   ✓ R017/R018 Sandbox and headless share scene execution > switches presets and matches headless settlement and scripted commands through the controller  996ms
+stdout | tests/idlearmy-v42-bow-elevation.test.ts > compares three natural entrance battles and distinguishes the assault bows from defenders
+
+stdout | tests/idlearmy-v42-bow-elevation.test.ts > stays on the ground and exchanges real hits where a lowland firing site is reachable
+
+stdout | tests/idlearmy-v42-bow-elevation.test.ts > uses a real firing route through the only ramp (closed first: false)
+
+stdout | tests/idlearmy-v42-bow-elevation.test.ts > uses a real firing route through the only ramp (closed first: true)
+
+ ✓ tests/idlearmy-v42-bow-elevation.test.ts (6 tests) 10937ms
+   ✓ compares three natural entrance battles and distinguishes the assault bows from defenders  8261ms
+   ✓ leaves the original plains firing and reacquisition unchanged (R1)  325ms
+   ✓ leaves the original plains firing and reacquisition unchanged (R5)  359ms
+   ✓ stays on the ground and exchanges real hits where a lowland firing site is reachable  447ms
+   ✓ uses a real firing route through the only ramp (closed first: false)  689ms
+   ✓ uses a real firing route through the only ramp (closed first: true)  853ms
+ ✓ tests/expedition-collision-equivalence.test.ts (8 tests) 5423ms
+   ✓ Collision optimization preserves ordered physics > plains has identical movement, damage, casualties and result at every fixed step  1506ms
+   ✓ Collision optimization preserves ordered physics > bridge has identical movement, damage, casualties and result at every fixed step  1330ms
+   ✓ Collision optimization preserves ordered physics > swamp has identical movement, damage, casualties and result at every fixed step  1329ms
+   ✓ Collision optimization preserves ordered physics > forest has identical movement, damage, casualties and result at every fixed step  1228ms
+ ✓ tests/idlearmy-manual-review.test.ts (34 tests) 127ms
+
+ Test Files  4 passed (4)
+      Tests  54 passed (54)
+   Start at  11:17:05
+   Duration  13.40s (transform 972ms, setup 0ms, collect 4.22s, tests 20.83s, environment 1ms, prepare 463ms)
+

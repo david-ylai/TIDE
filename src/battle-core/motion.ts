@@ -54,8 +54,8 @@ export function createMotion(
             other.id !== target.id &&
             other.hp > 0 &&
             Math.hypot(other.x - point.x, other.y - point.y) <
-              (target.stats.radius + other.stats.radius) *
-                (other.team === target.team ? B.softCollision : 1) -
+              (other.team === target.team ? (terrain.friendlyRadius(target) + terrain.friendlyRadius(other)) * B.softCollision
+                : target.stats.radius + other.stats.radius) -
                 B.arrivalEpsilon,
         )
       )

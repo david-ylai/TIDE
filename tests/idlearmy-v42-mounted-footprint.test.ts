@@ -1,0 +1,53 @@
+import { expect, it } from "vitest";
+import { createBattleKernel } from "../src/battle-core/kernel";
+import { pressureLegClear } from "../src/battle-core/frontage-pressure";
+import { mountedEnvelopeTrial, mountedFootprintTrial } from "../src/idlearmy/battle/runtime";
+
+it.each([false, true])("uses the same friendly separation in either store order (cavalry first: %s)", reversed => {
+  const rules = mountedFootprintTrial.rules;
+  const kernel = createBattleKernel(rules);
+  const store = new kernel.soldierStore.SoldierStore();
+  const index = new kernel.spatialIndex.SpatialIndex();
+  const terrain = new kernel.terrain.BattleTerrain("plains");
+  const addRider = () => store.add("cavalry", 0, 300, 300);
+  const addSword = () => store.add("infantry", 0, 301, 300);
+  const [rider, sword] = reversed ? [addRider(), addSword()] : [addSword(), addRider()].reverse();
+  const soft = rules.balance.softCollision;
+  expect(soft).toBe(.78);
+  expect(rider.stats.radius).toBe(6.2);
+  expect(terrain.friendlyRadius(rider)).toBe(6.2);
+  kernel.collision.resolveCollisions(store, index, terrain);
+  expect(sword.x - rider.x).toBeCloseTo((6.2 + 4.6) * soft, 8);
+  rider.chargeSpent = true;
+  expect(terrain.friendlyRadius(rider)).toBe(4.6);
+  Object.assign(rider, { x: 300, y: 300 });
+  Object.assign(sword, { x: 301, y: 300 });
+  kernel.collision.resolveCollisions(store, index, terrain);
+  expect(sword.x - rider.x).toBeCloseTo(2 * 4.6 * soft, 8);
+  expect(rider.stats.radius).toBe(6.2);
+});
+
+it("opens the friendly gap after handoff without weakening the same enemy or terrain checks", () => {
+  const rules = mountedFootprintTrial.rules, kernel = createBattleKernel(rules);
+  const terrain = new kernel.terrain.BattleTerrain("plains");
+  const oldKernel = createBattleKernel(mountedEnvelopeTrial.rules);
+  const oldTerrain = new oldKernel.terrain.BattleTerrain("plains");
+  const index = new kernel.spatialIndex.SpatialIndex();
+  const store = new kernel.soldierStore.SoldierStore();
+  const rider = store.add("cavalry", 0, 300, 300);
+  const screen = store.add("infantry", 0, 308, 310);
+  const goal = { x: 300, y: 320 }, soft = rules.balance.softCollision;
+  index.rebuild(store.units);
+  expect(pressureLegClear(rider, rider, goal, terrain, index, soft)).toBe(false);
+  rider.chargeSpent = true;
+  expect(pressureLegClear(rider, rider, goal, terrain, index, soft)).toBe(true);
+  expect(pressureLegClear(rider, rider, goal, oldTerrain, index, soft)).toBe(false);
+  screen.team = 1;
+  index.rebuild(store.units);
+  expect(pressureLegClear(rider, rider, goal, terrain, index, soft)).toBe(false);
+  Object.assign(screen, { x: 301, y: 300 });
+  const opposing = rules.meleeContact!.enemyScale;
+  kernel.collision.resolveCollisions(store, index, terrain, opposing);
+  expect(screen.x - rider.x).toBeCloseTo((6.2 + 4.6) * opposing, 8);
+  expect(terrain.canMove(rider, { x: 5, y: 300 }, rider.stats.radius)).toBe(false);
+});

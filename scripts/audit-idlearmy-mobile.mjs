@@ -9,9 +9,13 @@ const expectedCommit = process.env.IDLEARMY_EXPECTED_SHA;
 const integrated = "v4-engagement-tactics-1", impact = "v4-engagement-impact-line-1";
 const bows = "v4-engagement-bow-ascent-1";
 const mounted = "v4-engagement-mounted-envelope-1";
+const footprint = "v4-engagement-mounted-footprint-1";
+const footprintCases = ["K1F","K3F","M1F","K13F","K6F"];
 const mountedCases = ["K1M","K13","S13","KX","K3M","K5M"];
 const bowCases = ["G1","R4D","BA","R5"];
 const arms = [
+  ["K1F","騎兵對劍士：友軍碰撞",37], ["K3F","騎兵側翼攻弓：衝後補位",74],
+  ["M1F","五兵種混戰：騎兵續戰",150], ["K13F","騎兵一對三：包圍與補位",104], ["K6F","騎兵窄橋通行",42],
   ["K1M","騎兵對劍士：衝後近戰",37], ["K13","騎兵一對三：錐形衝撞",104], ["S13","劍士一對三：包圍對照",104],
   ["KX","騎兵橫向衝撞",52], ["K3M","騎兵側翼攻擊弓兵",74], ["K5M","騎兵對長槍兵",37],
   ["G1","特殊入口固守",97], ["R4D","高低地弓兵互射",37], ["BA","沿坡道重新接戰",27], ["R5","弓兵重新接敵",48],
@@ -33,8 +37,12 @@ const meleeCases = [
   ["C4", "三兵種混合對戰", 102],
 ];
 const browser = await chromium.launch({ headless: true, channel: process.platform === "win32" ? "msedge" : undefined });
+const portrait = { width: 390, height: 844 };
+const viewports = process.env.IDLEARMY_SMOKE_ALL_VIEWPORTS === "1"
+  ? [{ width: 320, height: 568 }, portrait, { width: 568, height: 320 }]
+  : [portrait];
 try {
-  for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 568, height: 320 }]) {
+  for (const viewport of viewports) {
     const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     const page = await context.newPage();
     const failures = [];
@@ -50,8 +58,8 @@ try {
     const status = page.locator("[data-status]");
     const selector = page.locator("[data-scenario]");
     const action = name => page.locator(`[data-action="${name}"]`);
-    await status.filter({ hasText: mounted }).waitFor();
-    assert.equal(await selector.inputValue(), "K1M");
+    await status.filter({ hasText: footprint }).waitFor();
+    assert.equal(await selector.inputValue(), "K1F");
     assert.deepEqual(await selector.locator("option").allTextContents(), arms.map(row => row[1]));
     assert.equal(await page.locator("[data-comparison]").isVisible(), true);
     if (expectedCommit) assert.ok((await status.textContent()).includes(expectedCommit));
@@ -63,7 +71,7 @@ try {
       const build = await manifest.json();
       assert.equal(build.commit, expectedCommit);
       assert.equal(build.branch, "nightly/idlearmy-v4-v01");
-      assert.equal(build.rulesVersion, mounted);
+      assert.equal(build.rulesVersion, footprint);
       assert.match(build.completedAt, /\+08:00$/);
       assert.equal(release, `試玩 ${build.playtestVersion}`);
     }
@@ -72,25 +80,26 @@ try {
     for (const [key, , count] of arms) {
       await selector.selectOption(key);
       const text = await status.textContent();
-      assert.ok(text.includes(mountedCases.includes(key) ? mounted : bowCases.includes(key) ? bows :
+      assert.ok(text.includes(footprintCases.includes(key) ? footprint : mountedCases.includes(key) ? mounted : bowCases.includes(key) ? bows :
         key==="KW" || key==="K2" ? impact : integrated));
       assert.ok(text.includes(`繪製 ${count} 人`));
       assert.equal(await status.getAttribute("data-attack-percent"), "140");
       assert.equal(await action("speed").textContent(), "1×");
       assert.equal(await page.locator("[data-comparison]").isVisible(), true);
       {
-        if (mountedCases.includes(key)) assert.ok((await action("rule-latest").textContent()).includes(release.slice(3)));
+        if (footprintCases.includes(key)) assert.ok((await action("rule-latest").textContent()).includes(release.slice(3)));
         await action("rule-baseline").tap();
         assert.equal(await action("rule-baseline").getAttribute("aria-pressed"), "true");
         assert.ok((await status.textContent()).includes(`繪製 ${count} 人`));
-        const before = mountedCases.includes(key) ? bows : bowCases.includes(key) ? integrated : key.startsWith("R") ? "formation-terrain-1" :
+        const before = footprintCases.includes(key) ? mounted : mountedCases.includes(key) ? bows :
+          bowCases.includes(key) ? integrated : key.startsWith("R") ? "formation-terrain-1" :
           ["screen","cavalry","concentration"].includes(key)?integrated:"wedge-1";
         assert.ok((await status.textContent()).includes(before));
         await action("rule-latest").tap();
         assert.equal(await action("rule-latest").getAttribute("aria-pressed"), "true");
       }
     }
-    if (viewport.width === 390) for (const key of ["K13","BA"]) {
+    if (viewport.width === 390) for (const key of ["K13F","BA"]) {
       assert.ok((await page.goto(url))?.ok());
       await selector.selectOption(key);
       const count = arms.find(row => row[0] === key)[2];
@@ -198,8 +207,8 @@ try {
     const oldLink = new URL(url);
     oldLink.searchParams.set("preset", "frontageB");
     await page.goto(oldLink.href);
-    await status.filter({ hasText: mounted }).waitFor();
-    assert.equal(await selector.inputValue(), "K1M");
+    await status.filter({ hasText: footprint }).waitFor();
+    assert.equal(await selector.inputValue(), "K1F");
     assert.equal(await selector.locator("option").count(), arms.length);
     log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, three rejoin cases, equal 140% rules and touch controls passed`);
     await page.locator('[data-review-entry="melee"]').tap();
@@ -220,8 +229,8 @@ try {
       }
     }
     await page.locator('[data-review-entry="arms"]').tap();
-    await status.filter({ hasText: mounted }).waitFor();
-    assert.equal(await selector.inputValue(), "K1M");
+    await status.filter({ hasText: footprint }).waitFor();
+    assert.equal(await selector.inputValue(), "K1F");
     assert.deepEqual(failures, []);
     log(`${viewport.width}×${viewport.height}: historical C.1 deployments and return to the current review verified`);
     await context.close();

@@ -80,11 +80,11 @@ export function createSteering(
           ay = ally.y - unit.y;
         const along = ax * vx + ay * vy;
         const radius =
-          (unit.stats.radius + ally.stats.radius) * B.softCollision +
+          (terrain.friendlyRadius(unit) + terrain.friendlyRadius(ally)) * B.softCollision +
           B.steeringClearance;
         if (
           along <= 0 ||
-          along > length + (recovering ? radius : ally.stats.radius)
+          along > length + (recovering ? radius : terrain.friendlyRadius(ally))
         )
           continue;
         // Follow compatible traffic instead of dodging a rank moving at the same pace.
@@ -114,7 +114,7 @@ export function createSteering(
     const side = counterflow ? -1 : unit.slotX < 0 ? -1 : unit.slotX > 0 ? 1 : unit.id % 2 ? 1 : -1;
     const blockedRank = nearby.filter((ally) => {
       const along = (ally.x - unit.x) * nx + (ally.y - unit.y) * ny;
-      return along > 0 && along < length + ally.stats.radius;
+      return along > 0 && along < length + terrain.friendlyRadius(ally);
     });
     if ((allowDetour || counterflow) && blockedRank.length > 1) {
       // Commit to the corner of an occupied rank before turning forward again.
@@ -130,10 +130,10 @@ export function createSteering(
               (ally) =>
                 (ally.x - unit.x) * px +
                 (ally.y - unit.y) * py +
-                ally.stats.radius,
+                terrain.friendlyRadius(ally),
             ),
           ) +
-            unit.stats.radius +
+            terrain.friendlyRadius(unit) +
             B.steeringClearance,
         );
         const forward = Math.min(
@@ -143,10 +143,10 @@ export function createSteering(
               (ally) =>
                 (ally.x - unit.x) * nx +
                 (ally.y - unit.y) * ny +
-                ally.stats.radius,
+                terrain.friendlyRadius(ally),
             ),
           ) +
-            unit.stats.radius +
+            terrain.friendlyRadius(unit) +
             B.steeringClearance,
         );
         const corner = { x: unit.x + px * lateral, y: unit.y + py * lateral };

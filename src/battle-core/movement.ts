@@ -112,7 +112,8 @@ export function createMovement(
       const legalStep = (x: number, y: number): boolean => {
         const next = { x: unit.x + x, y: unit.y + y };
         return terrain.canMove(unit, next, unit.stats.radius) &&
-          bodyPathClear(unit, next, index, false, unit, true, experimental ? B.softCollision : 1, terrain.opposingPathScale);
+          bodyPathClear(unit, next, index, false, unit, true,
+            experimental ? B.softCollision : 1, terrain.opposingPathScale, terrain.friendlyRadius);
       };
       if (previousTravel && dx * previousTravel.x + dy * previousTravel.y < -.15 * distance *
           Math.hypot(previousTravel.x, previousTravel.y)) {
@@ -158,7 +159,8 @@ export function createMovement(
     }
     if (protectBodies && rules.frontline !== "v3" && !experimental) {
       const next = { x: unit.x + (dx / distance) * step, y: unit.y + (dy / distance) * step };
-      if (!terrain.canMove(unit, next, unit.stats.radius) || !bodyPathClear(unit, next, index)) return;
+      if (!terrain.canMove(unit, next, unit.stats.radius) ||
+          !bodyPathClear(unit, next, index, false, unit, true, 1, 1, terrain.friendlyRadius)) return;
     }
     unit.x += (dx / distance) * step;
     unit.y += (dy / distance) * step;

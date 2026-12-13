@@ -51,9 +51,9 @@ export function createCollision(
             if (v.id <= u.id || v.hp <= 0) continue;
             pairs[pairCount * 2] = u;
             pairs[pairCount * 2 + 1] = v;
-            minimum[pairCount++] =
-              (u.stats.radius + v.stats.radius) *
-              (u.team === v.team ? B.softCollision : opposingContactScale);
+            minimum[pairCount++] = u.team === v.team
+              ? (terrain.friendlyRadius(u) + terrain.friendlyRadius(v)) * B.softCollision
+              : (u.stats.radius + v.stats.radius) * opposingContactScale;
           }
         }
       }

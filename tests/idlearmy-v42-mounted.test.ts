@@ -3,11 +3,12 @@ import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 import { cavalryScenario, mountedEnvelopeScenario, wideCavalryScenario, type CavalryCase } from "../src/idlearmy/data/c3-scenarios";
 import { motion, sample, over } from "./fixtures/arms-motion";
 import { bowAscentTrial, impactLineTrial, mountedEnvelopeTrial, mountedMeleeTrial, mountedRejoin, terrainMarchTrial,
-  tacticsTrial, wedgeTrial } from "../src/idlearmy/battle/runtime";
+  mountedFootprintTrial, tacticsTrial, wedgeTrial } from "../src/idlearmy/battle/runtime";
 import { withBattleRules } from "../src/idlearmy/data/support-scenarios";
+import { bodyPathClear } from "../src/battle-core/contact-space";
 
 function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false,
-  layout?: Parameters<typeof mountedEnvelopeScenario>[0]){
+  layout?: Parameters<typeof mountedEnvelopeScenario>[0], compact=false){
   const input=withBattleRules(layout?mountedEnvelopeScenario(layout):wide?wideCavalryScenario():cavalryScenario(key,outer),rules);
   const s=new ScenarioBattle(input),b=s.battle;
   const riders=b.store.units.filter(u=>u.kind==="cavalry");
@@ -15,7 +16,8 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false,
     ready:0,blocked:0,impact:0,spent:0,attack:0,hits:[] as number[],postMove:0,postFight:0,
     death:0, queue:0, queueIdle:0, file:0, fileIdle:0,fileStreak:0,fileMax:0,
     run:0, reason:"", path:[] as unknown[], starts:[] as number[],
-    postDistance:0, orbit:0, orbitRun:0, orbitMax:0, orbitSamples:[] as [number,number,number][] }]));
+    postDistance:0, orbit:0, orbitRun:0, orbitMax:0, orbitSamples:[] as [number,number,number][],
+    allyBlock:0, lastAllyBlock:0, fill:[] as number[], deepOverlap:0, turnWait:0 }]));
   const roles=new Set<string>(),seen=new Set<string>();
   let firstBow=0,repeats=0,raid=0,penetrations=0;
   let narrowNose=0,sideHits=0;
@@ -66,6 +68,9 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false,
   while(b.tick<900&&b.acceptsCommands){
     s.advance();
     const plans=b.tick%10===0 ? new Map(b.describeContactLine()?.map(p=>[p.id,p])) : undefined;
+    const unitPlans=compact ? new Map(b.describeContactLine()?.map(p=>[p.id,p])) : plans;
+    if(compact && !layout && !firstImpact && riders.some(u=>u.hp>0 &&
+      b.regimentalFormation.commands.get(u.regimentId!)?.flankManeuver?.impactLine))lineTicks++;
     if(layout) {
       const blue=b.store.units.filter(u=>u.hp>0&&u.team===0), lead=blue[0];
       const flank=lead&&b.regimentalFormation.commands.get(lead.regimentId!)?.flankManeuver;
@@ -120,7 +125,8 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false,
         const p={x:u.x+dx/Math.max(1,d)*2,y:u.y+dy/Math.max(1,d)*2};
         const stepOpen=d>2 && b.terrain.canMove(u,p,u.stats.radius) && !b.store.units.some(v=>
           v.hp>0 && v.id!==u.id && Math.hypot(p.x-v.x,p.y-v.y)<
-          (u.stats.radius+v.stats.radius)*(v.team===u.team ? b.terrain.localBodyClearance!.friendly : b.terrain.opposingPathScale));
+          (v.team===u.team ? (b.terrain.friendlyRadius(u)+b.terrain.friendlyRadius(v))*b.terrain.localBodyClearance!.friendly :
+            (u.stats.radius+v.stats.radius)*b.terrain.opposingPathScale));
         if(stepOpen&&t.idle) {
           t.fileIdle++;t.fileStreak++;t.fileMax=Math.max(t.fileMax,t.fileStreak);
         } else t.fileStreak=0;
@@ -136,6 +142,7 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false,
         const gap=Math.min(...b.store.units.filter(v=>v.team!==u.team&&v.hp>0).map(v=>Math.hypot(v.x-u.x,v.y-u.y)));
         const length=Math.hypot(t.dx,t.dy);
         t.postDistance+=length;
+        const lastGap=t.orbitSamples.at(-1)?.[1];
         t.orbitSamples.push([t.postDistance,gap,b.tick]);
         if(t.orbitSamples.length>20)t.orbitSamples.shift();
         const start=t.orbitSamples[0];
@@ -146,6 +153,29 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false,
         t.orbitRun=circling?t.orbitRun+1:0;
         t.orbit+=Number(circling);
         t.orbitMax=Math.max(t.orbitMax,t.orbitRun);
+        if(compact) {
+          const order=unitPlans?.get(u.id), soft=b.configuration.rules.balance.softCollision;
+          t.turnWait+=Number(u.movementWait==="turn");
+          if (order && u.movementWait==="body") {
+            const dx=order.point.x-u.x,dy=order.point.y-u.y,d=Math.hypot(dx,dy);
+            const step=Math.min(d,u.stats.speed/b.hz)/(d||1);
+            const goal={x:u.x+dx*step,y:u.y+dy*step};
+            // Count a blocked intended leg only when the independent enemy-only
+            // check is clear but the same sweep finds a friendly blocker.
+            if (d>.1 && b.terrain.canMove(u,goal,u.stats.radius) &&
+                bodyPathClear(u,goal,b.index,false,u,true,0,b.terrain.opposingPathScale,b.terrain.friendlyRadius) &&
+                !bodyPathClear(u,goal,b.index,false,u,true,soft,0,b.terrain.friendlyRadius)) {
+              t.allyBlock++;
+              t.lastAllyBlock||=b.tick;
+            }
+          }
+          if(t.lastAllyBlock && length>.5 && lastGap!==undefined && lastGap-gap>.5) {
+            t.fill.push(b.tick-t.lastAllyBlock);
+            t.lastAllyBlock=0;
+          }
+          if(b.index.nearby(u.x,u.y,u.stats.radius,u.team).some(v=>v.id!==u.id&&v.hp>0&&
+            Math.hypot(v.x-u.x,v.y-u.y)<.7*soft*(b.terrain.friendlyRadius(v)+b.terrain.friendlyRadius(u)))) t.deepOverlap++;
+        }
       }
       if(u.recharge||u.raid?.phase==="reform")raid++;
       if(plans) {
@@ -156,6 +186,7 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false,
     }
   }
   const rows=[...traces.values()],rear=rows.filter(t=>t.rear);
+  const fill=rows.flatMap(r=>r.fill).sort((a,b)=>a-b);
   const report={key,outer,wide,layout,tick:b.tick,firstBow,firstImpact,repeats,raid,roles:roles.size,penetrations,
     walls:rows.reduce((n,t)=>n+t.walls,0),blocked:rows.filter(t=>t.blocked).length,
     impacts:rows.filter(t=>t.impact).length,ordinary:rows.filter(t=>t.hits.length).length,
@@ -164,14 +195,59 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false,
     idle:over(rows),turns:rows.reduce((n,t)=>n+t.turns,0),reversals:rows.reduce((n,t)=>n+t.reversals,0),
     narrowNose,sideHits,sideRiders:sideRiders.size,approach,
     orbit: rows.reduce((sum,t)=>sum+t.orbit,0), orbitRiders: rows.filter(t=>t.orbitMax>=10).length,
+    allyBlocks:rows.reduce((n,t)=>n+t.allyBlock,0), deepOverlap:rows.reduce((n,t)=>n+t.deepOverlap,0),
+    turnWait:rows.reduce((n,t)=>n+t.turnWait,0), fillCount:fill.length, fillMedian:fill[Math.floor(fill.length/2)]??null,
     ordinaryAfterSpend: rows.filter(t=>t.hits.some(tick=>tick>=t.spent&&t.spent>0)).length,
     lineTicks,wedgeTicks,broadTicks,dualTicks,centralIdlePeak,power:b.powers,
     red:red.map(({hits,...f})=>({...f,hits:[...hits]})),
     maxAuthorizedClearWait:Math.max(...rows.map(t=>t.fileMax))};
-  console.info("RIDERS",rules.rulesVersion,JSON.stringify(report),JSON.stringify(rows));
+  if (compact) {
+    const {approach: poses,red: sides,...summary}=report;
+    console.info("C38",rules.rulesVersion,JSON.stringify({...summary,
+      atImpact: poses.filter(([tick])=>tick<=firstImpact).at(-1),
+      sides: sides.map(s=>({ contact:s.contact,lateral:s.lateral,hits:s.hits.length,directions:s.directions })),
+      examples: [...rows].sort((a,b)=>b.orbit-a.orbit).slice(0,3).map(t=>({
+        id:t.id, spent:t.spent, ordinary:t.hits[0]??null, orbit:t.orbit, turnWait:t.turnWait, allyBlock:t.allyBlock,
+        // Bound the path sample to the first recovery window of the outlier.
+        legs:t.path.filter(p=>(p as number[])[0]>=t.spent).slice(0,8),
+      })),
+    }));
+  } else console.info("RIDERS",rules.rulesVersion,JSON.stringify(report),JSON.stringify(rows));
   s.dispose();
   return report;
 }
+
+it.each(["K1","K3","M1","K13","K6"] as const)("C.3.8 compares the same input: %s",scene=>{
+  const key=scene==="K13"?"K1":scene;
+  const layout=scene==="K13"?"local":undefined;
+  const before=trace(key,false,mountedEnvelopeTrial,false,layout,true);
+  const after=trace(key,false,mountedFootprintTrial,false,layout,true);
+  expect(after.repeats+after.walls+after.raid+after.penetrations).toBe(0);
+  expect(after.ordinaryAfterSpend).toBeGreaterThan(0);
+  if(scene==="K1") {
+    expect(after.impacts).toBeGreaterThan(0);
+    expect(after.lineTicks).toBeGreaterThan(0);
+  }
+  if(scene==="K3")expect(after.firstBow).toBeGreaterThan(0);
+  if(scene==="M1")expect(after.roles).toBe(10);
+  if(scene==="K6") {
+    expect(after.impacts).toBe(0);
+    expect(after.maxAuthorizedClearWait).toBeLessThan(20);
+  }
+  if(scene==="K13") {
+    expect(after.lineTicks).toBe(0);
+    expect(after.wedgeTicks).toBeGreaterThan(0);
+    expect(after.red.slice(1).every(r=>r.lateral>0)).toBe(true);
+  }
+  expect(after.firstImpact).toBe(before.firstImpact);
+},30000);
+
+it("C.3.8 retains front pike bracing and subsequent ordinary melee",()=>{
+  const after=trace("K5",false,mountedFootprintTrial,false,undefined,true);
+  expect(after.blocked).toBeGreaterThan(0);
+  expect(after.ordinaryAfterSpend).toBeGreaterThan(0);
+  expect(after.repeats+after.walls).toBe(0);
+},30000);
 it.each(["K1","K2","K3","K4","K5","K6","M1"] as const)("mounted transition %s",key=>{
   const a=trace(key);
   trace(key,false,wedgeTrial);
@@ -207,8 +283,8 @@ it.each(["K1","K2","K3","K4","K5","K6","M1"] as const)("individual melee handoff
 },30000);
 
 it.each(["local","distant","foot","open"] as const)("conditional impact and real contact: %s",layout=>{
-  const old=trace("K1",false,bowAscentTrial,false,layout);
-  const now=trace("K1",false,mountedEnvelopeTrial,false,layout);
+  const old=trace("K1",false,bowAscentTrial,false,layout,layout==="foot");
+  const now=trace("K1",false,layout==="foot"?mountedFootprintTrial:mountedEnvelopeTrial,false,layout,layout==="foot");
   expect(now.walls+now.repeats+now.raid).toBe(0);
   expect(now.red[0].hits.length).toBeGreaterThan(0);
   if(layout==="foot") { expect(now.red).toEqual(old.red); return; }

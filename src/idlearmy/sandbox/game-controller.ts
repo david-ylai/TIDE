@@ -6,7 +6,7 @@ import {
   sandboxScenario,
   type SandboxScenario,
 } from "../data/sandbox";
-import { armsReview, armsReviewPreset, hasArmsComparison, initialManualReview, isBowReview, isMountedReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset,
+import { armsReview, armsReviewPreset, hasArmsComparison, initialManualReview, isBowReview, isFootprintReview, isMountedReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset,
   type ReviewVersion } from "../data/manual-review";
 import { reviewLabels } from "../data/tactics-review";
 import { regimentTacticsConfiguration } from "../battle/runtime";
@@ -296,7 +296,8 @@ export class SandboxGameController {
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
-    const title = battle.configuration.rules.cavalryTrial?.conditionalLine ? "IDLEARMY V4.2 · C.3.7" :
+    const title = battle.configuration.rules.cavalryTrial?.infantryFriendlyFootprint ? "IDLEARMY V4.2 · C.3.8" :
+      battle.configuration.rules.cavalryTrial?.conditionalLine ? "IDLEARMY V4.2 · C.3.7" :
       battle.configuration.rules.highlandBowAscent ? "IDLEARMY V4.2 · C.4.1.1" :
       battle.configuration.rules.highlandBowReengage ? "IDLEARMY V4.2 · C.4 試驗" :
       battle.configuration.rules.cavalryTrial?.impactLine ? "IDLEARMY V4.2 · C.3.6 試驗" :
@@ -352,8 +353,9 @@ export class SandboxGameController {
       if (button.dataset.action === "rule-latest" || button.dataset.action === "rule-baseline") {
         if(this.review?.mode==="arms") {
           const key=this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value;
-          const labels=isMountedReview(key)?
-            [playtestRelease ? `${playtestRelease.playtestVersion}｜${playtestRelease.summary}` : "C.3.7｜騎兵續戰","6e2addd｜舊版"] :
+          const labels=isFootprintReview(key)?
+            [playtestRelease ? `${playtestRelease.playtestVersion}｜${playtestRelease.summary}` : "C.3.8｜友軍碰撞","2612131053｜舊版"] :
+            isMountedReview(key)?["2612131053｜騎兵續戰","6e2addd｜舊版"]:
             isBowReview(key)?["修正版","0b03185 原版"]:reviewLabels(key);
           button.textContent=labels[button.dataset.action==="rule-latest"?0:1];
         }

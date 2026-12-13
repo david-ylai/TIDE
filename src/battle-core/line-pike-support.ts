@@ -23,7 +23,7 @@ export function pikePocket(pike: Soldier, guard: Soldier, forward: Point, index:
   const sign = Math.sign((pike.x - guard.x) * side.x + (pike.y - guard.y) * side.y) || 1;
   const clear = (from: Point, to: Point) =>
     terrain.canMove(from, to, pike.stats.radius) && bodyPathClear(pike, to, index, true, from, from === pike,
-      soft, style ? terrain.opposingPathScale : undefined);
+      soft, style ? terrain.opposingPathScale : undefined, terrain.friendlyRadius);
   for (const [setback, offset] of [[spacing, 0], [spacing, sign * guard.stats.radius], [spacing, -sign * guard.stats.radius],
     [spacing + guard.stats.radius * 1.6, 0]]) {
     const point = project(setback, offset);

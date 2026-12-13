@@ -11,6 +11,7 @@ export interface CavalryTrialRules {
   readonly impactLine?: true;
   readonly individualMelee?: true;
   readonly conditionalLine?: true;
+  readonly infantryFriendlyFootprint?: true;
   readonly speedGain: number;
   readonly detourRatio: number;
   readonly laneMargin: number;
@@ -34,8 +35,9 @@ function corridor(origin: Point, offsets: ReadonlyMap<number, Point>, group: rea
       const a = { x: from.x + o.x, y: from.y + o.y }, b = { x: to.x + o.x, y: to.y + o.y };
       if (!terrain.canMove(a, b, rider.stats.radius)) return false;
       for (const body of blockers) {
-        const radius = (rider.stats.radius + body.stats.radius) *
-          (rider.team === body.team ? terrain.localBodyClearance?.friendly ?? .92 : terrain.opposingPathScale);
+        const radius = rider.team === body.team
+          ? (terrain.friendlyRadius(rider) + terrain.friendlyRadius(body)) * (terrain.localBodyClearance?.friendly ?? .92)
+          : (rider.stats.radius + body.stats.radius) * terrain.opposingPathScale;
         if (segmentDistance(a, b, body) + .02 < Math.min(radius, gap(a, body))) return false;
       }
     }
