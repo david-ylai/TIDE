@@ -12,13 +12,19 @@ if (mobilePlaytest || version === "4") {
   mountSandbox(document.querySelector<HTMLElement>("#app")!, (canvas) => {
     const renderer = new BattleRenderer(canvas);
     const feedback = new TrialFeedback();
+    let renderMs = 0;
     return {
       consumeEvents: page => feedback.consume(page),
-      draw: (view, overlay, attackTickSeconds) => renderer.render(view, false, undefined, { shake: false, attackTickSeconds },
+      draw: (view, overlay, attackTickSeconds) => {
+        const start = performance.now();
+        renderer.render(view, false, undefined, { shake: false, attackTickSeconds },
         overlay && ((ctx, pass) => {
           drawFrontlineOverlay(ctx, pass, view, overlay);
           if (pass === "units") feedback.draw(ctx,view,overlay.feedback === true);
-        })),
+        }));
+        renderMs = performance.now()-start;
+      },
+      get renderMs() { return renderMs; },
       resetCamera: () => renderer.resetCamera(),
       get drawnSoldiers() {
         return renderer.audit.drawnSoldiers;

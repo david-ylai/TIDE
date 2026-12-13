@@ -98,6 +98,9 @@ export const continuousFrontageShowcase = snapshotBattleConfiguration({
 export const rejoinShowcase = snapshotBattleConfiguration({
   ...rejoinConfiguration, version: rejoinConfiguration.version + "-showcase",
 });
+export const mountedRoutingShowcase = snapshotBattleConfiguration({
+  ...mountedRoutingTrial, version: mountedRoutingTrial.version + "-showcase",
+});
 export function eliteTrialConfiguration(configuration: ArmyBattleConfiguration): ArmyBattleConfiguration {
   return snapshotBattleConfiguration({ ...configuration, version: configuration.version + "-elite" });
 }
@@ -149,7 +152,7 @@ const entries: readonly SandboxConfiguration[] = [
   ...[...Object.values(twoRankShowcaseConfigurations), contactWrapShowcaseConfiguration, regimentFlankShowcase, regimentFlankFastShowcase,
     regimentSupportShowcase, regimentSupportFastShowcase, regimentTacticsShowcase, regimentTacticsFastShowcase,
     contactWrapFastShowcase, compactContactShowcase, compactCadenceShowcase, independentCommandShowcase,
-    sharedFrontageShowcase, sharedFrontageFastShowcase, bearingShowcase, recoveryShowcase, continuousFrontageShowcase, rejoinShowcase].map(configuration => ({
+    sharedFrontageShowcase, sharedFrontageFastShowcase, bearingShowcase, recoveryShowcase, continuousFrontageShowcase, rejoinShowcase, mountedRoutingShowcase].map(configuration => ({
     configuration, policies: showcase, strategyVersion: "debug-two-rank-25v75-v1",
   })),
   ...[regimentTacticsConfiguration, compactContactConfiguration, compactCadenceConfiguration, independentCommandConfiguration,

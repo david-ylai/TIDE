@@ -8,6 +8,7 @@ export interface SandboxRenderer {
   consumeEvents?(page: BattleEventPage): void;
   dispose?(): void;
   readonly drawnSoldiers: number;
+  readonly renderMs?: number;
 }
 
 export type CreateSandboxRenderer = (canvas: HTMLCanvasElement) => SandboxRenderer;

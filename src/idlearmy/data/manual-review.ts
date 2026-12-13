@@ -3,6 +3,7 @@ import { meleeReviewScenes, type MeleeCase, type MeleePreset } from "./c1-scenar
 import { currentReviewScenes, type CurrentReviewKey, type TacticsPreset } from "./tactics-review";
 import { bowReviewScenes,type BowReviewKey,type BowPreset } from "./bow-review-scenarios";
 import { bridgeReviewScenes, type BridgePreset, type BridgeReviewKey } from "./bridge-review";
+import { phaseDScenes, isPhaseD, type PhaseDPreset, type PhaseDKey } from "./phase-d-scenes";
 import { footprintReviewScenes, mountedReviewScenes, routingReviewScenes,
   type FootprintReviewKey, type MountedReviewKey, type MountedPreset, type RoutingReviewKey } from "./mounted-review";
 
@@ -31,14 +32,15 @@ export function meleeReviewPreset(scene: MeleeCase, version: ReviewVersion): Mel
   return `c1:${scene}:${version === "latest" ? "standard" : "alternate"}`;
 }
 
-export const armsReview = {
-  versions: { latest: "試驗版", baseline: "74ef9cc 對照" },
-  scenes: [...bridgeReviewScenes.map(scene=>({...scene,group:"C.3.10 正式橋寬"})),
+export const archivedArmsScenes = [...bridgeReviewScenes.map(scene=>({...scene,group:"C.3.10 正式橋寬"})),
     ...routingReviewScenes.filter(scene=>scene.id!=="K6R").map(scene=>({...scene,group:"C.3.9 騎兵路線"})),
     ...footprintReviewScenes.filter(scene=>scene.id!=="K6F").map(scene=>({...scene,group:"C.3.8 友軍碰撞"})),
     ...mountedReviewScenes.map(scene=>({...scene,group:"C.3.7 騎兵續戰"})),
     ...bowReviewScenes.map(scene=>({...scene,group:"弓兵修正"})),
-    ...currentReviewScenes.filter(scene=>scene.id!=="G1")],
+    ...currentReviewScenes.filter(scene=>scene.id!=="G1")];
+export const armsReview = {
+  versions: { latest: "Phase D 回饋", baseline: "2612131717 基準" },
+  scenes: phaseDScenes,
 };
 export function isBowReview(scene:string):scene is BowReviewKey {
   return bowReviewScenes.some(s=>s.id===scene);
@@ -55,8 +57,9 @@ export function isRoutingReview(scene: string): scene is RoutingReviewKey {
 function isBridgeReview(scene: string): scene is BridgeReviewKey {
   return bridgeReviewScenes.some(s=>s.id===scene);
 }
-export function armsReviewPreset(scene: CurrentReviewKey|BowReviewKey|MountedReviewKey|FootprintReviewKey|RoutingReviewKey|BridgeReviewKey,
-  version: ReviewVersion): TacticsPreset|BowPreset|MountedPreset|BridgePreset {
+export function armsReviewPreset(scene: CurrentReviewKey|BowReviewKey|MountedReviewKey|FootprintReviewKey|RoutingReviewKey|BridgeReviewKey|PhaseDKey,
+  version: ReviewVersion): TacticsPreset|BowPreset|MountedPreset|BridgePreset|PhaseDPreset {
+  if(isPhaseD(scene))return `d:${scene}:screen:${version}`;
   if(isBridgeReview(scene))return `bridge:${scene}`;
   if(isRoutingReview(scene))return `c39:${scene}:${version}`;
   if(isFootprintReview(scene))return `c38:${scene}:${version}`;

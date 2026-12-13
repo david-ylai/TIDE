@@ -31,3 +31,26 @@ This is a disclosed visual limitation, not grounds for modifying damage formulas
 Raw local consumer test: phase-d-feedback.txt. Phase D baseline comparison disables these extra cues
 on the exact same scenario/rules; it is a presentation comparison, not a claim of improved battle AI.
 
+## D.3 tactical scenes
+
+Current shared mounted-routing rules are reused without retuning. Eight public scenes are allowlisted;
+historical presets remain in the development registry. Deployment comparison offers front assault,
+shield/pike screening, concentration and outer cavalry using identical unit roster, seed, opponent and rules.
+Baseline and Phase D have identical combat input; the version switch enables/disables added feedback.
+The stronger 25-vs-75 fixture uses the pre-existing documented showcase profile, not new balance values.
+
+| Scenario | First positive damage tick | Natural result seconds | Surviving power blue/red |
+| --- | ---: | ---: | --- |
+| 25 strong vs 75 weak, officers additional | 32 | 17.10 | 0 / 5.25 |
+| 78 vs 22 advantage army | 54 | 6.60 | 65.50 / 0 |
+| Outer cavalry / flank observation | 33 | 22.15 | 5.02 / 0 |
+| Same roster: shield/pike screen, cavalry central | 33 | 18.70 | 0 / 12.32 |
+| Same roster: front assault, bows forward | 15 | 13.40 | 0 / 17.41 |
+| Same roster: concentrated flank | 36 | 22.40 | 1.06 / 0 |
+| Same roster: outer cavalry | 33 | 22.15 | 5.02 / 0 |
+
+Four selected tests passed; seven natural battles logged in phase-d-tactics.txt. Zero terrain violations.
+These are observable deployment effects, NOT a fixed counter matrix or proof of enjoyment.
+The outnumbered elite lose this fixture; preserve the outcome rather than scripting victory.
+Flank scenario is an opportunity to observe reversal, not a guarantee of an actual comeback.
+

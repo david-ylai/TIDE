@@ -16,6 +16,7 @@ import { describeBattle } from "../battle/diagnostics";
 import type { BattleEventCursor } from "../../battle-core/event-window";
 import { battleProgram } from "../battle/reproduction";
 import { playtestRelease } from "../data/playtest-release";
+import { deployments, isPhaseD, type DeploymentKey } from "../data/phase-d-scenes";
 
 const ui = {
   scenario: "[data-scenario]",
@@ -29,6 +30,7 @@ const ui = {
   overlay: '[data-action="overlay"]',
   legend: "[data-frontline-legend]",
   comparison: "[data-comparison]",
+  deployment: "[data-deployment]",
 };
 
 type SandboxAction = "load" | "play" | "speed" | "tick" | "finish" | "officer" | "replay" | "overlay" |
@@ -58,7 +60,7 @@ export class SandboxGameController {
     if (button && !button.disabled) this.dispatch(button.dataset.action as SandboxAction);
   };
   private readonly change = (event: Event) => {
-    if (event.target === this.root.querySelector(ui.scenario)) this.dispatch("load");
+    if (event.target === this.root.querySelector(ui.scenario) || event.target === this.root.querySelector(ui.deployment)) this.dispatch("load");
   };
 
   constructor(
@@ -95,6 +97,7 @@ export class SandboxGameController {
     }</header>
       <canvas aria-label="測試戰場"></canvas>
       <footer class="ia-footer"><div class="ia-controls"><label>測試場景 <select data-scenario>${options}</select></label>${versionSwitch}
+      <label data-deployment-control hidden>布陣 <select data-deployment>${Object.entries(deployments).map(([id,label])=>option(id,label)).join("")}</select></label>
       <div class="ia-primary"><button data-action="play">開始</button>
       <button data-action="speed" aria-label="戰鬥倍速：1×">1×</button>
       <button data-action="load">${review ? "重置" : "載入／重置"}</button></div></div>
@@ -178,7 +181,9 @@ export class SandboxGameController {
     const melee = meleeReview.scenes.find(candidate => candidate.id === value) ?? meleeReview.scenes[0];
     const arms = armsReview.scenes.find(candidate => candidate.id === value) ?? armsReview.scenes[0];
     if (this.review?.mode==="arms" && !hasArmsComparison(value)) this.reviewVersion="latest";
-    const preset = this.review ? this.review.mode === "arms" ? armsReviewPreset(arms.id, this.reviewVersion) : this.review.mode === "melee"
+    const layout = (this.root.querySelector<HTMLSelectElement>(ui.deployment)?.value ?? "screen") as DeploymentKey;
+    const preset = this.review?.mode === "arms" && isPhaseD(arms.id) ? `d:${arms.id}:${layout}:${this.reviewVersion}` as const :
+      this.review ? this.review.mode === "arms" ? armsReviewPreset(arms.id, this.reviewVersion) : this.review.mode === "melee"
       ? meleeReviewPreset(melee.id, this.reviewVersion) : reviewPreset(scene.id, this.reviewVersion) :
       Object.hasOwn(sandboxScenarios, value) ? value as SandboxScenario : "contact";
     const comparison = this.root.querySelector<HTMLElement>(ui.comparison);
@@ -247,6 +252,7 @@ export class SandboxGameController {
     try {
       const marked = this.battle.configuration.rules.frontline;
       this.renderer.draw(view, marked ? {
+        feedback: this.review?.mode === "arms" && isPhaseD(this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value) && this.reviewVersion === "latest",
         statuses: this.showOrders,
         mountedTrial: !!this.battle.configuration.rules.cavalryTrial,
         orders: this.showOrders ? this.battle.describeContactLine() ?? [] : [],
@@ -297,7 +303,11 @@ export class SandboxGameController {
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
-    const title = battle.configuration.rulesVersion === "v4-engagement-formation-bridges-1" ? "IDLEARMY V4.2 · C.3.10" :
+    const phaseD = this.review?.mode === "arms" && isPhaseD(this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value);
+    const deploymentControl = this.root.querySelector<HTMLElement>("[data-deployment-control]");
+    if (deploymentControl) deploymentControl.hidden = !phaseD || this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value !== "DT";
+    const title = phaseD ? "IDLEARMY V4.2 · Phase D" :
+      battle.configuration.rulesVersion === "v4-engagement-formation-bridges-1" ? "IDLEARMY V4.2 · C.3.10" :
       battle.configuration.rules.cavalryTrial?.stableMeleeRoute ? "IDLEARMY V4.2 · C.3.9" :
       battle.configuration.rules.cavalryTrial?.infantryFriendlyFootprint ? "IDLEARMY V4.2 · C.3.8" :
       battle.configuration.rules.cavalryTrial?.conditionalLine ? "IDLEARMY V4.2 · C.3.7" :
@@ -349,14 +359,15 @@ export class SandboxGameController {
     this.debugWasOpen = debug?.open ?? false;
     if (debug?.open) debug.querySelector("pre")!.textContent = JSON.stringify({
       ...describeBattle(battle), clock: this.clock.diagnostics,
-      tickMs: this.session.lastTickMs, events: battle.events.diagnostics,
+      tickMs: this.session.lastTickMs, renderMs: this.renderer.renderMs, events: battle.events.diagnostics,
       consumerFailure: this.consumerFailure, rendererFailure: this.rendererFailure,
     }, null, 2);
     for (const button of this.root.querySelectorAll<HTMLButtonElement>(ui.buttons)) {
       if (button.dataset.action === "rule-latest" || button.dataset.action === "rule-baseline") {
         if(this.review?.mode==="arms") {
           const key=this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value;
-          const labels=isRoutingReview(key)?
+          const labels=isPhaseD(key)?[playtestRelease ? `${playtestRelease.playtestVersion}｜回饋開` : "Phase D 回饋","2612131717｜基準回饋"]:
+            isRoutingReview(key)?
             [playtestRelease ? `${playtestRelease.playtestVersion}｜${playtestRelease.summary}` : "C.3.9｜騎兵路線","2612131117｜舊版"] :
             isFootprintReview(key)?["2612131117｜友軍碰撞","2612131053｜舊版"]:
             isMountedReview(key)?["2612131053｜騎兵續戰","6e2addd｜舊版"]:
