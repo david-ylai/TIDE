@@ -2,6 +2,7 @@ import type { B5Preset, RejoinPreset } from "./b5-scenarios";
 import { meleeReviewScenes, type MeleeCase, type MeleePreset } from "./c1-scenarios";
 import { currentReviewScenes, type CurrentReviewKey, type TacticsPreset } from "./tactics-review";
 import { bowReviewScenes,type BowReviewKey,type BowPreset } from "./bow-review-scenarios";
+import { mountedReviewScenes, type MountedReviewKey, type MountedPreset } from "./mounted-review";
 
 export type ReviewVersion = "latest" | "baseline";
 export type ReviewMode = "rejoin" | "melee" | "arms";
@@ -30,13 +31,18 @@ export function meleeReviewPreset(scene: MeleeCase, version: ReviewVersion): Mel
 
 export const armsReview = {
   versions: { latest: "試驗版", baseline: "74ef9cc 對照" },
-  scenes: [...bowReviewScenes.map(scene=>({...scene,group:"弓兵修正"})),
+  scenes: [...mountedReviewScenes.map(scene=>({...scene,group:"騎兵修正"})),
+    ...bowReviewScenes.map(scene=>({...scene,group:"弓兵修正"})),
     ...currentReviewScenes.filter(scene=>scene.id!=="G1")],
 };
 export function isBowReview(scene:string):scene is BowReviewKey {
   return bowReviewScenes.some(s=>s.id===scene);
 }
-export function armsReviewPreset(scene: CurrentReviewKey|BowReviewKey, version: ReviewVersion): TacticsPreset|BowPreset {
+export function isMountedReview(scene: string): scene is MountedReviewKey {
+  return mountedReviewScenes.some(s=>s.id===scene);
+}
+export function armsReviewPreset(scene: CurrentReviewKey|BowReviewKey|MountedReviewKey, version: ReviewVersion): TacticsPreset|BowPreset|MountedPreset {
+  if(isMountedReview(scene))return `c37:${scene}:${version}`;
   if(isBowReview(scene))return `bow:${scene}:${version}`;
   return `c4:${scene}:${version}`;
 }

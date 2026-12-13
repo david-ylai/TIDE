@@ -19,11 +19,12 @@ import { cavalryPreset, cavalryPresets, type CavalryPreset } from "./c3-scenario
 import { terrainPreset, terrainPresets, type TerrainPreset } from "./terrain-review-scenarios";
 import { tacticReviewPreset, tacticsPresets, type TacticsPreset } from "./tactics-review";
 import { bowReviewPreset, bowPresets, type BowPreset } from "./bow-review-scenarios";
+import { mountedReviewPreset, mountedPresets, type MountedPreset } from "./mounted-review";
 
 export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement" | "traversal" | "passage" | "engagement" |
   keyof typeof frontlineScenarios | keyof typeof qualityScenarios | FrontagePreset | ExperimentPreset | PressurePreset |
   TwoRankPreset | WrapPreset | RegimentPreset | SupportPreset | TacticPreset | B4Preset | B5Preset | RejoinPreset | MeleePreset |
-  ArcherPreset | CavalryPreset | TerrainPreset | TacticsPreset | BowPreset;
+  ArcherPreset | CavalryPreset | TerrainPreset | TacticsPreset | BowPreset | MountedPreset;
 
 export const sandboxScenarios: Record<SandboxScenario, string> = {
   contact: "小規模接戰",
@@ -48,6 +49,7 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
   ...terrainPresets,
   ...tacticsPresets,
   ...bowPresets,
+  ...mountedPresets,
   ...meleePresets,
   ...rejoinPresets,
   ...b5Presets,
@@ -56,6 +58,7 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
 
 /** Temporary debug profiles, not V4 unit balance or a production power formula. */
 export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
+  if (Object.hasOwn(mountedPresets, scenario)) return mountedReviewPreset(scenario as MountedPreset);
   if (Object.hasOwn(bowPresets, scenario)) return bowReviewPreset(scenario as BowPreset);
   if (Object.hasOwn(tacticsPresets, scenario)) return tacticReviewPreset(scenario as TacticsPreset);
   if (Object.hasOwn(terrainPresets, scenario)) return terrainPreset(scenario as TerrainPreset);

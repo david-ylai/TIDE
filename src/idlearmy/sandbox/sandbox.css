@@ -71,6 +71,13 @@ body {
 .ia-sandbox header {
   justify-content: space-between;
 }
+.ia-review header { flex-wrap: wrap; }
+.ia-release {
+  color: #f1cd80;
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .ia-sandbox h1 {
   margin: 0;
   font-size: 19px;

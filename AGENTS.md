@@ -31,3 +31,4 @@
 7. JSON 回執、digest 或匯入程序均不是開工條件。既有 JSON 與 digest 只作歷史或選用的驗證方式保留，不用管理提交替換原受審基準。
 8. 每次交付人工試玩，應同時提供桌機 `127.0.0.1` 網址、桌機與手機同網段可用的實際 IPv4 完整網址及其 QR Code，並核對目前規則版本與正確場景。區網試玩用 `npm run dev -- --host 0.0.0.0 --port 5177 --strictPort`；Windows 僅允許受信任的私人網路及本地同網段存取 TCP 5177，不開放公開網路或網際網路。每次交付重新確認 IPv4 及可連線狀態；若未能由另一台裝置實測，務必區分本機確認與手機端確認。當次 IPv4、QR Code 與本機防火牆紀錄不提交到儲存庫。
 9. V4 手機人工試玩使用獨立的 [GitHub Pages](https://david-ylai.github.io/idlearmy-v4-playtest/)，可用 Wi-Fi 或行動網路，不依賴桌機。每次交付只在主介面列出 `manual-review.ts` 核定的當期場景，舊場景保留給本機開發入口。交付單一公開首頁前，驗證能開始戰鬥並核對部署 SHA、場景及規則版本；不可用舊部署代替本次試玩版本。發布及檢查流程見 [V4 手機試玩](docs/dev-control/V4_MOBILE_PLAYTEST.md)，不得覆蓋 V3 網站。
+10. 新手機試玩版以實際交付建置完成的 Asia/Taipei（UTC+8）時間命名，格式 `YYMMDDHHmm`。凍結當次完成時間與名稱；同版重部署不改名，歷史版不追溯改名。頁首顯示載入的試玩版，版本比較優先顯示時間戳與簡短摘要；`playtest-build.json` 必含名稱、完成時間、Git SHA、Branch、Rules Version。交付報告開頭列名稱及主要修改。保留階段、正式 Task ID、規則版本與 Git 歷史。

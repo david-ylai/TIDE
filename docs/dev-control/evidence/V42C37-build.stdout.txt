@@ -1,0 +1,17 @@
+
+> idlearmy@4.0.0-alpha.1 build
+> tsc -p tsconfig.json && vite build --base=/idlearmy-v4-playtest/
+
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 2126 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              0.38 kB │ gzip:  0.29 kB
+dist/assets/main-Db6tGdf1.css                3.87 kB │ gzip:  1.31 kB
+dist/assets/arrow-trajectory-CM9Hfl1q.js     0.27 kB │ gzip:  0.20 kB
+dist/assets/index-hivQaOC9.js                2.62 kB │ gzip:  1.34 kB
+dist/assets/frontline-overlay-xQva4NvT.js    3.25 kB │ gzip:  1.49 kB
+dist/assets/renderer-CbkjnZTL.js            38.70 kB │ gzip: 14.54 kB
+dist/assets/main-iUptyrb9.js               269.45 kB │ gzip: 92.77 kB
+✓ built in 2.39s

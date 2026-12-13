@@ -8,8 +8,12 @@ const url = process.env.IDLEARMY_URL ?? "http://127.0.0.1:5177/?version=4";
 const expectedCommit = process.env.IDLEARMY_EXPECTED_SHA;
 const integrated = "v4-engagement-tactics-1", impact = "v4-engagement-impact-line-1";
 const bows = "v4-engagement-bow-ascent-1";
+const mounted = "v4-engagement-mounted-envelope-1";
+const mountedCases = ["K1M","K13","S13","KX","K3M","K5M"];
 const bowCases = ["G1","R4D","BA","R5"];
 const arms = [
+  ["K1M","騎兵對劍士：衝後近戰",37], ["K13","騎兵一對三：錐形衝撞",104], ["S13","劍士一對三：包圍對照",104],
+  ["KX","騎兵橫向衝撞",52], ["K3M","騎兵側翼攻擊弓兵",74], ["K5M","騎兵對長槍兵",37],
   ["G1","特殊入口固守",97], ["R4D","高低地弓兵互射",37], ["BA","沿坡道重新接戰",27], ["R5","弓兵重新接敵",48],
   ["K1", "騎兵對劍士", 37], ["KW","寬戰線衝撞",49], ["K2","騎兵對弓箭手",37], ["K3", "騎兵側翼攻擊弓箭手", 74],
   ["R4", "高地 A：後方坡道", 37], ["R4B", "高地 B：正面斜坡", 37],
@@ -46,34 +50,48 @@ try {
     const status = page.locator("[data-status]");
     const selector = page.locator("[data-scenario]");
     const action = name => page.locator(`[data-action="${name}"]`);
-    await status.filter({ hasText: bows }).waitFor();
-    assert.equal(await selector.inputValue(), "G1");
+    await status.filter({ hasText: mounted }).waitFor();
+    assert.equal(await selector.inputValue(), "K1M");
     assert.deepEqual(await selector.locator("option").allTextContents(), arms.map(row => row[1]));
     assert.equal(await page.locator("[data-comparison]").isVisible(), true);
     if (expectedCommit) assert.ok((await status.textContent()).includes(expectedCommit));
+    const release = await page.locator("[data-playtest-version]").textContent();
+    assert.match(release, /^試玩 \d{10}$/);
+    if (expectedCommit && new URL(url).pathname.includes("idlearmy-v4-playtest")) {
+      const manifest = await context.request.get(new URL("playtest-build.json", url).href);
+      assert.ok(manifest.ok());
+      const build = await manifest.json();
+      assert.equal(build.commit, expectedCommit);
+      assert.equal(build.branch, "nightly/idlearmy-v4-v01");
+      assert.equal(build.rulesVersion, mounted);
+      assert.match(build.completedAt, /\+08:00$/);
+      assert.equal(release, `試玩 ${build.playtestVersion}`);
+    }
     const field = await page.locator("canvas").boundingBox();
     assert.ok(field.height >= Math.min(120, viewport.height * .45));
     for (const [key, , count] of arms) {
       await selector.selectOption(key);
       const text = await status.textContent();
-      assert.ok(text.includes(bowCases.includes(key) ? bows : key==="KW" || key==="K2" ? impact : integrated));
+      assert.ok(text.includes(mountedCases.includes(key) ? mounted : bowCases.includes(key) ? bows :
+        key==="KW" || key==="K2" ? impact : integrated));
       assert.ok(text.includes(`繪製 ${count} 人`));
       assert.equal(await status.getAttribute("data-attack-percent"), "140");
       assert.equal(await action("speed").textContent(), "1×");
       assert.equal(await page.locator("[data-comparison]").isVisible(), true);
       {
+        if (mountedCases.includes(key)) assert.ok((await action("rule-latest").textContent()).includes(release.slice(3)));
         await action("rule-baseline").tap();
         assert.equal(await action("rule-baseline").getAttribute("aria-pressed"), "true");
         assert.ok((await status.textContent()).includes(`繪製 ${count} 人`));
-        const before = bowCases.includes(key) ? integrated : key.startsWith("R") ? "formation-terrain-1" :
+        const before = mountedCases.includes(key) ? bows : bowCases.includes(key) ? integrated : key.startsWith("R") ? "formation-terrain-1" :
           ["screen","cavalry","concentration"].includes(key)?integrated:"wedge-1";
         assert.ok((await status.textContent()).includes(before));
         await action("rule-latest").tap();
         assert.equal(await action("rule-latest").getAttribute("aria-pressed"), "true");
       }
     }
-    if (viewport.width === 390) for (const key of ["G1","BA"]) {
-      if (key === "BA") assert.ok((await page.goto(url))?.ok());
+    if (viewport.width === 390) for (const key of ["K13","BA"]) {
+      assert.ok((await page.goto(url))?.ok());
       await selector.selectOption(key);
       const count = arms.find(row => row[0] === key)[2];
       await status.filter({ hasText: `繪製 ${count} 人` }).waitFor();
@@ -87,7 +105,7 @@ try {
       }
       log(`${key}: 1× natural settlement at ${parseFloat(await status.textContent())} simulated seconds`);
     }
-    log(`${viewport.width}×${viewport.height}: 14 current cases, 1× default, 150 individual units and rules/deployment switches verified`);
+    log(`${viewport.width}×${viewport.height}: ${arms.length} cases, ${release}, 1× default, rules and deployment switches verified`);
     await page.locator('[data-review-entry="rejoin"]').tap();
     await status.filter({ hasText: latest }).waitFor();
     assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-b51-rejoin-140");
@@ -180,8 +198,8 @@ try {
     const oldLink = new URL(url);
     oldLink.searchParams.set("preset", "frontageB");
     await page.goto(oldLink.href);
-    await status.filter({ hasText: bows }).waitFor();
-    assert.equal(await selector.inputValue(), "G1");
+    await status.filter({ hasText: mounted }).waitFor();
+    assert.equal(await selector.inputValue(), "K1M");
     assert.equal(await selector.locator("option").count(), arms.length);
     log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, three rejoin cases, equal 140% rules and touch controls passed`);
     await page.locator('[data-review-entry="melee"]').tap();
@@ -202,8 +220,8 @@ try {
       }
     }
     await page.locator('[data-review-entry="arms"]').tap();
-    await status.filter({ hasText: bows }).waitFor();
-    assert.equal(await selector.inputValue(), "G1");
+    await status.filter({ hasText: mounted }).waitFor();
+    assert.equal(await selector.inputValue(), "K1M");
     assert.deepEqual(failures, []);
     log(`${viewport.width}×${viewport.height}: historical C.1 deployments and return to the current review verified`);
     await context.close();

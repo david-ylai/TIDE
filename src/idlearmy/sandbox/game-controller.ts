@@ -6,7 +6,7 @@ import {
   sandboxScenario,
   type SandboxScenario,
 } from "../data/sandbox";
-import { armsReview, armsReviewPreset, hasArmsComparison, initialManualReview, isBowReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset,
+import { armsReview, armsReviewPreset, hasArmsComparison, initialManualReview, isBowReview, isMountedReview, manualReview, meleeReview, meleeReviewPreset, reviewPreset,
   type ReviewVersion } from "../data/manual-review";
 import { reviewLabels } from "../data/tactics-review";
 import { regimentTacticsConfiguration } from "../battle/runtime";
@@ -14,6 +14,7 @@ import { parseBattleScenario, type BattleScenario } from "../battle/scenario";
 import { describeBattle } from "../battle/diagnostics";
 import type { BattleEventCursor } from "../../battle-core/event-window";
 import { battleProgram } from "../battle/reproduction";
+import { playtestRelease } from "../data/playtest-release";
 
 const ui = {
   scenario: "[data-scenario]",
@@ -87,6 +88,8 @@ export class SandboxGameController {
       <a data-review-entry="melee" href="?version=4&amp;preset=${meleeReviewPreset("C1", "latest")}">近戰</a></nav>` :
       review ? '<a data-review-entry="arms" href="?version=4">弓騎試玩</a>' : "";
     root.innerHTML = `<main class="ia-sandbox${review ? " ia-review" : ""}"><header><h1>IDLEARMY V4.0</h1>${
+      review && playtestRelease ? '<span class="ia-release" data-playtest-version></span>' : ""
+    }${
       review ? entrySwitch : '<a data-legacy-link href="?version=3">返回 V3.1</a>'
     }</header>
       <canvas aria-label="測試戰場"></canvas>
@@ -104,6 +107,8 @@ export class SandboxGameController {
           '<button data-action="officer">擊倒我方士官</button><button data-action="replay">匯出測試紀錄</button>'
       }</div><pre></pre></details></footer></main>`;
     const legacy = this.root.querySelector<HTMLAnchorElement>(ui.legacy);
+    const release = this.root.querySelector<HTMLElement>("[data-playtest-version]");
+    if (release && playtestRelease) release.textContent = `試玩 ${playtestRelease.playtestVersion}`;
     if (legacy && import.meta.env.VITE_V3_RETURN_URL) legacy.href = import.meta.env.VITE_V3_RETURN_URL;
     this.renderer = createRenderer(this.root.querySelector<HTMLCanvasElement>(ui.canvas)!);
     this.root.addEventListener("click", this.click);
@@ -291,7 +296,8 @@ export class SandboxGameController {
       powers = battle.fault ? undefined : battle.powers;
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
-    const title = battle.configuration.rules.highlandBowAscent ? "IDLEARMY V4.2 · C.4.1.1" :
+    const title = battle.configuration.rules.cavalryTrial?.conditionalLine ? "IDLEARMY V4.2 · C.3.7" :
+      battle.configuration.rules.highlandBowAscent ? "IDLEARMY V4.2 · C.4.1.1" :
       battle.configuration.rules.highlandBowReengage ? "IDLEARMY V4.2 · C.4 試驗" :
       battle.configuration.rules.cavalryTrial?.impactLine ? "IDLEARMY V4.2 · C.3.6 試驗" :
       battle.configuration.rules.cavalryTrial?.wedge ? "IDLEARMY V4.2 · C.3.4" :
@@ -346,7 +352,9 @@ export class SandboxGameController {
       if (button.dataset.action === "rule-latest" || button.dataset.action === "rule-baseline") {
         if(this.review?.mode==="arms") {
           const key=this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value;
-          const labels=isBowReview(key)?["修正版","0b03185 原版"]:reviewLabels(key);
+          const labels=isMountedReview(key)?
+            [playtestRelease ? `${playtestRelease.playtestVersion}｜${playtestRelease.summary}` : "C.3.7｜騎兵續戰","6e2addd｜舊版"] :
+            isBowReview(key)?["修正版","0b03185 原版"]:reviewLabels(key);
           button.textContent=labels[button.dataset.action==="rule-latest"?0:1];
         }
         button.setAttribute("aria-pressed", String(button.dataset.action === `rule-${this.reviewVersion}`));

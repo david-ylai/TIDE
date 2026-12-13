@@ -1,0 +1,12 @@
+320×568: 20 cases, 試玩 2612131053, 1× default, rules and deployment switches verified
+320×568: canvas 300×148, three rejoin cases, equal 140% rules and touch controls passed
+320×568: historical C.1 deployments and return to the current review verified
+K13: 1× natural settlement at 6 simulated seconds
+BA: 1× natural settlement at 19 simulated seconds
+390×844: 20 cases, 試玩 2612131053, 1× default, rules and deployment switches verified
+Historical E still advances at 1× and changes the canvas
+390×844: canvas 370×441, three rejoin cases, equal 140% rules and touch controls passed
+390×844: historical C.1 deployments and return to the current review verified
+568×320: 20 cases, 試玩 2612131053, 1× default, rules and deployment switches verified
+568×320: canvas 548×125, three rejoin cases, equal 140% rules and touch controls passed
+568×320: historical C.1 deployments and return to the current review verified

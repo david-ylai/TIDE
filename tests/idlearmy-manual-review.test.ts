@@ -4,9 +4,10 @@ import { sandboxScenario } from "../src/idlearmy/data/sandbox";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 
 describe("current manual review entry", () => {
-  it("defaults to the entrance; the infantry and melee lists remain separate", () => {
+  it("defaults to mounted melee; the infantry and melee lists remain separate", () => {
     expect(manualReview.scenes.map(scene => scene.id)).toEqual(["A", "E", "elite"]);
-    expect(armsReview.scenes.map(scene => scene.id)).toEqual(["G1","R4D","BA","R5","K1","KW","K2","K3","R4","R4B","M1","screen","cavalry","concentration"]);
+    expect(armsReview.scenes.map(scene => scene.id)).toEqual(["K1M","K13","S13","KX","K3M","K5M",
+      "G1","R4D","BA","R5","K1","KW","K2","K3","R4","R4B","M1","screen","cavalry","concentration"]);
     for (const preset of [undefined, "frontageB", "b5:officer:play", "b5:narrow:play", "b5:A:recovery", "b4:A:play", "unknown",
       "c2:R3:forward", "c2:R5:standard", "c3:K2:standard", "c3:K6:standard"]) {
       expect(initialManualReview(preset)).toEqual({ mode: "arms", scene: armsReview.scenes[0], version: "latest" });
@@ -21,7 +22,7 @@ describe("current manual review entry", () => {
     expect(a.armies.map(x => x.progress)).toEqual(b.armies.map(x => x.progress));
     expect(a.armies[1].positions).toEqual(b.armies[1].positions);
     expect(a.armies[0].positions).not.toEqual(b.armies[0].positions);
-    expect(initialManualReview(outer).scene.id).toBe("G1");
+    expect(initialManualReview(outer).scene.id).toBe("K1M");
   });
 
   it.each(armsReview.scenes)("$id compares rules or positions but never both", ({id})=>{
