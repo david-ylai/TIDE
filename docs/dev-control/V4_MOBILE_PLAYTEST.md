@@ -2,6 +2,12 @@
 
 使用者已授權把 V4 的瀏覽器建置公開到 [獨立的 GitHub Pages](https://david-ylai.github.io/idlearmy-v4-playtest/)。這是手機瀏覽器版，非原生 App；可使用行動網路，不必讓開發機持續執行。
 
+## 本期：V4.3 Phase B 候選 2612140142
+
+公開主介面只列 T1～T5 五場：五兵種職責、多陣分派、盾槍協同、正面後排側翼及突破支援。預設 1×／140%，規則 `v4-role-tactics-playtest-1`；同場 Phase A 基準為 `v4-archetypes-playtest-1`／2612132233，兵力、部署、種子與屬性相同。M1 騎兵延後接敵仍未解決，候選不代表品質通過。Phase A 八個 U 場景在開發 registry 保留，原煙霧腳本為 `scripts/audit-idlearmy-phase-a.mjs`；正式公開煙霧腳本改驗證本期五場、版本、真實畫面與決策原因。既有獨立部署流程及下面命名契約不變，不覆蓋 V3。
+
+## 歷史 Phase A 交付
+
 - 本期為 V4.3 Phase A，預設劍士與盾兵、1×／140%，只列八個當期場景：方向防禦、盾槍支援、入口弓兵、合法登坡、騎兵一對三、長槍拒馬、正式一陣寬橋及五兵種共存。新版／2612132035 基準使用相同兵力、屬性、部署及種子；新版加入正式兵種 ID、資料注入及真實盾牌減傷事實，不冒稱 AI 重寫或正式配平。歷史 Phase D、橋梁與極窄 K6 保留本機開發入口（`preset=bridge:B1`、`preset=c39:K6R:latest`）；步兵與近戰人工入口仍獨立保留。
 - 未列於當期白名單的變因及士官測試保留在開發入口；例如 `?version=4&sandbox=dev&preset=b5:elite:recovery` 為接戰恢復變因、`b5:officer:play` 在第 65 tick 執行擊倒士官測試指令。
 - [本機開發入口](http://127.0.0.1:5177/?version=4&sandbox=dev) 才有歷史場景、開發場景、單步、快進至結算、士官指令與重播匯出。歷史直連請加上 `sandbox=dev`，例如 `?version=4&sandbox=dev&preset=frontageB`。正式建置不會因為帶了此參數就顯示開發介面。

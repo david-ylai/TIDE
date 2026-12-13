@@ -1,5 +1,9 @@
 # IDLEARMY V4.X｜開發與驗收總清單
 
+## V4.3 Phase B 補充（174 節點及原 A／B 不變）
+
+使用者授權 R068～R074，初步接受 Phase A 不是正式核准。R068～R072 有工程證據；R073／R074 因混戰騎兵延後接敵及未定正式配平標記 PARTIAL。詳見 docs/dev-control/V43_PHASE_B_VERIFICATION.md，不修改原條件、依賴或歷史結論。
+
 ## V4.3 Phase A 補充紀錄
 
 使用者已初步接受 V4.2 Phase C／D，授權 R053～R066 的兵種資料與行為整合；工程記錄見 [V43_PHASE_A_VERIFICATION.md](docs/dev-control/V43_PHASE_A_VERIFICATION.md)。本批 9 項功能實作、5 項部分實作送審；不自行核准 A／B。重量、正式方向角與傷害／反制數值仍待定，R045～R049 仍待複驗。下方 174 筆原始條款、依賴及歷史結論均保持原樣。

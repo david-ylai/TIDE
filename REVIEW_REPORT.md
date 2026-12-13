@@ -1,5 +1,10 @@
 # 外部驗收報告與紀錄
 
+## V4.3 Phase B 候選送審（2612140142）
+
+以 83c5acb／2612132233 同條件比較。新增候選分數、原因、權責、占用及切換追蹤，保留原共享戰線與專職弓騎路線。多陣後續接敵改善、盾槍支援維持；M1 騎兵接敵延後仍未解決，不以功能測試通過掩蓋。
+R068～R072 工程實作，R073／R074 PARTIAL，全部等待外審；R045～R049、174 節點及既有結論不改寫。證據與限制見 docs/dev-control/V43_PHASE_B_VERIFICATION.md，未具備直接進入 Phase C 的品質條件。
+
 ## V4.3 Phase A 送審
 
 使用者已初步接受 V4.2 Phase C／D 並授權 R053～R066，但未核准任何新的正式節點。新增兵種目錄、屬性及戰術投影、正式 swordsman ID、真實 shieldBlocked 及唯讀事件資料，詳見 [實作、逐節點與待定條件](docs/dev-control/V43_PHASE_A_VERIFICATION.md)。
