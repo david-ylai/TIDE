@@ -71,7 +71,11 @@ export class ArmyTactics implements FormationStrategy {
       const old=this.memory.get(g.id),p=this.parameters;
       const enemyCenter=enemies.length?mean(enemies.flatMap(e=>e.living)):g.center;
       const length=distance(g.center,enemyCenter)||1;
-      const forward=old?.forward??(p.deploymentBearing
+      const mountedNeighbour=p.mountedNeighbourBearing&&friends.some(f=>f.role==="cavalry"&&
+        distance(f.center,g.center)<=(commands.get(f.id)?.contactRadius??0)+(commands.get(g.id)?.contactRadius??0));
+      // Capture only at deployment: later passing riders must not rotate an
+      // established front. Reuse existing contact extents, not a map-specific radius.
+      const forward=old?.forward??(p.deploymentBearing||mountedNeighbour
         ? {x:Math.sin(g.units[0].heading),y:-Math.cos(g.units[0].heading)}
         : {x:(enemyCenter.x-g.center.x)/length,y:(enemyCenter.y-g.center.y)/length});
       const origin=old?.origin??{...g.center};

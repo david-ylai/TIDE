@@ -1,5 +1,6 @@
 export interface TacticalParameters {
   readonly deploymentBearing?: true;
+  readonly mountedNeighbourBearing?: true;
   readonly version: "v43-tactics-1";
   readonly interval: number;
   readonly commitment: number;

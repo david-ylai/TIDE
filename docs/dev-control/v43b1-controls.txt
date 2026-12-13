@@ -1,0 +1,15 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 tests/idlearmy-v43-b1.test.ts -t deployment causality|distant cavalry
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+ ✓ tests/idlearmy-v43-b1.test.ts (11 tests | 9 skipped) 390ms
+   ✓ B.1 deployment causality restores the neighbouring front without altering the cavalry route  381ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 9 skipped (11)
+   Start at  02:07:35
+   Duration  2.16s (transform 531ms, setup 0ms, collect 1.52s, tests 390ms, environment 0ms, prepare 92ms)
+

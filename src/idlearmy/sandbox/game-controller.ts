@@ -311,7 +311,7 @@ export class SandboxGameController {
     const deploymentControl = this.root.querySelector<HTMLElement>("[data-deployment-control]");
     if (deploymentControl) deploymentControl.hidden = !phaseD || this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value !== "DT";
     const title = battle.configuration.tactics || isTacticalReview(this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value)
-      ? `IDLEARMY V4.3 · Phase B${battle.configuration.tactics?.deploymentBearing || isTacticalReview(this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value) ? ".1" : ""}` : unitReview || battle.configuration.unitCatalog ? "IDLEARMY V4.3 · Phase A" : phaseD ? "IDLEARMY V4.2 · Phase D" :
+      ? `IDLEARMY V4.3 · Phase B${battle.configuration.tactics?.mountedNeighbourBearing || battle.configuration.tactics?.deploymentBearing || isTacticalReview(this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value) ? ".1" : ""}` : unitReview || battle.configuration.unitCatalog ? "IDLEARMY V4.3 · Phase A" : phaseD ? "IDLEARMY V4.2 · Phase D" :
       battle.configuration.rulesVersion === "v4-engagement-formation-bridges-1" ? "IDLEARMY V4.2 · C.3.10" :
       battle.configuration.rules.cavalryTrial?.stableMeleeRoute ? "IDLEARMY V4.2 · C.3.9" :
       battle.configuration.rules.cavalryTrial?.infantryFriendlyFootprint ? "IDLEARMY V4.2 · C.3.8" :
