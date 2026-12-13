@@ -7,7 +7,9 @@ import { rejoinRoute, type RejoinRules } from "./front-rejoin";
 
 type Claim = { point: Point; radius: number; owner?: number };
 type Approach = { advance: Point; space: Point; foe: Soldier; following?: Point[] };
-type Idle = { since: number; next: number; released: boolean; leg?: Approach; bestGap?: number };
+type Idle = { since: number; next: number; released: boolean; leg?: Approach; bestGap?: number;
+  legProgress?: { point: Point; remaining: number; time: number };
+  failed?: { point: Point; until: number } };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const angles = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6].map(a => a * Math.PI / 6);
 
@@ -20,7 +22,7 @@ export class FrontRecovery {
   reset(id: number) { this.waiting.delete(id); }
 
   order(unit: Soldier, origin: Point, index: SpatialIndex, terrain: BattleTerrain, claims: readonly Claim[],
-    time: number, ready: boolean, lost: boolean, cohesionRadii = 23, trackProgress = false) {
+    time: number, ready: boolean, lost: boolean, cohesionRadii = 23, trackProgress = false, stableLeg = false) {
     if (ready || unit.attackAt >= 0 || unit.garrison) {
       this.reset(unit.id);
       return { release: false };
@@ -47,7 +49,8 @@ export class FrontRecovery {
     const leash = Math.max(unit.stats.radius * cohesionRadii, distance(unit, origin));
     const accepts = (point: Point) => distance(point, origin) <= leash;
     const available = (p: Point) => !claims.some(c => c.owner !== unit.id &&
-      distance(c.point, p) < (c.radius + terrain.friendlyRadius(unit)) * this.soft);
+      distance(c.point, p) < (c.radius + terrain.friendlyRadius(unit)) * this.soft) &&
+      !(state.failed && state.failed.until > time && distance(state.failed.point, p) < unit.stats.radius);
     const clear = (from: Point, to: Point) => accepts(to) &&
       pressureLegClear(unit, from, to, terrain, index, this.soft);
     const inReach = (p: Point, e: Soldier) => e.hp > 0 &&
@@ -57,10 +60,18 @@ export class FrontRecovery {
       const leg = state.leg;
       if (distance(leg.advance, unit) < unit.stats.radius * .34) leg.advance = leg.following?.shift() ?? leg.space;
       const useful = leg.following ? leg.foe.hp > 0 && distance(unit, leg.space) > unit.stats.radius * .34 : inReach(leg.space, leg.foe);
-      if (useful && available(leg.space) && clear(unit, leg.advance)) {
+      if (stableLeg) {
+        const remaining = distance(unit, leg.advance);
+        if (state.legProgress?.point !== leg.advance || remaining < state.legProgress.remaining - unit.stats.radius * .35)
+          state.legProgress = { point: leg.advance, remaining, time };
+      }
+      const stuck = stableLeg && state.legProgress && time - state.legProgress.time >= this.timing.release;
+      if (useful && !stuck && available(leg.space) && clear(unit, leg.advance)) {
         return { leg, release: false, idleSeconds: time - state.since };
       }
+      if (stuck) state.failed = { point: leg.space, until: time + this.timing.release };
       state.leg = undefined;
+      state.legProgress = undefined;
       invalid = true;
     }
     const elapsed = time - state.since;

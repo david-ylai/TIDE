@@ -82,7 +82,8 @@ export function createTerrain(
       this.navigation = new TerrainNavigation([...this.baseWalls, ...this.navigationRails], (p, r) =>
         this.isFree(p, r),
       );
-      if (traversal?.passage && !this.highland) this.passages = new FormationPassages(this);
+      if (traversal?.passage && !this.highland)
+        this.passages = new FormationPassages(this, rules.cavalryTrial?.approachPassageQueue);
     }
     setTestBlockers(input: readonly Rect[], units: readonly Soldier[]): boolean {
       if (!this.traversal?.passage || (this.highland && !rules.terrainMarch) || input.length > 8) return false;

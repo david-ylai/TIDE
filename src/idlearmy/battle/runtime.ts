@@ -361,3 +361,10 @@ export const mountedFootprintTrial = snapshotBattleConfiguration({
     ...mountedEnvelopeTrial.rules.cavalryTrial!, infantryFriendlyFootprint: true,
   } },
 });
+export const mountedRoutingTrial = snapshotBattleConfiguration({
+  ...mountedFootprintTrial, version: "prototype-v42-mounted-routing-140",
+  rulesVersion: "v4-engagement-mounted-routing-1",
+  rules: { ...mountedFootprintTrial.rules, cavalryTrial: {
+    ...mountedFootprintTrial.rules.cavalryTrial!, approachPassageQueue: true, stableMeleeRoute: true,
+  } },
+});

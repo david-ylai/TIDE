@@ -538,7 +538,9 @@ export function createMovement(
               : contactLine?.activeFronts ? line.role === "rank" || line.role === "fill"
               : !contactLine?.stable || line.role === "extension" || line.role === "fill";
             advance(unit, line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false,
-              !!line.forward || !!contactLine?.activeFronts, !contact && pressure && !!line.stage && line.stage !== "prepare", previousTravel);
+              !!line.forward || !!contactLine?.activeFronts,
+              (!contact || !!rules.cavalryTrial?.stableMeleeRoute && !!unit.chargeSpent && !!line.reengaging) &&
+                pressure && !!line.stage && line.stage !== "prepare", previousTravel);
           }
         }
         continue;
@@ -880,6 +882,6 @@ export function createMovement(
 
   return { moveArmy, createContactLine: () => experimentalFrontage ?
     new EffectiveFrontage(B.softCollision, pressure, twoRanks, contactWrap, rules.sharedFrontage, rules.dynamicFrontage,
-      rules.meleeBehaviors) : rules.frontline ?
+      rules.meleeBehaviors, rules.cavalryTrial?.stableMeleeRoute) : rules.frontline ?
     new ContactLine(B.meleeHoldRange, rules.frontline !== "v1", rules.frontline === "v3") : undefined };
 }

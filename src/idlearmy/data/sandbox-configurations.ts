@@ -1,5 +1,5 @@
 import type { UnitKind, UnitStats } from "../../battle-core/domain";
-import { mountedContact, mountedRejoin, slopeArchers, terrainMarchTrial, wedgeTrial, impactLineTrial, tacticsTrial, bowAscentTrial, mountedMeleeTrial, mountedEnvelopeTrial, mountedFootprintTrial } from "../battle/runtime";
+import { mountedContact, mountedRejoin, slopeArchers, terrainMarchTrial, wedgeTrial, impactLineTrial, tacticsTrial, bowAscentTrial, mountedMeleeTrial, mountedEnvelopeTrial, mountedFootprintTrial, mountedRoutingTrial } from "../battle/runtime";
 import type { ArmyBattleConfiguration, BattlePolicies } from "../battle/contracts";
 import { activeFrontlineConfiguration, combatQualityConfiguration, defaultBattleConfiguration, engagementExperimentConfiguration, firstEngagementConfiguration, firstMovementConfiguration, foundationBattleConfiguration, frontlineConfiguration, pressureComparisonConfiguration, pressurePlaytestConfiguration, secondMovementConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
 import { contactWrapConfiguration, fasterRegimentTrial, regimentFlankConfiguration, regimentFlankFastConfiguration, twoRankComparisonConfiguration, twoRankPlaytestConfiguration } from "../battle/runtime";
@@ -142,7 +142,8 @@ const entries: readonly SandboxConfiguration[] = [
     sharedFrontageConfiguration, sharedFrontageFastConfiguration, bearingConfiguration, recoveryConfiguration,
     continuousFrontageConfiguration, rejoinConfiguration, meleeArchitectureConfiguration, meleeTrialConfiguration, archerTrialConfiguration,
     cavalryTrialConfiguration, coordinatedArchers, rampArchers, slopeArchers, mountedContact, mountedRejoin, terrainMarchTrial,
-    wedgeTrial, impactLineTrial, tacticsTrial, bowAscentTrial, mountedMeleeTrial, mountedEnvelopeTrial, mountedFootprintTrial].map(configuration =>
+    wedgeTrial, impactLineTrial, tacticsTrial, bowAscentTrial, mountedMeleeTrial, mountedEnvelopeTrial, mountedFootprintTrial,
+    mountedRoutingTrial].map(configuration =>
     ({ configuration, policies: basic, strategyVersion: "debug-basic-v1" })),
   ...[...Object.values(twoRankShowcaseConfigurations), contactWrapShowcaseConfiguration, regimentFlankShowcase, regimentFlankFastShowcase,
     regimentSupportShowcase, regimentSupportFastShowcase, regimentTacticsShowcase, regimentTacticsFastShowcase,

@@ -1,0 +1,50 @@
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+ ✓ tests/expedition-collision-equivalence.test.ts (8 tests) 7395ms
+   ✓ Collision optimization preserves ordered physics > plains has identical movement, damage, casualties and result at every fixed step  2002ms
+   ✓ Collision optimization preserves ordered physics > bridge has identical movement, damage, casualties and result at every fixed step  1797ms
+   ✓ Collision optimization preserves ordered physics > swamp has identical movement, damage, casualties and result at every fixed step  1850ms
+   ✓ Collision optimization preserves ordered physics > forest has identical movement, damage, casualties and result at every fixed step  1712ms
+stdout | tests/idlearmy-v42-passage-lifecycle.test.ts > releases the unentered permit when a live command returns to the approach side
+V42A_passage {"caseName":"redirect before entry","data":{"switchTick":2,"queuedPassed":11}}
+
+stdout | tests/idlearmy-v42-passage-lifecycle.test.ts > drains physical occupants before handing off / reopens closed lane (close=false)
+V42A_passage {"caseName":"redirect after entry","data":{"at":49,"occupant":0,"clearedBy":71,"after":[0,11]}}
+
+stdout | tests/idlearmy-v42-bow-elevation.test.ts > compares three natural entrance battles and distinguishes the assault bows from defenders
+
+stdout | tests/idlearmy-v42-passage-lifecycle.test.ts > drains physical occupants before handing off / reopens closed lane (close=true)
+V42A_passage {"caseName":"close during transit, reopen","data":{"at":49,"occupant":0,"clearedBy":62,"after":[11,11]}}
+
+stdout | tests/idlearmy-v42-passage-lifecycle.test.ts > does not age a queued army, then yields a granted but unoccupied lane after persistent no-progress
+V42A_passage {"caseName":"stalled lease","data":{"handoff":53,"passed":11}}
+
+stdout | tests/idlearmy-v42-passage-lifecycle.test.ts > normal close combat holds the lane while the other formation queues
+V42A_passage {"caseName":"real contact, not stalled","data":{"starts":7,"first":53,"last":155,"crossed":11}}
+
+ ✓ tests/idlearmy-v42-passage-lifecycle.test.ts (5 tests) 2179ms
+   ✓ releases the unentered permit when a live command returns to the approach side  374ms
+   ✓ drains physical occupants before handing off / reopens closed lane (close=false)  550ms
+   ✓ drains physical occupants before handing off / reopens closed lane (close=true)  499ms
+   ✓ normal close combat holds the lane while the other formation queues  510ms
+stdout | tests/idlearmy-v42-bow-elevation.test.ts > stays on the ground and exchanges real hits where a lowland firing site is reachable
+
+ ✓ tests/idlearmy-manual-review.test.ts (36 tests) 166ms
+stdout | tests/idlearmy-v42-bow-elevation.test.ts > uses a real firing route through the only ramp (closed first: false)
+
+stdout | tests/idlearmy-v42-bow-elevation.test.ts > uses a real firing route through the only ramp (closed first: true)
+
+ ✓ tests/idlearmy-v42-bow-elevation.test.ts (6 tests) 12314ms
+   ✓ compares three natural entrance battles and distinguishes the assault bows from defenders  9318ms
+   ✓ leaves the original plains firing and reacquisition unchanged (R1)  446ms
+   ✓ leaves the original plains firing and reacquisition unchanged (R5)  484ms
+   ✓ stays on the ground and exchanges real hits where a lowland firing site is reachable  545ms
+   ✓ uses a real firing route through the only ramp (closed first: false)  717ms
+   ✓ uses a real firing route through the only ramp (closed first: true)  802ms
+
+ Test Files  4 passed (4)
+      Tests  55 passed (55)
+   Start at  16:24:49
+   Duration  14.57s (transform 1.05s, setup 0ms, collect 4.45s, tests 22.05s, environment 1ms, prepare 552ms)
+

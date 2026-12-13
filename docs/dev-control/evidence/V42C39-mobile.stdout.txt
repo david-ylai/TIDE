@@ -1,0 +1,5 @@
+K6R: 16 riders advanced >25 while waiting for passage at tick 83; M1R runs at 1×
+390×844: 3 rule comparisons, 試玩 2612131625, 1× default verified
+Historical E still advances at 1× and changes the canvas
+390×844: canvas 370×441, three rejoin cases, equal 140% rules and touch controls passed
+390×844: historical C.1 deployments and return to the current review verified

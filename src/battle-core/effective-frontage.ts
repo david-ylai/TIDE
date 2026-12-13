@@ -51,7 +51,7 @@ export class EffectiveFrontage implements ContactPlanner {
 
   constructor(private readonly softCollision: number, private readonly proactive = false, private readonly twoRanks = false,
     private readonly contactWrap = false, shared?: SharedFrontageRules, dynamic?: DynamicFrontageRules,
-    readonly meleeBehaviors?: BattleRules["meleeBehaviors"]) {
+    readonly meleeBehaviors?: BattleRules["meleeBehaviors"], private readonly stableMountedRoute = false) {
     this.continuous = dynamic?.continuousSupport === true;
     this.regroup = dynamic?.rejoin !== undefined;
     if (shared) this.shared = new SharedFrontage(shared, softCollision, this.continuous);
@@ -220,7 +220,7 @@ export class EffectiveFrontage implements ContactPlanner {
     claimed: Claim[], time: number, ready: boolean, stale: boolean, trackProgress = false) {
     if (!this.recovery) return;
     const repair = this.recovery.order(u, actual, index, terrain, claimed, time, ready, stale,
-      behaviorOf(this, u)?.cohesionRadii, trackProgress);
+      behaviorOf(this, u)?.cohesionRadii, trackProgress, this.stableMountedRoute && trackProgress);
     if (repair.release || repair.leg) {
       this.releaseOrder(u);
       for (let i = claimed.length - 1; i >= 0; i--) if (claimed[i].owner === u.id) claimed.splice(i, 1);

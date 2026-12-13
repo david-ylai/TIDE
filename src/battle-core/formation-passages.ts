@@ -75,7 +75,7 @@ export class FormationPassages {
   private revision = -1;
   private rank = 0;
 
-  constructor(private readonly terrain: BattleTerrain) {}
+  constructor(private readonly terrain: BattleTerrain, private readonly approachMountedQueue = false) {}
 
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
     index: SpatialIndex, time: number, dt: number): void {
@@ -289,6 +289,15 @@ export class FormationPassages {
         const side = center + outer * (c.gate.width / 2 + c.radius * 4 + 8);
         if (cross === "x") x = side + u.slotX;
         else y = side + u.slotY;
+        if (this.approachMountedQueue && p.squad.kind === "cavalry") {
+          const axis = c.gate.axis, direction = c.direction;
+          const mouth = direction === 1 ? c.gate.near : c.gate.far;
+          const slot = axis === "x" ? u.slotX : u.slotY;
+          const pad = this.terrain.traversal!.passage!.mouthClearance + 4 * c.radius;
+          const depth = direction * Math.max(direction * (c.parking[axis] + slot), direction * (mouth + slot) - pad);
+          const shoulder = at(axis, depth, side + (cross === "x" ? u.slotX : u.slotY));
+          if (this.terrain.canMove(u, shoulder, u.stats.radius)) ({ x, y } = shoulder);
+        }
       }
       this.set(p, u, c, { x, y }, "queue");
     }

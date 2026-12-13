@@ -12,6 +12,8 @@ export interface CavalryTrialRules {
   readonly individualMelee?: true;
   readonly conditionalLine?: true;
   readonly infantryFriendlyFootprint?: true;
+  readonly approachPassageQueue?: true;
+  readonly stableMeleeRoute?: true;
   readonly speedGain: number;
   readonly detourRatio: number;
   readonly laneMargin: number;

@@ -10,10 +10,13 @@ const integrated = "v4-engagement-tactics-1", impact = "v4-engagement-impact-lin
 const bows = "v4-engagement-bow-ascent-1";
 const mounted = "v4-engagement-mounted-envelope-1";
 const footprint = "v4-engagement-mounted-footprint-1";
+const routing = "v4-engagement-mounted-routing-1";
+const routingCases = ["M1R","K6R"];
 const footprintCases = ["K1F","K3F","M1F","K13F","K6F"];
 const mountedCases = ["K1M","K13","S13","KX","K3M","K5M"];
 const bowCases = ["G1","R4D","BA","R5"];
 const arms = [
+  ["M1R","五兵種混戰：騎兵索敵",150], ["K6R","騎兵窄橋：橋頭列隊",42],
   ["K1F","騎兵對劍士：友軍碰撞",37], ["K3F","騎兵側翼攻弓：衝後補位",74],
   ["M1F","五兵種混戰：騎兵續戰",150], ["K13F","騎兵一對三：包圍與補位",104], ["K6F","騎兵窄橋通行",42],
   ["K1M","騎兵對劍士：衝後近戰",37], ["K13","騎兵一對三：錐形衝撞",104], ["S13","劍士一對三：包圍對照",104],
@@ -58,40 +61,44 @@ try {
     const status = page.locator("[data-status]");
     const selector = page.locator("[data-scenario]");
     const action = name => page.locator(`[data-action="${name}"]`);
-    await status.filter({ hasText: footprint }).waitFor();
-    assert.equal(await selector.inputValue(), "K1F");
+    await status.filter({ hasText: routing }).waitFor();
+    assert.equal(await selector.inputValue(), "M1R");
     assert.deepEqual(await selector.locator("option").allTextContents(), arms.map(row => row[1]));
     assert.equal(await page.locator("[data-comparison]").isVisible(), true);
     if (expectedCommit) assert.ok((await status.textContent()).includes(expectedCommit));
     const release = await page.locator("[data-playtest-version]").textContent();
     assert.match(release, /^試玩 \d{10}$/);
     if (expectedCommit && new URL(url).pathname.includes("idlearmy-v4-playtest")) {
-      const manifest = await context.request.get(new URL("playtest-build.json", url).href);
+      const releaseUrl = new URL("playtest-build.json", url);
+      releaseUrl.search = new URL(url).search;
+      const manifest = await context.request.get(releaseUrl.href);
       assert.ok(manifest.ok());
       const build = await manifest.json();
       assert.equal(build.commit, expectedCommit);
       assert.equal(build.branch, "nightly/idlearmy-v4-v01");
-      assert.equal(build.rulesVersion, footprint);
+      assert.equal(build.rulesVersion, routing);
       assert.match(build.completedAt, /\+08:00$/);
       assert.equal(release, `試玩 ${build.playtestVersion}`);
     }
     const field = await page.locator("canvas").boundingBox();
     assert.ok(field.height >= Math.min(120, viewport.height * .45));
-    for (const [key, , count] of arms) {
+    const checkedArms = viewports.length > 1 ? arms : arms.filter(([key]) => routingCases.includes(key) || key === "BA");
+    for (const [key, , count] of checkedArms) {
       await selector.selectOption(key);
       const text = await status.textContent();
-      assert.ok(text.includes(footprintCases.includes(key) ? footprint : mountedCases.includes(key) ? mounted : bowCases.includes(key) ? bows :
+      assert.ok(text.includes(routingCases.includes(key) ? routing : footprintCases.includes(key) ? footprint :
+        mountedCases.includes(key) ? mounted : bowCases.includes(key) ? bows :
         key==="KW" || key==="K2" ? impact : integrated));
       assert.ok(text.includes(`繪製 ${count} 人`));
       assert.equal(await status.getAttribute("data-attack-percent"), "140");
       assert.equal(await action("speed").textContent(), "1×");
       assert.equal(await page.locator("[data-comparison]").isVisible(), true);
       {
-        if (footprintCases.includes(key)) assert.ok((await action("rule-latest").textContent()).includes(release.slice(3)));
+        if (routingCases.includes(key)) assert.ok((await action("rule-latest").textContent()).includes(release.slice(3)));
         await action("rule-baseline").tap();
         assert.equal(await action("rule-baseline").getAttribute("aria-pressed"), "true");
         assert.ok((await status.textContent()).includes(`繪製 ${count} 人`));
-        const before = footprintCases.includes(key) ? mounted : mountedCases.includes(key) ? bows :
+        const before = routingCases.includes(key) ? footprint : footprintCases.includes(key) ? mounted : mountedCases.includes(key) ? bows :
           bowCases.includes(key) ? integrated : key.startsWith("R") ? "formation-terrain-1" :
           ["screen","cavalry","concentration"].includes(key)?integrated:"wedge-1";
         assert.ok((await status.textContent()).includes(before));
@@ -99,22 +106,26 @@ try {
         assert.equal(await action("rule-latest").getAttribute("aria-pressed"), "true");
       }
     }
-    if (viewport.width === 390) for (const key of ["K13F","BA"]) {
-      assert.ok((await page.goto(url))?.ok());
-      await selector.selectOption(key);
-      const count = arms.find(row => row[0] === key)[2];
-      await status.filter({ hasText: `繪製 ${count} 人` }).waitFor();
-      assert.equal(await action("play").textContent(), "開始");
+    if (viewport.width === 390) {
+      await selector.selectOption("M1R");
       await action("play").tap();
-      await action("play").filter({ hasText: "暫停" }).waitFor();
-      try {
-        await status.filter({ hasText: "一方陣亡" }).waitFor({ timeout: 60000 });
-      } catch (error) {
-        throw new Error(`${key} did not settle at 1×: ${await status.textContent()} ${failures.join("; ")}`, { cause: error });
-      }
-      log(`${key}: 1× natural settlement at ${parseFloat(await status.textContent())} simulated seconds`);
+      await page.waitForFunction(() => parseFloat(document.querySelector("[data-status]").textContent) >= 2);
+      await action("play").tap();
+      await selector.selectOption("K6R");
+      await page.locator("[data-diagnostics] summary").tap();
+      await page.waitForFunction(() => document.querySelector("[data-diagnostics] pre").textContent.startsWith("{"));
+      const read = async () => JSON.parse(await page.locator("[data-diagnostics] pre").textContent());
+      const starting = (await read()).units.filter(u => u.charge && u.armyId === "blue");
+      await action("play").tap();
+      await page.waitForFunction(() => JSON.parse(document.querySelector("[data-diagnostics] pre").textContent).tick >= 80);
+      await action("play").tap();
+      const sample = await read(), orders = new Map(sample.passageOrders);
+      const staged = sample.units.filter(u => starting.some(origin => origin.id === u.id && origin.y - u.y > 25) &&
+        orders.get(u.id)?.phase === "queue").length;
+      assert.ok(staged > 0, `K6 moved no riders toward the crossing at 1× (tick ${sample.tick})`);
+      log(`K6R: ${staged} riders advanced >25 while waiting for passage at tick ${sample.tick}; M1R runs at 1×`);
     }
-    log(`${viewport.width}×${viewport.height}: ${arms.length} cases, ${release}, 1× default, rules and deployment switches verified`);
+    log(`${viewport.width}×${viewport.height}: ${checkedArms.length} rule comparisons, ${release}, 1× default verified`);
     await page.locator('[data-review-entry="rejoin"]').tap();
     await status.filter({ hasText: latest }).waitFor();
     assert.equal(await status.getAttribute("data-configuration"), "prototype-v42-b51-rejoin-140");
@@ -207,8 +218,8 @@ try {
     const oldLink = new URL(url);
     oldLink.searchParams.set("preset", "frontageB");
     await page.goto(oldLink.href);
-    await status.filter({ hasText: footprint }).waitFor();
-    assert.equal(await selector.inputValue(), "K1F");
+    await status.filter({ hasText: routing }).waitFor();
+    assert.equal(await selector.inputValue(), "M1R");
     assert.equal(await selector.locator("option").count(), arms.length);
     log(`${viewport.width}×${viewport.height}: canvas ${Math.round(stage.width)}×${Math.round(stage.height)}, three rejoin cases, equal 140% rules and touch controls passed`);
     await page.locator('[data-review-entry="melee"]').tap();
@@ -229,8 +240,8 @@ try {
       }
     }
     await page.locator('[data-review-entry="arms"]').tap();
-    await status.filter({ hasText: footprint }).waitFor();
-    assert.equal(await selector.inputValue(), "K1F");
+    await status.filter({ hasText: routing }).waitFor();
+    assert.equal(await selector.inputValue(), "M1R");
     assert.deepEqual(failures, []);
     log(`${viewport.width}×${viewport.height}: historical C.1 deployments and return to the current review verified`);
     await context.close();

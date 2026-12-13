@@ -3,7 +3,7 @@ import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 import { cavalryScenario, mountedEnvelopeScenario, wideCavalryScenario, type CavalryCase } from "../src/idlearmy/data/c3-scenarios";
 import { motion, sample, over } from "./fixtures/arms-motion";
 import { bowAscentTrial, impactLineTrial, mountedEnvelopeTrial, mountedMeleeTrial, mountedRejoin, terrainMarchTrial,
-  mountedFootprintTrial, tacticsTrial, wedgeTrial } from "../src/idlearmy/battle/runtime";
+  mountedFootprintTrial, mountedRoutingTrial, tacticsTrial, wedgeTrial } from "../src/idlearmy/battle/runtime";
 import { withBattleRules } from "../src/idlearmy/data/support-scenarios";
 import { bodyPathClear } from "../src/battle-core/contact-space";
 
@@ -186,6 +186,7 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false,
     }
   }
   const rows=[...traces.values()],rear=rows.filter(t=>t.rear);
+  const tracked = key==="M1" ? traces.get(144) : undefined;
   const fill=rows.flatMap(r=>r.fill).sort((a,b)=>a-b);
   const report={key,outer,wide,layout,tick:b.tick,firstBow,firstImpact,repeats,raid,roles:roles.size,penetrations,
     walls:rows.reduce((n,t)=>n+t.walls,0),blocked:rows.filter(t=>t.blocked).length,
@@ -200,13 +201,15 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false,
     ordinaryAfterSpend: rows.filter(t=>t.hits.some(tick=>tick>=t.spent&&t.spent>0)).length,
     lineTicks,wedgeTicks,broadTicks,dualTicks,centralIdlePeak,power:b.powers,
     red:red.map(({hits,...f})=>({...f,hits:[...hits]})),
-    maxAuthorizedClearWait:Math.max(...rows.map(t=>t.fileMax))};
+    maxAuthorizedClearWait:Math.max(...rows.map(t=>t.fileMax)),
+    rider144: tracked && { orbit:tracked.orbit, firstHit:tracked.hits[0]??0 }};
   if (compact) {
     const {approach: poses,red: sides,...summary}=report;
     console.info("C38",rules.rulesVersion,JSON.stringify({...summary,
       atImpact: poses.filter(([tick])=>tick<=firstImpact).at(-1),
       sides: sides.map(s=>({ contact:s.contact,lateral:s.lateral,hits:s.hits.length,directions:s.directions })),
-      examples: [...rows].sort((a,b)=>b.orbit-a.orbit).slice(0,3).map(t=>({
+      examples: [...new Set([...(key==="M1"?rows.filter(t=>t.id===144):[]),
+        ...[...rows].sort((a,b)=>b.orbit-a.orbit).slice(0,2)])].map(t=>({
         id:t.id, spent:t.spent, ordinary:t.hits[0]??null, orbit:t.orbit, turnWait:t.turnWait, allyBlock:t.allyBlock,
         // Bound the path sample to the first recovery window of the outlier.
         legs:t.path.filter(p=>(p as number[])[0]>=t.spent).slice(0,8),
@@ -216,6 +219,31 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false,
   s.dispose();
   return report;
 }
+
+it.each(["M1","K1","K3","K13","K5"] as const)("C.3.9 preserves live mounted engagements: %s",scene=>{
+  const key=scene==="K13"?"K1":scene, layout=scene==="K13"?"local":undefined;
+  const before=trace(key,false,mountedFootprintTrial,false,layout,true);
+  const after=trace(key,false,mountedRoutingTrial,false,layout,true);
+  expect(after.repeats+after.walls+after.raid+after.penetrations).toBe(0);
+  expect(after.ordinaryAfterSpend).toBeGreaterThan(0);
+  expect(after.firstImpact).toBe(before.firstImpact);
+  if(scene==="M1") {
+    expect(after.ordinary).toBeGreaterThanOrEqual(before.ordinary);
+    expect(after.rearHits).toBeGreaterThanOrEqual(before.rearHits);
+    expect(after.orbit).toBeLessThan(before.orbit);
+    expect(after.orbitRiders).toBeLessThan(before.orbitRiders);
+    expect(after.rider144!.firstHit).toBeGreaterThan(0);
+    expect(after.rider144!.orbit).toBeLessThan(before.rider144!.orbit);
+  }
+  if(scene==="K3")expect(after.firstBow).toBeGreaterThan(0);
+  if(scene==="K1")expect(after.lineTicks).toBeGreaterThan(0);
+  if(scene==="K5")expect(after.blocked).toBeGreaterThan(0);
+  if(scene==="K13") {
+    expect(after.lineTicks).toBe(0);
+    expect(after.wedgeTicks).toBeGreaterThan(0);
+    expect(after.red.slice(1).every(r=>r.lateral>0)).toBe(true);
+  }
+},30000);
 
 it.each(["K1","K3","M1","K13","K6"] as const)("C.3.8 compares the same input: %s",scene=>{
   const key=scene==="K13"?"K1":scene;

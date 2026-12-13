@@ -1,0 +1,17 @@
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/idlearmy-v42-cavalry-crossing.test.ts > tracks the published K6 passage before changing it (stationary guard: false)
+C39-BRIDGE {"rule":"v4-engagement-mounted-footprint-1","stationary":false,"firstForward":1,"firstQueue":1,"firstFile":0,"firstEntry":0,"firstExit":0,"entered":0,"exited":0,"queued":16,"maxFile":0,"advancedBy120":12.853408300928663,"advanceBeforeEntry":57.85815598807608,"impacts":0,"walls":0,"tick":460}
+
+stdout | tests/idlearmy-v42-cavalry-crossing.test.ts > tracks the published K6 passage before changing it (stationary guard: true)
+C39-BRIDGE {"rule":"v4-engagement-mounted-footprint-1","stationary":true,"firstForward":1,"firstQueue":1,"firstFile":1,"firstEntry":20,"firstExit":53,"entered":16,"exited":16,"queued":14,"maxFile":2,"advancedBy120":298.6,"advanceBeforeEntry":87.77981295077097,"impacts":0,"walls":0,"tick":251}
+
+ ✓ tests/idlearmy-v42-cavalry-crossing.test.ts (2 tests) 771ms
+   ✓ tracks the published K6 passage before changing it (stationary guard: false)  530ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  16:20:36
+   Duration  5.71s (transform 2.27s, setup 0ms, collect 3.83s, tests 771ms, environment 0ms, prepare 724ms)
+

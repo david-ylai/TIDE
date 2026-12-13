@@ -2,7 +2,8 @@ import type { B5Preset, RejoinPreset } from "./b5-scenarios";
 import { meleeReviewScenes, type MeleeCase, type MeleePreset } from "./c1-scenarios";
 import { currentReviewScenes, type CurrentReviewKey, type TacticsPreset } from "./tactics-review";
 import { bowReviewScenes,type BowReviewKey,type BowPreset } from "./bow-review-scenarios";
-import { footprintReviewScenes, mountedReviewScenes, type FootprintReviewKey, type MountedReviewKey, type MountedPreset } from "./mounted-review";
+import { footprintReviewScenes, mountedReviewScenes, routingReviewScenes,
+  type FootprintReviewKey, type MountedReviewKey, type MountedPreset, type RoutingReviewKey } from "./mounted-review";
 
 export type ReviewVersion = "latest" | "baseline";
 export type ReviewMode = "rejoin" | "melee" | "arms";
@@ -31,7 +32,8 @@ export function meleeReviewPreset(scene: MeleeCase, version: ReviewVersion): Mel
 
 export const armsReview = {
   versions: { latest: "試驗版", baseline: "74ef9cc 對照" },
-  scenes: [...footprintReviewScenes.map(scene=>({...scene,group:"C.3.8 友軍碰撞"})),
+  scenes: [...routingReviewScenes.map(scene=>({...scene,group:"C.3.9 騎兵路線"})),
+    ...footprintReviewScenes.map(scene=>({...scene,group:"C.3.8 友軍碰撞"})),
     ...mountedReviewScenes.map(scene=>({...scene,group:"C.3.7 騎兵續戰"})),
     ...bowReviewScenes.map(scene=>({...scene,group:"弓兵修正"})),
     ...currentReviewScenes.filter(scene=>scene.id!=="G1")],
@@ -45,8 +47,12 @@ export function isMountedReview(scene: string): scene is MountedReviewKey {
 export function isFootprintReview(scene: string): scene is FootprintReviewKey {
   return footprintReviewScenes.some(s=>s.id===scene);
 }
-export function armsReviewPreset(scene: CurrentReviewKey|BowReviewKey|MountedReviewKey|FootprintReviewKey,
+export function isRoutingReview(scene: string): scene is RoutingReviewKey {
+  return routingReviewScenes.some(s=>s.id===scene);
+}
+export function armsReviewPreset(scene: CurrentReviewKey|BowReviewKey|MountedReviewKey|FootprintReviewKey|RoutingReviewKey,
   version: ReviewVersion): TacticsPreset|BowPreset|MountedPreset {
+  if(isRoutingReview(scene))return `c39:${scene}:${version}`;
   if(isFootprintReview(scene))return `c38:${scene}:${version}`;
   if(isMountedReview(scene))return `c37:${scene}:${version}`;
   if(isBowReview(scene))return `bow:${scene}:${version}`;
