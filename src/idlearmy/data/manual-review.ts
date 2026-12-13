@@ -4,7 +4,8 @@ import { currentReviewScenes, type CurrentReviewKey, type TacticsPreset } from "
 import { bowReviewScenes,type BowReviewKey,type BowPreset } from "./bow-review-scenarios";
 import { bridgeReviewScenes, type BridgePreset, type BridgeReviewKey } from "./bridge-review";
 import { isPhaseD, type PhaseDPreset, type PhaseDKey } from "./phase-d-scenes";
-import { unitReviewScenes, isUnitReview, type UnitPreset, type UnitReviewKey } from "./v43-review";
+import { isUnitReview, type UnitPreset, type UnitReviewKey } from "./v43-review";
+import { tacticalReviewScenes, isTacticalReview, type TacticalPreset, type TacticalReviewKey } from "./v43-tactics-review";
 import { footprintReviewScenes, mountedReviewScenes, routingReviewScenes,
   type FootprintReviewKey, type MountedReviewKey, type MountedPreset, type RoutingReviewKey } from "./mounted-review";
 
@@ -40,8 +41,8 @@ export const archivedArmsScenes = [...bridgeReviewScenes.map(scene=>({...scene,g
     ...bowReviewScenes.map(scene=>({...scene,group:"弓兵修正"})),
     ...currentReviewScenes.filter(scene=>scene.id!=="G1")];
 export const armsReview = {
-  versions: { latest: "V4.3 兵種", baseline: "2612132035 基準" },
-  scenes: unitReviewScenes,
+  versions: { latest: "V4.3 戰術", baseline: "2612132233 基準" },
+  scenes: tacticalReviewScenes,
 };
 export function isBowReview(scene:string):scene is BowReviewKey {
   return bowReviewScenes.some(s=>s.id===scene);
@@ -58,8 +59,9 @@ export function isRoutingReview(scene: string): scene is RoutingReviewKey {
 function isBridgeReview(scene: string): scene is BridgeReviewKey {
   return bridgeReviewScenes.some(s=>s.id===scene);
 }
-export function armsReviewPreset(scene: CurrentReviewKey|BowReviewKey|MountedReviewKey|FootprintReviewKey|RoutingReviewKey|BridgeReviewKey|PhaseDKey|UnitReviewKey,
-  version: ReviewVersion): TacticsPreset|BowPreset|MountedPreset|BridgePreset|PhaseDPreset|UnitPreset {
+export function armsReviewPreset(scene: CurrentReviewKey|BowReviewKey|MountedReviewKey|FootprintReviewKey|RoutingReviewKey|BridgeReviewKey|PhaseDKey|UnitReviewKey|TacticalReviewKey,
+  version: ReviewVersion): TacticsPreset|BowPreset|MountedPreset|BridgePreset|PhaseDPreset|UnitPreset|TacticalPreset {
+  if(isTacticalReview(scene))return `tactics:${scene}:${version}`;
   if(isUnitReview(scene))return `units:${scene}:${version}`;
   if(isPhaseD(scene))return `d:${scene}:screen:${version}`;
   if(isBridgeReview(scene))return `bridge:${scene}`;
@@ -69,7 +71,7 @@ export function armsReviewPreset(scene: CurrentReviewKey|BowReviewKey|MountedRev
   if(isBowReview(scene))return `bow:${scene}:${version}`;
   return `c4:${scene}:${version}`;
 }
-export const hasArmsComparison = (scene: string) => !isBridgeReview(scene) && armsReview.scenes.some(s=>s.id===scene);
+export const hasArmsComparison = (scene: string) => !isBridgeReview(scene) && (armsReview.scenes.some(s=>s.id===scene)||isUnitReview(scene));
 
 export function initialManualReview(preset?: string) {
   for (const scene of armsReview.scenes) {

@@ -1,0 +1,17 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 tests/idlearmy-v43-tactics.test.ts -t deterministic role branches
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/idlearmy-v43-tactics.test.ts > A / R068-R069 deterministic role branches consume real commands and retain all attributes
+V43B-ROLES {"swordsman":"advance","shield":"defend","spearman":"support","archer":"shoot","cavalry":"maneuver"}
+
+ ✓ tests/idlearmy-v43-tactics.test.ts (8 tests | 7 skipped) 36ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 7 skipped (8)
+   Start at  23:22:17
+   Duration  1.86s (transform 534ms, setup 0ms, collect 1.56s, tests 36ms, environment 0ms, prepare 95ms)
+

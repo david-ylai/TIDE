@@ -12,6 +12,7 @@ import type { BattleMovementPolicy } from "../../battle-core/movement-policy";
 import type { ArmyLimits } from "../data/foundation";
 import type { ArmyProgress, FormationProgress } from "../progression";
 import type { UnitCatalog } from "./unit-archetypes";
+import type { TacticalParameters } from "../data/tactical-parameters";
 
 export type UnitRole = "officer" | "soldier";
 
@@ -44,6 +45,7 @@ export interface ArmySkillOrder {
 }
 
 export interface ArmyBattleConfiguration {
+  readonly tactics?: TacticalParameters;
   readonly unitCatalog?: UnitCatalog;
   readonly attackCadenceTrial?: true;
   readonly version: string;

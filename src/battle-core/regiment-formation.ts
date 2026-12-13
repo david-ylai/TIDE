@@ -6,8 +6,10 @@ import type { DecisionSchedule } from "./decision-schedule";
 import { RegimentFlanks, type RegimentFlank } from "./regiment-flanks";
 import { RegimentZones } from "./regiment-zones";
 import { CavalryApproach } from "./cavalry-approach";
+import type { FormationDecision, FormationStrategy } from "./formation-strategy";
 
 export interface RegimentCommand {
+  tactic?: FormationDecision;
   center: Point;
   destination: Point;
   heading: number;
@@ -47,6 +49,7 @@ export function createRegimentFormation(
     constructor(
       squads: readonly Squad[],
       private readonly canCoordinate?: (groupId: string) => boolean,
+      private readonly strategy?: FormationStrategy,
     ) {
       const groups = new Map<string, Squad[]>();
       for (const s of squads)
@@ -95,6 +98,7 @@ export function createRegimentFormation(
       this.refresh -= dt;
       const retarget = this.refresh <= 0 && (decisions?.due("formationTactics") ?? true);
       if (retarget) this.refresh = R.formation.commandRefresh;
+      this.strategy?.update(positions, this.commands, terrain, this.time + dt, decisions);
       const claims = new Map<string | number, number>();
       for (const [id, group] of groups) {
         const coordinated = this.canCoordinate?.(id) ?? true;
@@ -132,7 +136,10 @@ export function createRegimentFormation(
             : enemies;
         const zones = kind === "infantry" && !terrain.highland ? this.zones : undefined;
         let enemy = candidates.find((p) => p.squad.id === command.targetSquad);
-        if (zones || retarget || !enemy) {
+        const utilityTarget = this.strategy && this.strategy.controlsTarget?.(id) !== false;
+        if (utilityTarget) {
+          enemy = candidates.find(p => p.squad.id === this.strategy!.target(id));
+        } else if (zones || retarget || !enemy) {
           decisions?.record("formationTactics");
           const cost = (p: SquadPosition) =>
             Math.hypot(
@@ -150,8 +157,13 @@ export function createRegimentFormation(
             undefined,
           );
         }
+        const priorTarget = command.targetSquad;
         command.targetSquad = enemy?.squad.id;
-        command.joiningZone = !!enemy && (zones?.joining(id, group, enemy, terrain) ?? false);
+        command.joiningZone = !!enemy && (utilityTarget
+          ? (priorTarget !== undefined && priorTarget !== enemy.squad.id || !!command.joiningZone) &&
+            !units.some(u => enemy!.living.some(v => Math.hypot(u.x-v.x,u.y-v.y) <=
+              terrain.attackRange(u)+v.stats.radius && terrain.canAttack(u,v,u.kind==="archer")))
+          : zones?.joining(id, group, enemy, terrain) ?? false);
         if (!enemy) {
           command.waiting = true;
           command.destination = { ...command.center };
@@ -258,6 +270,9 @@ export function createRegimentFormation(
         this.flanks.update(positions, this.commands, terrain, this.time);
       }
       this.cavalry?.update(positions, this.commands, terrain, this.time, dt);
+      this.strategy?.reconcile?.(this.commands, this.time);
+      if (this.strategy) for (const [id, command] of this.commands)
+        command.tactic = this.strategy.describe(id);
     }
     allowsPursuit(unit: Soldier, target: Point, slot: Point): boolean {
       if (!unit.regimentId) return true;

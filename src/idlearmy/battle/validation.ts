@@ -3,6 +3,7 @@ import { validateDecisionIntervals } from "../../battle-core/decision-schedule";
 import { meleeStyleIds } from "../../battle-core/melee-behavior";
 import { idleArmyRules } from "../data/foundation";
 import { idleArmyPrototypeRules } from "../data/prototype-battle-rules";
+import { tacticalParameters } from "../data/tactical-parameters";
 import type { ArmyBattleConfiguration, ArmyBattleSetup } from "./contracts";
 
 function invalid(path: string): never { throw new Error(`Invalid battle configuration: ${path}`); }
@@ -62,6 +63,14 @@ export function validateUnitProfile(stats: Readonly<UnitStats>, basePower: numbe
 export function validateConfiguration(config: ArmyBattleConfiguration): void {
   label(config.version, "version");
   label(config.rulesVersion, "rulesVersion");
+  if(config.tactics) {
+    shape(tacticalParameters,config.tactics,"tactics");
+    if(config.tactics.version!=="v43-tactics-1")invalid("tactics.version");
+    for(const [key,value] of Object.entries(config.tactics))if(key!=="version") {
+      if(["interval","commitment","stalledSeconds","progressDistance"].includes(key))positive(value as number,`tactics.${key}`);
+      else number(value as number,`tactics.${key}`);
+    }
+  }
   if (config.attackCadenceTrial !== undefined && config.attackCadenceTrial !== true) invalid("attackCadenceTrial");
   const { rules, limits, movement } = config;
   if (rules.directionalDefenseFacts !== undefined && rules.directionalDefenseFacts !== true)

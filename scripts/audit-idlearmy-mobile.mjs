@@ -6,12 +6,11 @@ import { chromium } from "playwright";
 
 const url=process.env.IDLEARMY_URL??"http://127.0.0.1:5177/?version=4";
 const sha=process.env.IDLEARMY_EXPECTED_SHA;
-const rules="v4-archetypes-playtest-1";
+const rules="v4-role-tactics-playtest-1";
 const cases=[
-  ["U1","劍士與盾兵｜方向防禦",42],["U2","盾槍防線｜跨陣支援",58],
-  ["U3","特殊入口｜弓兵重新接戰",97],["U4","低地弓兵｜合法登坡",27],
-  ["U5","騎兵一對三｜衝後近戰",104],["U6","長槍拒馬｜騎兵正面",37],
-  ["U7","正式一陣寬橋｜騎兵通行",52],["U8","五兵種｜屬性與協同",150],
+  ["T1","五兵種｜職責與協同",150],["T2","多方陣｜戰區分派",105],
+  ["T3","盾槍｜自動前後支援",58],["T4","正面後排側翼｜同步作戰",132],
+  ["T5","局部突破｜鄰線支援",118],
 ];
 const browser=await chromium.launch({headless:true,channel:process.platform==="win32"?"msedge":undefined});
 try {
@@ -24,7 +23,7 @@ try {
   const status=page.locator("[data-status]"),selector=page.locator("[data-scenario]");
   const button=name=>page.locator(`[data-action="${name}"]`);
   await status.filter({hasText:rules}).waitFor();
-  assert.equal(await selector.inputValue(),"U1");
+  assert.equal(await selector.inputValue(),"T1");
   assert.ok((await page.locator("h1").textContent()).includes("V4.3"));
   assert.deepEqual(await selector.locator("option").allTextContents(),cases.map(c=>c[1]));
   const release=await page.locator("[data-playtest-version]").textContent();
@@ -45,15 +44,14 @@ try {
       await button("rule-"+version).tap();
       assert.equal(await selector.inputValue(),id);
       assert.ok((await status.textContent()).includes(`繪製 ${count} 人`));
-      const expected=version==="latest"?rules:id==="U3"||id==="U4"?"v4-engagement-bow-ascent-1":
-        id==="U7"?"v4-engagement-formation-bridges-1":"v4-engagement-mounted-routing-1";
+      const expected=version==="latest"?rules:"v4-archetypes-playtest-1";
       assert.ok((await status.textContent()).includes(expected));
       assert.equal(await status.getAttribute("data-attack-percent"),"140");
       assert.equal(await button("speed").textContent(),"1×");
       assert.match(await status.textContent(),/^0\.0 \/ /);
     }
   }
-  await selector.selectOption("U1");
+  await selector.selectOption("T1");
   const canvas=page.locator("canvas");
   const signature=()=>canvas.evaluate(c=>{
     const bytes=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
@@ -72,12 +70,14 @@ try {
   const debug=JSON.parse(await page.locator("[data-diagnostics] pre").textContent());
   assert.ok(debug.units.some(u=>u.archetypeId==="swordsman"));
   assert.ok(debug.units.some(u=>u.archetypeId==="shield"));
+  assert.ok(debug.formations.some(f=>f.command?.tactic?.candidates.length>0));
+  assert.ok(debug.formations.some(f=>f.command?.tactic?.reason));
   assert.equal(debug.consumerFailure,undefined);assert.equal(debug.rendererFailure,undefined);
   const alive=debug.units.filter(u=>u.hp>0).length;
   assert.ok((await status.textContent()).includes(`繪製 ${alive} 人`));
   await button("overlay").tap();
   assert.equal(await button("overlay").getAttribute("aria-pressed"),"true");
-  await page.screenshot({path:"dist/v43a-mobile.png"});
+  await page.screenshot({path:"dist/v43b-mobile.png"});
   await button("speed").tap();assert.equal(await button("speed").textContent(),"2×");
   await button("speed").tap();assert.equal(await button("speed").textContent(),"4×");
   await button("load").tap();assert.equal(await button("speed").textContent(),"1×");
@@ -89,5 +89,5 @@ try {
   await page.locator('[data-review-entry="rejoin"]').tap();
   await status.filter({hasText:"v4-engagement-local-rejoin-1"}).waitFor();
   assert.deepEqual(errors,[]);
-  log("390x844",release,"8 unit scenes, V4.2 comparison, 140%, 1x live combat, pause/reset/2x/4x, archetype IDs, all live soldiers drawn, history and resources passed");
+  log("390x844",release,"5 tactical scenes, Phase A comparison, 140%, 1x live combat, pause/reset/2x/4x, decision reasons, all live soldiers drawn, history and resources passed");
 } finally {await browser.close();}

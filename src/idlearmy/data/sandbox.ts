@@ -23,11 +23,12 @@ import { mountedReviewPreset, mountedPresets, type MountedPreset } from "./mount
 import { bridgePreset, bridgePresets, type BridgePreset } from "./bridge-review";
 import { phaseDPreset, phaseDPresets, type PhaseDPreset } from "./phase-d-scenes";
 import { unitPreset, unitPresets, type UnitPreset } from "./v43-review";
+import { tacticalPreset, tacticalPresets, type TacticalPreset } from "./v43-tactics-review";
 
 export type SandboxScenario = "contact" | "timeLimit" | "seedProbe" | "movement" | "traversal" | "passage" | "engagement" |
   keyof typeof frontlineScenarios | keyof typeof qualityScenarios | FrontagePreset | ExperimentPreset | PressurePreset |
   TwoRankPreset | WrapPreset | RegimentPreset | SupportPreset | TacticPreset | B4Preset | B5Preset | RejoinPreset | MeleePreset |
-  ArcherPreset | CavalryPreset | TerrainPreset | TacticsPreset | BowPreset | MountedPreset | BridgePreset | PhaseDPreset | UnitPreset;
+  ArcherPreset | CavalryPreset | TerrainPreset | TacticsPreset | BowPreset | MountedPreset | BridgePreset | PhaseDPreset | UnitPreset | TacticalPreset;
 
 export const sandboxScenarios: Record<SandboxScenario, string> = {
   contact: "小規模接戰",
@@ -56,6 +57,7 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
   ...bridgePresets,
   ...phaseDPresets,
   ...unitPresets,
+  ...tacticalPresets,
   ...meleePresets,
   ...rejoinPresets,
   ...b5Presets,
@@ -64,6 +66,7 @@ export const sandboxScenarios: Record<SandboxScenario, string> = {
 
 /** Temporary debug profiles, not V4 unit balance or a production power formula. */
 export function sandboxScenario(scenario: SandboxScenario): BattleScenario {
+  if (Object.hasOwn(tacticalPresets, scenario)) return tacticalPreset(scenario as TacticalPreset);
   if (Object.hasOwn(unitPresets, scenario)) return unitPreset(scenario as UnitPreset);
   if (Object.hasOwn(phaseDPresets, scenario)) return phaseDPreset(scenario as PhaseDPreset);
   if (Object.hasOwn(bridgePresets, scenario)) return bridgePreset(scenario as BridgePreset);

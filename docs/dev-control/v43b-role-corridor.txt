@@ -1,0 +1,18 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run --maxWorkers=1 tests/idlearmy-v43-tactics.test.ts -t Phase A five-unit coexistence
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/idlearmy-v43-tactics.test.ts > D / Phase A five-unit coexistence remains functional with identical input attributes
+V43B-FIVE {"before":{"ticks":454,"result":{"reason":"elimination","resolution":"winner","winnerArmyId":"red","remainingPower":[0,2.7250544662309366],"seconds":22.7},"hits":{"infantry":240,"archer":147,"cavalry":115,"spearman":189},"participants":148,"firstHits":{"idlearmy-1":32,"idlearmy-6":32,"idlearmy-0":33,"idlearmy-5":33,"idlearmy-3":37,"idlearmy-8":39,"idlearmy-9":46,"idlearmy-7":53,"idlearmy-2":63,"idlearmy-4":64},"pikeAcrossShield":23,"cavalryMelee":115,"charges":4,"simultaneousTicks":249,"switches":{"idlearmy-9":4,"idlearmy-3":10,"idlearmy-5":3,"idlearmy-7":4,"idlearmy-4":5,"idlearmy-6":1,"idlearmy-2":3},"crossLine":{"idlearmy-3->line-1":37,"idlearmy-8->line-4":39,"idlearmy-8->line-1":40,"idlearmy-0->line-4":46,"idlearmy-9->line-0":46,"idlearmy-7->line-1":53,"idlearmy-1->line-0":61,"idlearmy-5->line-1":61,"idlearmy-2->line-1":63,"idlearmy-4->line-3":64,"idlearmy-2->line-0":65,"idlearmy-3->line-4":73,"idlearmy-3->line-0":98,"idlearmy-1->line-2":113,"idlearmy-3->line-2":114,"idlearmy-6->line-2":118,"idlearmy-5->line-2":121,"idlearmy-9->line-2":141,"idlearmy-2->line-4":146,"idlearmy-4->line-2":175,"idlearmy-7->line-4":178,"idlearmy-5->line-4":204,"idlearmy-4->line-0":208,"idlearmy-9->line-3":319,"idlearmy-5->line-3":345,"idlearmy-7->line-3":352},"overlapTicks":0,"illegal":0,"state":"d05945eb05e967c7c38452a7d62fd85d194ccb3de87624ded9a0547b2560dcf6","events":"55950cdea3683623ae8b7fbfe436615f6b0491a0082c0738ef06980bd95a843f"},"after":{"ticks":331,"result":{"reason":"elimination","resolution":"winner","winnerArmyId":"blue","remainingPower":[15.850929951690821,0],"seconds":16.55},"hits":{"infantry":265,"archer":147,"spearman":165,"cavalry":66},"participants":142,"firstHits":{"idlearmy-6":31,"idlearmy-1":32,"idlearmy-8":37,"idlearmy-3":37,"idlearmy-5":38,"idlearmy-0":39,"idlearmy-7":48,"idlearmy-2":54,"idlearmy-4":68,"idlearmy-9":211},"pikeAcrossShield":17,"cavalryMelee":66,"charges":1,"simultaneousTicks":182,"switches":{"idlearmy-8":3,"idlearmy-5":4,"idlearmy-6":3,"idlearmy-2":4,"idlearmy-0":4,"idlearmy-7":1,"idlearmy-4":2,"idlearmy-3":2,"idlearmy-9":2},"crossLine":{"idlearmy-8->line-1":37,"idlearmy-3->line-1":37,"idlearmy-1->line-0":42,"idlearmy-5->line-1":42,"idlearmy-8->line-4":47,"idlearmy-7->line-1":48,"idlearmy-2->line-1":54,"idlearmy-2->line-0":57,"idlearmy-4->line-3":68,"idlearmy-3->line-0":70,"idlearmy-6->line-2":104,"idlearmy-5->line-2":106,"idlearmy-7->line-0":106,"idlearmy-3->line-4":108,"idlearmy-0->line-2":124,"idlearmy-6->line-0":181,"idlearmy-0->line-1":185,"idlearmy-4->line-2":202,"idlearmy-7->line-4":211,"idlearmy-9->line-3":211},"overlapTicks":0,"illegal":0,"state":"8c1b52d98181e3de5b3fe7ecde841741f29b238a83551c94c29ff6d10a96516d","events":"9ef664eaa3ef321d17a574c4f746b2b9f2a39bd9436a1f87c5e4834a6a48b843"}}
+
+ ✓ tests/idlearmy-v43-tactics.test.ts (8 tests | 7 skipped) 3534ms
+   ✓ D / Phase A five-unit coexistence remains functional with identical input attributes  3533ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 7 skipped (8)
+   Start at  23:24:03
+   Duration  5.28s (transform 527ms, setup 0ms, collect 1.50s, tests 3.53s, environment 0ms, prepare 91ms)
+

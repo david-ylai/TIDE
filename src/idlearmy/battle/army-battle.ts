@@ -9,6 +9,7 @@ import { deployArmies } from "./deployment";
 import { createFormationRegroup } from "./formation-pace";
 import { remainingPower, settleArmyBattle } from "./outcome";
 import { validateScene } from "./validation";
+import { ArmyTactics } from "./army-tactics";
 import type {
   ArmyBattleSetup,
   ArmySkillOrder,
@@ -66,7 +67,8 @@ export class ArmyBattle extends BattleSimulation<
           const { RegimentFormation } = runtime.kernel.regimentFormation;
           return (
             setup.policies.createPlanner?.(squads, hasOfficerCommand) ??
-            new RegimentFormation(squads, configuration.rules.independentFormationCommand ? undefined : hasOfficerCommand)
+            new RegimentFormation(squads, configuration.rules.independentFormationCommand ? undefined : hasOfficerCommand,
+              configuration.tactics ? new ArmyTactics(configuration.tactics) : undefined)
           );
         },
         opposingContactScale: configuration.rules.meleeContact?.enemyScale ?? configuration.rules.balance.softCollision,
