@@ -71,7 +71,9 @@ export class ArmyTactics implements FormationStrategy {
       const old=this.memory.get(g.id),p=this.parameters;
       const enemyCenter=enemies.length?mean(enemies.flatMap(e=>e.living)):g.center;
       const length=distance(g.center,enemyCenter)||1;
-      const forward=old?.forward??{x:(enemyCenter.x-g.center.x)/length,y:(enemyCenter.y-g.center.y)/length};
+      const forward=old?.forward??(p.deploymentBearing
+        ? {x:Math.sin(g.units[0].heading),y:-Math.cos(g.units[0].heading)}
+        : {x:(enemyCenter.x-g.center.x)/length,y:(enemyCenter.y-g.center.y)/length});
       const origin=old?.origin??{...g.center};
       const engaged=(enemy:SquadPosition)=>g.units.some(u=>enemy.living.some(v=>
         (u.attackAt>0&&u.attackTarget===v.id)||distance(u,v)<=terrain.attackRange(u)+v.stats.radius&&terrain.canAttack(u,v,u.kind==="archer")));

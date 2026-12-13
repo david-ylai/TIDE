@@ -66,7 +66,8 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
   if(config.tactics) {
     shape(tacticalParameters,config.tactics,"tactics");
     if(config.tactics.version!=="v43-tactics-1")invalid("tactics.version");
-    for(const [key,value] of Object.entries(config.tactics))if(key!=="version") {
+    if(config.tactics.deploymentBearing!==undefined&&config.tactics.deploymentBearing!==true)invalid("tactics.deploymentBearing");
+    for(const [key,value] of Object.entries(config.tactics))if(key!=="version"&&key!=="deploymentBearing") {
       if(["interval","commitment","stalledSeconds","progressDistance"].includes(key))positive(value as number,`tactics.${key}`);
       else number(value as number,`tactics.${key}`);
     }

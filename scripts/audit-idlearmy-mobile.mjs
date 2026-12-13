@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 
 const url=process.env.IDLEARMY_URL??"http://127.0.0.1:5177/?version=4";
 const sha=process.env.IDLEARMY_EXPECTED_SHA;
-const rules="v4-role-tactics-playtest-1";
+const rules="v4-role-tactics-reengage-1";
 const cases=[
   ["T1","五兵種｜職責與協同",150],["T2","多方陣｜戰區分派",105],
   ["T3","盾槍｜自動前後支援",58],["T4","正面後排側翼｜同步作戰",132],
@@ -44,7 +44,7 @@ try {
       await button("rule-"+version).tap();
       assert.equal(await selector.inputValue(),id);
       assert.ok((await status.textContent()).includes(`繪製 ${count} 人`));
-      const expected=version==="latest"?rules:"v4-archetypes-playtest-1";
+      const expected=version==="latest"?rules:"v4-role-tactics-playtest-1";
       assert.ok((await status.textContent()).includes(expected));
       assert.equal(await status.getAttribute("data-attack-percent"),"140");
       assert.equal(await button("speed").textContent(),"1×");
@@ -77,7 +77,7 @@ try {
   assert.ok((await status.textContent()).includes(`繪製 ${alive} 人`));
   await button("overlay").tap();
   assert.equal(await button("overlay").getAttribute("aria-pressed"),"true");
-  await page.screenshot({path:"dist/v43b-mobile.png"});
+  await page.screenshot({path:"dist/v43b1-mobile.png"});
   await button("speed").tap();assert.equal(await button("speed").textContent(),"2×");
   await button("speed").tap();assert.equal(await button("speed").textContent(),"4×");
   await button("load").tap();assert.equal(await button("speed").textContent(),"1×");
@@ -89,5 +89,5 @@ try {
   await page.locator('[data-review-entry="rejoin"]').tap();
   await status.filter({hasText:"v4-engagement-local-rejoin-1"}).waitFor();
   assert.deepEqual(errors,[]);
-  log("390x844",release,"5 tactical scenes, Phase A comparison, 140%, 1x live combat, pause/reset/2x/4x, decision reasons, all live soldiers drawn, history and resources passed");
+  log("390x844",release,"5 tactical scenes, Phase B comparison, 140%, 1x live combat, pause/reset/2x/4x, decision reasons, all live soldiers drawn, history and resources passed");
 } finally {await browser.close();}
