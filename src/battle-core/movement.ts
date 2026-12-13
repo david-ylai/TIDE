@@ -399,7 +399,8 @@ export function createMovement(
       }
       const squad = squads[unit.squad];
       const flank = command?.flankManeuver;
-      if (command && flank?.phase === "march" && (!flank.impactLine || !unit.chargeSpent) &&
+      if (command && flank?.phase === "march" && (!(flank.impactLine ||
+          flank.mountedApproach && rules.cavalryTrial?.individualMelee) || !unit.chargeSpent) &&
           !terrain.passages?.squads.has(unit.squad)) {
         if (unit.attackAt >= 0) continue;
         if (rules.regimentFlanks !== "b1") {

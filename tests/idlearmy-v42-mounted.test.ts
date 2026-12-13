@@ -2,7 +2,7 @@ import { it,expect } from "vitest";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 import { cavalryScenario, wideCavalryScenario, type CavalryCase } from "../src/idlearmy/data/c3-scenarios";
 import { motion, sample, over } from "./fixtures/arms-motion";
-import { impactLineTrial, mountedRejoin, wedgeTrial } from "../src/idlearmy/battle/runtime";
+import { bowAscentTrial, impactLineTrial, mountedMeleeTrial, mountedRejoin, wedgeTrial } from "../src/idlearmy/battle/runtime";
 import { withBattleRules } from "../src/idlearmy/data/support-scenarios";
 
 function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false){
@@ -12,7 +12,8 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false){
   const traces=new Map(riders.map(u=>[u.id,{...motion(u),team:u.team,rear:u.slotY*(u.team===0?1:-1)>0,
     ready:0,blocked:0,impact:0,spent:0,attack:0,hits:[] as number[],postMove:0,postFight:0,
     death:0, queue:0, queueIdle:0, file:0, fileIdle:0,fileStreak:0,fileMax:0,
-    run:0, reason:"", path:[] as unknown[], starts:[] as number[] }]));
+    run:0, reason:"", path:[] as unknown[], starts:[] as number[],
+    postDistance:0, orbit:0, orbitRun:0, orbitMax:0, orbitSamples:[] as [number,number,number][] }]));
   const roles=new Set<string>(),seen=new Set<string>();
   let firstBow=0,repeats=0,raid=0,penetrations=0;
   let narrowNose=0,sideHits=0;
@@ -44,6 +45,7 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false){
   });
   while(b.tick<900&&b.acceptsCommands){
     s.advance();
+    const plans=b.tick%10===0 ? new Map(b.describeContactLine()?.map(p=>[p.id,p])) : undefined;
     if(key==="K1"&&b.tick<70) {
       const live=riders.filter(u=>u.hp>0), lead=Math.min(...live.map(u=>u.y));
       const nose=live.filter(u=>u.y<lead+9), back=live.filter(u=>u.y>=lead+12);
@@ -84,9 +86,26 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false){
         t.spent||=b.tick;
         if(Math.hypot(t.dx,t.dy)>.1)t.postMove++;
         if(u.attackAt>=0||u.cooldown>b.time)t.postFight++;
+        const gap=Math.min(...b.store.units.filter(v=>v.team!==u.team&&v.hp>0).map(v=>Math.hypot(v.x-u.x,v.y-u.y)));
+        const length=Math.hypot(t.dx,t.dy);
+        t.postDistance+=length;
+        t.orbitSamples.push([t.postDistance,gap,b.tick]);
+        if(t.orbitSamples.length>20)t.orbitSamples.shift();
+        const start=t.orbitSamples[0];
+        // One second spent moving without closing to the nearest opponent,
+        // outside an attack position. This is a candidate, not proof of bad pathing.
+        const circling=t.orbitSamples.length===20&&t.postDistance-start[0]>u.stats.radius*4&&
+          start[1]-gap<u.stats.radius*.5&&gap>b.terrain.attackRange(u)+u.stats.radius&&u.attackAt<0;
+        t.orbitRun=circling?t.orbitRun+1:0;
+        t.orbit+=Number(circling);
+        t.orbitMax=Math.max(t.orbitMax,t.orbitRun);
       }
       if(u.recharge||u.raid?.phase==="reform")raid++;
-      if(b.tick%10===0)t.path.push([b.tick,Math.round(u.x),Math.round(u.y),u.target,u.movementIntent,u.movementWait]);
+      if(plans) {
+        const order=plans.get(u.id), cmd=b.regimentalFormation.commands.get(u.regimentId!);
+        t.path.push([b.tick,Math.round(u.x),Math.round(u.y),u.target,u.movementIntent,u.movementWait,
+          cmd?.flankManeuver?.phase,cmd?.mountedContact?.until,cmd?.targetSquad,order?.point,order?.reason,order?.reengaging]);
+      }
     }
   }
   const rows=[...traces.values()],rear=rows.filter(t=>t.rear);
@@ -97,6 +116,8 @@ function trace(key:CavalryCase,outer=false,rules=impactLineTrial,wide=false){
     follow:rows.filter(t=>t.impact&&t.hits.length).length,rear:rear.length,rearHits:rear.filter(t=>t.hits.length).length,
     idle:over(rows),turns:rows.reduce((n,t)=>n+t.turns,0),reversals:rows.reduce((n,t)=>n+t.reversals,0),
     narrowNose,sideHits,sideRiders:sideRiders.size,approach,
+    orbit: rows.reduce((sum,t)=>sum+t.orbit,0), orbitRiders: rows.filter(t=>t.orbitMax>=10).length,
+    ordinaryAfterSpend: rows.filter(t=>t.hits.some(tick=>tick>=t.spent&&t.spent>0)).length,
     maxAuthorizedClearWait:Math.max(...rows.map(t=>t.fileMax))};
   console.info("RIDERS",rules.rulesVersion,JSON.stringify(report),JSON.stringify(rows));
   s.dispose();
@@ -122,6 +143,18 @@ it.each(["K1","K2","K3","K4","K5","K6","M1"] as const)("mounted transition %s",k
   }
   if(key==="M1")expect(a.roles).toBe(10);
   if(key==="K4")expect(trace(key,true).firstBow).toBeLessThan(a.firstBow);
+},30000);
+
+it.each(["K1","K2","K3","K4","K5","K6","M1"] as const)("individual melee handoff %s",key=>{
+  const before=trace(key,false,bowAscentTrial);
+  const after=trace(key,false,mountedMeleeTrial);
+  expect(after.repeats+after.walls+after.raid+after.penetrations).toBe(0);
+  expect(after.ordinaryAfterSpend).toBeGreaterThan(0);
+  if(key==="K1"||key==="K3")expect(after.rearHits).toBeGreaterThanOrEqual(before.rearHits);
+  if(key==="K3")expect(after.firstBow).toBeGreaterThan(0);
+  if(key==="K5")expect(after.blocked).toBeGreaterThan(0);
+  if(key==="K6")expect(after.impacts).toBe(0);
+  if(key==="M1")expect(after.roles).toBe(10);
 },30000);
 
 it("widens a real mounted line and lands later-rank impacts on a broad front",()=>{

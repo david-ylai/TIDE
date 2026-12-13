@@ -344,3 +344,8 @@ export const bowAscentTrial = snapshotBattleConfiguration({
   rulesVersion:"v4-engagement-bow-ascent-1",
   rules:{...tacticsTrial.rules,highlandBowAscent:true},
 });
+export const mountedMeleeTrial = snapshotBattleConfiguration({
+  ...bowAscentTrial, version: "prototype-v42-mounted-melee-140",
+  rulesVersion: "v4-engagement-mounted-melee-1",
+  rules: { ...bowAscentTrial.rules, cavalryTrial: { ...bowAscentTrial.rules.cavalryTrial!, individualMelee: true } },
+});

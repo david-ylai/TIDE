@@ -97,7 +97,12 @@ export class EffectiveFrontage implements ContactPlanner {
           p.squad.kind === "cavalry" && commands.get(p.squad.regimentId)?.mountedContact?.rejoin) &&
         !p.squad.holdArea && !transit?.has(p.squad.id) &&
         (flankFor(p)?.phase !== "march" || commands.get(p.squad.regimentId)?.mountedContact?.retainMarch) &&
-        p.living.some(u => u.stats.speed > 0 && !u.garrison));
+        p.living.some(u => u.stats.speed > 0 && !u.garrison)).flatMap(p => {
+        const mounted = commands.get(p.squad.regimentId!)?.mountedContact;
+        if (!mounted?.individualMelee) return [p];
+        const living = p.living.filter(u => u.chargeSpent);
+        return living.length ? [{ ...p, living }] : [];
+      });
       const ready = new Set<number>();
       const claimed: Claim[] = [];
       const detachedStale = new Set<number>();
@@ -133,7 +138,7 @@ export class EffectiveFrontage implements ContactPlanner {
         }
         const flank = flankFor(p);
         const mounted = p.squad.regimentId ? commands.get(p.squad.regimentId)?.mountedContact : undefined;
-        const initialForward = flank?.forward ?? mounted?.forward ?? teamForward;
+        const initialForward = mounted?.individualMelee ? mounted.forward : flank?.forward ?? mounted?.forward ?? teamForward;
         const canDefend = p.living.some(u => ready.has(u.id));
         const wasInContact = this.contacted.has(id);
         const nearby = index.nearby(actual.x, actual.y, this.contactWrap ? 124 : 102, other)
@@ -163,7 +168,7 @@ export class EffectiveFrontage implements ContactPlanner {
           if (!wasInContact && !canDefend && !mounted) continue;
           if ((canDefend || mounted) && !wasInContact) this.firstContact.set(id, time);
         }
-        if (infantryClose) this.contacted.add(id);
+        if (infantryClose || mounted?.individualMelee) this.contacted.add(id);
         if (!infantryClose && !(wasInContact && closest <= (this.proactive ? 80 : 49)) && closest > 53) continue;
         if (!this.contactWrap && !infantryClose && !wasInContact && !terrain.definition.obstacles.length &&
             !groups.some(q => q !== p && dot(q, forward) > dot(p, forward) + radius * 2 &&
@@ -185,7 +190,8 @@ export class EffectiveFrontage implements ContactPlanner {
           }
         }
         this.frameAxes.set(id, forward);
-        this.engage(p, foes, lane, actual, forward, side, radius, width, ready, claimed, terrain, index, time, stage);
+        this.engage(p, foes, lane, actual, forward, side, radius, width, ready, claimed, terrain, index, time, stage,
+          !!mounted?.individualMelee);
         if (!this.regroup) for (const u of p.living)
           this.applyRecovery(u, actual, index, terrain, claimed, time, ready.has(u.id), stale.has(u.id));
         if (bySquad && this.shared) {
@@ -204,16 +210,17 @@ export class EffectiveFrontage implements ContactPlanner {
         if (!this.contacted.has(group.squad.id)) continue;
         const actual = center(group.living);
         for (const u of group.living)
-          this.applyRecovery(u, actual, index, terrain, claimed, time, ready.has(u.id), detachedStale.has(u.id));
+          this.applyRecovery(u, actual, index, terrain, claimed, time, ready.has(u.id), detachedStale.has(u.id),
+            !!commands.get(group.squad.regimentId!)?.mountedContact?.individualMelee);
       }
     }
   }
 
   private applyRecovery(u: Soldier, actual: Point, index: SpatialIndex, terrain: BattleTerrain,
-    claimed: Claim[], time: number, ready: boolean, stale: boolean) {
+    claimed: Claim[], time: number, ready: boolean, stale: boolean, trackProgress = false) {
     if (!this.recovery) return;
     const repair = this.recovery.order(u, actual, index, terrain, claimed, time, ready, stale,
-      behaviorOf(this, u)?.cohesionRadii);
+      behaviorOf(this, u)?.cohesionRadii, trackProgress);
     if (repair.release || repair.leg) {
       this.releaseOrder(u);
       for (let i = claimed.length - 1; i >= 0; i--) if (claimed[i].owner === u.id) claimed.splice(i, 1);
@@ -250,7 +257,7 @@ export class EffectiveFrontage implements ContactPlanner {
 
   private engage(p: SquadPosition, foes: readonly Soldier[], lane: number, actual: Point, forward: Point,
     side: Point, radius: number, width: number, ready: ReadonlySet<number>, claimed: Claim[],
-    terrain: BattleTerrain, index: SpatialIndex, time: number, stage: Stage) {
+    terrain: BattleTerrain, index: SpatialIndex, time: number, stage: Stage, preferNearContact = false) {
     const id = p.squad.id;
     const live = new Map(foes.map(u => [u.id, u]));
     const followThrough = this.contactWrap && time < (this.firstContact.get(id) ?? time) + .45;
@@ -296,7 +303,7 @@ export class EffectiveFrontage implements ContactPlanner {
     const windows = attackWindows(radius, range, foes, forward, accepts, terrain, index, this.softCollision);
     const reachInRanks = range / (2 * radius * this.softCollision);
     const rankCount = p.squad.kind === "cavalry"
-      ? reachInRanks >= 3 ? 3 : reachInRanks >= 2 ? 2 : 1
+      ? reachInRanks >= 3 ? 3 : reachInRanks >= 2 || preferNearContact ? 2 : 1
       : style?.ranks ?? 2;
     const face = this.twoRanks ? twoRankFront(p.living, foes, forward, side, lane, width, radius, range, terrain, rankCount) : undefined;
     const envelope = this.contactWrap && !followThrough ? contactEnvelope(foes, forward, side, radius) : undefined;
@@ -326,6 +333,23 @@ export class EffectiveFrontage implements ContactPlanner {
         continue;
       }
       const old = this.routes.get(u.id);
+      if (preferNearContact) {
+        const target = old && live.get(old.target);
+        const retained = old && target && distance(old.space, target) <= terrain.attackRange(u) + target.stats.radius &&
+          terrain.canAttack(old.space, target, false) ? old.space : undefined;
+        const route = retained && old && accepts(retained) && distance(u, retained) > radius * .34 &&
+          !claimed.some(c => distance(c.point, retained) < (c.radius + u.stats.radius) * this.softCollision) &&
+          pressureLegClear(u, u, retained, terrain, index, this.softCollision) ?
+          { ...old, advance: retained } :
+          reachWindow(u, windows, claimed, terrain, index, accepts, this.softCollision, retained, true, radius * 5);
+        if (route) {
+          this.routes.set(u.id, route);
+          this.pressure.delete(u.id);
+          claimed.push({ point: route.space, radius: u.stats.radius, owner: u.id });
+          this.put(u, "rank", stage, route.advance, undefined, false, row);
+          continue;
+        }
+      }
       const opening = this.proactive && front ? openings
         .filter(v => distance(u, v.point) < radius * 6 && dot(u, forward) <= dot(v.point, forward) + radius)
         .sort((a, b) => distance(u, a.point) - distance(u, b.point))[0]?.point : undefined;

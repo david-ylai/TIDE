@@ -9,6 +9,7 @@ export interface CavalryTrialRules {
   readonly handoff?: "contact" | "rejoin";
   readonly wedge?: true;
   readonly impactLine?: true;
+  readonly individualMelee?: true;
   readonly speedGain: number;
   readonly detourRatio: number;
   readonly laneMargin: number;
@@ -84,7 +85,8 @@ export class CavalryApproach {
         const depths = living.map(u => u.x*forward.x + u.y*forward.y);
         const depth = Math.max(...depths)-Math.min(...depths)+living[0].stats.range;
         const window = Math.min(this.rules.stallSeconds, depth / Math.max(1,living[0].stats.speed));
-        cmd.mountedContact = { forward, until: time + (blocked ? 0 : window), rejoin: this.rules.handoff === "rejoin" };
+        cmd.mountedContact = { forward, until: time + (blocked ? 0 : window), rejoin: this.rules.handoff === "rejoin",
+          individualMelee: this.rules.individualMelee };
         cmd.flankManeuver = undefined;
         cmd.targetSquad = nearest?.squad.id;
       };
@@ -98,7 +100,8 @@ export class CavalryApproach {
           until=time+this.rules.stallSeconds;
           this.tails.set(id,until);
         }
-        cmd.mountedContact={forward:line.forward,until,rejoin:true,retainMarch:true};
+        cmd.mountedContact={forward:line.forward,until,rejoin:true,retainMarch:true,
+          individualMelee:this.rules.individualMelee};
         if(time>=until || living.every(u=>u.chargeSpent)) { handoff(true); continue; }
       }
       const bodies = positions.filter(p => p !== group).flatMap(p => p.living);

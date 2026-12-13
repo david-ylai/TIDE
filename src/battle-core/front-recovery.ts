@@ -7,7 +7,7 @@ import { rejoinRoute, type RejoinRules } from "./front-rejoin";
 
 type Claim = { point: Point; radius: number; owner?: number };
 type Approach = { advance: Point; space: Point; foe: Soldier; following?: Point[] };
-type Idle = { since: number; next: number; released: boolean; leg?: Approach };
+type Idle = { since: number; next: number; released: boolean; leg?: Approach; bestGap?: number };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const angles = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6].map(a => a * Math.PI / 6);
 
@@ -20,7 +20,7 @@ export class FrontRecovery {
   reset(id: number) { this.waiting.delete(id); }
 
   order(unit: Soldier, origin: Point, index: SpatialIndex, terrain: BattleTerrain, claims: readonly Claim[],
-    time: number, ready: boolean, lost: boolean, cohesionRadii = 23) {
+    time: number, ready: boolean, lost: boolean, cohesionRadii = 23, trackProgress = false) {
     if (ready || unit.attackAt >= 0 || unit.garrison) {
       this.reset(unit.id);
       return { release: false };
@@ -31,7 +31,16 @@ export class FrontRecovery {
       this.waiting.set(unit.id, state);
     }
     const advanced = unit.moving && Math.hypot(unit.x - unit.prevX, unit.y - unit.prevY) > .12;
-    if (advanced || !this.rejoin && time < unit.cooldown) {
+    if (trackProgress) {
+      const enemy = index.nearest(unit, unit.stats.radius * 20);
+      const gap = enemy ? distance(unit, enemy) : Infinity;
+      if (state.bestGap === undefined || gap < state.bestGap - unit.stats.radius * .5) {
+        state.bestGap = gap;
+        state.since = time;
+        state.released = false;
+      }
+    }
+    if (advanced && !trackProgress || !this.rejoin && time < unit.cooldown) {
       state.since = time;
       state.released = false;
     }
@@ -55,6 +64,7 @@ export class FrontRecovery {
       invalid = true;
     }
     const elapsed = time - state.since;
+    if (trackProgress && elapsed >= this.timing.release && !state.released) invalid = true;
     const release = invalid || (elapsed >= this.timing.rescan && !!unit.movementWait && !state.released);
     if (release) state.released = true;
     if (!(invalid && (!this.rejoin || time >= state.next) || elapsed >= this.timing.reposition && time >= state.next))
