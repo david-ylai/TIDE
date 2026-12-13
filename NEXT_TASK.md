@@ -1,17 +1,17 @@
-# 目前任務｜V4.3 Phase B（R068～R074），候選交付後停止
+# 目前任務｜V4.3 B.1 混戰騎兵接敵修正，交付後停止
 
-**狀態：使用者初步接受 Phase A，已授權 Phase B，不是正式 A／B 核准。** 同一規劃器整合職責、效用評分、軍團占用及切換承諾。R068～R072 有工程證據，R073／R074 為 PARTIAL；混戰騎兵接敵回歸仍待處理，不宣告整批品質通過。詳見 [本批紀錄](docs/dev-control/V43_PHASE_B_VERIFICATION.md)。
+**狀態：使用者轉交 ChatGPT 對 c4439e1 的審查：R068～R072 保留原型功能、R073 品質未通過、R074 部分實作，不是全部正式 APPROVED。** 已授權 B.1，第二組有界修正恢復 T1 初始接敵；77 項必要回歸與兩項因果控制通過，仍待技術複驗及人工試玩。詳見 [B.1 紀錄](docs/dev-control/V43_B1_VERIFICATION.md)，原 [Phase B 紀錄](docs/dev-control/V43_PHASE_B_VERIFICATION.md)保留。
 
-上一穩定試玩 2612132233；Phase B 候選規則 `v4-role-tactics-playtest-1`。新名稱與公開來源／部署 SHA 以 `playtest-release.json`、`playtest-build.json` 核對。
+本次試玩 2612140208，規則 `v4-role-tactics-reengage-1`，同場比較 2612140142／`v4-role-tactics-playtest-1`。Phase A、原 B 與第一組試驗規則均保留；公開來源／部署 SHA 以 `playtest-build.json` 核對。
 
-- **本批交付**：手機集中五場：五兵種職責、多陣分派、盾槍協同、正面後排側翼、突破支援；與 Phase A 同條件比較。八個 U 場景、歷史規則及 [Phase A 證據](docs/dev-control/V43_PHASE_A_VERIFICATION.md)仍保留。
+- **本批交付**：手機集中五場：五兵種職責、多陣分派、盾槍協同、正面後排側翼、突破支援；與 2612140142 原 Phase B 同條件比較。八個 U 場景、歷史規則及 [Phase A 證據](docs/dev-control/V43_PHASE_A_VERIFICATION.md)仍保留。
 - **手機入口**：[V4 獨立試玩網站](https://david-ylai.github.io/idlearmy-v4-playtest/)與[發布及驗證流程](docs/dev-control/V4_MOBILE_PLAYTEST.md)。不取代人工驗收。
 - **限制**：R054 重量公式、R056 正式盾牌數值、R058 武器角度、R059 拒馬及 R065 正式衝鋒數值仍待決。既有少量騎兵繞行及效能尖峰不擴大微調；不保證指定勝負。盾牌現在有真實事件，不從外觀猜格擋。
 - **已登錄**：[V4.2 第一批](docs/dev-control/V42_ENGAGEMENT_VERIFICATION.md)七節點各 A／B 通過，通道許可及 V4.1 描述修正亦通過。正式寬度以正常方陣為尺度。
-- **待確認及未授權**：R042 正式傷害公式仍未決；不開始 R067、Phase C～E 或 V4.4。混戰騎兵延後接敵使 Phase C 品質條件尚未齊備；不再無限制試錯。
+- **待確認及未授權**：R042 正式傷害公式仍未決；不開始 R067、Phase C～E 或 V4.4。本批兩組試驗已用完；全場騎兵命中與效率仍未完全還原 Phase A，待外審及人工回饋，不追加調參。
 - **已登錄、部分授權**：[V4.3 正式試玩 22 節完整規格](docs/dev-control/V43_FIRST_PLAYTEST_SPEC.md)與[交付規劃](docs/dev-control/V43_FIRST_PLAYTEST_PLAN.md)。目前至 Phase B；養成、招募、自由部署、正式平原／三路峽谷及完整第一次試玩尚未開工。
 - **Git 同步**：依 `AGENTS.md` 提交並推送本次授權範圍到 `nightly/idlearmy-v4-v01`，以遠端 SHA 核對。不合併 `main`、不發布 Release、不 Force Push。
-- **停止條件**：完成 Phase B 候選部署後停止，等待 ChatGPT 複驗及使用者試玩。R045～R049 仍待複驗；不進 Phase C、D、E 或 V4.4；下一步先決定如何處理已揭露的混戰騎兵回歸。
+- **停止條件**：完成 B.1 部署後停止，等待 ChatGPT 複驗及使用者試玩。R045～R049 仍待複驗；R073／R074 不自行改為 APPROVED，不進 Phase C、D、E 或 V4.4。
 
 ## 人工驗收關卡
 

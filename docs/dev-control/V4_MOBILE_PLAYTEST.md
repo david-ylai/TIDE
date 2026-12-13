@@ -2,7 +2,11 @@
 
 使用者已授權把 V4 的瀏覽器建置公開到 [獨立的 GitHub Pages](https://david-ylai.github.io/idlearmy-v4-playtest/)。這是手機瀏覽器版，非原生 App；可使用行動網路，不必讓開發機持續執行。
 
-## 本期：V4.3 Phase B 候選 2612140142
+## 本期：V4.3 B.1 修正 2612140208
+
+維持 T1～T5 五場、1×／140%，最新版規則 `v4-role-tactics-reengage-1`。比較鈕切換 2612140142 原 B／`v4-role-tactics-playtest-1`，保留同兵力、部署、屬性及種子。試驗一的全域方向修正因 T2 回歸未採用，歷史規則／證據不刪除；本次僅送審騎兵鄰線修正，不代表正式節點通過。發布後核對 playtest-build.json、頁面 SHA 及實際規則，再對公開頁執行目前的手機煙霧腳本。
+
+## 歷史：V4.3 Phase B 候選 2612140142
 
 公開主介面只列 T1～T5 五場：五兵種職責、多陣分派、盾槍協同、正面後排側翼及突破支援。預設 1×／140%，規則 `v4-role-tactics-playtest-1`；同場 Phase A 基準為 `v4-archetypes-playtest-1`／2612132233，兵力、部署、種子與屬性相同。M1 騎兵延後接敵仍未解決，候選不代表品質通過。Phase A 八個 U 場景在開發 registry 保留，原煙霧腳本為 `scripts/audit-idlearmy-phase-a.mjs`；正式公開煙霧腳本改驗證本期五場、版本、真實畫面與決策原因。既有獨立部署流程及下面命名契約不變，不覆蓋 V3。
 

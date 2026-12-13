@@ -81,7 +81,7 @@ function measure(scene:BattleScenario) {
     redAliveSeconds+=riders.length/b.hz;
     cavalryAliveSeconds+=b.store.units.filter(u=>u.kind==="cavalry"&&u.hp>0).length/b.hz;
     if(firstContact===undefined&&riders.some(u=>b.index.nearby(u.x,u.y,b.terrain.attackRange(u)+10,0).some(v=>
-      gap(u,v)<=b.terrain.attackRange(u)+v.stats.radius&&b.terrain.canAttack(u,v,false))))firstContact=b.tick;
+      v.hp>0&&gap(u,v)<=b.terrain.attackRange(u)+v.stats.radius&&b.terrain.canAttack(u,v,false))))firstContact=b.tick;
     const u=b.store.get(144);
     if(u&&u.hp>0&&b.tick<=200&&b.tick%20===0) {
       const foes=b.store.units.filter(v=>v.hp>0&&v.team!==u.team),d=Math.min(...foes.map(v=>gap(u,v)));
