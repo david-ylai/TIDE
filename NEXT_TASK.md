@@ -1,15 +1,17 @@
-# 目前任務｜V4.2 Phase D 試玩 2612132035，等待技術複驗及人工試玩
+# 目前任務｜V4.3 Phase A（R053～R066），等待技術複驗及試玩
 
-**狀態：使用者初步接受 Phase C 接戰品質，已授權並執行 D.1～D.4。** 請人工觀看戰鬥節奏、可切換視覺回饋及八個戰術／規模場景。未正式驗收節點不變，不視為 V4.2 封版。
+**狀態：使用者初步接受 V4.2 Phase C／D，已授權 V4.3 Phase A。** 本批整合五兵種資料、屬性解析、正式劍士識別、盾牌實際方向減傷事件及既有行為；正式數值仍未定案。9 項功能實作、5 項部分實作送審，不自動核准 A／B。
 
-- **本批交付**：[Phase D 工程證據](docs/dev-control/V42_PHASE_D_VERIFICATION.md)。相同戰鬥輸入切換基準／Phase D 回饋；布陣比較保留相同兵力、屬性、地形及種子。歷史場景與橋梁保留在開發入口。
+試玩 2612132233，規則 `v4-archetypes-playtest-1`；公開來源與部署 SHA 以 `playtest-build.json` 核對。
+
+- **本批交付**：[Phase A 工程證據及節點對應](docs/dev-control/V43_PHASE_A_VERIFICATION.md)。手機集中五兵種特性的八個場景，與 V4.2 基準同條件比較；歷史場景、Phase D 及橋梁留在開發入口。
 - **手機入口**：[V4 獨立試玩網站](https://david-ylai.github.io/idlearmy-v4-playtest/)與[發布及驗證流程](docs/dev-control/V4_MOBILE_PLAYTEST.md)。不取代人工驗收。
-- **限制**：少量獨立閒置候選、312 人 tick 尖峰、盾牌缺少獨立格擋事件仍揭露；不回到無限制 Phase C 打磨。以少勝多與瞬間逆轉不保證出現。桌機尺寸測試不等於手機真機達標。
+- **限制**：R054 重量公式、R056 正式盾牌數值、R058 武器角度、R059 拒馬及 R065 正式衝鋒數值仍待決。既有少量騎兵繞行及效能尖峰不擴大微調；不保證指定勝負。盾牌現在有真實事件，不從外觀猜格擋。
 - **已登錄**：[V4.2 第一批](docs/dev-control/V42_ENGAGEMENT_VERIFICATION.md)七節點各 A／B 通過，通道許可及 V4.1 描述修正亦通過。正式寬度以正常方陣為尺度。
-- **待確認及未授權**：R042 正式傷害公式仍未決；不開始 V4.3 或其他發展節點。
-- **已登錄、未開工**：[V4.3 正式試玩 22 節完整規格](docs/dev-control/V43_FIRST_PLAYTEST_SPEC.md)與[交付規劃](docs/dev-control/V43_FIRST_PLAYTEST_PLAN.md)。先完成 V4.3 正式兵種與戰術 AI，才接試玩專用養成、自由部署、平原／三路峽谷與重挑。
+- **待確認及未授權**：R042 正式傷害公式仍未決；不開始 R067～R074、其他 Phase 或 V4.4。
+- **已登錄、部分授權**：[V4.3 正式試玩 22 節完整規格](docs/dev-control/V43_FIRST_PLAYTEST_SPEC.md)與[交付規劃](docs/dev-control/V43_FIRST_PLAYTEST_PLAN.md)。目前僅 Phase A；養成、招募、自由部署、正式平原／三路峽谷及完整第一次試玩尚未開工。
 - **Git 同步**：依 `AGENTS.md` 提交並推送本次授權範圍到 `nightly/idlearmy-v4-v01`，以遠端 SHA 核對。不合併 `main`、不發布 Release、不 Force Push。
-- **停止條件**：完成 Phase D 部署後停止，等待技術複驗及手機人工試玩。未經新授權，不開始 V4.3、正式美術、技能、養成、經濟或攻城系統。
+- **停止條件**：完成 Phase A 部署後停止，等待 ChatGPT 複驗及使用者試玩。R045～R049 仍待複驗；未獲新授權，不進 Phase B、C、D、E 或 V4.4。
 
 ## 人工驗收關卡
 
