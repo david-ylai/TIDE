@@ -1,11 +1,10 @@
 import { expect, it } from "vitest";
 import { phaseDScenario, phaseDPreset, deployments } from "../src/idlearmy/data/phase-d-scenes";
-import { observeRhythm } from "./fixtures/idlearmy-phase-d";
+import { observeRhythm, rhythmReport } from "./fixtures/idlearmy-phase-d";
 
 it.each(["DF","DO","DR"] as const)("D.3 natural tactical opportunity: %s", key => {
   const input = phaseDScenario(key), result = observeRhythm(input);
-  const {finalState: _state,inputReplay: _input,...summary}=result;
-  console.info("D3",key,JSON.stringify(summary));
+  console.info("D3",key,JSON.stringify(rhythmReport(result)));
   expect(result.summary.status).toBe("settled");
   expect(result.terrainViolations).toBe(0);
   expect(result.participants.every(n=>n>0)).toBe(true);
@@ -24,8 +23,7 @@ it("D.3 compares four deployments with unchanged troops, terrain, seed, stats an
     expect(input.seed).toBe(base.seed);
     if (layout!=="screen") expect(input.armies[0].positions).not.toEqual(base.armies[0].positions);
     const result=observeRhythm(input);
-    const {finalState: _state,inputReplay: _input,...summary}=result;
-    console.info("D3-DEPLOYMENT",layout,JSON.stringify(summary));
+    console.info("D3-DEPLOYMENT",layout,JSON.stringify(rhythmReport(result)));
     expect(result.summary.status).toBe("settled");
     expect(result.terrainViolations).toBe(0);
   }

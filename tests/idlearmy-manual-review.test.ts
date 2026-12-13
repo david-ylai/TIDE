@@ -4,7 +4,7 @@ import { sandboxScenario } from "../src/idlearmy/data/sandbox";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 
 describe("current manual review entry", () => {
-  it("defaults to formation bridges and keeps the extreme K6 in the debug registry", () => {
+  it("defaults to eight Phase D scenes and keeps earlier bridges in the debug registry", () => {
     expect(manualReview.scenes.map(scene => scene.id)).toEqual(["A", "E", "elite"]);
     expect(armsReview.scenes.map(scene => scene.id)).toEqual(["DM","DF","DO","DR","DT","DN","DDM","DDL"]);
     expect(archivedArmsScenes.map(scene => scene.id)).toEqual(["B1","B2","B4","M1R","K1F","K3F","M1F","K13F","K1M","K13","S13","KX","K3M","K5M",

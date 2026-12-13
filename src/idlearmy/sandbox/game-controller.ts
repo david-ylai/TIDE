@@ -346,6 +346,8 @@ export class SandboxGameController {
     if (this.review) {
       status.dataset.configuration = battle.configuration.version;
       status.dataset.attackPercent = String(attackPercent);
+      status.dataset.renderMs = String(this.renderer.renderMs ?? 0);
+      status.dataset.feedback = phaseD && this.reviewVersion === "latest" ? "on" : "off";
     }
     status.textContent =
       `${(end?.seconds ?? Math.min(battleSeconds, battle.time)).toFixed(1)} / ${battleSeconds} 秒${verdict}｜攻速 ${attackPercent}%｜${sides.join("｜")}｜繪製 ${this.renderer.drawnSoldiers} 人｜${battle.configuration.rulesVersion}｜Git ${battleProgram.commit ?? "未知"}${battleProgram.dirty ? "（含未提交）" : ""}`;

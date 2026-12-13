@@ -1,0 +1,5 @@
+D-MOBILE DM baseline {"wallSeconds":1.3160999999940395,"simSeconds":1.1999999999999997,"actualSpeed":0.9117848187868964,"meanRenderMs":1.9883333312968412,"p95RenderMs":2.5,"meanFrameMs":10.953333333482343}
+D-MOBILE DM latest {"wallSeconds":1.3088999999761581,"simSeconds":1.1999999999999997,"actualSpeed":0.9168003667368462,"meanRenderMs":1.1666666676600774,"p95RenderMs":1.5,"meanFrameMs":10.895833333333334}
+D-MOBILE DDL baseline {"wallSeconds":2.3607999999821185,"simSeconds":2.3000000000000003,"actualSpeed":0.9742460183062611,"meanRenderMs":2.0141666658222674,"p95RenderMs":2.199999988079071,"meanFrameMs":19.65916666671634}
+D-MOBILE DDL latest {"wallSeconds":2.606899999976158,"simSeconds":2.6,"actualSpeed":0.9973531781133833,"meanRenderMs":2.0258333295583726,"p95RenderMs":2.5,"meanFrameMs":21.628333333333345}
+390x844: 試玩 2612132035 8 scenes, 4 deployments, same-input feedback comparison, pause/reset/1x/2x/4x and historical entries passed
