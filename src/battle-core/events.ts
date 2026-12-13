@@ -23,6 +23,9 @@ interface EventIdentity {
 }
 export type GameplayEvent = EventIdentity &
   (
+    | {readonly type:"shieldBlocked";readonly amount:0;readonly attackId:number|null;readonly impactId:number|null;
+        readonly factor:number;readonly prevented:number;readonly sector:"front"|"side"|"back";
+        readonly heading:number;readonly origin:Readonly<Point>}
     | {
         readonly type: "damage";
         readonly amount: number;
@@ -265,6 +268,7 @@ export function createEvents(
       const source = sourceId === null ? undefined : store.get(sourceId);
       const snapshot = (u: typeof unit) =>
         Object.freeze({
+          ...(u.archetypeId ? {archetypeId:u.archetypeId} : {}),
           id: u.id,
           kind: (u.hero ? hero : undefined) ?? u.kind,
           hero: u.hero,
@@ -281,6 +285,7 @@ export function createEvents(
             damage,
             killed,
             charge,
+            ...(change.defense ? {defense:change.defense} : {}),
           })
         : null;
       this.publish(

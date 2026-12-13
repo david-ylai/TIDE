@@ -59,6 +59,7 @@ export function deployArmies(
         !formation.id.trim() ||
         ids.has(formation.id) ||
         !unitKinds.includes(kind) || formation.kind === "shield" && !behavior ||
+        formation.kind === "swordsman" && !configuration.unitCatalog ||
         !Number.isInteger(formation.level) ||
         formation.level < 1 ||
         formation.level > limits.levelLimit ||
@@ -90,7 +91,8 @@ export function deployArmies(
         formation: "standard",
         ...(holdRadius===undefined?{}:{holdArea:{center:{...point},radius:holdRadius}}),
       };
-      const base = configuration.rules.unitProfiles[kind];
+      const catalogId = formation.kind === "infantry" ? "swordsman" : formation.kind;
+      const base = configuration.unitCatalog?.[catalogId]?.stats ?? configuration.rules.unitProfiles[kind];
       const baseStats = behavior?.range === undefined ? base : { ...base, range: behavior.range };
       const member = setup.policies.unitProfile(formation, "soldier", side, baseStats);
       const officer = setup.policies.unitProfile(formation, "officer", side, baseStats);
@@ -133,6 +135,7 @@ export function deployArmies(
         if (behavior) unit.meleeStyle = style;
         squad.members.push(unit.id);
         return Object.assign(unit, {
+          ...(configuration.unitCatalog ? {archetypeId:catalogId} : {}),
           armyId: progress.id,
           formationId: formation.id,
           role,

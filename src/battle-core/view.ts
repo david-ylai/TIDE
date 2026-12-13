@@ -52,6 +52,7 @@ class VisualStats implements Readonly<UnitStats> {
   }
 }
 class VisualSoldier implements BattleUnitView {
+  get archetypeId() { return this.#source.archetypeId; }
   readonly #source: Soldier;
   readonly stats: Readonly<UnitStats>;
   constructor(source: Soldier) {

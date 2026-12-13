@@ -19,6 +19,7 @@ export function describeBattle(battle: ArmyBattle) {
     ...(battle.terrain.passages ? { passageOrders: [...battle.terrain.passages.goals] } : {}),
     units: battle.store.units.map(unit => ({
       id: unit.id, armyId: unit.armyId, formationId: unit.formationId, role: unit.role,
+      ...(unit.archetypeId ? {archetypeId:unit.archetypeId} : {}),
       x: unit.x, y: unit.y, heading: unit.heading, radius: unit.stats.radius,
       hp: unit.hp, maxHp: unit.stats.hp, state: unit.state, target: unit.target,
       attackTarget: unit.attackTarget, attackAt: unit.attackAt, cooldown: unit.cooldown,

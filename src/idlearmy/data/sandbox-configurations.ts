@@ -1,6 +1,7 @@
 import type { UnitKind, UnitStats } from "../../battle-core/domain";
 import { mountedContact, mountedRejoin, slopeArchers, terrainMarchTrial, wedgeTrial, impactLineTrial, tacticsTrial, bowAscentTrial, mountedMeleeTrial, mountedEnvelopeTrial, mountedFootprintTrial, mountedRoutingTrial } from "../battle/runtime";
 import { formationBridgeConfigurations } from "./formation-bridges";
+import { v43UnitTrial, v43BowTrial, v43BridgeConfigurations } from "./v43-configurations";
 import type { ArmyBattleConfiguration, BattlePolicies } from "../battle/contracts";
 import { activeFrontlineConfiguration, combatQualityConfiguration, defaultBattleConfiguration, engagementExperimentConfiguration, firstEngagementConfiguration, firstMovementConfiguration, foundationBattleConfiguration, frontlineConfiguration, pressureComparisonConfiguration, pressurePlaytestConfiguration, secondMovementConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
 import { contactWrapConfiguration, fasterRegimentTrial, regimentFlankConfiguration, regimentFlankFastConfiguration, twoRankComparisonConfiguration, twoRankPlaytestConfiguration } from "../battle/runtime";
@@ -126,6 +127,7 @@ const eliteTrial: BattlePolicies = {
 };
 
 const entries: readonly SandboxConfiguration[] = [
+  ...[v43UnitTrial,v43BowTrial,...v43BridgeConfigurations].map(configuration=>({configuration,policies:basic,strategyVersion:"v43-units-playtest-v1"})),
   { configuration: foundationBattleConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: firstMovementConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },
   { configuration: secondMovementConfiguration, policies: basic, strategyVersion: "debug-basic-v1" },

@@ -10,6 +10,7 @@ import type { RangedLineRules } from "./ranged-line";
 import type { CavalryTrialRules } from "./cavalry-approach";
 
 export interface BattleRules {
+  readonly directionalDefenseFacts?: true;
   readonly engagement?: "v1";
   readonly regimentFlanks?: "b1" | "b2" | "b3";
   readonly independentFormationCommand?: true;

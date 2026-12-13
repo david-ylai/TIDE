@@ -2,6 +2,7 @@ import type { HeroKind, Point, Team, UnitKind } from "./domain";
 import type { DecisionLayer } from "./decision-schedule";
 
 export interface CombatantSnapshot extends Readonly<Point> {
+  readonly archetypeId?: string;
   readonly id: number;
   readonly kind: UnitKind | HeroKind;
   readonly hero: boolean;
@@ -11,6 +12,7 @@ export interface CombatantSnapshot extends Readonly<Point> {
 
 // Optional, synchronous diagnostics. No references to mutable soldiers escape.
 export interface DamageObservation {
+  readonly defense?: Readonly<{sector:"front"|"side"|"back";dot:number;factor:number;origin:Readonly<Point>}>;
   readonly source: CombatantSnapshot;
   readonly target: CombatantSnapshot;
   readonly at: number;

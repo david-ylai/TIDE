@@ -1,0 +1,21 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run tests/idlearmy-v43-units.test.ts -t B / R056|D / R066 --maxWorkers=1
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/idlearmy-v43-units.test.ts > B / R056 traces actual front, side and back projectile damage without fake blocks
+V43-SHIELD {"front":30,"side":0,"back":0,"damage":[{"sector":"front","amount":6.527999999999999,"factor":0.8},{"sector":"side","amount":8.159999999999997,"factor":1},{"sector":"back","amount":8.159999999999997,"factor":1}]}
+
+stdout | tests/idlearmy-v43-units.test.ts > D / R066 respects a real obstacle during the existing cavalry-to-bows flank approach
+V43-FLANK-WALL {"illegal":0,"bowHits":32,"tick":214,"outcome":"elimination"}
+
+ ✓ tests/idlearmy-v43-units.test.ts (19 tests | 17 skipped) 594ms
+   ✓ D / R066 respects a real obstacle during the existing cavalry-to-bows flank approach  489ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 17 skipped (19)
+   Start at  22:12:02
+   Duration  2.35s (transform 533ms, setup 0ms, collect 1.51s, tests 594ms, environment 0ms, prepare 92ms)
+

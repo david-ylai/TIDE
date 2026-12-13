@@ -1,8 +1,10 @@
 import type { HeroKind, Soldier, Team, UnitKind, UnitStats } from "./domain";
 import type { createUnitState } from "./unit-state";
 import type { BattleRules } from "./rules";
+import type { DamageObservation } from "./observation";
 
 export interface HealthChange {
+  readonly defense?: DamageObservation["defense"];
   readonly unit: Soldier;
   readonly sourceId: number | null;
   readonly damage: number;
@@ -161,7 +163,7 @@ export function createSoldierStore(
       unit: Soldier,
       amount: number,
       time: number,
-      context: { sourceId?: number; charge?: boolean } = {},
+      context: { sourceId?: number; charge?: boolean; defense?: DamageObservation["defense"] } = {},
     ): boolean {
       this.assertWritable?.();
       if (this.get(unit.id) !== unit) throw new Error("Foreign soldier");
@@ -190,6 +192,7 @@ export function createSoldierStore(
         }
       }
       const change = {
+        ...(context.defense ? {defense:context.defense} : {}),
         unit,
         sourceId: context.sourceId ?? null,
         damage: previous - unit.hp,

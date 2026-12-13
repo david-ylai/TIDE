@@ -64,6 +64,30 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
   label(config.rulesVersion, "rulesVersion");
   if (config.attackCadenceTrial !== undefined && config.attackCadenceTrial !== true) invalid("attackCadenceTrial");
   const { rules, limits, movement } = config;
+  if (rules.directionalDefenseFacts !== undefined && rules.directionalDefenseFacts !== true)
+    invalid("rules.directionalDefenseFacts");
+  if (config.unitCatalog) {
+    const ids = ["swordsman","shield","spearman","archer","cavalry"] as const;
+    if (Object.keys(config.unitCatalog).length !== ids.length) invalid("unitCatalog.keys");
+    for (const id of ids) {
+      const unit=config.unitCatalog[id];
+      if (!unit || unit.id !== id || unit.status !== "provisional" || unit.weight !== "pending-design")
+        invalid(`unitCatalog.${id}`);
+      validateUnitProfile(unit.stats,1);
+      const core = id==="swordsman" ? "infantry" : id==="shield" ? undefined : id;
+      if (core && Object.keys(unit.stats).some(key=>unit.stats[key as keyof UnitStats] !== rules.unitProfiles[core][key as keyof UnitStats]))
+        invalid(`unitCatalog.${id}.projection`);
+    }
+    const catalog=config.unitCatalog;
+    for (const [key,value,projected] of [
+      ["projectileSpeed",catalog.archer.projectileSpeed,rules.balance.projectileSpeed],
+      ["braceDot",catalog.spearman.braceDot,rules.balance.pikeFrontalDot],
+      ["braceDistance",catalog.spearman.braceDistance,rules.balance.pikeStopDistance],
+      ["chargeRunup",catalog.cavalry.charge?.runup,rules.balance.chargeRunup],
+      ["chargeMultiplier",catalog.cavalry.charge?.damageMultiplier,rules.balance.chargeMultiplier],
+      ["chargeKnockback",catalog.cavalry.charge?.knockback,rules.balance.chargeKnockback],
+    ] as const) if(value!==projected || !Number.isFinite(value)) invalid(`unitCatalog.${key}.projection`);
+  }
   shape(idleArmyPrototypeRules, rules, "rules");
   if (rules.engagement !== undefined && rules.engagement !== "v1") invalid("rules.engagement");
   if (rules.frontline !== undefined && (!["v1", "v2", "v3", "experiment", "pressure", "two-rank", "contact-wrap"].includes(rules.frontline) || rules.engagement !== "v1"))
@@ -121,6 +145,7 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
         number(style.frontDefense.dot, `${path}.frontDefense.dot`, 0, 1);
         number(style.frontDefense.damageFactor, `${path}.frontDefense.damageFactor`, 0, 1);
       }
+      if (style.attackDot !== undefined) number(style.attackDot,`${path}.attackDot`,-1,1);
     }
   }
   if (rules.rangedLine !== undefined) number(rules.rangedLine.approachRadii, "rules.rangedLine.approachRadii", 1, 6);

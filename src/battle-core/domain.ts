@@ -72,6 +72,7 @@ export interface UnitStats {
   windup: number;
 }
 export interface Soldier extends Point {
+  readonly archetypeId?: string;
   meleeStyle?: MeleeStyleId;
   armyId?: string;
   formationId?: string;
@@ -284,6 +285,7 @@ export type SoldierVisualView = Readonly<
   readonly formationId?: string;
 };
 export type BattleUnitView = SoldierVisualView & {
+  readonly archetypeId?: string;
   readonly role: "officer" | "soldier" | "hero";
 };
 export type BattleImpactView = Readonly<Omit<Impact, "projectilePath">> & {

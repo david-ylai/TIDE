@@ -1,0 +1,24 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run tests/idlearmy-v43-units.test.ts -t E / U1 |E / U5  --maxWorkers=1
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U1 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-COHESION {"sword":98.25189905710663,"shield":76.68224948693356}
+V43-PARITY U1 184 [{"id":"blue","alive":0,"dead":21},{"id":"red","alive":6,"dead":15}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U5 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-SAME-KIND ["line-0","line-1","line-2"]
+V43-PARITY U5 122 [{"id":"blue","alive":0,"dead":26},{"id":"red","alive":71,"dead":7}]
+
+ ✓ tests/idlearmy-v43-units.test.ts (20 tests | 18 skipped) 2052ms
+   ✓ E / U1 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  564ms
+   ✓ E / U5 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  1487ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 18 skipped (20)
+   Start at  22:18:18
+   Duration  3.85s (transform 562ms, setup 0ms, collect 1.55s, tests 2.05s, environment 0ms, prepare 94ms)
+

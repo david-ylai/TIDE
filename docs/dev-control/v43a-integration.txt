@@ -1,0 +1,116 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run tests/idlearmy-v43-units.test.ts tests/idlearmy-manual-review.test.ts tests/idlearmy-v42-c2.test.ts tests/idlearmy-v42-formation-bridge.test.ts tests/expedition-leader-combat.test.ts tests/expedition-terrain.test.ts --maxWorkers=1
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/idlearmy-v43-units.test.ts > A / R053-R054 resolves five archetypes, projects tactical data and rejects invalid profiles
+V43-CATALOG {"swordsman":{"id":"swordsman","status":"provisional","stats":{"hp":54,"armor":0.32,"damage":15,"speed":51.97500000000001,"range":14,"radius":4.6,"interval":0.5857142857142857,"windup":0.18},"weapon":"short","weight":"pending-design","behavior":{"weapon":"short","preferredGap":3.5,"ranks":2,"cohesionRadii":23,"wingRadii":23,"flankFormation":true,"supportFromRear":false}},"shield":{"id":"shield","status":"provisional","stats":{"hp":54,"armor":0.32,"damage":15,"speed":51.97500000000001,"range":14,"radius":4.6,"interval":0.5857142857142857,"windup":0.18},"weapon":"short","weight":"pending-design","behavior":{"weapon":"short","preferredGap":1.8,"ranks":2,"cohesionRadii":16,"wingRadii":8,"flankFormation":false,"supportFromRear":false,"frontDefense":{"dot":0.7,"damageFactor":0.8}}},"spearman":{"id":"spearman","status":"provisional","stats":{"hp":34,"armor":0.12,"damage":12,"speed":49.665000000000006,"range":27,"radius":4.4,"interval":0.6785714285714286,"windup":0.22499999999999998},"weapon":"reach","weight":"pending-design","behavior":{"weapon":"reach","preferredGap":21,"ranks":3,"cohesionRadii":23,"wingRadii":17,"flankFormation":true,"supportFromRear":true,"rearProbeSeconds":2.2},"braceDot":0.35,"braceDistance":25},"archer":{"id":"archer","status":"provisional","stats":{"hp":24,"armor":0.02,"damage":12,"speed":48.510000000000005,"range":185,"radius":4,"interval":0.9285714285714287,"windup":0.315},"weapon":"bow","weight":"pending-design","projectileSpeed":430},"cavalry":{"id":"cavalry","status":"provisional","stats":{"hp":46,"armor":0.15,"damage":17,"speed":87.78000000000002,"range":17,"radius":6.2,"interval":0.8214285714285714,"windup":0.165},"weapon":"mounted","weight":"pending-design","charge":{"runup":58,"damageMultiplier":2.8,"knockback":10}}}
+
+stdout | tests/idlearmy-v43-units.test.ts > A / R053 injects real HP, attack, armor, interval, movement, range and body size
+V43-INJECTION {"starts":[11,25,39,54,69,84,99,114,129,144,159],"hits":[14,28,43,58,88,103,118,133],"distance":71.20912159206513}
+
+stdout | tests/idlearmy-v43-units.test.ts > B / R056 traces actual front, side and back projectile damage without fake blocks
+V43-SHIELD {"front":30,"side":0,"back":0,"damage":[{"sector":"front","amount":6.527999999999999,"factor":0.8},{"sector":"side","amount":8.159999999999997,"factor":1},{"sector":"back","amount":8.159999999999997,"factor":1}]}
+
+stdout | tests/idlearmy-v43-units.test.ts > B / R055-R058 sustains real cross-formation pike support without illegal thrusts
+V43-PIKE {"hits":92,"support":23,"dead":[21,26]}
+
+stdout | tests/idlearmy-v43-units.test.ts > B / R060 compares real swordsman expansion on open ground and a one-formation bridge
+V43-SWORD [{"constrained":false,"width":123.46198096099545,"participants":26,"tick":185},{"constrained":true,"width":96.775071735707,"participants":26,"tick":175}]
+
+stdout | tests/idlearmy-v43-units.test.ts > C / U3 keeps real projectile flight, HP changes and legal highland navigation
+V43-BOW U3 {"tick":536,"launches":417,"hits":236,"late":86,"violations":0}
+
+stdout | tests/idlearmy-v43-units.test.ts > C / U4 keeps real projectile flight, HP changes and legal highland navigation
+V43-BOW U4 {"tick":380,"launches":106,"hits":88,"late":24,"violations":0}
+
+stdout | tests/idlearmy-v43-units.test.ts > D / R059-R066 compares actual front pikes, no pikes, and a flank approach
+V43-CHARGE [{"test":"pike-front","blocked":7,"impact":0,"ordinary":42,"tick":159},{"test":"sword-front","blocked":0,"impact":6,"ordinary":51,"tick":153},{"test":"pike-flank","blocked":6,"impact":0,"ordinary":43,"tick":152}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U1 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U1 184 [{"id":"blue","alive":0,"dead":21},{"id":"red","alive":6,"dead":15}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U2 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U2 193 [{"id":"blue","alive":11,"dead":21},{"id":"red","alive":0,"dead":26}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U3 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U3 536 [{"id":"blue","alive":0,"dead":53},{"id":"red","alive":4,"dead":40}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U4 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U4 380 [{"id":"blue","alive":16,"dead":0},{"id":"red","alive":0,"dead":11}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U5 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U5 122 [{"id":"blue","alive":0,"dead":26},{"id":"red","alive":71,"dead":7}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U7 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U7 155 [{"id":"blue","alive":0,"dead":26},{"id":"red","alive":22,"dead":4}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U8 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U8 454 [{"id":"blue","alive":0,"dead":75},{"id":"red","alive":5,"dead":70}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / K3 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY K3 224 [{"id":"blue","alive":18,"dead":19},{"id":"red","alive":0,"dead":37}]
+
+ ✓ tests/idlearmy-v43-units.test.ts (18 tests) 13374ms
+   ✓ B / R055-R058 sustains real cross-formation pike support without illegal thrusts  430ms
+   ✓ B / R060 compares real swordsman expansion on open ground and a one-formation bridge  570ms
+   ✓ C / U3 keeps real projectile flight, HP changes and legal highland navigation  861ms
+   ✓ D / R059-R066 compares actual front pikes, no pikes, and a flank approach  619ms
+   ✓ E / retains the pre-change V4.2 full-state and logical-event golden hashes  1039ms
+   ✓ E / U1 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  459ms
+   ✓ E / U2 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  795ms
+   ✓ E / U3 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  1823ms
+   ✓ E / U4 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  617ms
+   ✓ E / U5 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  1348ms
+   ✓ E / U7 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  431ms
+   ✓ E / U8 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  3035ms
+   ✓ E / K3 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  860ms
+stdout | tests/idlearmy-v42-formation-bridge.test.ts > walks real formations through bridge of width 1
+C310 {"lanes":1,"queued":0,"illegal":0,"parallel":1,"redInBridge":0,"groups":[{"entry":21,"exit":55,"entered":26,"crossed":26,"hits":26,"wait":7,"exitSpan":94,"exitDepth":68}]}
+
+stdout | tests/idlearmy-v42-formation-bridge.test.ts > walks real formations through bridge of width 2
+C310 {"lanes":2,"queued":0,"illegal":0,"parallel":2,"redInBridge":0,"groups":[{"entry":37,"exit":97,"entered":26,"crossed":26,"hits":26,"wait":0,"exitSpan":66,"exitDepth":55},{"entry":73,"exit":135,"entered":26,"crossed":26,"hits":26,"wait":0,"exitSpan":87,"exitDepth":52},{"entry":19,"exit":48,"entered":26,"crossed":26,"hits":25,"wait":7,"exitSpan":97,"exitDepth":84}]}
+
+stdout | tests/idlearmy-v42-formation-bridge.test.ts > walks real formations through bridge of width 4
+C310 {"lanes":4,"queued":0,"illegal":0,"parallel":4,"redInBridge":0,"groups":[{"entry":39,"exit":99,"entered":26,"crossed":26,"hits":26,"wait":0,"exitSpan":65,"exitDepth":54},{"entry":39,"exit":99,"entered":26,"crossed":26,"hits":26,"wait":0,"exitSpan":65,"exitDepth":54},{"entry":39,"exit":99,"entered":26,"crossed":26,"hits":26,"wait":0,"exitSpan":65,"exitDepth":54},{"entry":39,"exit":99,"entered":26,"crossed":26,"hits":26,"wait":0,"exitSpan":65,"exitDepth":54}]}
+
+ ✓ tests/idlearmy-v42-formation-bridge.test.ts (4 tests) 2724ms
+   ✓ walks real formations through bridge of width 2  1028ms
+   ✓ walks real formations through bridge of width 4  1414ms
+stdout | tests/idlearmy-v42-c2.test.ts > R1 delivers real legal projectiles without ranged retreat
+C2_TRACE {"key":"R1","front":false,"tick":200,"launches":107,"hits":95,"people":21,"retreat":0,"directBack":2,"backWhileLegal":0,"nearHits":25,"firstLaunch":37,"firstHit":45,"firstMelee":106,"openingDamage":441.36,"minFlight":1,"illegalHits":0,"offHill":0,"walls":0,"hitWaves":[[1,45]],"move":1584.9212876518814,"posthumousHits":3,"firstShieldLoss":0,"firstBowLoss":114,"preShieldLossHits":95,"bowDead":21,"garrison":0,"levels":[],"firstWaveCleared":0,"minRejoinY":null,"lastRejoinY":null,"worstIdle":1,"reacquire":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,3,3,3,3,4,4,5,5,5,7,8,8,8,8],"rejoinSamples":[{"tick":20,"y":733.3271240302488},{"tick":40,"y":703.8869000401843},{"tick":60,"y":702.4350732765897},{"tick":80,"y":702.4350732765897},{"tick":100,"y":702.4350732765897},{"tick":120,"y":707.5026499759161},{"tick":140,"y":710.9057888514035},{"tick":160,"y":715.2981338688869},{"tick":180,"y":718.1193230589035}]}
+
+stdout | tests/idlearmy-v42-c2.test.ts > R2 delivers real legal projectiles without ranged retreat
+C2_TRACE {"key":"R2","front":false,"tick":211,"launches":136,"hits":87,"people":16,"retreat":0,"directBack":24,"backWhileLegal":0,"nearHits":0,"firstLaunch":19,"firstHit":27,"firstMelee":33,"openingDamage":48.96,"minFlight":6,"illegalHits":0,"offHill":0,"walls":0,"hitWaves":[[2,27]],"move":501.53933696821895,"posthumousHits":0,"firstShieldLoss":64,"firstBowLoss":0,"preShieldLossHits":23,"bowDead":0,"garrison":0,"levels":[],"firstWaveCleared":0,"minRejoinY":null,"lastRejoinY":null,"worstIdle":1,"reacquire":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,4,4,5,5,5,6,6,7,7,7,7,7,7,8,8,8],"rejoinSamples":[{"tick":20,"y":706.2072246637215},{"tick":40,"y":704.9689166908302},{"tick":60,"y":704.9689166908302},{"tick":80,"y":704.9689166908302},{"tick":100,"y":704.9689166908302},{"tick":120,"y":704.9689166908302},{"tick":140,"y":704.9689166908302},{"tick":160,"y":704.9689166908302},{"tick":180,"y":704.9689166908302},{"tick":200,"y":704.9689166908302}]}
+
+stdout | tests/idlearmy-v42-c2.test.ts > R3 delivers real legal projectiles without ranged retreat
+C2_TRACE {"key":"R3","front":false,"tick":211,"launches":136,"hits":87,"people":16,"retreat":0,"directBack":24,"backWhileLegal":0,"nearHits":0,"firstLaunch":19,"firstHit":27,"firstMelee":33,"openingDamage":48.96,"minFlight":6,"illegalHits":0,"offHill":0,"walls":0,"hitWaves":[[2,27]],"move":501.53933696821895,"posthumousHits":0,"firstShieldLoss":64,"firstBowLoss":0,"preShieldLossHits":23,"bowDead":0,"garrison":0,"levels":[],"firstWaveCleared":0,"minRejoinY":null,"lastRejoinY":null,"worstIdle":1,"reacquire":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,4,4,5,5,5,6,6,7,7,7,7,7,7,8,8,8],"rejoinSamples":[{"tick":20,"y":706.2072246637215},{"tick":40,"y":704.9689166908302},{"tick":60,"y":704.9689166908302},{"tick":80,"y":704.9689166908302},{"tick":100,"y":704.9689166908302},{"tick":120,"y":704.9689166908302},{"tick":140,"y":704.9689166908302},{"tick":160,"y":704.9689166908302},{"tick":180,"y":704.9689166908302},{"tick":200,"y":704.9689166908302}]}
+C2_TRACE {"key":"R3","front":true,"tick":220,"launches":168,"hits":116,"people":16,"retreat":0,"directBack":0,"backWhileLegal":0,"nearHits":11,"firstLaunch":8,"firstHit":16,"firstMelee":49,"openingDamage":216,"minFlight":1,"illegalHits":0,"offHill":0,"walls":0,"hitWaves":[[2,16]],"move":0,"posthumousHits":0,"firstShieldLoss":69,"firstBowLoss":189,"preShieldLossHits":43,"bowDead":3,"garrison":0,"levels":[],"firstWaveCleared":0,"minRejoinY":null,"lastRejoinY":null,"worstIdle":1,"reacquire":[0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,3,3,3,4],"rejoinSamples":[{"tick":20,"y":646.1210195843659},{"tick":40,"y":643.987168097328},{"tick":60,"y":643.9871645480192},{"tick":80,"y":643.9871645480192},{"tick":100,"y":643.9871645480192},{"tick":120,"y":643.9871645480192},{"tick":140,"y":643.9871645480192},{"tick":160,"y":643.9871645480192},{"tick":180,"y":643.9871645480192},{"tick":200,"y":644.850105513793},{"tick":220,"y":646.1401775859039}]}
+
+stdout | tests/idlearmy-v42-c2.test.ts > R4 delivers real legal projectiles without ranged retreat
+C2_TRACE {"key":"R4","front":false,"tick":483,"launches":293,"hits":147,"people":16,"retreat":0,"directBack":0,"backWhileLegal":0,"nearHits":0,"firstLaunch":8,"firstHit":14,"firstMelee":0,"openingDamage":1134,"minFlight":5,"illegalHits":0,"offHill":0,"walls":0,"hitWaves":[[1,14]],"move":0,"posthumousHits":0,"firstShieldLoss":0,"firstBowLoss":0,"preShieldLossHits":147,"bowDead":0,"garrison":16,"levels":[345],"firstWaveCleared":483,"minRejoinY":null,"lastRejoinY":null,"worstIdle":1,"reacquire":[0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,6,7,7,7,7,8,8,8,8,8,90,95,99],"rejoinSamples":[{"tick":20,"y":461},{"tick":40,"y":461},{"tick":60,"y":461},{"tick":80,"y":461},{"tick":100,"y":461},{"tick":120,"y":461},{"tick":140,"y":461},{"tick":160,"y":461},{"tick":180,"y":461},{"tick":200,"y":461},{"tick":220,"y":461},{"tick":240,"y":461},{"tick":260,"y":461},{"tick":280,"y":461},{"tick":300,"y":461},{"tick":320,"y":461},{"tick":340,"y":461},{"tick":360,"y":461},{"tick":380,"y":461},{"tick":400,"y":461},{"tick":420,"y":461},{"tick":440,"y":461},{"tick":460,"y":461},{"tick":480,"y":461}]}
+
+stdout | tests/idlearmy-v42-c2.test.ts > R5 delivers real legal projectiles without ranged retreat
+C2_TRACE {"key":"R5","front":false,"tick":365,"launches":210,"hits":154,"people":26,"retreat":0,"directBack":230,"backWhileLegal":0,"nearHits":13,"firstLaunch":25,"firstHit":33,"firstMelee":93,"openingDamage":372.96,"minFlight":1,"illegalHits":0,"offHill":0,"walls":0,"hitWaves":[[1,33],[2,217]],"move":4050.303494975712,"posthumousHits":0,"firstShieldLoss":0,"firstBowLoss":110,"preShieldLossHits":154,"bowDead":11,"garrison":0,"levels":[],"firstWaveCleared":136,"minRejoinY":911.753063881763,"lastRejoinY":866.0785685352758,"worstIdle":1,"reacquire":[0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,66,66,68,69,72,73,73,74,75,76,78,78,83,84,87,88,90,91,95,97,102,104],"rejoinSamples":[{"tick":20,"y":915.3336666490669},{"tick":40,"y":909.1372761351369},{"tick":60,"y":909.0519066299829},{"tick":80,"y":909.0519066299829},{"tick":100,"y":909.0519066299829},{"tick":120,"y":911.461959089208},{"tick":140,"y":911.753063881763},{"tick":160,"y":896.9112621721923},{"tick":180,"y":881.2918181523335},{"tick":200,"y":866.0785685352758},{"tick":220,"y":855.4813320777516},{"tick":240,"y":854.4998312546846},{"tick":260,"y":854.4998312546846},{"tick":280,"y":854.4998312546846},{"tick":300,"y":856.3913472207771},{"tick":320,"y":857.2058902253855},{"tick":340,"y":859.6972428355214},{"tick":360,"y":859.2050508692652}]}
+
+ ✓ tests/idlearmy-v42-c2.test.ts (5 tests) 2045ms
+   ✓ R2 delivers real legal projectiles without ranged retreat  339ms
+   ✓ R3 delivers real legal projectiles without ranged retreat  709ms
+   ✓ R4 delivers real legal projectiles without ranged retreat  499ms
+ ✓ tests/idlearmy-manual-review.test.ts (34 tests) 131ms
+stdout | tests/expedition-leader-combat.test.ts > small actual combat: leader initially dead=false, formation moves, fills and deals damage
+{"scenario":"normal","hits":10,"soldierDamage":111.77999999999999,"advance":202.313618649629,"maxSpread":73.9099930962944,"casualties":0,"leaderId":43}
+
+stdout | tests/expedition-leader-combat.test.ts > small actual combat: leader initially dead=true, formation moves, fills and deals damage
+{"scenario":"leader-dead","hits":10,"soldierDamage":111.77999999999997,"advance":216.157345103907,"maxSpread":61.72757791045986,"casualties":1,"leaderId":43}
+
+ ✓ tests/expedition-leader-combat.test.ts (2 tests) 147ms
+ ✓ tests/expedition-terrain.test.ts (4 tests) 79ms
+
+ Test Files  6 passed (6)
+      Tests  67 passed (67)
+   Start at  22:06:27
+   Duration  23.11s (transform 870ms, setup 0ms, collect 3.08s, tests 18.50s, environment 1ms, prepare 573ms)
+

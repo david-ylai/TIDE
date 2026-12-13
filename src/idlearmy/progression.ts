@@ -4,11 +4,11 @@ import { idleArmyRules as rules } from "./data/foundation";
 
 export type FormationTier = keyof typeof rules.tiers;
 export type FormationQuality = 1 | 2 | 3 | 4;
-export type FormationKind = UnitKind | "shield";
+export type FormationKind = UnitKind | "shield" | "swordsman";
 
-export const coreUnitKind = (kind: FormationKind): UnitKind => kind === "shield" ? "infantry" : kind;
+export const coreUnitKind = (kind: FormationKind): UnitKind => kind === "shield" || kind === "swordsman" ? "infantry" : kind;
 export const formationMeleeStyle = (kind: FormationKind): MeleeStyleId | undefined =>
-  kind === "shield" ? "shield" : kind === "infantry" ? "sword" : kind === "spearman" ? "pike" : undefined;
+  kind === "shield" ? "shield" : kind === "infantry" || kind === "swordsman" ? "sword" : kind === "spearman" ? "pike" : undefined;
 
 /** Long-lived formation data. No HP, cooldown, slot, or casualty state lives here. */
 export interface FormationProgress {

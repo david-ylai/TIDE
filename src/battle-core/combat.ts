@@ -23,7 +23,7 @@ import type { BattleRules } from "./rules";
 import type { HeroCombatPolicy } from "./hero-policy";
 import { AttackFacts } from "./attack-facts";
 import { forwardOf } from "./contact-space";
-import { behaviorOf, directionalDefense, legalThrust } from "./melee-behavior";
+import { behaviorOf, directionalDefense, legalThrust, classifyHitDirection } from "./melee-behavior";
 
 export function createCombat(
   rules: BattleRules,
@@ -110,16 +110,25 @@ export function createCombat(
           this.attackFacts?.cancel(source.id, target.id, target, time, attackId, impactId);
         return 0;
       }
-      const dealt =
+      const style = behaviorOf(rules,target);
+      const factor = directionalDefense(style,target,attackOrigin);
+      const beforeShield =
         damage *
         (1 - target.stats.armor) *
         (1 - (this.terrain.sample(target.x, target.y).cover ?? 0)) *
-        (1 - this.guards.reduction(target, time)) *
-        directionalDefense(behaviorOf(rules, target), target, attackOrigin);
+        (1 - this.guards.reduction(target, time));
+      const dealt = beforeShield * factor;
+      const defense = rules.directionalDefenseFacts && style?.frontDefense ? Object.freeze({
+        ...classifyHitDirection(target,attackOrigin,style.frontDefense.dot),
+        factor,origin:Object.freeze({x:attackOrigin.x,y:attackOrigin.y}),
+      }) : undefined;
       const previousHp = target.hp;
-      this.store.hurt(target, dealt, time, { sourceId: source.id, charge });
+      this.store.hurt(target, dealt, time, { sourceId: source.id, charge, ...(defense ? {defense} : {}) });
       const actual = previousHp - target.hp;
       this.attackFacts?.hit(source, target, time, actual, attackId, impactId);
+      if (defense && beforeShield > dealt)
+        this.journal.publish({type:"shieldBlocked",amount:0,attackId:attackId??null,impactId:impactId??null,
+          factor,prevented:beforeShield-dealt,sector:defense.sector,heading:target.heading,origin:defense.origin},time,source.id,target.id,target);
       const knockback =
         knockbackAmount ?? (charge ? B.chargeKnockback : B.meleeKnockback);
       const distance = strictEngagement && target.hp <= 0 ? 0 : displaceFrom(
@@ -279,7 +288,7 @@ export function createCombat(
           }
           const d = Math.hypot(target.x - u.x, target.y - u.y);
           const style = behaviorOf(rules, u);
-          if (style?.weapon === "reach" && (d > this.terrain.attackRange(u) + target.stats.radius ||
+          if ((style?.weapon === "reach" || style?.attackDot !== undefined) && (d > this.terrain.attackRange(u) + target.stats.radius ||
               !legalThrust(style, u, target, this.index))) {
             this.attackFacts?.cancel(u.id, target.id, target, time, attackId);
             continue;

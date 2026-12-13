@@ -1,0 +1,83 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run tests/idlearmy-v43-units.test.ts --maxWorkers=1
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/idlearmy-v43-units.test.ts > A / R053-R054 resolves five archetypes, projects tactical data and rejects invalid profiles
+V43-CATALOG {"swordsman":{"id":"swordsman","status":"provisional","stats":{"hp":54,"armor":0.32,"damage":15,"speed":51.97500000000001,"range":14,"radius":4.6,"interval":0.5857142857142857,"windup":0.18},"weapon":"short","weight":"pending-design","behavior":{"weapon":"short","preferredGap":3.5,"ranks":2,"cohesionRadii":23,"wingRadii":23,"flankFormation":true,"supportFromRear":false}},"shield":{"id":"shield","status":"provisional","stats":{"hp":54,"armor":0.32,"damage":15,"speed":51.97500000000001,"range":14,"radius":4.6,"interval":0.5857142857142857,"windup":0.18},"weapon":"short","weight":"pending-design","behavior":{"weapon":"short","preferredGap":1.8,"ranks":2,"cohesionRadii":16,"wingRadii":8,"flankFormation":false,"supportFromRear":false,"frontDefense":{"dot":0.7,"damageFactor":0.8}}},"spearman":{"id":"spearman","status":"provisional","stats":{"hp":34,"armor":0.12,"damage":12,"speed":49.665000000000006,"range":27,"radius":4.4,"interval":0.6785714285714286,"windup":0.22499999999999998},"weapon":"reach","weight":"pending-design","behavior":{"weapon":"reach","preferredGap":21,"ranks":3,"cohesionRadii":23,"wingRadii":17,"flankFormation":true,"supportFromRear":true,"rearProbeSeconds":2.2},"braceDot":0.35,"braceDistance":25},"archer":{"id":"archer","status":"provisional","stats":{"hp":24,"armor":0.02,"damage":12,"speed":48.510000000000005,"range":185,"radius":4,"interval":0.9285714285714287,"windup":0.315},"weapon":"bow","weight":"pending-design","projectileSpeed":430},"cavalry":{"id":"cavalry","status":"provisional","stats":{"hp":46,"armor":0.15,"damage":17,"speed":87.78000000000002,"range":17,"radius":6.2,"interval":0.8214285714285714,"windup":0.165},"weapon":"mounted","weight":"pending-design","charge":{"runup":58,"damageMultiplier":2.8,"knockback":10}}}
+
+stdout | tests/idlearmy-v43-units.test.ts > A / R053 injects real HP, attack, armor, interval, movement, range and body size
+V43-INJECTION {"starts":[11,25,39,54,69,84,99,114,129,144,159],"hits":[14,28,43,58,88,103,118,133],"distance":71.20912159206513}
+
+stdout | tests/idlearmy-v43-units.test.ts > B / R056 traces actual front, side and back projectile damage without fake blocks
+V43-SHIELD {"front":30,"side":0,"back":0,"damage":[{"sector":"front","amount":6.527999999999999,"factor":0.8},{"sector":"side","amount":8.159999999999997,"factor":1},{"sector":"back","amount":8.159999999999997,"factor":1}]}
+
+stdout | tests/idlearmy-v43-units.test.ts > B / R055-R058 sustains real cross-formation pike support without illegal thrusts
+V43-PIKE {"hits":92,"support":23,"dead":[21,26]}
+
+stdout | tests/idlearmy-v43-units.test.ts > B / R060 compares real swordsman expansion on open ground and a one-formation bridge
+V43-SWORD [{"constrained":false,"width":123.46198096099545,"participants":26,"tick":185},{"constrained":true,"width":96.775071735707,"participants":26,"tick":175}]
+
+stdout | tests/idlearmy-v43-units.test.ts > C / U3 keeps real projectile flight, HP changes and legal highland navigation
+V43-BOW U3 {"tick":536,"launches":417,"hits":236,"late":86,"violations":0}
+
+stdout | tests/idlearmy-v43-units.test.ts > C / U4 keeps real projectile flight, HP changes and legal highland navigation
+V43-BOW U4 {"tick":380,"launches":106,"hits":88,"late":24,"violations":0}
+
+stdout | tests/idlearmy-v43-units.test.ts > D / R059-R066 compares actual front pikes, no pikes, and a flank approach
+V43-CHARGE [{"test":"pike-front","blocked":7,"impact":0,"ordinary":42,"tick":159},{"test":"sword-front","blocked":0,"impact":6,"ordinary":51,"tick":153},{"test":"pike-flank","blocked":4,"impact":0,"ordinary":49,"tick":187}]
+
+stdout | tests/idlearmy-v43-units.test.ts > D / R066 respects a real obstacle during the existing cavalry-to-bows flank approach
+V43-FLANK-WALL {"illegal":0,"bowHits":32,"tick":214,"outcome":"elimination"}
+
+stdout | tests/idlearmy-v43-units.test.ts > E / replays the new five-unit catalog and all defense facts exactly
+V43-REPLAY 74a5f8141508b2a9cbd9ed1862018cbbdb0bb8ee79bdd7314aa8dada5e4c906e a77d83794cf4e5bc6860f53bef787fb9889ce56148fcba1201ee2a8ea072eddf
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U1 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U1 184 [{"id":"blue","alive":0,"dead":21},{"id":"red","alive":6,"dead":15}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U2 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U2 193 [{"id":"blue","alive":11,"dead":21},{"id":"red","alive":0,"dead":26}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U3 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U3 536 [{"id":"blue","alive":0,"dead":53},{"id":"red","alive":4,"dead":40}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U4 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U4 380 [{"id":"blue","alive":16,"dead":0},{"id":"red","alive":0,"dead":11}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U5 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U5 122 [{"id":"blue","alive":0,"dead":26},{"id":"red","alive":71,"dead":7}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U7 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U7 155 [{"id":"blue","alive":0,"dead":26},{"id":"red","alive":22,"dead":4}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U8 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY U8 454 [{"id":"blue","alive":0,"dead":75},{"id":"red","alive":5,"dead":70}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / K3 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-PARITY K3 224 [{"id":"blue","alive":18,"dead":19},{"id":"red","alive":0,"dead":37}]
+
+ ✓ tests/idlearmy-v43-units.test.ts (20 tests) 16668ms
+   ✓ B / R055-R058 sustains real cross-formation pike support without illegal thrusts  423ms
+   ✓ B / R060 compares real swordsman expansion on open ground and a one-formation bridge  526ms
+   ✓ C / U3 keeps real projectile flight, HP changes and legal highland navigation  803ms
+   ✓ D / R059-R066 compares actual front pikes, no pikes, and a flank approach  586ms
+   ✓ D / R066 respects a real obstacle during the existing cavalry-to-bows flank approach  397ms
+   ✓ E / retains the pre-change V4.2 full-state and logical-event golden hashes  1028ms
+   ✓ E / replays the new five-unit catalog and all defense facts exactly  3010ms
+   ✓ E / U1 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  443ms
+   ✓ E / U2 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  748ms
+   ✓ E / U3 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  1795ms
+   ✓ E / U4 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  613ms
+   ✓ E / U5 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  1407ms
+   ✓ E / U7 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  435ms
+   ✓ E / U8 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  3069ms
+   ✓ E / K3 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  896ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  22:15:26
+   Duration  18.47s (transform 551ms, setup 0ms, collect 1.53s, tests 16.67s, environment 0ms, prepare 94ms)
+

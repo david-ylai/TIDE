@@ -1,0 +1,31 @@
+
+> idlearmy@4.0.0-alpha.1 test
+> vitest run tests/idlearmy-v43-units.test.ts -t A /|E / U1 |E / U2  --maxWorkers=1
+
+
+ RUN  v3.2.7 D:/IDLEARMY
+
+stdout | tests/idlearmy-v43-units.test.ts > A / R053-R054 resolves five archetypes, projects tactical data and rejects invalid profiles
+V43-CATALOG {"swordsman":{"id":"swordsman","status":"provisional","stats":{"hp":54,"armor":0.32,"damage":15,"speed":51.97500000000001,"range":14,"radius":4.6,"interval":0.5857142857142857,"windup":0.18},"weapon":"short","weight":"pending-design","behavior":{"weapon":"short","preferredGap":3.5,"ranks":2,"cohesionRadii":23,"wingRadii":23,"flankFormation":true,"supportFromRear":false}},"shield":{"id":"shield","status":"provisional","stats":{"hp":54,"armor":0.32,"damage":15,"speed":51.97500000000001,"range":14,"radius":4.6,"interval":0.5857142857142857,"windup":0.18},"weapon":"short","weight":"pending-design","behavior":{"weapon":"short","preferredGap":1.8,"ranks":2,"cohesionRadii":16,"wingRadii":8,"flankFormation":false,"supportFromRear":false,"frontDefense":{"dot":0.7,"damageFactor":0.8}}},"spearman":{"id":"spearman","status":"provisional","stats":{"hp":34,"armor":0.12,"damage":12,"speed":49.665000000000006,"range":27,"radius":4.4,"interval":0.6785714285714286,"windup":0.22499999999999998},"weapon":"reach","weight":"pending-design","behavior":{"weapon":"reach","preferredGap":21,"ranks":3,"cohesionRadii":23,"wingRadii":17,"flankFormation":true,"supportFromRear":true,"rearProbeSeconds":2.2},"braceDot":0.35,"braceDistance":25},"archer":{"id":"archer","status":"provisional","stats":{"hp":24,"armor":0.02,"damage":12,"speed":48.510000000000005,"range":185,"radius":4,"interval":0.9285714285714287,"windup":0.315},"weapon":"bow","weight":"pending-design","projectileSpeed":430},"cavalry":{"id":"cavalry","status":"provisional","stats":{"hp":46,"armor":0.15,"damage":17,"speed":87.78000000000002,"range":17,"radius":6.2,"interval":0.8214285714285714,"windup":0.165},"weapon":"mounted","weight":"pending-design","charge":{"runup":58,"damageMultiplier":2.8,"knockback":10}}}
+
+stdout | tests/idlearmy-v43-units.test.ts > A / R053 injects real HP, attack, armor, interval, movement, range and body size
+V43-INJECTION {"starts":[11,25,39,54,69,84,99,114,129,144,159],"hits":[14,28,43,58,88,103,118,133],"distance":71.20912159206513}
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U1 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-COHESION {"sword":98.25189905710663,"shield":76.68224948693356}
+V43-NATURAL-FILL U1 [{"casualty":3,"formation":"line-0","tick":50,"id":5,"ticks":2},{"casualty":4,"formation":"line-0","tick":51,"id":8,"ticks":2},{"casualty":1,"formation":"line-0","tick":61,"id":11,"ticks":17},{"casualty":0,"formation":"line-0","tick":61,"id":7,"ticks":3},{"casualty":2,"formation":"line-0","tick":61}]
+V43-PARITY U1 184 [{"id":"blue","alive":0,"dead":21},{"id":"red","alive":6,"dead":15}]
+
+stdout | tests/idlearmy-v43-units.test.ts > E / U2 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick
+V43-NATURAL-FILL U2 [{"casualty":2,"formation":"line-0","tick":41,"id":9,"ticks":33},{"casualty":3,"formation":"line-0","tick":47,"id":6,"ticks":7},{"casualty":1,"formation":"line-0","tick":74,"id":10,"ticks":5},{"casualty":0,"formation":"line-0","tick":89,"id":5,"ticks":2},{"casualty":18,"formation":"line-1","tick":120}]
+V43-PARITY U2 193 [{"id":"blue","alive":11,"dead":21},{"id":"red","alive":0,"dead":26}]
+
+ ✓ tests/idlearmy-v43-units.test.ts (20 tests | 16 skipped) 1932ms
+   ✓ E / U1 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  702ms
+   ✓ E / U2 preserves V4.2 HP, positions, targets, attacks and replay inputs tick by tick  1033ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 16 skipped (20)
+   Start at  22:23:05
+   Duration  4.24s (transform 728ms, setup 0ms, collect 2.03s, tests 1.93s, environment 0ms, prepare 107ms)
+

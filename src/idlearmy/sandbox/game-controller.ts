@@ -17,6 +17,7 @@ import type { BattleEventCursor } from "../../battle-core/event-window";
 import { battleProgram } from "../battle/reproduction";
 import { playtestRelease } from "../data/playtest-release";
 import { deployments, isPhaseD, type DeploymentKey } from "../data/phase-d-scenes";
+import { isUnitReview } from "../data/v43-review";
 
 const ui = {
   scenario: "[data-scenario]",
@@ -252,7 +253,8 @@ export class SandboxGameController {
     try {
       const marked = this.battle.configuration.rules.frontline;
       this.renderer.draw(view, marked ? {
-        feedback: this.review?.mode === "arms" && isPhaseD(this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value) && this.reviewVersion === "latest",
+        feedback: this.review?.mode === "arms" && (isUnitReview(this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value) ||
+          isPhaseD(this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value) && this.reviewVersion === "latest"),
         statuses: this.showOrders,
         mountedTrial: !!this.battle.configuration.rules.cavalryTrial,
         orders: this.showOrders ? this.battle.describeContactLine() ?? [] : [],
@@ -304,9 +306,10 @@ export class SandboxGameController {
     const battleSeconds = battle.configuration.limits.battleSeconds;
     const phase = battle.configuration.rules.regimentFlanks;
     const phaseD = this.review?.mode === "arms" && isPhaseD(this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value);
+    const unitReview = this.review?.mode === "arms" && isUnitReview(this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value);
     const deploymentControl = this.root.querySelector<HTMLElement>("[data-deployment-control]");
     if (deploymentControl) deploymentControl.hidden = !phaseD || this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value !== "DT";
-    const title = phaseD ? "IDLEARMY V4.2 · Phase D" :
+    const title = unitReview || battle.configuration.unitCatalog ? "IDLEARMY V4.3 · Phase A" : phaseD ? "IDLEARMY V4.2 · Phase D" :
       battle.configuration.rulesVersion === "v4-engagement-formation-bridges-1" ? "IDLEARMY V4.2 · C.3.10" :
       battle.configuration.rules.cavalryTrial?.stableMeleeRoute ? "IDLEARMY V4.2 · C.3.9" :
       battle.configuration.rules.cavalryTrial?.infantryFriendlyFootprint ? "IDLEARMY V4.2 · C.3.8" :
@@ -347,7 +350,7 @@ export class SandboxGameController {
       status.dataset.configuration = battle.configuration.version;
       status.dataset.attackPercent = String(attackPercent);
       status.dataset.renderMs = String(this.renderer.renderMs ?? 0);
-      status.dataset.feedback = phaseD && this.reviewVersion === "latest" ? "on" : "off";
+      status.dataset.feedback = unitReview || phaseD && this.reviewVersion === "latest" ? "on" : "off";
     }
     status.textContent =
       `${(end?.seconds ?? Math.min(battleSeconds, battle.time)).toFixed(1)} / ${battleSeconds} 秒${verdict}｜攻速 ${attackPercent}%｜${sides.join("｜")}｜繪製 ${this.renderer.drawnSoldiers} 人｜${battle.configuration.rulesVersion}｜Git ${battleProgram.commit ?? "未知"}${battleProgram.dirty ? "（含未提交）" : ""}`;
@@ -368,7 +371,8 @@ export class SandboxGameController {
       if (button.dataset.action === "rule-latest" || button.dataset.action === "rule-baseline") {
         if(this.review?.mode==="arms") {
           const key=this.root.querySelector<HTMLSelectElement>(ui.scenario)!.value;
-          const labels=isPhaseD(key)?[playtestRelease ? `${playtestRelease.playtestVersion}｜回饋開` : "Phase D 回饋","2612131717｜基準回饋"]:
+          const labels=isUnitReview(key)?[playtestRelease ? `${playtestRelease.playtestVersion}｜兵種` : "V4.3 兵種","2612132035｜基準"]:
+            isPhaseD(key)?[playtestRelease ? `${playtestRelease.playtestVersion}｜回饋開` : "Phase D 回饋","2612131717｜基準回饋"]:
             isRoutingReview(key)?
             [playtestRelease ? `${playtestRelease.playtestVersion}｜${playtestRelease.summary}` : "C.3.9｜騎兵路線","2612131117｜舊版"] :
             isFootprintReview(key)?["2612131117｜友軍碰撞","2612131053｜舊版"]:

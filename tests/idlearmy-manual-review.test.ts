@@ -4,9 +4,9 @@ import { sandboxScenario } from "../src/idlearmy/data/sandbox";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
 
 describe("current manual review entry", () => {
-  it("defaults to eight Phase D scenes and keeps earlier bridges in the debug registry", () => {
+  it("defaults to V4.3 units and keeps earlier bridges in the debug registry", () => {
     expect(manualReview.scenes.map(scene => scene.id)).toEqual(["A", "E", "elite"]);
-    expect(armsReview.scenes.map(scene => scene.id)).toEqual(["DM","DF","DO","DR","DT","DN","DDM","DDL"]);
+    expect(armsReview.scenes.map(scene => scene.id)).toEqual(["U1","U2","U3","U4","U5","U6","U7","U8"]);
     expect(archivedArmsScenes.map(scene => scene.id)).toEqual(["B1","B2","B4","M1R","K1F","K3F","M1F","K13F","K1M","K13","S13","KX","K3M","K5M",
       "G1","R4D","BA","R5","K1","KW","K2","K3","R4","R4B","M1","screen","cavalry","concentration"]);
     for (const preset of [undefined, "frontageB", "b5:officer:play", "b5:narrow:play", "b5:A:recovery", "b4:A:play", "unknown",
@@ -17,7 +17,7 @@ describe("current manual review entry", () => {
     for (const id of ["B1", "B2", "B4"] as const) {
       const preset = armsReviewPreset(id, "latest");
       expect(sandboxScenario(preset).scene.terrain).toBe("bridge");
-      expect(initialManualReview(preset).scene.id).toBe("DM");
+      expect(initialManualReview(preset).scene.id).toBe("U1");
       expect(hasArmsComparison(id)).toBe(false);
     }
   });
@@ -30,7 +30,7 @@ describe("current manual review entry", () => {
     expect(a.armies.map(x => x.progress)).toEqual(b.armies.map(x => x.progress));
     expect(a.armies[1].positions).toEqual(b.armies[1].positions);
     expect(a.armies[0].positions).not.toEqual(b.armies[0].positions);
-    expect(initialManualReview(outer).scene.id).toBe("DM");
+    expect(initialManualReview(outer).scene.id).toBe("U1");
   });
 
   it.each(archivedArmsScenes.filter(scene => !["B1","B2","B4"].includes(scene.id)))("$id compares rules or positions but never both", ({id})=>{
@@ -47,7 +47,7 @@ describe("current manual review entry", () => {
     expect(latest.seed).toBe(baseline.seed);
     expect(current.battle.store.units.map(u=>u.stats)).toEqual(previous.battle.store.units.map(u=>u.stats));
     expect(latest.rulesVersion===baseline.rulesVersion).toBe(deployment);
-    expect(initialManualReview(b).scene.id).toBe("DM");
+    expect(initialManualReview(b).scene.id).toBe("U1");
     current.dispose();previous.dispose();
   });
 

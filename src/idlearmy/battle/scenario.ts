@@ -47,13 +47,13 @@ function point(value: unknown, path: string): Point {
   return { x: finite(p.x, `${path}.x`), y: finite(p.y, `${path}.y`) };
 }
 
-function readArmy(value: unknown, side: number, shield: boolean): ArmyDeployment {
+function readArmy(value: unknown, side: number, shield: boolean, swordsman: boolean): ArmyDeployment {
   const { progress, positions, holds } = object(value, `armies[${side}]`);
   const army = object(progress, "progress");
   if (!Array.isArray(army.formations)) throw new Error("Invalid formations");
   const formations = army.formations.map((entry): FormationProgress => {
     const f = object(entry, "formation"), { kind, tier } = f;
-    if ((!unitKinds.some(known => known === kind) && !(shield && kind === "shield")) ||
+    if ((!unitKinds.some(known => known === kind) && !(shield && kind === "shield") && !(swordsman && kind === "swordsman")) ||
       (tier !== "normal" && tier !== "advanced"))
       throw new Error("Invalid formation kind or tier");
     return {
@@ -112,7 +112,8 @@ export function parseBattleScenario(value: unknown): BattleScenario {
   if (!Array.isArray(raw.armies) || raw.armies.length !== 2)
     throw new Error("Scenario requires two armies");
   const shield = !!setup.configuration.rules.meleeBehaviors?.shield;
-  const armies = [readArmy(raw.armies[0], 0, shield), readArmy(raw.armies[1], 1, shield)] as const;
+  const swordsman = !!setup.configuration.unitCatalog?.swordsman;
+  const armies = [readArmy(raw.armies[0], 0, shield, swordsman), readArmy(raw.armies[1], 1, shield, swordsman)] as const;
   const scene = readScene(raw.scene, setup);
   const commands: ScenarioCommand[] = [];
   if (raw.commands !== undefined && !Array.isArray(raw.commands)) throw new Error("Invalid commands");
