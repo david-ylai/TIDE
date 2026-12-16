@@ -5,6 +5,8 @@ import type { FrontlineOverlay } from "./frontline-overlay";
 export interface SandboxRenderer {
   draw(view: BattleView, overlay?: FrontlineOverlay, attackTickSeconds?: number): void;
   resetCamera(): void;
+  zoomCamera?(factor:number):void;
+  panCamera?(dx:number,dy:number):void;
   consumeEvents?(page: BattleEventPage): void;
   dispose?(): void;
   readonly drawnSoldiers: number;

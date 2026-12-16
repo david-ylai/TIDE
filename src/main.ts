@@ -26,6 +26,8 @@ if (mobilePlaytest || version === "4") {
       },
       get renderMs() { return renderMs; },
       resetCamera: () => renderer.resetCamera(),
+      zoomCamera: factor => renderer.zoomCamera(factor),
+      panCamera: (dx,dy) => renderer.panCamera(dx,dy),
       get drawnSoldiers() {
         return renderer.audit.drawnSoldiers;
       },

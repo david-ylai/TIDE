@@ -129,6 +129,7 @@ export function deployArmies(
         unit.squad = squad.id;
         unit.regimentId = squad.regimentId;
         unit.leader = role === "officer";
+        if (formation.trialQuality !== undefined) unit.visualTier = formation.trialQuality;
         if (configuration.rules.rangedLine && kind === "archer" && terrain.highland &&
             terrain.elevation(location) >= terrain.highland.height * .95)
           unit.garrison = { regimentId: squad.regimentId!, home: location };

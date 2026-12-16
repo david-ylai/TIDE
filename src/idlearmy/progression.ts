@@ -12,6 +12,7 @@ export const formationMeleeStyle = (kind: FormationKind): MeleeStyleId | undefin
 
 /** Long-lived formation data. No HP, cooldown, slot, or casualty state lives here. */
 export interface FormationProgress {
+  readonly trialQuality?: FormationQuality;
   readonly id: string;
   readonly kind: FormationKind;
   readonly tier: FormationTier;
@@ -26,8 +27,9 @@ export interface ArmyProgress {
 
 /** A display/classification boundary only: no equipment or stat curve is implied. */
 export function formationQuality(
-  formation: Pick<FormationProgress, "tier" | "level">,
+  formation: Pick<FormationProgress, "tier" | "level" | "trialQuality">,
 ): FormationQuality {
+  if (formation.trialQuality !== undefined) return formation.trialQuality;
   if (formation.tier === "advanced") return 4;
   const [armored, heavy] = rules.normalQualityBreakpoints;
   return formation.level >= heavy ? 3 : formation.level >= armored ? 2 : 1;

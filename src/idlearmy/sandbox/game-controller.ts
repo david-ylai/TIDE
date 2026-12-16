@@ -91,7 +91,7 @@ export class SandboxGameController {
     const entrySwitch = review?.mode === "arms" ? `<nav aria-label="歷史驗收">
       <a data-review-entry="rejoin" href="?version=4&amp;preset=${reviewPreset("A", "latest")}">步兵</a>
       <a data-review-entry="melee" href="?version=4&amp;preset=${meleeReviewPreset("C1", "latest")}">近戰</a></nav>` :
-      review ? '<a data-review-entry="arms" href="?version=4">弓騎試玩</a>' : "";
+      review ? '<a data-review-entry="arms" href="?version=4&amp;review=b1">弓騎試玩</a>' : "";
     root.innerHTML = `<main class="ia-sandbox${review ? " ia-review" : ""}"><header><h1>IDLEARMY V4.0</h1>${
       review && playtestRelease ? '<span class="ia-release" data-playtest-version></span>' : ""
     }${

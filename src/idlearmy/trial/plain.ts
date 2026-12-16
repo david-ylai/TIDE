@@ -1,0 +1,72 @@
+import type { BattleUnitView, Point } from "../../battle-core/domain";
+import { ArmyBattle } from "../battle/army-battle";
+import type { ArmyDeployment } from "../battle/contracts";
+import { prototypeWorld } from "../data/prototype-terrain";
+import { v43B1Trial } from "../data/v43-tactics";
+import { initialFormation } from "../progression";
+import { kinds, type Appearance, type Cell, type EventSink, type Formation, type TrialMap } from "./contracts";
+import { trial } from "./settings";
+
+const {width,height}=prototypeWorld;
+// Clockwise quarter turn: core north is map east.
+export const toCore=({x,y}:Point)=>({x:y,y:height-x});
+export const toMap=({x,y}:Point)=>({x:height-y,y:x});
+export function appearance(u:BattleUnitView,lod:number):Appearance {
+  const kind=kinds.find(k=>k===u.archetypeId);
+  const role=u.role,quality=u.visualTier;
+  if (!kind||role==="hero"||(quality!==1&&quality!==2&&quality!==3&&quality!==4)) throw Error("Invalid trial identity");
+  return {kind,role,quality,side:u.team===0?"left":"right",animationState:u.state,
+    facing:u.heading+Math.PI/2,assetKey:kind+"/t"+quality+"/"+role,lod};
+}
+function cells(side:Cell["side"]):Cell[] {
+  return Array.from({length:50},(_,i)=>{
+    const row=i%10+1,depth=Math.floor(i/10)+1,left=side==="left";
+    return {cellId:(left?"L":"R")+String(row).padStart(2,"0")+"-0"+depth,side,row,depth,enabled:true,
+      frontCenter:{x:height/2+(left?-1:1)*(140+88*(depth-1)),y:width/2+(row-5.5)*80}};
+  });
+}
+export const plain:TrialMap={mapId:"plain-test",mapVersion:"0.1",bounds:{width:height,height:width},
+  cells:[...cells("left"),...cells("right")],blockedAreas:[],walkableAreas:[],elevation:[],ramps:[],visualAssetKey:"plains"};
+
+export const defaults=(armyId:string):Formation[]=>kinds.flatMap(kind=>[1,2].map(i=>({
+  armyId,formationId:armyId+"-"+kind+i,kind,quality:1 as const,soldierCount:trial.minimum
+})));
+
+export function deploy(roster:readonly Formation[],side:Cell["side"],map=plain):ArmyDeployment {
+  if(map.mapId!==plain.mapId||map.mapVersion!=="0.1"||map.bounds.width!==height||map.bounds.height!==width||
+    [map.blockedAreas,map.walkableAreas,map.elevation,map.ramps].some(a=>!Array.isArray(a)||a.length!==0))
+    throw Error("Unsupported terrain");
+  if(!roster.length||roster.length>trial.active) throw Error("Invalid roster");
+  const id=roster[0].armyId, positions:Record<string,Point>={};
+  const formations=roster.map((f,i)=>{
+    if(f.armyId!==id||!kinds.includes(f.kind)||![1,2,3].includes(f.quality)||Object.hasOwn(positions,f.formationId))
+      throw Error("Invalid trial formation");
+    const row=[5,6,4,7,3,8,2,9,1,10][i%10],depth=1+Math.floor(i/10);
+    const cell=map.cells.find(c=>c.side===side&&c.row===row&&c.depth===depth);
+    if(!cell?.enabled) throw Error("Unavailable cell");
+    positions[f.formationId]=toCore(cell.frontCenter);
+    return {...initialFormation(f.formationId,f.kind),trialQuality:f.quality,soldierCount:f.soldierCount};
+  });
+  return {progress:{id,formations},positions};
+}
+
+export function challenge(roster:readonly Formation[],sink?:EventSink) {
+  const battle=new ArmyBattle({
+    configuration:{...v43B1Trial,version:trial.version,rulesVersion:trial.rulesVersion},
+    scene:{terrain:"plains"},seed:43,
+    armies:[deploy(roster,"left"),deploy(defaults("red"),"right")],
+    policies:{stopOnElimination:true,unitProfile:(f,_role,_team,base)=>{
+      const q=f.trialQuality;
+      if(!base||!q||q===4) throw Error("Unsupported quality");
+      const m=trial.factors[q];
+      return {basePower:1,stats:{...base,hp:base.hp*m.hp,damage:base.damage*m.damage,
+        armor:base.armor*m.armor,interval:base.interval/m.frequency,speed:base.speed*m.speed}};
+    }},
+  });
+  if(sink){
+    const keys=battle.store.units.map(u=>({armyId:u.armyId!,formationId:u.formationId!}));
+    battle.events.subscribeCore(e=>sink(battle.sessionId,e,e.sourceId===null?undefined:keys[e.sourceId],
+      e.targetId===null?undefined:keys[e.targetId]));
+  }
+  return battle;
+}
