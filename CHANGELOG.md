@@ -1,5 +1,9 @@
 # Changelog
 
+## IDLEARMY｜2612170150 · V4.3 D＋E 第一批
+
+出征選場、獨立格位配置、相機手勢、實戰與即時事件戰報、重挑。三張場地為整合驗證用，未取得指定美術與原始地形資料。詳見 [驗證紀錄](docs/dev-control/V43_FIELD_VERIFICATION.md)。
+
 ## IDLEARMY｜2612162108 · V4.3 C.0～C.2
 
 依共用總表 V1.76，加入數字品質軍團、試玩資源交易與固定平原真實對戰。保留 B.1 歷史入口；不修改舊存檔與正式節點。詳見 [C.2 驗證](docs/dev-control/V43_ARMY_VERIFICATION.md)。

@@ -32,9 +32,11 @@ export const defaults=(armyId:string):Formation[]=>kinds.flatMap(kind=>[1,2].map
   armyId,formationId:armyId+"-"+kind+i,kind,quality:1 as const,soldierCount:trial.minimum
 })));
 
-export function deploy(roster:readonly Formation[],side:Cell["side"],map=plain):ArmyDeployment {
-  if(map.mapId!==plain.mapId||map.mapVersion!=="0.1"||map.bounds.width!==height||map.bounds.height!==width||
-    [map.blockedAreas,map.walkableAreas,map.elevation,map.ramps].some(a=>!Array.isArray(a)||a.length!==0))
+export function deploy(roster:readonly Formation[],side:Cell["side"],map=plain,layout?:Readonly<Record<string,string>>):ArmyDeployment {
+  const trialField=["M01","M02","M03"].includes(map.mapId)&&map.mapVersion==="integration-1";
+  if((!trialField&&(map.mapId!==plain.mapId||map.mapVersion!=="0.1"))||map.bounds.width!==height||map.bounds.height!==width||
+    [map.blockedAreas,map.walkableAreas,map.ramps].some(a=>!Array.isArray(a)||a.length!==0)||
+    (map.elevation.length>0&&map.mapId!=="M03"))
     throw Error("Unsupported terrain");
   if(!roster.length||roster.length>trial.active) throw Error("Invalid roster");
   const id=roster[0].armyId, positions:Record<string,Point>={};
@@ -42,7 +44,7 @@ export function deploy(roster:readonly Formation[],side:Cell["side"],map=plain):
     if(f.armyId!==id||!kinds.includes(f.kind)||![1,2,3].includes(f.quality)||Object.hasOwn(positions,f.formationId))
       throw Error("Invalid trial formation");
     const row=[5,6,4,7,3,8,2,9,1,10][i%10],depth=1+Math.floor(i/10);
-    const cell=map.cells.find(c=>c.side===side&&c.row===row&&c.depth===depth);
+    const cell=map.cells.find(c=>c.side===side&&(layout?c.cellId===layout[f.formationId]:c.row===row&&c.depth===depth));
     if(!cell?.enabled) throw Error("Unavailable cell");
     positions[f.formationId]=toCore(cell.frontCenter);
     return {...initialFormation(f.formationId,f.kind),trialQuality:f.quality,soldierCount:f.soldierCount};
@@ -50,11 +52,12 @@ export function deploy(roster:readonly Formation[],side:Cell["side"],map=plain):
   return {progress:{id,formations},positions};
 }
 
-export function challenge(roster:readonly Formation[],sink?:EventSink) {
+export const fieldRules="v4-army-deployment-1";
+export function challenge(roster:readonly Formation[],sink?:EventSink,map=plain,layout?:Readonly<Record<string,string>>) {
   const battle=new ArmyBattle({
-    configuration:{...v43B1Trial,version:trial.version,rulesVersion:trial.rulesVersion},
+    configuration:{...v43B1Trial,version:trial.version,rulesVersion:layout?fieldRules:trial.rulesVersion},
     scene:{terrain:"plains"},seed:43,
-    armies:[deploy(roster,"left"),deploy(defaults("red"),"right")],
+    armies:[deploy(roster,"left",map,layout),deploy(defaults("red"),"right",map)],
     policies:{stopOnElimination:true,unitProfile:(f,_role,_team,base)=>{
       const q=f.trialQuality;
       if(!base||!q||q===4) throw Error("Unsupported quality");

@@ -1,4 +1,8 @@
-# 目前任務｜V4.3 C.0～C.2 軍團試玩 2612162108
+# 目前任務｜V4.3 D＋E 第一批 2612170150
+
+軍團至三張驗證場、自由布陣、真實戰鬥及戰報。等待人工試玩與指定地圖及 UI 原始檔，見 [驗證紀錄](docs/dev-control/V43_FIELD_VERIFICATION.md)。不進 B.2、M04、V4.4。
+
+## 歷史交接｜C.0～C.2 軍團試玩 2612162108
 
 已授權共用介面、試玩養成與固定平原自動部署，取代舊 Phase C 停止限制與 Lv. 規劃。依 [共用設計 V1.76](https://docs.google.com/document/d/1LVn2XJHggbdPVxk3B5juGiZDKpi10fzsRWSwqTYV_rQ/edit) §7.1～7.5、C-23～26、C-32、P-01～09；價格及成長倍率僅限測試。詳見 [驗證紀錄](docs/dev-control/V43_ARMY_VERIFICATION.md)。
 

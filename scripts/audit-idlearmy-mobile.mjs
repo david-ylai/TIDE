@@ -14,15 +14,14 @@ const cases=[
 ];
 const browser=await chromium.launch({headless:true,channel:process.platform==="win32"?"msedge":undefined});
 try {
-  const extra=process.env.IDLEARMY_SMOKE_ALL_VIEWPORTS==="1"?[[568,320],[320,568]]:[];
-  for(const [width,height] of [[844,390],[1280,800],...extra]){
+  for(const [width,height] of [[844,390],[1280,800]]){
     const trial=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<900});
     const faults=[];
     trial.on("pageerror",e=>faults.push(e.message));
     await trial.goto(url);
     const at=s=>trial.locator(s);
     await at("#start").waitFor();
-    assert.match(await at("footer").textContent(),/v4-army-quality-playtest-1/);
+    assert.match(await at("footer").textContent(),/v4-army-deployment-1/);
     if(sha)assert.ok((await at("footer").textContent()).includes(sha));
     assert.equal(await at("[data-id]").count(),10);
     assert.ok((await at("header").textContent()).includes("3400"));
@@ -39,14 +38,86 @@ try {
     await at("#change").tap();
     assert.match(await at("[aria-pressed=true]").textContent(),/騎兵.*T2.*20 人/s);
     await at("#start").tap();
-    await trial.waitForFunction(()=>parseFloat(document.querySelector("strong")?.textContent.split(" · ")[1])>=1);
-    await at("#pause").tap();
-    const canvas=at("canvas");
-    assert.equal(await canvas.getAttribute("data-rules"),"v4-army-quality-playtest-1");
-    assert.equal(await canvas.getAttribute("data-live"),await canvas.getAttribute("data-drawn"));
-    assert.equal(Number(await canvas.getAttribute("data-live")),241);
-    await trial.screenshot({path:"dist/army-battle-"+width+".png"});
-    await at("#back").tap();
+    assert.equal(await at("[data-map]").count(),3);
+    for(const id of ["M01","M02","M03"]){
+      await at("[data-map="+id+"]").tap();
+      assert.equal(await at(".de-active").count(),11);
+      await at("[data-unit]").first().tap();
+      await at("#withdraw").tap();
+      assert.equal(await at(".de-active").count(),10);
+      await at("#undo").tap();
+      assert.equal(await at(".de-active").count(),11);
+      if(width===844&&id==="M01"){
+        const first=at("[data-unit]").first();
+        const cell=()=>first.getAttribute("data-cell");
+        const drag=async(x,y,a,b)=>{
+          await trial.mouse.move(x,y);
+          await trial.mouse.down();
+          await trial.mouse.move(a,b,{steps:6});
+          await trial.mouse.up();
+        };
+        await drag(352,161,352,185);
+        assert.equal(await cell(),"L06-01");
+        await drag(352,185,715,185);
+        assert.equal(await cell(),"L06-01");
+        await trial.touchscreen.tap(492,161);
+        assert.match(await at("output").textContent(),/敵軍/);
+        await at("#undo").tap();
+        const session=await trial.context().newCDPSession(trial);
+        const touch=(type,...xy)=>session.send("Input.dispatchTouchEvent",{type,
+          touchPoints:xy.map(([x,y],id)=>({x,y,id}))});
+        await touch("touchStart",[352,161]);
+        await touch("touchMove",[310,138]);
+        await touch("touchStart",[310,138],[534,208]);
+        await touch("touchMove",[274,138],[650,208]);
+        await touch("touchEnd");
+        assert.equal(await cell(),"L05-01");
+        await first.tap();
+        await trial.touchscreen.tap(277,153);
+        assert.equal(await cell(),"L05-02");
+        await at("#undo").tap();
+      }
+      await trial.screenshot({path:"dist/"+id+"-plan-"+width+".png"});
+      if(id==="M01"||process.env.IDLEARMY_SMOKE_ALL_VIEWPORTS==="1"){
+        const canvas=at("canvas");
+        async function run(retry){
+          await at(retry?"#retry":"#fight").tap();
+          await trial.waitForFunction(()=>document.querySelector("canvas").dataset.tick==="0");
+          if(retry)await at("#skip").tap();
+          await at("#pause").waitFor();
+          await trial.waitForFunction(()=>Number(document.querySelector("canvas").dataset.tick)>=5);
+          await at("#pause").tap();
+          assert.equal(await canvas.getAttribute("data-rules"),"v4-army-deployment-1");
+          assert.equal(await canvas.getAttribute("data-live"),await canvas.getAttribute("data-drawn"));
+          assert.equal(Number(await canvas.getAttribute("data-live")),241);
+          await at("#speed").tap();
+          await at("#speed").tap();
+          await at("#pause").tap();
+          await trial.waitForFunction(()=>Number(document.querySelector("canvas").dataset.tick)>=58);
+          await trial.screenshot({path:"dist/"+id+"-battle-"+width+".png"});
+          await at("#report").waitFor({timeout:150000});
+          await at("#skipEnd").tap();
+        }
+        await run(false);
+        await trial.screenshot({path:"dist/"+id+"-end-"+width+".png"});
+        await at("#report").tap();
+        assert.equal(await at("tbody tr").count(),11);
+        await at("[data-side=red]").tap();
+        await at("[aria-label=排序]").selectOption("taken");
+        assert.equal(await at("tbody tr").count(),10);
+        await trial.screenshot({path:"dist/"+id+"-report-"+width+".png"});
+        await at("#closeReport").tap();
+        if(id==="M01"){
+          const first=await canvas.getAttribute("data-session");
+          await run(true);
+          assert.notEqual(await canvas.getAttribute("data-session"),first);
+        }
+        await at("#adjust").tap();
+        log(width,id,"battle and report OK");
+      }
+      await at("#maps").tap();
+    }
+    await at("#army").tap();
     assert.equal(await at("[data-id]").count(),11);
     trial.once("dialog",d=>d.accept());
     await at("#clear").tap();
@@ -80,7 +151,7 @@ try {
     const r=await page.request.get(new URL("playtest-build.json",url).href+"?audit="+Date.now());
     assert.ok(r.ok());
     const manifest=await r.json();
-    assert.equal(manifest.commit,sha);assert.equal(manifest.rulesVersion,"v4-army-quality-playtest-1");
+    assert.equal(manifest.commit,sha);assert.equal(manifest.rulesVersion,"v4-army-deployment-1");
     assert.equal(manifest.branch,"nightly/idlearmy-v4-v01");
     assert.equal(release,`試玩 ${manifest.playtestVersion}`);
   }

@@ -1,5 +1,7 @@
 import { kinds, type Formation, type Kind, type FutureAction } from "./contracts";
 import { challenge, defaults } from "./plain";
+import {DeploymentPlan,field,titles,type FieldId,type Edit} from "./field";
+import {Recorder,type Summary} from "./report";
 import { trial, cost, conversion } from "./settings";
 
 export type Action = FutureAction | ({requestId:string} & (
@@ -9,7 +11,9 @@ export type Action = FutureAction | ({requestId:string} & (
   | {type:"convertFormation";formationId:string;kind:Kind}
   | {type:"expandFormation";formationId:string;count:number|"max"}
   | {type:"resetArmy";confirmed:boolean;restore:boolean}
-  | {type:"startBattle"|"returnArmy"}));
+  | {type:"startBattle"|"returnArmy"}
+  | {type:"fieldEdit";mapId:FieldId;edit:Edit}
+  | {type:"fight";mapId:FieldId}));
 interface Receipt {requestId:string;accepted:boolean;reason?:string;version:number}
 interface Reward {stage:string;gold:number;iron:number}
 interface State {
@@ -23,6 +27,19 @@ function initial(restore:boolean,rewards:Reward[],cleared:string[]):State {
     iron:trial.initial.iron+rewards.reduce((s,r)=>s+r.iron,0),fees:[],rewards,cleared};
 }
 export class TrialController {
+  private plans=new Map<FieldId,DeploymentPlan>();
+  private recording?:Recorder;
+  private reports:Summary[]=[];
+  get recent():readonly Summary[]{return [...this.reports]}
+  private plan(id:FieldId){
+    let p=this.plans.get(id);
+    if(!p){
+      p=new DeploymentPlan(field(id));
+      p.sync(this.state.active);this.plans.set(id,p);
+    }
+    return p;
+  }
+  placements(id:FieldId){return this.plan(id).layout}
   private state=initial(true,[],[]);
   private version=0;
   private battle?:ReturnType<typeof challenge>;
@@ -41,7 +58,14 @@ export class TrialController {
   }
   get rulesVersion(){return this.battle?.configuration.rulesVersion}
   get result(){return this.battle?.result}
-  step(){if(this.battle&&!this.battle.result)this.battle.step()}
+  step(){
+    if(!this.battle||this.battle.result)return;
+    this.battle.step();
+    if(this.recording&&this.result){
+      this.reports=[this.recording.finish(this.battle,this.result),...this.reports.slice(0,4)];
+      this.recording=undefined;
+    }
+  }
   dispatch(a:Action):Readonly<Receipt>{
     const requestId=a.requestId;
     const reject=(reason:string)=>({requestId,accepted:false,reason,version:this.version});
@@ -51,7 +75,11 @@ export class TrialController {
     if(old)return old.signature===signature?old.result:reject("重複的操作識別");
     const draft=structuredClone(this.state);
     const reason=this.change(draft,a);
-    if(!reason){this.state=draft;this.version++}
+    if(!reason){
+      if(a.type==="resetArmy")this.plans.clear();
+      if(a.type==="setActive")for(const p of this.plans.values())p.sync(draft.active);
+      this.state=draft;this.version++;
+    }
     const result=Object.freeze(reason?reject(reason):{requestId,accepted:true,version:this.version});
     this.receipts.set(requestId,{signature,result});
     return result;
@@ -60,9 +88,19 @@ export class TrialController {
     if(a.type==="returnArmy"){
       if(!this.battle)return "尚未開戰";
       this.battle=undefined;
+      this.recording=undefined;
       return;
     }
+    if(a.type==="retryBattle"){
+      if(!this.result||this.battle?.sessionId!==a.battleId||this.reports[0]?.battleId!==a.battleId)return "戰場已失效";
+      return this.fight(this.reports[0].mapId);
+    }
     if(this.battle)return "戰鬥中無法更動軍團";
+    if(a.type==="fieldEdit"||a.type==="fight"){
+      if(!Object.hasOwn(titles,a.mapId))return "戰場無效";
+      if(a.type==="fight")return this.fight(a.mapId);
+      return this.plan(a.mapId).edit(a.edit)?undefined:"無法執行此布陣操作";
+    }
     if(a.type==="startBattle"){
       if(!s.active.length)return "請先選入出戰方陣";
       this.battle=challenge(s.active.map(id=>s.formations.find(f=>f.formationId===id)!));
@@ -115,5 +153,14 @@ export class TrialController {
     }
     if(!Number.isSafeInteger(s.gold)||s.gold<0)return "金幣不足";
     if(!Number.isSafeInteger(s.iron)||s.iron<0)return "鐵礦不足";
+  }
+  private fight(id:FieldId){
+    const plan=this.plan(id),front=plan.roster(this.state.formations);
+    if(!front.length)return "請先部署至少一陣";
+    const recorder=new Recorder(id);
+    const battle=challenge(front,recorder.consume,plan.map,plan.layout);
+    plan.save();
+    this.recording=recorder;
+    this.battle=battle;
   }
 }

@@ -15,6 +15,7 @@ if (mobilePlaytest || version === "4") {
     let renderMs = 0;
     return {
       consumeEvents: page => feedback.consume(page),
+      drawFigure: (ctx,u,time) => renderer.cache.draw(ctx,u,time,0,undefined,0.05),
       draw: (view, overlay, attackTickSeconds) => {
         const start = performance.now();
         renderer.render(view, false, undefined, { shake: false, attackTickSeconds },

@@ -1,10 +1,12 @@
 import "./trial.css";
+import {expedition} from "./journey";
 import { battleProgram } from "../battle/reproduction";
 import { playtestRelease } from "../data/playtest-release";
 import type { CreateSandboxRenderer } from "../sandbox/renderer-port";
 import { kinds, type Kind } from "./contracts";
 import { TrialController, type Action } from "./controller";
 import { conversion, trial } from "./settings";
+import { fieldRules } from "./plain";
 import { battleScreen } from "./battle-screen";
 
 const names={shield:"盾兵",swordsman:"劍士",spearman:"長槍兵",archer:"弓兵",cavalry:"騎兵"};
@@ -39,7 +41,7 @@ export function mountArmy(root:HTMLElement,create:CreateSandboxRenderer,icon:Tri
     root.innerHTML=`<main class="tc">
       <header><h1>IDLEARMY <small>軍團</small></h1><span data-playtest-version>試玩 ${playtestRelease?.playtestVersion??"C.2"}</span>
         <b>${icon("Coins")} 金幣 ${s.gold}</b><b>${icon("Mountain")} 鐵礦 ${s.iron}</b>
-        <button id="start" class="primary">平原出戰</button></header>
+        <button id="start" class="primary">出征</button></header>
       <div class="tc-layout">
         <section class="tc-roster">
           <h2>出戰 ${s.active.length} / ${trial.active} · 持有 ${s.formations.length} / ${trial.owned}</h2>
@@ -63,7 +65,7 @@ export function mountArmy(root:HTMLElement,create:CreateSandboxRenderer,icon:Tri
           <div><button id="clear">免費重置</button><button id="restore">恢復預設 10 陣</button></div>
         </section>
       </div>
-      <footer><a target="_blank" rel="noopener" href="?version=4&amp;review=b1">B.1 戰術試玩</a> · V4.3 C.2 · ${trial.rulesVersion} · ${battleProgram.commit??"local"}</footer>
+      <footer><a target="_blank" rel="noopener" href="?version=4&amp;review=b1">B.1 戰術試玩</a> · V4.3 D+E · ${fieldRules} · ${battleProgram.commit??"local"}</footer>
     </main>`;
     const get=(id:string)=>root.querySelector<HTMLButtonElement>("#"+id)!;
     const list=root.querySelector<HTMLElement>(".tc-list")!;
@@ -71,7 +73,11 @@ export function mountArmy(root:HTMLElement,create:CreateSandboxRenderer,icon:Tri
     list.querySelectorAll<HTMLButtonElement>("button").forEach(b=>b.onclick=()=>send({type:"selectFormation",formationId:b.dataset.id!}));
     get("hire").onclick=()=>{send({type:"recruitFormation",kind:get("kind").value as Kind});
       root.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:"nearest"})};
-    get("start").onclick=()=>send({type:"startBattle"});
+    get("start").onclick=()=>{
+      if(import.meta.env.DEV&&new URLSearchParams(location.search).has("plain-test"))return send({type:"startBattle"});
+      if(!s.active.length){root.querySelector("output")!.textContent="請先選入出戰方陣";return}
+      stop=expedition(root,game,create,render);
+    };
     for(const restore of [false,true])get(restore?"restore":"clear").onclick=()=>{
       if(window.confirm(restore?"清除現有軍團並重新購買預設 10 陣？":"清空全部方陣並退還完整預算與手續費？"))
         send({type:"resetArmy",restore,confirmed:true});
