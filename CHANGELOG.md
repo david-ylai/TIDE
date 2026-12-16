@@ -1,6 +1,6 @@
 # Changelog
 
-## IDLEARMY｜2612162043 · V4.3 C.0～C.2
+## IDLEARMY｜2612162108 · V4.3 C.0～C.2
 
 依共用總表 V1.76，加入數字品質軍團、試玩資源交易與固定平原真實對戰。保留 B.1 歷史入口；不修改舊存檔與正式節點。詳見 [C.2 驗證](docs/dev-control/V43_ARMY_VERIFICATION.md)。
 

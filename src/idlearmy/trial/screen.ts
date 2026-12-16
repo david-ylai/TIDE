@@ -1,5 +1,4 @@
 import "./trial.css";
-import { createElement, Crown, Shield, Swords, BowArrow, ChessKnight, MoveUpRight, Coins, Mountain } from "lucide";
 import { battleProgram } from "../battle/reproduction";
 import { playtestRelease } from "../data/playtest-release";
 import type { CreateSandboxRenderer } from "../sandbox/renderer-port";
@@ -9,15 +8,14 @@ import { conversion, trial } from "./settings";
 import { battleScreen } from "./battle-screen";
 
 const names={shield:"盾兵",swordsman:"劍士",spearman:"長槍兵",archer:"弓兵",cavalry:"騎兵"};
-const icons={shield:Shield,swordsman:Swords,spearman:MoveUpRight,archer:BowArrow,cavalry:ChessKnight};
-const icon=(node:typeof Crown)=>createElement(node,{width:18,height:18,"aria-hidden":"true"}).outerHTML;
+export type TrialIcon=(key:Kind|"Crown"|"Coins"|"Mountain"|"ZoomIn"|"ZoomOut"|"Scan")=>string;
 const game=new TrialController();
 let serial=0;
 type Command=Action extends infer A ? A extends Action ? Omit<A,"requestId">:never:never;
 const options=(list:readonly Kind[],label:(kind:Kind)=>string)=>list.map(k=>'<option value="'+k+'">'+names[k]+" · "+label(k)+'</option>').join("");
 const delta=(n:number)=>n<0?"返還 "+(-n):"扣 "+n;
 
-export function mountArmy(root:HTMLElement,create:CreateSandboxRenderer){
+export function mountArmy(root:HTMLElement,create:CreateSandboxRenderer,icon:TrialIcon){
   document.title="IDLEARMY · V4.3 軍團";
   let stop:(()=>void)|undefined;
   const send=(action:Command)=>{
@@ -30,7 +28,7 @@ export function mountArmy(root:HTMLElement,create:CreateSandboxRenderer){
   };
   function render(){
     if(game.battlefield){
-      stop=battleScreen(root,game,create,()=>send({type:"returnArmy"}));
+      stop=battleScreen(root,game,create,()=>send({type:"returnArmy"}),icon);
       return;
     }
     const s=game.view,f=s.formations.find(x=>x.formationId===s.selected);
@@ -40,21 +38,21 @@ export function mountArmy(root:HTMLElement,create:CreateSandboxRenderer){
     const top=root.querySelector(".tc-list")?.scrollTop??0;
     root.innerHTML=`<main class="tc">
       <header><h1>IDLEARMY <small>軍團</small></h1><span data-playtest-version>試玩 ${playtestRelease?.playtestVersion??"C.2"}</span>
-        <b>${icon(Coins)} 金幣 ${s.gold}</b><b>${icon(Mountain)} 鐵礦 ${s.iron}</b>
+        <b>${icon("Coins")} 金幣 ${s.gold}</b><b>${icon("Mountain")} 鐵礦 ${s.iron}</b>
         <button id="start" class="primary">平原出戰</button></header>
       <div class="tc-layout">
         <section class="tc-roster">
           <h2>出戰 ${s.active.length} / ${trial.active} · 持有 ${s.formations.length} / ${trial.owned}</h2>
           <div class="tc-list">${s.formations.map((u,i)=>`
             <button data-id="${u.formationId}" aria-pressed="${f===u}">
-              <small>${String(i+1).padStart(2,"0")}</small>${icon(icons[u.kind])}<strong>${names[u.kind]}</strong>
+              <small>${String(i+1).padStart(2,"0")}</small>${icon(u.kind)}<strong>${names[u.kind]}</strong>
               <span>T${u.quality}</span><span>${u.soldierCount} 人</span>
               <small class="${s.active.includes(u.formationId)?"on":""}">${s.active.includes(u.formationId)?"出戰":"預備"}</small>
             </button>`).join("")||"<p>尚未招募方陣</p>"}</div>
           <div><select id="kind" aria-label="招募兵種">${options(kinds,k=>trial.prices[k][0]+" 金幣")}</select><button id="hire">招募</button></div>
         </section>
         <section class="tc-edit">${f?`
-          <div><h2>${names[f.kind]} · T${f.quality} <small title="士官">${icon(Crown)} 士官 T${f.quality}</small></h2>
+          <div><h2>${names[f.kind]} · T${f.quality} <small title="士官">${icon("Crown")} 士官 T${f.quality}</small></h2>
           <button id="active">${active?"移出出戰":"選入出戰"}</button></div>
           <div><input id="count" aria-label="擴編人數" type="number" min="1" max="${room}" value="1" ${room?"":"disabled"}>
           <button id="grow">${room?"擴編 · "+price:"已滿編"}</button><button id="max">滿編 · ${room*price}</button></div>

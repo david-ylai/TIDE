@@ -32,7 +32,8 @@ if (mobilePlaytest || version === "4") {
         return renderer.audit.drawnSoldiers;
       },
     };
-  }, undefined, mode.get("preset") ?? undefined, !(import.meta.env.DEV && mode.get("sandbox") === "dev"));
+  }, undefined, mode.get("preset") ?? undefined, !(import.meta.env.DEV && mode.get("sandbox") === "dev"),
+  (await import("./army-icons")).armyIcon);
 }
 else if (version === "2") await import("./v2-entry");
 else await import("./expedition/main");

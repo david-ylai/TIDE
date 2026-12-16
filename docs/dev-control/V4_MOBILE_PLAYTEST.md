@@ -2,7 +2,7 @@
 
 使用者已授權把 V4 的瀏覽器建置公開到 [獨立的 GitHub Pages](https://david-ylai.github.io/idlearmy-v4-playtest/)。這是手機瀏覽器版，非原生 App；可使用行動網路，不必讓開發機持續執行。
 
-## 本期：V4.3 C.2 軍團 2612162043
+## 本期：V4.3 C.2 軍團 2612162108
 
 主入口軍團管理，規則 `v4-army-quality-playtest-1`。固定平原、自動部署、1×；同頁保留軍團，重新載入另起試玩。歷史入口 `?version=4&review=b1`。煙霧檢查含橫向手機、桌機、實際開戰規則及 B.1 回歸。
 

@@ -1,5 +1,5 @@
 import "./sandbox/sandbox.css";
-import { mountArmy } from "./trial/screen";
+import { mountArmy, type TrialIcon } from "./trial/screen";
 import { SandboxGameController } from "./sandbox/game-controller";
 import type { CreateSandboxRenderer } from "./sandbox/renderer-port";
 import type { BattleScenario } from "./battle/scenario";
@@ -9,10 +9,10 @@ import { armsReviewPreset, initialManualReview, meleeReviewPreset, reviewPreset 
 const mounted = new WeakMap<HTMLElement, {dispose():void}>();
 
 export function mountSandbox(root: HTMLElement, createRenderer: CreateSandboxRenderer, scenario?: BattleScenario, preset?: string,
-  manual = false): () => void {
+  manual = false, icon?:TrialIcon): () => void {
   mounted.get(root)?.dispose();
-  if(manual && !scenario && !preset && !new URLSearchParams(location.search).has("review")){
-    const screen=mountArmy(root,createRenderer);
+  if(manual && icon && !scenario && !preset && !new URLSearchParams(location.search).has("review")){
+    const screen=mountArmy(root,createRenderer,icon);
     mounted.set(root,screen);
     return ()=>{if(mounted.get(root)===screen){screen.dispose();mounted.delete(root)}};
   }

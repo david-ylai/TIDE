@@ -1,4 +1,4 @@
-# 目前任務｜V4.3 C.0～C.2 軍團試玩 2612162043
+# 目前任務｜V4.3 C.0～C.2 軍團試玩 2612162108
 
 已授權共用介面、試玩養成與固定平原自動部署，取代舊 Phase C 停止限制與 Lv. 規劃。依 [共用設計 V1.76](https://docs.google.com/document/d/1LVn2XJHggbdPVxk3B5juGiZDKpi10fzsRWSwqTYV_rQ/edit) §7.1～7.5、C-23～26、C-32、P-01～09；價格及成長倍率僅限測試。詳見 [驗證紀錄](docs/dev-control/V43_ARMY_VERIFICATION.md)。
 

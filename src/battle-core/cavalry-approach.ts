@@ -89,8 +89,8 @@ export class CavalryApproach {
           { x: Math.sin(cmd.heading), y: -Math.cos(cmd.heading) };
         const depths = living.map(u => u.x*forward.x + u.y*forward.y);
         const depth = Math.max(...depths)-Math.min(...depths)+living[0].stats.range;
-        const window = Math.min(this.rules.stallSeconds, depth / Math.max(1,living[0].stats.speed));
-        cmd.mountedContact = { forward, until: time + (blocked ? 0 : window), rejoin: this.rules.handoff === "rejoin",
+        const tailSeconds = Math.min(this.rules.stallSeconds, depth / Math.max(1,living[0].stats.speed));
+        cmd.mountedContact = { forward, until: time + (blocked ? 0 : tailSeconds), rejoin: this.rules.handoff === "rejoin",
           individualMelee: this.rules.individualMelee };
         cmd.flankManeuver = undefined;
         cmd.targetSquad = nearest?.squad.id;

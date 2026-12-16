@@ -1,4 +1,4 @@
-import {createElement,ZoomIn,ZoomOut,Scan} from "lucide";
+import type { TrialIcon } from "./screen";
 import type { BattleView } from "../../battle-core/domain";
 import { FixedStepClock } from "../../battle-core/clock";
 import type { CreateSandboxRenderer } from "../sandbox/renderer-port";
@@ -31,7 +31,7 @@ export function landscape(view:BattleView):BattleView {
   };
 }
 
-export function battleScreen(root:HTMLElement,game:TrialController,create:CreateSandboxRenderer,back:()=>void){
+export function battleScreen(root:HTMLElement,game:TrialController,create:CreateSandboxRenderer,back:()=>void,drawIcon:TrialIcon){
   root.innerHTML='<section class="tc-field"><header><button id="back">返回軍團</button><strong></strong><button id="pause">暫停</button><select aria-label="播放速度"><option>1</option><option>2</option><option>4</option></select>×</header><canvas></canvas></section>';
   const canvas=root.querySelector("canvas")!;
   canvas.dataset.rules=game.rulesVersion;
@@ -44,11 +44,11 @@ export function battleScreen(root:HTMLElement,game:TrialController,create:Create
   speed.onchange=()=>{clock.speed=speed.value==="4"?4:speed.value==="2"?2:1};
   const controls=document.createElement("aside");
   root.querySelector("section")!.append(controls);
-  for(const [label,icon,factor] of [["放大",ZoomIn,1.25],["縮小",ZoomOut,.8],["自動取景",Scan,0]] as const){
+  for(const [label,icon,factor] of [["放大","ZoomIn",1.25],["縮小","ZoomOut",.8],["自動取景","Scan",0]] as const){
     const button=document.createElement("button");
     button.title=label;
     button.setAttribute("aria-label",label);
-    button.append(createElement(icon,{width:18,height:18}));
+    button.innerHTML=drawIcon(icon);
     button.onclick=()=>factor?renderer.zoomCamera?.(factor):renderer.resetCamera();
     controls.append(button);
   }
