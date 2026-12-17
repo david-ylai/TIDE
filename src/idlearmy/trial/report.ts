@@ -30,7 +30,7 @@ export class Recorder {
       if(source&&target&&source.armyId!==target.armyId)this.row(source).kills++;
     }
   };
-  finish(b:ArmyBattle,result:BattleOutcome){
+  finish(b:ArmyBattle,result:BattleOutcome,stageNo=0,gold=0,iron=0){
     const rows=b.armies.flatMap(a=>a.formations.map(f=>{
       const key={armyId:a.id,formationId:f.progress.id};
       const alive=f.units.filter(u=>u.hp>0).length;
@@ -41,7 +41,7 @@ export class Recorder {
     const soldiers=own.reduce((n,r)=>n+r.total-1,0);
     const officers=own.filter(r=>r.officer).length;
     const survived=own.reduce((n,r)=>n+r.alive,0)-officers;
-    return Object.freeze({result,battleId:b.sessionId,mapId:this.mapId,rows:Object.freeze(rows),
+    return Object.freeze({result,battleId:b.sessionId,mapId:this.mapId,stageNo,gold,iron,rows:Object.freeze(rows),
       soldiers,survived,officers,officerCount:own.length,kills:own.reduce((n,r)=>n+r.kills,0)});
   }
 }

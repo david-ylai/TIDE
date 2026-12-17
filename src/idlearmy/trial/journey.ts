@@ -11,15 +11,17 @@ import {Board} from "./field-draw";
 import {gestures} from "./gestures";
 import * as art from "virtual:trial-ui";
 import {label} from "./report";
+import {stages} from "./campaign";
 
 let seq=0;
 const requestId=()=>"field-"+ ++seq;
 
-export function expedition(root:HTMLElement,g:TrialController,create:CreateSandboxRenderer,back:()=>void){
+export function expedition(root:HTMLElement,g:TrialController,create:CreateSandboxRenderer,back:()=>void,world?:()=>void){
   let dispose=()=>{};
   const cameras=new Map<FieldId,Camera>();
   function choose(){
     dispose();
+    if(world){world();return}
     root.innerHTML=`<main class="de de-choose"><header><button id="army">返回軍團</button>
       <b>選擇戰場</b><small>V0.9</small>
       </header><section></section></main>`;
@@ -37,12 +39,15 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
     cameras.set(id,cam);
     const state=g.view;
     const own=state.active.map(k=>state.formations.find(f=>f.formationId===k)!);
-    const red=defaults("red"),enemies=automatic(map,red.map(f=>f.formationId),"right");
+    const stage=g.stage;
+    const red=stage?.army??defaults("red"),enemies=stage?.positions??automatic(map,red.map(f=>f.formationId),"right");
     document.body.dataset.view="deploy";
     root.innerHTML=art.shell+`<style>
     #frame #map,#tokens{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
     #tokens{pointer-events:none;overflow:visible}
     #tokens .tier-mark{display:none}
+    #dialog .r01-actions:has([data-act=world]){grid-template-columns:repeat(3,1fr) 1.28fr}
+    #dialog .r01-footnote{color:#ffe3a3;font-size:13px}
     #dock{touch-action:none}
     #dialog.r01-screen{background:transparent}
     .runtime{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;background:#211d17db;color:white}
@@ -118,7 +123,8 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
       phase="plan";selected=undefined;hover=undefined;ui.innerHTML="";
       delete document.body.dataset.battle;
       document.body.dataset.view="deploy";
-      el("map-title").textContent=titles[id];
+      el("map-title").textContent=stage?stage.no+" · "+stage.name:titles[id];
+      if(stage)el("maps").textContent="世界地圖";
       el("blue4").textContent=String(own.reduce((n,f)=>n+f.soldierCount,0));
       el("red4").textContent=String(red.reduce((n,f)=>n+f.soldierCount,0));
       button("tools4").onclick=()=>{el("panel4").hidden=!el("panel4").hidden};
@@ -208,24 +214,35 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
         const player=team("blue"),enemy=team("red");
         const totals=(rows:typeof player)=>({formations:rows.length,initial:rows.reduce((n,f)=>n+f.n+1,0),
           officers:rows.filter(f=>f.officerAlive).length,...Object.fromEntries((["damageDealt","kills","damageTaken","alive"] as const).map(k=>[k,rows.reduce((n,f)=>n+f[k],0)]))});
-        return {id:i+1,setup:{map:r.mapId,player},result:{player,enemy,totals:{player:totals(player),enemy:totals(enemy)},
+        return {id:i+1,setup:{map:r.stageNo||r.mapId,player},result:{player,enemy,totals:{player:totals(player),enemy:totals(enemy)},
           outcome:{...r.result,winnerArmyId:r.result.winnerArmyId==="blue"?"player":"enemy"}}};
       });
-      art.report(data,Object.fromEntries(Object.entries(titles).map(([k,name])=>[k,{name}])));
+      art.report(data,stage?Object.fromEntries(stages.map(s=>[s.no,{name:s.no+" · "+s.name}])):Object.fromEntries(Object.entries(titles).map(([k,name])=>[k,{name}])));
+      const settlement=()=>{
+        const actions=host.querySelector(".r01-actions");
+        if(!world||!actions||history||actions.querySelector("[data-act=world]"))return;
+        const r=g.recent[0];
+        actions.querySelector(".r01-primary")?.classList.remove("r01-primary");
+        actions.insertAdjacentHTML("beforeend",'<button class="r01-primary" data-act="world">返回世界地圖</button>');
+        const note=host.querySelector<HTMLElement>(".r01-footnote")!;
+        note.textContent=(r.stageNo===10&&r.gold?"試玩完成 · ":"")+(r.gold?"首勝獎勵":"本場獲得")+"　金幣 +"+r.gold+"　鐵礦 +"+r.iron+"　"+g.saveWarning;
+      };
+      settlement();
       if(history){art.navigate("reportTab",{tab:"history"});release()}
       el("overlay").onclick=e=>{
         const b=(e.target as HTMLElement).closest<HTMLElement>("[data-act]");
         const a=b?.dataset.act;if(!a)return;
+        if(a==="world"){g.dispatch({type:"returnArmy",requestId:requestId()});choose();return}
         if(a==="backDeployment"||history&&["retryExample","backSettlement"].includes(a)){
           art.cleanup();
           if(history){listen();return}
           g.dispatch({type:"returnArmy",requestId:requestId()});plan();
         }else if(a==="retryExample")begin(g.recent[0].battleId);
-        else art.navigate(a,b?.dataset);
+        else {art.navigate(a,b?.dataset);settlement()}
       };
     }
     plan();
   }
-  choose();
+  if(g.stage)open(g.stage.map);else choose();
   return ()=>{dispose();if(g.battlefield)g.dispatch({type:"returnArmy",requestId:requestId()})};
 }

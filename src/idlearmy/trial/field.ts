@@ -67,6 +67,16 @@ export class DeploymentPlan {
     this.history=[];
   }
   save(){this.saved=this.current}
+  snapshot(){return {layout:this.current,saved:this.saved}}
+  load(data:{layout:Layout;saved:Layout}){
+    for(const layout of [data.layout,data.saved]){
+      const cells=Object.values(layout);
+      if(Object.keys(layout).some(id=>!this.members.includes(id))||new Set(cells).size!==cells.length||
+        cells.some(id=>!this.map.cells.some(c=>c.enabled&&c.side==="left"&&c.cellId===id)))throw Error("Invalid saved deployment");
+    }
+    this.current=Object.freeze({...data.layout});
+    this.saved=Object.freeze({...data.saved});
+  }
   edit(a:Edit):boolean{
     const next={...this.current};
     if("formationId" in a&&!this.members.includes(a.formationId))return false;

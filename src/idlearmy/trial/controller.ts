@@ -3,6 +3,7 @@ import { challenge, defaults } from "./plain";
 import {DeploymentPlan,field,titles,type FieldId,type Edit} from "./field";
 import {Recorder,type Summary} from "./report";
 import { trial, cost, conversion } from "./settings";
+import {stages,saveKey,current,type Stage} from "./campaign";
 
 export type Action = FutureAction | ({requestId:string} & (
   | {type:"recruitFormation";kind:Kind}
@@ -12,6 +13,7 @@ export type Action = FutureAction | ({requestId:string} & (
   | {type:"expandFormation";formationId:string;count:number|"max"}
   | {type:"resetArmy";confirmed:boolean;restore:boolean}
   | {type:"startBattle"|"returnArmy"}
+  | {type:"enterStage";no:number}
   | {type:"fieldEdit";mapId:FieldId;edit:Edit}
   | {type:"fight";mapId:FieldId}));
 interface Receipt {requestId:string;accepted:boolean;reason?:string;version:number}
@@ -27,15 +29,18 @@ function initial(restore:boolean,rewards:Reward[],cleared:string[]):State {
     iron:trial.initial.iron+rewards.reduce((s,r)=>s+r.iron,0),fees:[],rewards,cleared};
 }
 export class TrialController {
-  private plans=new Map<FieldId,DeploymentPlan>();
+  private plans=new Map<string,DeploymentPlan>();
+  private selectedStage?:Stage;
+  get stage(){return this.selectedStage}
   private recording?:Recorder;
   private reports:Summary[]=[];
   get recent():readonly Summary[]{return [...this.reports]}
   private plan(id:FieldId){
-    let p=this.plans.get(id);
+    const key=this.stage?String(this.stage.no):id;
+    let p=this.plans.get(key);
     if(!p){
       p=new DeploymentPlan(field(id));
-      p.sync(this.state.active);this.plans.set(id,p);
+      p.sync(this.state.active);this.plans.set(key,p);
     }
     return p;
   }
@@ -44,6 +49,49 @@ export class TrialController {
   private version=0;
   private battle?:ReturnType<typeof challenge>;
   private receipts=new Map<string,{signature:string;result:Readonly<Receipt>}>();
+  private last:string|null=null;
+  saveWarning="";
+  constructor(private storage?:Pick<Storage,"getItem"|"setItem">){
+    if(!storage)return;
+    try{
+      this.last=storage.getItem(saveKey);
+      if(this.last===null)return;
+      const data=JSON.parse(this.last),s:State=data.state;
+      const ids=new Set(s.formations.map(f=>f.formationId));
+      if(data.schema!==1||!Number.isSafeInteger(data.version)||data.version<0||
+        ![s.gold,s.iron].every(n=>Number.isSafeInteger(n)&&n>=0)||
+        s.formations.length>trial.owned||ids.size!==s.formations.length||
+        s.formations.some(f=>!/^F\d+$|^blue-[a-z]+[12]$/.test(f.formationId)||f.armyId!=="blue"||!kinds.includes(f.kind)||
+          ![1,2,3].includes(f.quality)||!Number.isInteger(f.soldierCount)||f.soldierCount<10||f.soldierCount>20)||
+        s.active.length>trial.active||new Set(s.active).size!==s.active.length||s.active.some(k=>!ids.has(k))||
+        !Array.isArray(s.fees)||s.cleared.length>stages.length||s.cleared.length!==s.rewards.length||
+        s.cleared.some((k,i)=>k!==String(i+1)||s.rewards[i].stage!==k||s.rewards[i].gold!==stages[i].gold||s.rewards[i].iron!==stages[i].iron)||
+        data.unlocked!==current(s.cleared))throw Error("Invalid campaign");
+      for(const stage of stages){
+        const key=String(stage.no);
+        if(!data.plans[key])continue;
+        const plan=new DeploymentPlan(field(stage.map));
+        plan.sync(s.active);plan.load(data.plans[key]);
+        this.plans.set(key,plan);
+      }
+      this.state=s;this.version=data.version;
+    }catch{
+      this.plans.clear();this.storage=undefined;
+      this.saveWarning="無法讀取存檔，已保留原檔，本次進度不儲存";
+    }
+  }
+  private persist(){
+    if(!this.storage)return;
+    try{
+      if(this.storage.getItem(saveKey)!==this.last){
+        this.saveWarning="另一頁已更新存檔，請重新整理";return;
+      }
+      const plans=Object.fromEntries([...this.plans].map(([k,p])=>[k,p.snapshot()]));
+      const raw=JSON.stringify({schema:1,version:this.version,state:this.state,unlocked:current(this.state.cleared),plans});
+      this.storage.setItem(saveKey,raw);
+      this.last=raw;this.saveWarning="";
+    }catch{this.saveWarning="儲存失敗，請檢查瀏覽器儲存空間"}
+  }
   get view(){
     const s=this.state;
     return Object.freeze({...s,formations:Object.freeze(s.formations.map(f=>Object.freeze({...f}))),
@@ -62,7 +110,15 @@ export class TrialController {
     if(!this.battle||this.battle.result)return;
     this.battle.step();
     if(this.recording&&this.result){
-      this.reports=[this.recording.finish(this.battle,this.result),...this.reports.slice(0,4)];
+      const s=this.state,stage=this.stage,key=String(stage?.no);
+      const first=stage&&this.result.winnerArmyId==="blue"&&!s.cleared.includes(key);
+      if(first){
+        s.cleared.push(key);
+        s.rewards.push({stage:key,gold:stage.gold,iron:stage.iron});
+        s.gold+=stage.gold;s.iron+=stage.iron;
+        this.version++;this.persist();
+      }
+      this.reports=[this.recording.finish(this.battle,this.result,stage?.no,first?stage.gold:0,first?stage.iron:0),...this.reports.slice(0,4)];
       this.recording=undefined;
     }
   }
@@ -79,6 +135,7 @@ export class TrialController {
       if(a.type==="resetArmy")this.plans.clear();
       if(a.type==="setActive")for(const p of this.plans.values())p.sync(draft.active);
       this.state=draft;this.version++;
+      this.persist();
     }
     const result=Object.freeze(reason?reject(reason):{requestId,accepted:true,version:this.version});
     this.receipts.set(requestId,{signature,result});
@@ -96,7 +153,15 @@ export class TrialController {
       return this.fight(this.reports[0].mapId);
     }
     if(this.battle)return "戰鬥中無法更動軍團";
+    if(a.type==="enterStage"){
+      if(!Number.isInteger(a.no)||a.no<1||a.no>current(s.cleared))return "關卡尚未解鎖";
+      if(!s.active.length)return "請先選入出戰方陣";
+      this.selectedStage=stages[a.no-1];
+      this.plan(this.selectedStage.map);
+      return;
+    }
     if(a.type==="fieldEdit"||a.type==="fight"){
+      if((this.storage&&!this.stage)||(this.stage&&a.mapId!==this.stage.map))return "請先選擇關卡";
       if(!Object.hasOwn(titles,a.mapId))return "戰場無效";
       if(a.type==="fight")return this.fight(a.mapId);
       return this.plan(a.mapId).edit(a.edit)?undefined:"無法執行此布陣操作";
@@ -158,7 +223,7 @@ export class TrialController {
     const plan=this.plan(id),front=plan.roster(this.state.formations);
     if(!front.length)return "請先部署至少一陣";
     const recorder=new Recorder(id);
-    const battle=challenge(front,recorder.consume,plan.map,plan.layout);
+    const battle=challenge(front,recorder.consume,plan.map,plan.layout,this.stage);
     plan.save();
     this.recording=recorder;
     this.battle=battle;

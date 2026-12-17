@@ -6,6 +6,7 @@ import { v43B1Trial } from "../data/v43-tactics";
 import { initialFormation } from "../progression";
 import { kinds, type Appearance, type Cell, type EventSink, type Formation, type TrialMap } from "./contracts";
 import { trial } from "./settings";
+import type {Stage} from "./campaign";
 
 const {width,height}=prototypeWorld;
 // Clockwise quarter turn: core north is map east.
@@ -38,7 +39,7 @@ export function deploy(roster:readonly Formation[],side:Cell["side"],map=plain,l
     [map.blockedAreas,map.walkableAreas,map.ramps].some(a=>!Array.isArray(a)||a.length!==0)||
     (map.elevation.length>0&&map.mapId!=="M03"))
     throw Error("Unsupported terrain");
-  if(!roster.length||roster.length>trial.active) throw Error("Invalid roster");
+  if(!roster.length||roster.length>(side==="left"?trial.active:50)) throw Error("Invalid roster");
   const id=roster[0].armyId, positions:Record<string,Point>={};
   const formations=roster.map((f,i)=>{
     if(f.armyId!==id||!kinds.includes(f.kind)||![1,2,3].includes(f.quality)||Object.hasOwn(positions,f.formationId))
@@ -53,11 +54,11 @@ export function deploy(roster:readonly Formation[],side:Cell["side"],map=plain,l
 }
 
 export const fieldRules="v4-army-deployment-1";
-export function challenge(roster:readonly Formation[],sink?:EventSink,map=plain,layout?:Readonly<Record<string,string>>) {
+export function challenge(roster:readonly Formation[],sink?:EventSink,map=plain,layout?:Readonly<Record<string,string>>,stage?:Stage) {
   const battle=new ArmyBattle({
     configuration:{...v43B1Trial,version:trial.version,rulesVersion:layout?fieldRules:trial.rulesVersion},
     scene:{terrain:"plains"},seed:43,
-    armies:[deploy(roster,"left",map,layout),deploy(defaults("red"),"right",map)],
+    armies:[deploy(roster,"left",map,layout),deploy(stage?.army??defaults("red"),"right",map,stage?.positions)],
     policies:{stopOnElimination:true,unitProfile:(f,_role,_team,base)=>{
       const q=f.trialQuality;
       if(!base||!q||q===4) throw Error("Unsupported quality");

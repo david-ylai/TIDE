@@ -2,7 +2,12 @@
 
 使用者已授權把 V4 的瀏覽器建置公開到 [獨立的 GitHub Pages](https://david-ylai.github.io/idlearmy-v4-playtest/)。這是手機瀏覽器版，非原生 App；可使用行動網路，不必讓開發機持續執行。
 
-## 本期：V4.3 D＋E 2612170943
+## 本期：V4.3 F～H 2612171548
+
+[手機橫向入口](https://david-ylai.github.io/idlearmy-v4-playtest/?build=2612171548) 預設草原王國。地圖標示暫底，節點直接進入布陣。請在同一瀏覽器與網站玩，試玩存檔不跨裝置；舊版存檔不遷移。
+以獨立瀏覽器環境執行 scripts/audit-idlearmy-mobile.mjs；IDLEARMY_TEN=1 加測手機十關養成實戰。維持 v4-army-deployment-1。
+
+## 歷史：V4.3 D＋E 2612170943
 
 v4-army-deployment-1 不變。M01～03 V0.9 原地表、V0.6 介面、真實戰報，待人工試玩。
 

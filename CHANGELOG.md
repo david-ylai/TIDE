@@ -1,5 +1,10 @@
 # Changelog
 
+## 2612171548 · V4.3 F～H 草原王國前十關
+
+- 串接世界入口、軍團、逐關布陣、實戰、戰報及回圖。固定敵軍、首勝解鎖與一次性資源，另存於 V4.3 試玩專用鍵。
+- World Map V1.0 原圖未取得，明示使用既有 M01 暫底。測試與限制見 [驗證紀錄](docs/dev-control/V43_KINGDOM_VERIFICATION.md)。
+
 ## 2612170943 · V4.3 D＋E 原始素材接入
 
 取代 2612170150 視覺未通過的驗證地表與畫面。見 [原型並排比較](docs/dev-control/V43_FIELD_VERIFICATION.md)。

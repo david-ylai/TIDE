@@ -1,4 +1,4 @@
-/* global process, document */
+/* global process, document, localStorage */
 import assert from "node:assert/strict";
 import { log } from "node:console";
 import { URL } from "node:url";
@@ -20,117 +20,114 @@ try {
     trial.on("pageerror",e=>faults.push(e.message));
     await trial.goto(url);
     const at=s=>trial.locator(s);
-    await at("#start").waitFor();
-    assert.match(await at("footer").textContent(),/v4-army-deployment-1/);
-    if(sha)assert.ok((await at("footer").textContent()).includes(sha));
+    const all=process.env.IDLEARMY_TEN==="1"&&width===844;
+    const press=async sel=>at(sel).tap();
+    const act=a=>press("[data-act="+a+"]");
+    const first=at("[data-unit]").first();
+    const save=()=>trial.evaluate(()=>JSON.parse(localStorage.getItem("idlearmy.v4.3.grassland.trial.v1")));
+    await at(".kingdom").waitFor();
+    if(sha)assert.equal(await at(".kingdom").getAttribute("data-sha"),sha);
+    assert.equal(await at("[data-stage]:disabled").count(),9);
+    await trial.screenshot({path:"dist/world-"+width+".png"});
+    await press("#army");
     assert.equal(await at("[data-id]").count(),10);
-    assert.ok((await at("header").textContent()).includes("3400"));
-    assert.equal(await trial.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
-    await trial.screenshot({path:"dist/army-"+width+".png"});
-    trial.once("dialog",d=>d.dismiss());
-    await at("#clear").tap();
-    assert.equal(await at("[data-id]").count(),10);
-    await at("#hire").tap();
-    await at("#active").tap();
-    await at("#max").tap();
-    await at("#promote").tap();
-    await at("#convert").selectOption("cavalry");
-    await at("#change").tap();
-    assert.match(await at("[aria-pressed=true]").textContent(),/騎兵.*T2.*20 人/s);
-    await at("#start").tap();
-    assert.equal(await at("[data-map]").count(),3);
-    for(const id of ["M01","M02","M03"]){
-      await at("[data-map="+id+"]").tap();
-      assert.equal(await at(".deploy-card.placed").count(),11);
-      await at("[data-unit]").first().tap();
-      await at("#tools4").tap();
-      await at("#withdraw-selected").tap();
-      assert.equal(await at(".deploy-card.placed").count(),10);
-      await at("#undo-deployment").tap();
-      assert.equal(await at(".deploy-card.placed").count(),11);
-      if(width===844&&id==="M01"){
-        const first=at("[data-unit]").first();
-        const cell=()=>first.getAttribute("data-cell");
-        const drag=async(x,y,a,b)=>{
-          await trial.mouse.move(x,y);
-          await trial.mouse.down();
-          await trial.mouse.move(a,b,{steps:6});
-          await trial.mouse.up();
-        };
-        await drag(352,161,352,185);
-        assert.equal(await cell(),"L06-01");
-        await drag(352,185,715,185);
-        assert.equal(await cell(),"L06-01");
-        await trial.touchscreen.tap(492,161);
-        assert.match(await at("#status").textContent(),/敵軍/);
-        await at("#enemy-inspector").tap();
-        await at("#undo-deployment").tap();
-        const session=await trial.context().newCDPSession(trial);
-        const touch=(type,...xy)=>session.send("Input.dispatchTouchEvent",{type,
-          touchPoints:xy.map(([x,y],id)=>({x,y,id}))});
-        await touch("touchStart",[352,161]);
-        await touch("touchMove",[310,138]);
-        await touch("touchStart",[310,138],[534,208]);
-        await touch("touchMove",[274,138],[650,208]);
-        await touch("touchEnd");
-        assert.equal(await cell(),"L05-01");
-        await first.tap();
-        await trial.touchscreen.tap(277,153);
-        assert.equal(await cell(),"L05-02");
-        await at("#undo-deployment").tap();
-      }
-      await trial.screenshot({path:"dist/"+id+"-plan-"+width+".png"});
-      if(id==="M01"||process.env.IDLEARMY_SMOKE_ALL_VIEWPORTS==="1"){
-        const canvas=at("canvas#map");
-        async function run(retry){
-          await at(retry?"[data-act=retryExample]":"#confirm").tap();
-          await trial.waitForFunction(()=>document.querySelector("canvas").dataset.tick==="0");
-          if(retry)await at("[data-act=skip6]").tap();
-          await at("#pause").waitFor();
-          await trial.waitForFunction(()=>Number(document.querySelector("canvas").dataset.tick)>=5);
-          await at("#pause").tap();
-          assert.equal(await canvas.getAttribute("data-rules"),"v4-army-deployment-1");
-          assert.equal(await canvas.getAttribute("data-live"),await canvas.getAttribute("data-drawn"));
-          assert.equal(Number(await canvas.getAttribute("data-live")),241);
-          await at("#speed").tap();
-          await at("#speed").tap();
-          await at("#pause").tap();
-          await trial.waitForFunction(()=>Number(document.querySelector("canvas").dataset.tick)>=58);
-          await trial.screenshot({path:"dist/"+id+"-battle-"+width+".png"});
-          await at("[data-act=r01Details]").waitFor({timeout:150000});
-          if(await at("#r01-skip").isVisible())await at("#r01-skip").tap();
-        }
-        await run(false);
-        await trial.screenshot({path:"dist/"+id+"-end-"+width+".png"});
-        await at("[data-act=r01Details]").tap();
-        assert.equal(await at(".rr-row").count(),11);
-        await at("[data-side=enemy]").tap();
-        await at("[data-metric=damageTaken]").tap();
-        assert.equal(await at(".rr-row").count(),10);
-        await trial.screenshot({path:"dist/"+id+"-report-"+width+".png"});
-        await at("[data-act=backSettlement]").tap();
-        if(id==="M01"){
-          const first=await canvas.getAttribute("data-session");
-          await run(true);
-          assert.notEqual(await canvas.getAttribute("data-session"),first);
-        }
-        await at("[data-act=backDeployment]").tap();
-        log(width,id,"battle and report OK");
-      }
-      await at("#tools4").tap();
-      await at("#maps").tap();
+    assert.match(await at("header").textContent(),/3400/);
+    await press("#start");
+    async function battle(retry=false){
+      if(retry)await act("retryExample");else await press("#confirm");
+      await trial.waitForFunction(()=>document.querySelector("#map").dataset.tick==="0");
+      if(retry)await act("skip6");
+      await press("#pause");
+      const canvas=at("#map");
+      assert.equal(await canvas.getAttribute("data-rules"),"v4-army-deployment-1");
+      assert.equal(await canvas.getAttribute("data-live"),await canvas.getAttribute("data-drawn"));
+      await press("#speed");await press("#speed");await press("#pause");
+      await at("#dialog[data-tone]").waitFor({timeout:180000});
+      if(await at("#r01-skip").isVisible())await press("#r01-skip");
+      return at("#dialog").getAttribute("data-tone");
     }
-    await at("#army").tap();
-    assert.equal(await at("[data-id]").count(),11);
-    trial.once("dialog",d=>d.accept());
-    await at("#clear").tap();
-    await at("#start").tap();
-    assert.match(await at("output").textContent(),/選入/);
-    trial.once("dialog",d=>d.accept());
-    await at("#restore").tap();
-    assert.equal(await at("[data-id]").count(),10);
+    for(let no=1;no<=(all?10:1);no++){
+      if(no>1){
+        await press("#army");
+        if(no===2)for(const kind of ["archer","spearman"]){
+          await at("#kind").selectOption(kind);await press("#hire");await press("#active");
+        }
+        if(no>=3){
+          for(const quality of [1,2])for(const f of (await save()).state.formations){
+            if(f.quality===quality&&(await save()).state.iron>=(quality===1?100:200)){
+              await press("[data-id="+f.formationId+"]");await press("#promote");
+            }
+          }
+          for(const f of (await save()).state.formations){
+            if(f.soldierCount<20&&(await save()).state.gold>=(f.kind==="cavalry"?900:600)){
+              await press("[data-id="+f.formationId+"]");await press("#max");
+            }
+          }
+        }
+        await press("#start");
+      }
+      const select=()=>press('[data-stage="'+no+'"]');
+      await select();
+      if(no===1){
+        await first.tap();await press("#tools4");await press("#withdraw-selected");
+        assert.equal(await at(".deploy-card.placed").count(),9);
+        await press("#undo-deployment");
+        assert.equal(await at(".deploy-card.placed").count(),10);
+        if(all){
+          await press("#tools4");
+          trial.once("dialog",d=>d.accept());await press("#clear-deployment");
+          assert.ok(await at("#confirm").isDisabled());
+          await first.tap();await trial.touchscreen.tap(347,160);
+          assert.equal(await battle(),"loss");
+          assert.equal(await battle(true),"loss");
+          assert.equal((await save()).state.rewards.length,0);
+          await act("world");await press("#army");
+          trial.once("dialog",d=>d.accept());await press("#restore");await press("#start");await select();
+        }
+        if(width===844){
+          await trial.mouse.move(347,160);await trial.mouse.down();
+          await trial.mouse.move(347,185,{steps:6});await trial.mouse.up();
+          assert.equal(await first.getAttribute("data-cell"),"L06-01");
+          await press("#undo-deployment");
+          const session=await trial.context().newCDPSession(trial);
+          const touch=(type,...xy)=>session.send("Input.dispatchTouchEvent",{type,touchPoints:xy.map(([x,y],id)=>({x,y,id}))});
+          await touch("touchStart",[347,160]);await touch("touchMove",[310,138]);
+          await touch("touchStart",[310,138],[534,208]);await touch("touchMove",[274,138],[650,208]);
+          await touch("touchEnd");assert.equal(await first.getAttribute("data-cell"),"L05-01");
+          await first.tap();await trial.touchscreen.tap(268,153);
+          assert.equal(await first.getAttribute("data-cell"),"L05-02");
+          await press("#undo-deployment");
+        }
+      }
+      const before=(await save()).state;
+      const tone=await battle();
+      if(tone!=="win")await trial.screenshot({path:"dist/loss-"+no+".png"});
+      assert.equal(tone,"win","stage "+no);
+      const state=(await save()).state;
+      assert.equal(state.rewards.length,no);
+      const reward=state.rewards.at(-1);
+      assert.equal(state.gold,before.gold+reward.gold);
+      assert.equal(state.iron,before.iron+reward.iron);
+      if(no===1){
+        await trial.screenshot({path:"dist/clear-"+width+".png"});
+        await act("r01Details");
+        assert.equal(await at(".rr-row").count(),10);
+        await press("[data-side=enemy]");await press("[data-metric=damageTaken]");
+        assert.equal(await at(".rr-row").count(),7);
+        await act("backSettlement");
+        await battle(true);
+        assert.deepEqual((await save()).state,state);
+      }
+      await act("world");
+      await trial.reload();
+      await at(".kingdom").waitFor();
+      assert.equal(await at(".taken").count(),no);
+      assert.equal(await at("[data-stage]:disabled").count(),Math.max(9-no,0));
+      assert.deepEqual((await save()).state,state);
+      log(width,no,tone,state.gold,state.iron);
+    }
+    if(all){assert.match(await at("footer").textContent(),/試玩完成/);await trial.screenshot({path:"dist/completed.png"})}
     assert.deepEqual(faults,[]);
-    log(width,height,await at("[data-playtest-version]").textContent(),"army, combat, return and reset passed");
     await trial.close();
   }
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
