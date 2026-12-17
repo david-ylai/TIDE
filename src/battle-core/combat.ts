@@ -18,6 +18,7 @@ import type { createRunGuards } from "./run-guards";
 import type { RunGuards as BattleGuards } from "./run-guards";
 import type { createRunProjectiles } from "./run-projectiles";
 import type { createRunTactics } from "./run-tactics";
+import { beginFollow, nextContact } from "./charge-follow";
 import type { createCharge } from "./charge";
 import type { BattleRules } from "./rules";
 import type { HeroCombatPolicy } from "./hero-policy";
@@ -207,6 +208,7 @@ export function createCombat(
           this.attackFacts.interrupt(u, time);
         if (u.hp <= 0) continue;
         if (isControlled(u, time)) {
+          u.followThrough = undefined;
           if (strictEngagement && u.attackAt >= 0) {
             u.attackAt = -1;
             this.attackFacts?.interrupt(u, time);
@@ -216,7 +218,11 @@ export function createCombat(
         if (time < (u.castUntil ?? 0)) continue;
         if (u.recharge) continue;
         // Pikes must face the rider: a flank hit is not magically countered.
-        if (canCharge(u, time, this.terrain)) {
+        const hit = rules.soldierAI?.impact;
+        const tick = simulationTick ?? tickAtTime(time);
+        if (u.followThrough && (tick > u.followThrough.until || !u.moving ||
+            !this.terrain.sample(u.x,u.y).charge)) u.followThrough = undefined;
+        if (u.followThrough || canCharge(u, time, this.terrain)) {
           const pike = this.index
             .nearby(
               u.x,
@@ -235,6 +241,7 @@ export function createCombat(
                 isBracedAgainst(v, u, time, braceExtension(v, this.runEffects)),
             );
           if (pike) {
+            u.followThrough = undefined;
             this.damage(
               pike,
               u,
@@ -276,6 +283,18 @@ export function createCombat(
             );
             continue;
           }
+        }
+        if (hit && u.followThrough) {
+          const run = u.followThrough;
+          const victim = nextContact(u,this.index,this.terrain,rules);
+          if (victim) {
+            u.followThrough = undefined;
+            this.damage(u,victim,(u.stats.damage+hit.bonus)*hit.second,time,true,undefined,u,run.attackId);
+            stagger(u,victim,hit.stun/B.hz,time,this.journal,hit.stun);
+            this.journal.publish({type:"chargeImpact",amount:1,team:u.team},time,u.id,victim.id,u);
+          }
+          if (tick >= run.until || run.remaining <= 0) u.followThrough = undefined;
+          continue;
         }
         if (u.attackAt >= 0 && time >= u.attackAt) {
           const target = this.store.get(u.attackTarget);
@@ -401,14 +420,15 @@ export function createCombat(
                 this.damage(
                   u,
                   victim,
-                  u.stats.damage * B.chargeMultiplier * falloff,
+                  hit ? u.stats.damage + hit.bonus : u.stats.damage * B.chargeMultiplier * falloff,
                   time,
                   true,
                   undefined,
                   u,
                   attackId,
                 );
-                stagger(u, victim, R.staggerSeconds, time, this.journal);
+                stagger(u, victim, hit ? hit.stun/B.hz : R.staggerSeconds, time, this.journal, hit?.stun);
+                if (hit) beginFollow(u,victim,tick,rules,attackId);
               }
               this.journal.publish(
                 { type: "chargeImpact", amount: targets.length, team: u.team },
@@ -443,7 +463,7 @@ export function createCombat(
           }
         }
         if (
-          u.attackAt >= 0 ||
+          u.attackAt >= 0 || u.followThrough || u.preparingPike ||
           time < u.cooldown ||
           u.ranged?.mode === "retreating"
         )

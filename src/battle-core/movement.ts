@@ -17,6 +17,7 @@ import type { createLocalTargeting } from "./local-targeting";
 import type { createHighlandTactics } from "./highland-tactics";
 import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
+import { followStep } from "./charge-follow";
 import { angleDelta } from "./movement-policy";
 import { ContactLine, type ContactPlanner } from "./contact-line";
 import { EffectiveFrontage } from "./effective-frontage";
@@ -45,6 +46,8 @@ export function createMovement(
   const { advanceRegimentSquads } = formationMarch;
   const { recoverBlockedMovement } = movementRecovery;
   const { isControlled, canCharge, closeForCharge } = charge;
+  const meleeThreatRadius = Math.max(...Object.values(rules.unitProfiles)
+    .filter(stats=>stats.range<rules.unitProfiles.archer.range).map(stats=>stats.range)) + B.collisionBroadphaseRadius;
   const { rangedSupportPositions } = rangedSupport;
   const { pikeSupportPositions } = pikeSupport;
   const { rangedRetreat } = rangedDistance;
@@ -103,7 +106,11 @@ export function createMovement(
       const turn = angleDelta(heading, unit.heading), limit = B.facingTurnRate * dt * terrain.traversal.turnScale[unit.kind];
       if (Math.abs(turn) > limit) {
         unit.facing = heading;
-        if (Math.abs(turn) > Math.PI * .6) { unit.movementWait = "turn"; return; }
+        if (Math.abs(turn) > Math.PI * .6) {
+          unit.movementWait = "turn";
+          if (rules.soldierAI?.recovery) unit.stuck=undefined;
+          return;
+        }
         const angle = unit.heading + Math.sign(turn) * limit;
         dx = Math.sin(angle); dy = -Math.cos(angle); distance = 1;
       }
@@ -203,7 +210,7 @@ export function createMovement(
       }
     }
     const positions = locateSquads(squads, store);
-    regiments?.update(positions, terrain, dt, decisions);
+    regiments?.update(positions, terrain, dt, decisions, index);
     if (regiments) terrain.passages?.update(positions, regiments.commands, index, time, dt);
     const fileGoals = terrain.passages?.goals.size ? terrain.passages.goals : undefined;
     const assaultRoutes = planHighlandRoutes(
@@ -317,6 +324,7 @@ export function createMovement(
       };
     }
     for (const unit of store.units) {
+      if (rules.soldierAI?.recovery && unit.attackAt>=0) unit.stuck=undefined;
       const previousTravel = contactWrap && unit.moving ? unit.intendedTravel : undefined;
       unit.prevX = unit.x;
       if (contactLine?.stable) unit.supportForward = undefined;
@@ -326,6 +334,15 @@ export function createMovement(
       if (experimentalFrontage) unit.movementWait = undefined;
       unit.movementIntent = "holding";
       if (unit.hp <= 0) continue;
+      if (unit.preparingPike) unit.preparingPike = false;
+      if (unit.followThrough) {
+        if (!isControlled(unit,time) && !fileGoals?.has(unit.id) &&
+            followStep(unit,Math.round(time*B.hz),rules,terrain,index)) {
+          index.changeTarget(unit,-1);
+          continue;
+        }
+        unit.followThrough=undefined;
+      }
       if (isControlled(unit, time) || time < (unit.castUntil ?? 0)) {
         unit.stuck = undefined;
         continue;
@@ -370,6 +387,70 @@ export function createMovement(
           unit.movementIntent = file.phase === "queue" ? "repositioning" : "marching";
           advance(unit, file.goal, unit.stats.speed, dt, terrain, index, time, false, undefined, file.phase !== "egress");
         }
+        continue;
+      }
+      if (rules.soldierAI?.coordination && unit.attackAt>=0 && unit.kind==="spearman") continue;
+      if (rules.soldierAI?.coordination && !unit.garrison && unit.attackAt < 0) {
+        const other = unit.team===0 ? 1 : 0;
+        const gap = (v: Soldier) => Math.hypot(v.x-unit.x,v.y-unit.y);
+        if (unit.kind==="archer" && time>=unit.cooldown) {
+          const aimed = (v:Soldier)=>Number(v.attackAt>=0 && v.attackTarget===unit.id);
+          const threat=index.nearby(unit.x,unit.y,meleeThreatRadius,other)
+            .filter(v=>v.kind!=="archer" && canStrike(v,unit,terrain) && canStrike(unit,v,terrain) &&
+              legalThrust(behaviorOf(rules,v),v,unit,index))
+            .sort((a,b)=>aimed(b)-aimed(a)||Number(b.id===unit.target)-Number(a.id===unit.target)||
+              gap(a)-gap(b)||a.id-b.id)[0];
+          if(threat){
+            index.changeTarget(unit,threat.id);
+            unit.facing=Math.atan2(threat.x-unit.x,unit.y-threat.y);
+            unit.stuck=unit.avoidance=undefined;
+            continue;
+          }
+        }
+        if (unit.kind==="spearman") {
+          const reach=B.chargeRunup+B.pikeStopDistance;
+          const rider=index.nearby(unit.x,unit.y,reach,other).filter(v=>{
+            if(!canCharge(v,time,terrain) && !v.followThrough) return false;
+            const x=v.x-unit.x,y=v.y-unit.y,d=gap(v);
+            return d>0 && d<=reach && (x*Math.sin(unit.heading)-y*Math.cos(unit.heading))>d*B.pikeFrontalDot &&
+              (y*Math.cos(v.heading)-x*Math.sin(v.heading))>=d*rules.charge.frontalDot && terrain.canAttack(unit,v,false);
+          }).sort((a,b)=>gap(a)-gap(b)||a.id-b.id)[0];
+          if(rider) {
+            unit.preparingPike=true;
+            unit.facing=Math.atan2(rider.x-unit.x,unit.y-rider.y);
+            index.changeTarget(unit,rider.id);
+            unit.stuck=undefined;
+            continue;
+          }
+        }
+        if(unit.meleeStyle==="shield"){
+          const previous=store.get(unit.target);
+          if(previous && previous.hp<=0) unit.screenLost=true;
+          if(unit.screenLost){
+            const reach=terrain.attackRange(unit);
+            const enemy=nearestAttackTarget(unit,terrain,index,reach);
+            const pinned=index.nearby(unit.x,unit.y,reach*2,unit.team).some(v=>
+              v!==unit && v.hp>0 && v.meleeStyle==="shield" && v.squad===unit.squad &&
+              gap(v)<=reach*2 && v.attackAt>=0 && (store.get(v.attackTarget)?.hp??0)>0);
+            if(enemy || pinned){
+              index.changeTarget(unit,enemy?.id??-1);
+              if(enemy) {
+                unit.screenLost=false;
+                unit.facing=Math.atan2(enemy.x-unit.x,unit.y-enemy.y);
+              }
+              unit.stuck=undefined;
+              continue;
+            }
+            unit.screenLost=false;
+          }
+        }
+      }
+      if(command?.standby && unit.attackAt<0 && !unit.garrison){
+        const target=nearestAttackTarget(unit,terrain,index,terrain.attackRange(unit),
+          v=>legalThrust(behaviorOf(rules,unit),unit,v,index));
+        index.changeTarget(unit,target?.id??-1);
+        if(target) unit.facing=Math.atan2(target.x-unit.x,unit.y-target.y);
+        unit.stuck=undefined;
         continue;
       }
       if (unit.recharge) {
@@ -882,6 +963,6 @@ export function createMovement(
 
   return { moveArmy, createContactLine: () => experimentalFrontage ?
     new EffectiveFrontage(B.softCollision, pressure, twoRanks, contactWrap, rules.sharedFrontage, rules.dynamicFrontage,
-      rules.meleeBehaviors, rules.cavalryTrial?.stableMeleeRoute) : rules.frontline ?
+      rules.meleeBehaviors, rules.cavalryTrial?.stableMeleeRoute, rules.soldierAI) : rules.frontline ?
     new ContactLine(B.meleeHoldRange, rules.frontline !== "v1", rules.frontline === "v3") : undefined };
 }

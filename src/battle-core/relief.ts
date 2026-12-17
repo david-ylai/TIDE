@@ -1,0 +1,121 @@
+import type { SquadPosition } from "./squad-tactics";
+import type { RegimentCommand } from "./regiment-formation";
+import type { BattleTerrain } from "./terrain";
+import type { Point, Soldier } from "./domain";
+import { legalThrust, behaviorOf } from "./melee-behavior";
+import type { BattleRules } from "./rules";
+import type { SpatialIndex } from "./spatial-index";
+
+const gap = (a:Point,b:Point) => Math.hypot(a.x-b.x,a.y-b.y);
+type Pursuit = { squad:number; remaining:number; improved:number };
+type Choice = { p:SquadPosition; eta:number; remaining:number; engaged:boolean; stalled:boolean };
+
+// Keep assignment state on the battle's planner. Reuse ordinary formation
+// commands, including their route, collision and specialist controllers.
+export class Relief {
+  private readonly reassigned = new Map<number,{target:number; until:number}>();
+  private readonly pursuits = new Map<number,Pursuit>();
+  constructor(private readonly rules: BattleRules) {}
+
+  update(positions:readonly SquadPosition[], commands:ReadonlyMap<string,RegimentCommand>,
+    terrain:BattleTerrain, time:number, index:SpatialIndex) {
+    for (const side of [0,1]) {
+      const friends=positions.filter(p=>p.squad.team===side && !p.squad.holdArea && p.squad.regimentId);
+      const enemies=positions.filter(p=>p.squad.team!==side);
+      const small=enemies.filter(e=>e.living.length<=2);
+      if (!small.length || !friends.length) continue;
+      const cmd=(p:SquadPosition)=>commands.get(p.squad.regimentId!)!;
+      const busy=new Set<number>();
+      const protectedTargets=new Set<number>();
+      const load=new Map<number,number>();
+      const tick=Math.round(time*this.rules.balance.hz);
+      const contact=(u:Soldier,v:Soldier)=>(u.control?.untilTick??0)<=tick &&
+        gap(u,v)<=terrain.attackRange(u)+v.stats.radius &&
+        terrain.canAttack(u,v,u.kind==="archer") && legalThrust(behaviorOf(this.rules,u),u,v,index);
+      const route=(p:SquadPosition,e:SquadPosition)=>{
+        const r=Math.max(...p.living.map(u=>u.stats.radius));
+        // SquadPosition is a slot-adjusted anchor. Route to the living front,
+        // not the former centre of a depleted formation.
+        const dest=terrain.slot({x:(e.left+e.right)/2,y:(e.top+e.bottom)/2},r);
+        if (terrain.canMove(p,dest,r)) return gap(p,dest);
+        const path=terrain.navigation.route("relief:"+p.squad.id+":"+e.squad.id,p,dest,r,undefined,e.squad.id,true);
+        return path.length ? path.reduce((n,q,i)=>n+gap(i?path[i-1]:p,q),0) : Infinity;
+      };
+      const speed=(p:SquadPosition)=>Math.max(1,Math.min(...p.living.map(u=>u.stats.speed)));
+      const hp=(p:SquadPosition)=>p.living.reduce((n,u)=>n+u.hp,0);
+      const enemyTeam=side===0?1:0;
+      for (const p of friends) {
+        const c=cmd(p);
+        if (c.targetSquad!==undefined) load.set(c.targetSquad,(load.get(c.targetSquad)??0)+1);
+        if (c.bracing || terrain.passages?.squads.has(p.squad.id) ||
+            p.living.some(u=>u.attackAt>=0 || u.followThrough ||
+              index.nearby(u.x,u.y,terrain.attackRange(u),enemyTeam).some(v=>v.hp>0 && contact(u,v))))
+          busy.add(p.squad.id);
+      }
+      for (const e of small) {
+        const id=e.squad.id, old=this.pursuits.get(id);
+        const options:Choice[]=[];
+        for(const p of friends) {
+          const engaged=p.living.some(u=>e.living.some(v=>contact(u,v)));
+          if (!engaged && (busy.has(p.squad.id) || p.living.every(u=>
+              (u.control?.untilTick??0)>tick || u.stats.speed<=0))) continue;
+          const remaining=engaged?0:route(p,e);
+          if(!Number.isFinite(remaining)) continue;
+          const stalled=!engaged && old?.squad===p.squad.id && remaining>=old.remaining-this.rules.balance.stuckProgress &&
+            time-old.improved>=this.rules.balance.stuckSeconds;
+          options.push({p,remaining,engaged,stalled,eta:remaining/speed(p)});
+        }
+        options.sort((a,b)=>Number(b.engaged)-Number(a.engaged)||Number(a.stalled)-Number(b.stalled)||
+          a.eta-b.eta||a.p.squad.id-b.p.squad.id);
+        const prior=options.find(o=>o.p.squad.id===old?.squad);
+        const best=prior && !prior.stalled && !options[0]?.engaged ? prior : options[0];
+        if(!best) continue;
+        const owner=best.p.squad.id;
+        // Explicit handover when the previous pursuer has died or lost its route.
+        if (!best.engaged && enemies.length>1 && cmd(best.p).targetSquad!==id) {
+          if (!old || (prior && !prior.stalled)) continue;
+          cmd(best.p).reliefTarget=id;
+        }
+        if(!old || old.squad!==owner || best.remaining<old.remaining-this.rules.balance.stuckProgress)
+          this.pursuits.set(id,{squad:owner,remaining:best.remaining,improved:time});
+        busy.add(owner);
+        const covered=e.living.every(v=>friends.some(f=>f.living.some(u=>contact(u,v))));
+        if(covered || enemies.length===1) protectedTargets.add(id);
+        if(enemies.length===1 && e.living.length===1) {
+          for(const p of friends) if(!busy.has(p.squad.id)){
+            const c=cmd(p);
+            c.standby=true;
+          }
+        }
+      }
+      if(enemies.length===1 || !protectedTargets.size) continue;
+      for(const p of friends) {
+        const c=cmd(p), old=c.targetSquad;
+        const reserved=this.reassigned.get(p.squad.id);
+        const destination=reserved && enemies.find(e=>e.squad.id===reserved.target);
+        if (reserved && destination && reserved.until>time && !protectedTargets.has(reserved.target) &&
+            !busy.has(p.squad.id) && c.targetSquad===reserved.target && Number.isFinite(route(p,destination))) {
+          c.reliefTarget=reserved.target;
+        } else this.reassigned.delete(p.squad.id);
+        if(old===undefined || !protectedTargets.has(old) || busy.has(p.squad.id) ||
+            c.flankManeuver?.mountedApproach || p.squad.kind==="archer") continue;
+        const options=enemies.filter(e=>!protectedTargets.has(e.squad.id)).map(e=>{
+          const count=load.get(e.squad.id)??0;
+          const allies=friends.filter(a=>a!==p && cmd(a).targetSquad===e.squad.id && gap(a,e)<this.rules.balance.localEngage);
+          const pressure=allies.length?hp(e)/Math.max(1,allies.reduce((n,a)=>n+hp(a),0)):0;
+          const travel=route(p,e)/speed(p);
+          const openings=allies.length ? e.living.filter(v=>!allies.some(a=>a.living.some(u=>contact(u,v)))).length :
+            e.living.length;
+          const room=Math.max(1,openings)/Math.max(1,p.living.length);
+          return {e,cost:travel*(1+count/room)/(1+Math.min(2,pressure))};
+        }).filter(x=>Number.isFinite(x.cost)).sort((a,b)=>a.cost-b.cost||a.e.squad.id-b.e.squad.id);
+        if(!options.length) continue;
+        const id=options[0].e.squad.id;
+        // Resolve ordinary command geometry in this planning pass.
+        this.reassigned.set(p.squad.id,{target:id,until:time+this.rules.balance.stuckSeconds});
+        c.reliefTarget=id;
+        load.set(id,(load.get(id)??0)+1);
+      }
+    }
+  }
+}

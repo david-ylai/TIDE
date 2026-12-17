@@ -24,10 +24,15 @@ export function createMovementRecovery(
       unit.stuck = undefined;
       return false;
     }
+    const adaptive = rules.soldierAI?.recovery && unit.kind !== "archer" && unit.kind !== "cavalry";
+    if (adaptive && (unit.garrison || unit.attackAt >= 0)) {
+      unit.stuck = undefined;
+      return false;
+    }
     const progress = unit.stuck;
     const passage = terrain.traversal?.passage;
     const displacement = progress ? Math.hypot(unit.x - progress.x, unit.y - progress.y) : 0;
-    const madeProgress = progress && (passage
+    const madeProgress = progress && (passage || adaptive
       ? Math.hypot(goal.x - progress.x, goal.y - progress.y) - Math.hypot(goal.x - unit.x, goal.y - unit.y) >= B.stuckProgress
       : displacement >= B.stuckProgress);
     if (
@@ -40,13 +45,13 @@ export function createMovementRecovery(
         x: unit.x,
         y: unit.y,
         since: time,
-        retryAt: time + B.stuckSeconds,
+        retryAt: time + (adaptive ? B.stuckSeconds / 3 : B.stuckSeconds),
         attempts: 0,
         goal: { ...goal },
       };
       return false;
     }
-    if (time < progress.retryAt) return false;
+    if (adaptive ? Math.round(time * B.hz) < Math.round(progress.retryAt * B.hz) : time < progress.retryAt) return false;
     if (passage && progress.attempts >= B.stuckMaxAttempts) return false;
     // The extra neighborhood query is paid only at a recovery deadline, not by
     // every marching soldier on every simulation tick.

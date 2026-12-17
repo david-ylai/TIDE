@@ -163,6 +163,15 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
   if (rules.highlandBowAscent !== undefined &&
       (rules.highlandBowAscent !== true || !rules.terrainMarch || !rules.highlandBowReengage || !rules.rangedLine))
     invalid("rules.highlandBowAscent");
+  if (rules.soldierAI !== undefined) {
+    const ai = rules.soldierAI;
+    if (!ai || !rules.cavalryTrial || rules.balance.hz !== 20 || !config.tactics ||
+        [ai.flank,ai.recovery,ai.intercept,ai.coordination,ai.relief].some(v => typeof v !== "boolean"))
+      invalid("rules.soldierAI");
+    const hit = ai.impact;
+    if (hit !== undefined && (!hit || hit.bonus !== 30 || hit.second !== .75 || hit.ticks !== 6 || hit.stun !== 3))
+      invalid("rules.soldierAI.impact");
+  }
   if (rules.cavalryTrial !== undefined) {
     if (!rules.rangedLine) invalid("rules.cavalryTrial requires the archer prototype");
     number(rules.cavalryTrial.speedGain, "rules.cavalryTrial.speedGain", 0, .5);

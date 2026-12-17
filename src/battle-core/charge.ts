@@ -22,6 +22,7 @@ export function createCharge(
     seconds: number,
     time: number,
     events: BattleEvents,
+    exactTicks?: number,
   ): boolean {
     const tick = tickAtTime(time);
     if (
@@ -33,7 +34,7 @@ export function createCharge(
       return false;
     const duration = Math.min(seconds, R.maxControlSeconds);
     target.control = {
-      untilTick: dueTick(time + duration, time),
+      untilTick: exactTicks === undefined ? dueTick(time + duration, time) : tick + exactTicks,
       immuneUntilTick: dueTick(time + duration + R.staggerImmunitySeconds, time),
     };
     target.attackAt = -1;

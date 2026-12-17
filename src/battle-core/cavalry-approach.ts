@@ -21,7 +21,7 @@ export interface CavalryTrialRules {
   readonly contactMargin: number;
 }
 
-type Approach = { enemy: number; side: -1 | 1; path: Point[]; offsets: Map<number, Point>;
+type Approach = { liveGap?: number; misses?: number; enemy: number; side: -1 | 1; path: Point[]; offsets: Map<number, Point>;
   bestGap: number; lastProgress: number; revision: number; closing?: boolean; concentrated?: boolean };
 type Wedge = { axis: Point; frame: Map<number,Point>; blend: number };
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -57,7 +57,7 @@ export class CavalryApproach {
   private readonly lineOrigins = new Map<string,ReadonlyMap<number,Point>>();
   private readonly tails = new Map<string,number>();
   private nextPlan = 0;
-  constructor(private readonly rules: CavalryTrialRules) {}
+  constructor(private readonly rules: CavalryTrialRules, private readonly intercept = false) {}
 
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>, terrain: BattleTerrain, time: number, dt: number) {
     if (terrain.highland) return;
@@ -118,6 +118,41 @@ export class CavalryApproach {
         this.lines.delete(id);
         this.lineOrigins.delete(id);
       }
+      // Recheck a moving front, not just progress toward a stale waypoint.
+      // Never redirect riders already committed to a collision.
+      if (this.intercept && plan && refresh && !this.tails.has(id) &&
+          !living.some(u => u.attackAt >= 0) && !plan.closing) {
+        const target = enemy.find(p => p.squad.id === plan!.enemy)!;
+        const liveGap=gap(center,target);
+        plan.misses=plan.liveGap===undefined || liveGap < plan.liveGap-1 ? 0 : (plan.misses??0)+1;
+        plan.liveGap=liveGap;
+        const remaining = plan.path.reduce((sum,p,i) => sum + gap(i ? plan!.path[i-1] : center,p),0);
+        const lead = living[0].stats.radius * 2;
+        const stale = plan.misses >= 2;
+        const revised = stale || plan.path.length>1
+          ? this.find(group,center,enemy,bodies,terrain,time) : undefined;
+        if (revised) {
+          const cost = revised.path.reduce((sum,p,i) => sum + gap(i ? revised.path[i-1] : center,p),0);
+          const nearer = revised.enemy !== plan.enemy && cost + lead < remaining &&
+            (stale || target.squad.kind!=="archer");
+          const cut = revised.enemy === plan.enemy && revised.path.length < plan.path.length && cost + lead < remaining;
+          const drift = stale && revised.enemy===plan.enemy &&
+            gap(plan.path[plan.path.length-1],revised.path[revised.path.length-1])>lead;
+          if (nearer || cut || drift) {
+            this.lines.delete(id);
+            this.lineOrigins.delete(id);
+            this.wedges.delete(id);
+            this.routes.set(id, revised);
+            plan = revised;
+          }
+        }
+        if (plan.path.length === 1 && plan.enemy === target.squad.id && this.lines.has(id) &&
+            gap(center, plan.path[0]) > gap(center, target) + lead) {
+          this.lines.delete(id);
+          this.lineOrigins.delete(id);
+          plan.path[0] = average(target.living);
+        }
+      }
       if (plan) {
         const d = gap(center, plan.path[0]), radius = living[0].stats.radius;
         if (d < plan.bestGap - 3) { plan.bestGap = d; plan.lastProgress = time; }
@@ -138,6 +173,8 @@ export class CavalryApproach {
       }
       if (!plan) continue;
       const target = enemy.find(e => e.squad.id === plan!.enemy)!;
+      if (this.intercept && plan.closing && refresh && !this.tails.has(id) &&
+          terrain.canMove(center,target,living[0].stats.radius)) plan.path[0]=average(target.living);
       const point = plan.path[0];
       const distance = gap(center, target) || 1;
       cmd.targetSquad = target.squad.id;
@@ -169,6 +206,16 @@ export class CavalryApproach {
       if (wedgeAxis) {
         cmd.destination = wedgeGoal;
         cmd.heading = Math.atan2(wedgeAxis.x,-wedgeAxis.y);
+      }
+      if (this.intercept && line && !this.tails.has(id)) {
+        // End a stale straight run at the live battle line, not the map edge.
+        const along=(p:Point)=>(p.x-center.x)*line!.forward.x+(p.y-center.y)*line!.forward.y;
+        const nose=Math.max(...living.map(along));
+        if (Math.max(...target.living.map(along)) < nose-radius ||
+            !terrain.canMove(center,{x:center.x+line.forward.x*radius*2,y:center.y+line.forward.y*radius*2},radius)) {
+          handoff(false);
+          continue;
+        }
       }
       if(line) {
         offsets=lineOffsets(line,offsets,time,living[0].stats.speed,radius);
@@ -225,7 +272,7 @@ export class CavalryApproach {
     let best: Approach | undefined, score = Infinity;
     const closest=this.rules.wedge ? enemy.slice().sort((a,b)=>gap(a,origin)-gap(b,origin))[0] : undefined;
     for (const archer of [...new Set(closest?[...archers,closest]:archers)]) {
-      if(best && archer.squad.kind!=="archer") continue;
+      if (best && archer.squad.kind!=="archer") continue;
       const goal = average(archer.living);
       const direction = group.squad.team === 0 ? -1 : 1;
       const initial = gap(origin, goal);

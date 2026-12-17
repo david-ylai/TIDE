@@ -9,7 +9,17 @@ import type { MeleeBehavior, MeleeStyleId } from "./melee-behavior";
 import type { RangedLineRules } from "./ranged-line";
 import type { CavalryTrialRules } from "./cavalry-approach";
 
+export interface SoldierAI {
+  readonly flank: boolean;
+  readonly recovery: boolean;
+  readonly intercept: boolean;
+  readonly coordination: boolean;
+  readonly relief: boolean;
+  readonly impact?: { readonly bonus: number; readonly second: number; readonly ticks: number; readonly stun: number };
+}
+
 export interface BattleRules {
+  readonly soldierAI?: SoldierAI;
   readonly directionalDefenseFacts?: true;
   readonly engagement?: "v1";
   readonly regimentFlanks?: "b1" | "b2" | "b3";

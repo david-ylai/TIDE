@@ -18,6 +18,7 @@ export interface RegimentFlank {
 }
 
 interface Plan {
+  lead: string;
   target: string;
   side: -1 | 1;
   path: Point[];
@@ -73,7 +74,7 @@ export class RegimentFlanks {
   constructor(private readonly continuous = false, readonly meleeBehaviors?: BattleRules["meleeBehaviors"]) {}
 
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
-    terrain: BattleTerrain, time: number): void {
+    terrain: BattleTerrain, time: number, adaptive = false): void {
     if (terrain.highland) return;
     const groups = new Map<string, Group>();
     const bySquad = new Map<number, Group>();
@@ -97,6 +98,20 @@ export class RegimentFlanks {
     this.revision = terrain.navigation.revision;
     for (const [key, plan] of this.plans) {
       const group = groups.get(key), enemy = groups.get(plan.target);
+      if (adaptive && group && enemy && plan.phase === "march") {
+        const lead = groups.get(plan.lead);
+        const cmd = commands.get(key)!;
+        // Stop stale overrides. Keep an almost completed approach or a route
+        // around terrain when the normal advance has no clear shortcut.
+        if (targetOf(group) !== enemy ||
+            ((!lead || targetOf(lead) !== enemy) && !plan.closing &&
+             (plan.path.length > 1 || distance(group.center, plan.path[0]) > cmd.contactRadius) &&
+             !inContact(group, enemy, terrain) && !cmd.waiting &&
+             this.canReinforce(group, plan, cmd.destination, terrain))) {
+          this.plans.delete(key);
+          continue;
+        }
+      }
       if (!group || !enemy || this.continuous && (
         plan.phase === "contact" && targetOf(group) !== enemy && !inContact(group, enemy, terrain) ||
         plan.phase === "march" && changed && !routeFit(group, plan.path, [], terrain)
@@ -178,6 +193,17 @@ export class RegimentFlanks {
     }
   }
 
+  private canReinforce(group: Group, plan: Plan, goal: Point, terrain: BattleTerrain) {
+    let remaining = 0, from = group.center;
+    for (const point of plan.path) {
+      remaining += distance(from, point);
+      from = point;
+    }
+    const radius = Math.max(...group.units.map(u => u.stats.radius));
+    return remaining > distance(group.center, goal) + radius * 2 &&
+      routeFit(group, [goal], [], terrain);
+  }
+
   private choose(group: Group, lead: Group, enemy: Group, f: Point, l: Point,
     occupied: readonly number[], terrain: BattleTerrain, joining = false): Plan | undefined {
     const origin = group.center, originL = dot(origin, l), originF = dot(origin, f);
@@ -202,7 +228,7 @@ export class RegimentFlanks {
         if (joining && length > distance(origin, enemy.center) * 1.32 + radius * 3) continue;
         if (!routeFit(group, path, blockers, terrain)) continue;
         const score = length + occupied.filter(side => side === sign).length * radius * 40;
-        if (!best || score < best.score) best = { score, plan: { target: enemy.key, side: sign, path, phase: "march",
+        if (!best || score < best.score) best = { score, plan: { lead: lead.key, target: enemy.key, side: sign, path, phase: "march",
           offsets: new Map(group.units.map(u => [u.id, { x: u.x - origin.x, y: u.y - origin.y }])) } };
       }
     }

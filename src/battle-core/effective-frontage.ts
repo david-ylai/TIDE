@@ -51,7 +51,8 @@ export class EffectiveFrontage implements ContactPlanner {
 
   constructor(private readonly softCollision: number, private readonly proactive = false, private readonly twoRanks = false,
     private readonly contactWrap = false, shared?: SharedFrontageRules, dynamic?: DynamicFrontageRules,
-    readonly meleeBehaviors?: BattleRules["meleeBehaviors"], private readonly stableMountedRoute = false) {
+    readonly meleeBehaviors?: BattleRules["meleeBehaviors"], private readonly stableMountedRoute = false,
+    private readonly ai?: BattleRules["soldierAI"]) {
     this.continuous = dynamic?.continuousSupport === true;
     this.regroup = dynamic?.rejoin !== undefined;
     if (shared) this.shared = new SharedFrontage(shared, softCollision, this.continuous);
@@ -220,7 +221,7 @@ export class EffectiveFrontage implements ContactPlanner {
     claimed: Claim[], time: number, ready: boolean, stale: boolean, trackProgress = false) {
     if (!this.recovery) return;
     const repair = this.recovery.order(u, actual, index, terrain, claimed, time, ready, stale,
-      behaviorOf(this, u)?.cohesionRadii, trackProgress, this.stableMountedRoute && trackProgress);
+      behaviorOf(this, u)?.cohesionRadii, trackProgress || !!this.ai?.recovery && u.kind !== "cavalry", this.stableMountedRoute && trackProgress);
     if (repair.release || repair.leg) {
       this.releaseOrder(u);
       for (let i = claimed.length - 1; i >= 0; i--) if (claimed[i].owner === u.id) claimed.splice(i, 1);
@@ -356,7 +357,7 @@ export class EffectiveFrontage implements ContactPlanner {
         .sort((a, b) => distance(u, a.point) - distance(u, b.point))[0]?.point : undefined;
       if (style?.supportFromRear) {
         const guards = index.nearby(u.x, u.y, radius * 9, u.team)
-          .filter(ally => ally.squad !== u.squad && ally.meleeStyle === "shield" && ready.has(ally.id) &&
+          .filter(ally => ally.squad !== u.squad && ally.meleeStyle === "shield" && (ready.has(ally.id) || this.ai?.coordination && ally.hp > 0) &&
             dot(ally, forward) > dot(u, forward) + radius * .5)
           .sort((a, b) => distance(u, a) - distance(u, b) || a.id - b.id).slice(0, 4);
         for (const guard of guards) {

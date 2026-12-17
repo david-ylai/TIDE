@@ -2,7 +2,7 @@ import type { UnitKind, UnitStats } from "../../battle-core/domain";
 import { mountedContact, mountedRejoin, slopeArchers, terrainMarchTrial, wedgeTrial, impactLineTrial, tacticsTrial, bowAscentTrial, mountedMeleeTrial, mountedEnvelopeTrial, mountedFootprintTrial, mountedRoutingTrial } from "../battle/runtime";
 import { formationBridgeConfigurations } from "./formation-bridges";
 import { v43UnitTrial, v43BowTrial, v43BridgeConfigurations } from "./v43-configurations";
-import { v43TacticsTrial, v43B1Trial, v43B1BearingTrial } from "./v43-tactics";
+import { soldierAIProfiles, v43TacticsTrial, v43B1Trial, v43B1BearingTrial } from "./v43-tactics";
 import type { ArmyBattleConfiguration, BattlePolicies } from "../battle/contracts";
 import { activeFrontlineConfiguration, combatQualityConfiguration, defaultBattleConfiguration, engagementExperimentConfiguration, firstEngagementConfiguration, firstMovementConfiguration, foundationBattleConfiguration, frontlineConfiguration, pressureComparisonConfiguration, pressurePlaytestConfiguration, secondMovementConfiguration, snapshotBattleConfiguration } from "../battle/runtime";
 import { contactWrapConfiguration, fasterRegimentTrial, regimentFlankConfiguration, regimentFlankFastConfiguration, twoRankComparisonConfiguration, twoRankPlaytestConfiguration } from "../battle/runtime";
@@ -129,6 +129,7 @@ const eliteTrial: BattlePolicies = {
 
 const entries: readonly SandboxConfiguration[] = [
   {configuration:v43TacticsTrial,policies:basic,strategyVersion:"v43-role-tactics-v1"},
+  ...soldierAIProfiles.map(configuration => ({configuration, policies:basic, strategyVersion:configuration.version})),
   {configuration:v43B1Trial,policies:basic,strategyVersion:"v43-role-tactics-b1-v1"},
   {configuration:v43B1BearingTrial,policies:basic,strategyVersion:"v43-role-tactics-b1-bearing-v1"},
   ...[v43UnitTrial,v43BowTrial,...v43BridgeConfigurations].map(configuration=>({configuration,policies:basic,strategyVersion:"v43-units-playtest-v1"})),

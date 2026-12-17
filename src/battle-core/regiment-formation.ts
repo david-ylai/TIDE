@@ -1,3 +1,5 @@
+import { Relief } from "./relief";
+import type { SpatialIndex } from "./spatial-index";
 import type { Point, Soldier, Squad } from "./domain";
 import type { SquadPosition } from "./squad-tactics";
 import type { BattleTerrain } from "./terrain";
@@ -9,6 +11,8 @@ import { CavalryApproach } from "./cavalry-approach";
 import type { FormationDecision, FormationStrategy } from "./formation-strategy";
 
 export interface RegimentCommand {
+  standby?: boolean;
+  reliefTarget?: number;
   tactic?: FormationDecision;
   center: Point;
   destination: Point;
@@ -38,9 +42,10 @@ export function createRegimentFormation(
 
   /** Plans regiment intent only. No squad anchor or soldier position is written here. */
   class RegimentFormation {
+    private readonly relief=rules.soldierAI?.relief ? new Relief(rules) : undefined;
     private refresh = 0;
     private time = 0;
-    private readonly cavalry = rules.cavalryTrial ? new CavalryApproach(rules.cavalryTrial) : undefined;
+    private readonly cavalry = rules.cavalryTrial ? new CavalryApproach(rules.cavalryTrial, rules.soldierAI?.intercept) : undefined;
     private readonly flanks = rules.regimentFlanks ? new RegimentFlanks(rules.dynamicFrontage?.continuousSupport,
       rules.meleeBehaviors) : undefined;
     private readonly zones = rules.regimentFlanks === "b2" || rules.regimentFlanks === "b3"
@@ -83,6 +88,7 @@ export function createRegimentFormation(
       terrain: BattleTerrain,
       dt: number,
       decisions?: DecisionSchedule,
+      index?: SpatialIndex,
     ): void {
       const groups = new Map<string, SquadPosition[]>();
       const sides = [
@@ -99,6 +105,13 @@ export function createRegimentFormation(
       const retarget = this.refresh <= 0 && (decisions?.due("formationTactics") ?? true);
       if (retarget) this.refresh = R.formation.commandRefresh;
       this.strategy?.update(positions, this.commands, terrain, this.time + dt, decisions);
+      if (this.relief && index) {
+        for (const c of this.commands.values()) {
+          c.standby=false;
+          c.reliefTarget=undefined;
+        }
+        this.relief.update(positions,this.commands,terrain,this.time+dt,index);
+      }
       const claims = new Map<string | number, number>();
       for (const [id, group] of groups) {
         const coordinated = this.canCoordinate?.(id) ?? true;
@@ -157,6 +170,8 @@ export function createRegimentFormation(
             undefined,
           );
         }
+        if (command.reliefTarget !== undefined)
+          enemy = candidates.find(p=>p.squad.id===command.reliefTarget) ?? enemy;
         const priorTarget = command.targetSquad;
         command.targetSquad = enemy?.squad.id;
         command.joiningZone = !!enemy && (utilityTarget
@@ -267,9 +282,14 @@ export function createRegimentFormation(
       }
       if (this.flanks) {
         this.time += dt;
-        this.flanks.update(positions, this.commands, terrain, this.time);
+        this.flanks.update(positions, this.commands, terrain, this.time, rules.soldierAI?.flank);
       }
       this.cavalry?.update(positions, this.commands, terrain, this.time, dt);
+      if (this.relief) for (const c of this.commands.values()) if(c.standby) {
+        c.waiting=true;
+        c.destination={...c.center};
+        c.flankManeuver=undefined;
+      }
       this.strategy?.reconcile?.(this.commands, this.time);
       if (this.strategy) for (const [id, command] of this.commands)
         command.tactic = this.strategy.describe(id);
