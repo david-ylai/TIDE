@@ -5,12 +5,12 @@ import {landscape} from "./battle-screen";
 import type {TrialController} from "./controller";
 import type {Cell} from "./contracts";
 import {field,titles,automatic,type Edit,type FieldId} from "./field";
-import {challenge,defaults} from "./plain";
+import {defaults} from "./plain";
 import {Camera,ground} from "./projection";
 import {Board} from "./field-draw";
 import {gestures} from "./gestures";
-import {overview,details} from "./results";
-import {label,verdict} from "./report";
+import * as art from "virtual:trial-ui";
+import {label} from "./report";
 
 let seq=0;
 const requestId=()=>"field-"+ ++seq;
@@ -21,11 +21,9 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
   function choose(){
     dispose();
     root.innerHTML=`<main class="de de-choose"><header><button id="army">返回軍團</button>
-      <b>選擇戰場</b><small>整合驗證場 · 非 V0.9 原圖</small>
-      ${g.recent.length?'<button id="recent">最近戰報</button>':""}</header><section></section></main>`;
+      <b>選擇戰場</b><small>V0.9</small>
+      </header><section></section></main>`;
     root.querySelector<HTMLButtonElement>("#army")!.onclick=back;
-    const recent=root.querySelector<HTMLButtonElement>("#recent");
-    if(recent)recent.onclick=()=>details(root,g.recent,()=>{});
     for(const id of Object.keys(titles) as FieldId[]){
       const button=document.createElement("button");
       button.dataset.map=id;
@@ -40,20 +38,29 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
     const state=g.view;
     const own=state.active.map(k=>state.formations.find(f=>f.formationId===k)!);
     const red=defaults("red"),enemies=automatic(map,red.map(f=>f.formationId),"right");
-    // Only the preview officers are read; this preview is never stepped.
-    const portraits=new Map(landscape(challenge(own).view).store.units.filter(u=>u.leader).map(u=>[u.formationId!,u]));
-    root.innerHTML='<main class="de de-board"><canvas></canvas><div class="de-ui"></div></main>';
-    const host=root.querySelector("main")!,canvas=root.querySelector("canvas")!,ui=root.querySelector<HTMLElement>(".de-ui")!;
+    document.body.dataset.view="deploy";
+    root.innerHTML=art.shell+`<style>
+    #frame #map,#tokens{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+    #tokens{pointer-events:none;overflow:visible}
+    #tokens .tier-mark{display:none}
+    #dock{touch-action:none}
+    #dialog.r01-screen{background:transparent}
+    .runtime{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;background:#211d17db;color:white}
+    .runtime:empty{display:none}
+    body[data-battle=active] #roster,body[data-battle=active] .battle-top,body[data-battle=active] .battle-hud,body[data-battle=active] #status{display:none!important}
+    </style><div class="runtime"></div>`;
+    const host=root,canvas=root.querySelector<HTMLCanvasElement>("#map")!,ui=root.querySelector<HTMLElement>(".runtime")!;
+    const el=(id:string)=>host.querySelector<HTMLElement>("#"+id)!;
     const renderer=create(canvas);
     const board=new Board(canvas,cam,renderer);
     let selected:string|undefined,hover:Cell|undefined;
     let layout=g.placements(id);
     const at=(cell:Cell)=>cell.side==="left"?own.find(f=>layout[f.formationId]===cell.cellId):
       red.find(f=>enemies[f.formationId]===cell.cellId);
-    const button=(name:string)=>ui.querySelector<HTMLButtonElement>("#"+name)!;
+    const button=(name:string)=>host.querySelector<HTMLButtonElement>("#"+name)!;
     let phase:"plan"|"intro"|"live"|"end"="plan";
     let frame=0,release=()=>{};
-    dispose=()=>{cancelAnimationFrame(frame);release();renderer.dispose?.()};
+    dispose=()=>{cancelAnimationFrame(frame);release();renderer.dispose?.();art.cleanup();delete document.body.dataset.view;delete document.body.dataset.battle};
     function listen(){
       release();
       release=gestures(host,canvas,cam,{
@@ -64,7 +71,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
           if(phase!=="plan"||!c)return;
           const f=at(c);
           if(c.side==="right"){
-            if(!src&&f)notice("敵軍 · "+label[f.kind]+" T"+f.quality+" · "+f.soldierCount+" 人");
+            if(!src&&f)art.enemy({...f,n:f.soldierCount,tier:f.quality,rank:c.depth},c.row);if(!src&&f)notice("敵軍 · "+label[f.kind]+" T"+f.quality+" · "+f.soldierCount+" 人");
             return;
           }
           const from=src??selected;
@@ -77,40 +84,75 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
         }
       });
     }
-    function notice(message:string){ui.querySelector("output")!.textContent=message}
+    function notice(message:string){host.querySelector("#status")!.textContent=message}
     function edit(action:Edit){
       const reply=g.dispatch({type:"fieldEdit",requestId:requestId(),mapId:id,edit:action});
       if(!reply.accepted){notice(reply.reason!);return}
       layout=g.placements(id);selected=undefined;mark();
     }
+    const dock=el("dock"),tokens=el("tokens");
+    const model=(f:typeof own[number],i:number)=>({id:i+1,kind:f.kind,tier:f.quality,n:f.soldierCount});
+    const cards=own.map(model);
     function mark(){
-      ui.querySelectorAll<HTMLButtonElement>("[data-unit]").forEach(b=>{
-        const key=b.dataset.unit!;
-        b.dataset.cell=layout[key]??"";
-        b.setAttribute("aria-pressed",String(selected===key));
-        b.classList.toggle("de-active",!!layout[key]);
+      art.state.selected=own.findIndex(f=>f.formationId===selected)+1;
+      const placed=own.filter(f=>layout[f.formationId]);
+      art.state.placements.plain=Object.fromEntries(own.flatMap((f,i)=>layout[f.formationId]?[[layout[f.formationId],i+1]]:[]));
+      const x=dock.scrollLeft;
+      dock.innerHTML=cards.map(f=>art.officerCard(f)).join("");
+      Array.from(dock.children).forEach((node,i)=>{
+        const b=node as HTMLElement;
+        b.dataset.unit=own[i].formationId;b.dataset.cell=layout[b.dataset.unit]??"";
       });
-      button("withdraw").disabled=!selected||!layout[selected];
-      const count=Object.keys(layout).length;
-      button("fight").disabled=!count;
-      notice(selected?"已選 "+label[own.find(f=>f.formationId===selected)!.kind]:"已部署 "+count+" / "+own.length);
+      dock.scrollLeft=x;art.syncDockNav();
+      el("roster-count").textContent=own.length+"/12 方陣";
+      el("deployed-stat").textContent=placed.length+"/12 陣 · "+placed.reduce((n,f)=>n+f.soldierCount,0)+" 兵";
+      el("reserve-stat").textContent="留守 "+(own.length-placed.length)+" 陣";
+      el("selected-short").textContent=selected?label[own.find(f=>f.formationId===selected)!.kind]:"";
+      button("confirm").disabled=!placed.length;
+      button("withdraw-selected").disabled=!selected||!layout[selected];
+      lastPaint="";
     }
+    const defs=art.defs();
+    let lastPaint="";
     function plan(){
-      phase="plan";selected=undefined;hover=undefined;
-      ui.innerHTML=`<header><button id="maps">戰場</button><b>${titles[id]}</b>
-        <button id="withdraw">撤回</button><button id="undo">復原</button><button id="restorePlan">上次配置</button>
-        <button id="clearPlan">清空</button><button id="fight" class="gold">開戰</button></header>
-        <output></output><div class="de-rail">${own.map((f,i)=>`<button data-unit="${f.formationId}"><small>${i+1} · T${f.quality}</small><strong>${label[f.kind]} ${f.soldierCount}</strong></button>`).join("")}</div>`;
+      phase="plan";selected=undefined;hover=undefined;ui.innerHTML="";
+      delete document.body.dataset.battle;
+      document.body.dataset.view="deploy";
+      el("map-title").textContent=titles[id];
+      el("blue4").textContent=String(own.reduce((n,f)=>n+f.soldierCount,0));
+      el("red4").textContent=String(red.reduce((n,f)=>n+f.soldierCount,0));
+      button("tools4").onclick=()=>{el("panel4").hidden=!el("panel4").hidden};
       button("maps").onclick=choose;
-      button("withdraw").onclick=()=>selected&&edit({type:"withdrawFormation",formationId:selected});
-      button("undo").onclick=()=>edit({type:"undo"});
+      button("manage-selected").onclick=()=>{dispose();back()};
+      host.querySelector<HTMLButtonElement>('[data-act="viewArmy"]')!.onclick=button("manage-selected").onclick;
+      host.querySelector<HTMLButtonElement>('[data-act="recruit"]')!.onclick=button("manage-selected").onclick;
+      button("withdraw-selected").onclick=()=>{if(selected)edit({type:"withdrawFormation",formationId:selected});el("panel4").hidden=true};
+      button("undo-deployment").disabled=false;
+      button("undo-deployment").onclick=()=>edit({type:"undo"});
       button("restorePlan").onclick=()=>edit({type:"restore"});
-      button("clearPlan").onclick=()=>{if(confirm("確定清空本戰場的部署？"))edit({type:"clear",confirmed:true})};
-      button("fight").onclick=()=>begin();
+      button("clear-deployment").onclick=()=>{if(confirm("確定清空本戰場的部署？"))edit({type:"clear",confirmed:true});el("panel4").hidden=true};
+      button("confirm").onclick=()=>begin();
+      button("mute6").onclick=()=>art.sound();
+      art.syncSound6();
+      dock.onscroll=art.syncDockNav;
+      button("tray-prev").onclick=()=>art.scrollDock(-1);
+      button("tray-next").onclick=()=>art.scrollDock(1);
+      button("history-button").disabled=!g.recent.length;
+      button("history-button").onclick=()=>show(true);
+      el("enemy-inspector").onclick=()=>{el("enemy-inspector").hidden=true};
       mark();listen();
       const paint=()=>{
         if(phase!=="plan")return;
-        board.deployment(at,portraits,selected,hover);
+        board.deployment(at,new Map(),selected,hover);
+        const key=[cam.width,cam.height,cam.zoom,cam.x,cam.y].join();
+        if(lastPaint!==key){
+          lastPaint=key;art.syncDockNav();
+          tokens.innerHTML=defs+map.cells.map(c=>{
+            const f=at(c);if(!f)return "";
+            const p=cam.project(c.frontCenter),enemy=c.side==="right";
+            return '<g transform="translate('+p.x+' '+(p.y+9*cam.scale)+') scale('+cam.scale+' '+cam.scale*.573576+')">'+art.officerToken(model(f,enemy?red.indexOf(f):own.indexOf(f)),0,0,enemy?"red":"blue",enemy)+'</g>';
+          }).join("");
+        }
         frame=requestAnimationFrame(paint);
       };
       paint();
@@ -120,24 +162,26 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
         {type:"fight",mapId:id,requestId:requestId()});
       if(!answer.accepted){notice(answer.reason!);return}
       cancelAnimationFrame(frame);
-      phase="intro";listen();
+      phase="intro";listen();art.cleanup();art.primeVictory();document.body.dataset.battle="active";el("panel4").hidden=true;el("tokens").innerHTML="";el("enemy-inspector").hidden=true;
       const view=landscape(g.battlefield!),clock=new FixedStepClock(g.hz);
       canvas.dataset.rules=g.rulesVersion;
       canvas.dataset.session=view.sessionId;
       let paused=false,last=0;
       const began=performance.now();
-      ui.innerHTML=`<div class="de-call">開戰</div><header><button id="skip">跳過</button></header>`;
+      const intro={setup:{stageType:"normal"},duration6:800};
+      art.start6(intro);
       function start(){
         if(phase!=="intro")return;
         phase="live";last=performance.now();
-        ui.innerHTML=`<header><b>${titles[id]}</b><strong></strong><button id="pause">暫停</button><button id="speed">1×</button></header>`;
+        art.clear6(intro);
+        ui.innerHTML='<strong></strong><button id="pause">暫停</button><button id="speed">1×</button>';
         button("pause").onclick=()=>{paused=!paused;button("pause").textContent=paused?"繼續":"暫停"};
         button("speed").onclick=()=>{clock.cycleSpeed();button("speed").textContent=clock.speed+"×"};
       }
-      button("skip").onclick=start;
+      host.querySelector<HTMLButtonElement>('[data-act="skip6"]')!.onclick=start;
       function draw(now:number){
-        const t=Math.min(1,Math.max(0,(now-began)/1150));
-        if(phase==="intro"&&t===1)start();
+        const t=Math.min(1,Math.max(0,(now-began)/intro.duration6));
+        if(phase==="intro"){art.frame6(intro,t);if(t===1)start()}
         if(phase==="live"){
           if(!paused)clock.advance(Math.max(0,now-last)/1000,()=>{g.step();return !g.result});
           last=now;
@@ -151,15 +195,34 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
     }
     function finish(){
       phase="end";release();
-      const r=g.recent[0],title=verdict(r.result),win=title==="勝利";
-      ui.innerHTML=`<section class="de-end ${win?"winner":""}"><button id="skipEnd">跳過演出</button>
-        <h1>${title}</h1>${overview(r)}
-        <nav><button id="report">詳細戰報</button><button id="adjust" class="${win?"":"gold"}">調整布陣</button>
-        <button id="retry" class="${win?"gold":""}">再次挑戰</button></nav><output></output></section>`;
-      button("skipEnd").onclick=()=>{ui.getAnimations({subtree:true}).forEach(a=>a.finish());button("skipEnd").hidden=true};
-      button("report").onclick=()=>details(host,g.recent,()=>{});
-      button("adjust").onclick=()=>{g.dispatch({type:"returnArmy",requestId:requestId()});plan()};
-      button("retry").onclick=()=>begin(r.battleId);
+      ui.innerHTML="";
+      show(false);
+    }
+    function show(history:boolean){
+      el("panel4").hidden=true;
+      const data=g.recent.slice().reverse().map((r,i)=>{
+        const team=(side:string)=>r.rows.filter(f=>f.armyId===side).map((f,j)=>({
+          id:j+1,kind:f.kind,tier:f.quality,n:f.total-1,officerAlive:f.officer,
+          soldierLosses:f.dead-Number(!f.officer),kills:f.kills,damageDealt:f.dealt,damageTaken:f.taken,alive:f.alive
+        }));
+        const player=team("blue"),enemy=team("red");
+        const totals=(rows:typeof player)=>({formations:rows.length,initial:rows.reduce((n,f)=>n+f.n+1,0),
+          officers:rows.filter(f=>f.officerAlive).length,...Object.fromEntries((["damageDealt","kills","damageTaken","alive"] as const).map(k=>[k,rows.reduce((n,f)=>n+f[k],0)]))});
+        return {id:i+1,setup:{map:r.mapId,player},result:{player,enemy,totals:{player:totals(player),enemy:totals(enemy)},
+          outcome:{...r.result,winnerArmyId:r.result.winnerArmyId==="blue"?"player":"enemy"}}};
+      });
+      art.report(data,Object.fromEntries(Object.entries(titles).map(([k,name])=>[k,{name}])));
+      if(history){art.navigate("reportTab",{tab:"history"});release()}
+      el("overlay").onclick=e=>{
+        const b=(e.target as HTMLElement).closest<HTMLElement>("[data-act]");
+        const a=b?.dataset.act;if(!a)return;
+        if(a==="backDeployment"||history&&["retryExample","backSettlement"].includes(a)){
+          art.cleanup();
+          if(history){listen();return}
+          g.dispatch({type:"returnArmy",requestId:requestId()});plan();
+        }else if(a==="retryExample")begin(g.recent[0].battleId);
+        else art.navigate(a,b?.dataset);
+      };
     }
     plan();
   }

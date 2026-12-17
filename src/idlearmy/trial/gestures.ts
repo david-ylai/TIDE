@@ -63,7 +63,7 @@ export function gestures(surface:HTMLElement,canvas:HTMLCanvasElement,camera:Cam
         if(rail&&source)handlers.select(source);
         else handlers.drop(undefined,cell);
       }
-      if(mode==="drag"&&p.x>=0&&p.x<camera.width&&p.y>46&&p.y<camera.height-72)handlers.drop(source,cell);
+      if(mode==="drag"&&p.x>=0&&p.x<camera.width&&p.y>0&&p.y<camera.height)handlers.drop(source,cell);
     }
     cancel();
   }

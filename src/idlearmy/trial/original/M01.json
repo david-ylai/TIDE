@@ -1,0 +1,26 @@
+{
+  "coordinateSpace": "world-X-forward",
+  "bounds": {
+    "minX": -7,
+    "maxX": 7,
+    "minZ": -7,
+    "maxZ": 7
+  },
+  "playerFacing": {
+    "x": 1,
+    "z": 0
+  },
+  "enemyFacing": {
+    "x": -1,
+    "z": 0
+  },
+  "hills": [],
+  "trees": [],
+  "bushes": [],
+  "obstacles": [],
+  "barriers": [],
+  "river": null,
+  "highgrounds": [],
+  "valley": null,
+  "settlement": null
+}

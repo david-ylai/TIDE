@@ -33,7 +33,7 @@ export const defaults=(armyId:string):Formation[]=>kinds.flatMap(kind=>[1,2].map
 })));
 
 export function deploy(roster:readonly Formation[],side:Cell["side"],map=plain,layout?:Readonly<Record<string,string>>):ArmyDeployment {
-  const trialField=["M01","M02","M03"].includes(map.mapId)&&map.mapVersion==="integration-1";
+  const trialField=["M01","M02","M03"].includes(map.mapId)&&map.mapVersion==="0.9-L";
   if((!trialField&&(map.mapId!==plain.mapId||map.mapVersion!=="0.1"))||map.bounds.width!==height||map.bounds.height!==width||
     [map.blockedAreas,map.walkableAreas,map.ramps].some(a=>!Array.isArray(a)||a.length!==0)||
     (map.elevation.length>0&&map.mapId!=="M03"))

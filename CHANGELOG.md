@@ -1,5 +1,9 @@
 # Changelog
 
+## 2612170943 · V4.3 D＋E 原始素材接入
+
+取代 2612170150 視覺未通過的驗證地表與畫面。見 [原型並排比較](docs/dev-control/V43_FIELD_VERIFICATION.md)。
+
 ## IDLEARMY｜2612170150 · V4.3 D＋E 第一批
 
 出征選場、獨立格位配置、相機手勢、實戰與即時事件戰報、重挑。三張場地為整合驗證用，未取得指定美術與原始地形資料。詳見 [驗證紀錄](docs/dev-control/V43_FIELD_VERIFICATION.md)。

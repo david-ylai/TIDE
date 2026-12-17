@@ -41,12 +41,13 @@ try {
     assert.equal(await at("[data-map]").count(),3);
     for(const id of ["M01","M02","M03"]){
       await at("[data-map="+id+"]").tap();
-      assert.equal(await at(".de-active").count(),11);
+      assert.equal(await at(".deploy-card.placed").count(),11);
       await at("[data-unit]").first().tap();
-      await at("#withdraw").tap();
-      assert.equal(await at(".de-active").count(),10);
-      await at("#undo").tap();
-      assert.equal(await at(".de-active").count(),11);
+      await at("#tools4").tap();
+      await at("#withdraw-selected").tap();
+      assert.equal(await at(".deploy-card.placed").count(),10);
+      await at("#undo-deployment").tap();
+      assert.equal(await at(".deploy-card.placed").count(),11);
       if(width===844&&id==="M01"){
         const first=at("[data-unit]").first();
         const cell=()=>first.getAttribute("data-cell");
@@ -61,8 +62,9 @@ try {
         await drag(352,185,715,185);
         assert.equal(await cell(),"L06-01");
         await trial.touchscreen.tap(492,161);
-        assert.match(await at("output").textContent(),/敵軍/);
-        await at("#undo").tap();
+        assert.match(await at("#status").textContent(),/敵軍/);
+        await at("#enemy-inspector").tap();
+        await at("#undo-deployment").tap();
         const session=await trial.context().newCDPSession(trial);
         const touch=(type,...xy)=>session.send("Input.dispatchTouchEvent",{type,
           touchPoints:xy.map(([x,y],id)=>({x,y,id}))});
@@ -75,15 +77,15 @@ try {
         await first.tap();
         await trial.touchscreen.tap(277,153);
         assert.equal(await cell(),"L05-02");
-        await at("#undo").tap();
+        await at("#undo-deployment").tap();
       }
       await trial.screenshot({path:"dist/"+id+"-plan-"+width+".png"});
       if(id==="M01"||process.env.IDLEARMY_SMOKE_ALL_VIEWPORTS==="1"){
-        const canvas=at("canvas");
+        const canvas=at("canvas#map");
         async function run(retry){
-          await at(retry?"#retry":"#fight").tap();
+          await at(retry?"[data-act=retryExample]":"#confirm").tap();
           await trial.waitForFunction(()=>document.querySelector("canvas").dataset.tick==="0");
-          if(retry)await at("#skip").tap();
+          if(retry)await at("[data-act=skip6]").tap();
           await at("#pause").waitFor();
           await trial.waitForFunction(()=>Number(document.querySelector("canvas").dataset.tick)>=5);
           await at("#pause").tap();
@@ -95,26 +97,27 @@ try {
           await at("#pause").tap();
           await trial.waitForFunction(()=>Number(document.querySelector("canvas").dataset.tick)>=58);
           await trial.screenshot({path:"dist/"+id+"-battle-"+width+".png"});
-          await at("#report").waitFor({timeout:150000});
-          await at("#skipEnd").tap();
+          await at("[data-act=r01Details]").waitFor({timeout:150000});
+          if(await at("#r01-skip").isVisible())await at("#r01-skip").tap();
         }
         await run(false);
         await trial.screenshot({path:"dist/"+id+"-end-"+width+".png"});
-        await at("#report").tap();
-        assert.equal(await at("tbody tr").count(),11);
-        await at("[data-side=red]").tap();
-        await at("[aria-label=排序]").selectOption("taken");
-        assert.equal(await at("tbody tr").count(),10);
+        await at("[data-act=r01Details]").tap();
+        assert.equal(await at(".rr-row").count(),11);
+        await at("[data-side=enemy]").tap();
+        await at("[data-metric=damageTaken]").tap();
+        assert.equal(await at(".rr-row").count(),10);
         await trial.screenshot({path:"dist/"+id+"-report-"+width+".png"});
-        await at("#closeReport").tap();
+        await at("[data-act=backSettlement]").tap();
         if(id==="M01"){
           const first=await canvas.getAttribute("data-session");
           await run(true);
           assert.notEqual(await canvas.getAttribute("data-session"),first);
         }
-        await at("#adjust").tap();
+        await at("[data-act=backDeployment]").tap();
         log(width,id,"battle and report OK");
       }
+      await at("#tools4").tap();
       await at("#maps").tap();
     }
     await at("#army").tap();

@@ -34,7 +34,7 @@ it("uses 50 reversible slots per side and sampled heights without tactics modifi
   cam.move({x:150,y:180},{x:215,y:165},1.8);
   expect(map.cells.length).toBe(100);
   for(const c of map.cells)expect(cam.cellAt(cam.project(c.frontCenter))?.cellId).toBe(c.cellId);
-  expect(map.sample(510,300)).toBeGreaterThan(map.sample(0,0));
+  expect(map.sample(672,182.4)).toBeCloseTo(.4*960/14*Math.cos(35*Math.PI/180));
   const army=Array.from({length:12},(_,i)=>({...defaults("blue")[i%10],kind:"cavalry" as const,formationId:String(i),soldierCount:20}));
   const b=challenge(army,undefined,map,Object.fromEntries(army.map((f,i)=>[f.formationId,map.cells[49-i].cellId])));
   expect(b.view.store.alive[0]).toBe(252);

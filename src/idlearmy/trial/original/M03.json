@@ -1,0 +1,75 @@
+{
+  "coordinateSpace": "world-X-forward",
+  "bounds": {
+    "minX": -7,
+    "maxX": 7,
+    "minZ": -7,
+    "maxZ": 7
+  },
+  "playerFacing": {
+    "x": 1,
+    "z": 0
+  },
+  "enemyFacing": {
+    "x": -1,
+    "z": 0
+  },
+  "hills": [
+    {
+      "id": "H1",
+      "xRel": -0.31,
+      "zRel": -0.1,
+      "width": 3,
+      "depth": 4.4,
+      "height": 0.4,
+      "platformCols": 2,
+      "platformRows": 1,
+      "x": 1.4000000000000001,
+      "z": -4.34,
+      "passable": true,
+      "platformWidth": 1.32,
+      "platformDepth": 2.2,
+      "yaw": -1.5707963267948966
+    },
+    {
+      "id": "H2",
+      "xRel": 0.27,
+      "zRel": 0.045,
+      "width": 2.7,
+      "depth": 2.4,
+      "height": 0.28,
+      "platformCols": 1,
+      "platformRows": 1,
+      "x": -0.63,
+      "z": 3.7800000000000002,
+      "passable": true,
+      "platformWidth": 1.1880000000000002,
+      "platformDepth": 1.2,
+      "yaw": -1.5707963267948966
+    },
+    {
+      "id": "H3",
+      "xRel": 0.37,
+      "zRel": -0.28,
+      "width": 2.7,
+      "depth": 2.4,
+      "height": 0.3,
+      "platformCols": 1,
+      "platformRows": 1,
+      "x": 3.9200000000000004,
+      "z": 5.18,
+      "passable": true,
+      "platformWidth": 1.1880000000000002,
+      "platformDepth": 1.2,
+      "yaw": -1.5707963267948966
+    }
+  ],
+  "trees": [],
+  "bushes": [],
+  "obstacles": [],
+  "barriers": [],
+  "river": null,
+  "highgrounds": [],
+  "valley": null,
+  "settlement": null
+}

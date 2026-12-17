@@ -6,20 +6,27 @@ export type FieldId=keyof typeof titles;
 export type Layout=Readonly<Record<string,string>>;
 export type Field=TrialMap & {mapId:FieldId;sample:(x:number,y:number)=>number};
 
-// Integration fixtures only. Replace with calibrated V0.9 data, never use M07 modifiers.
+import m1 from "./original/M01.json";
+import m2 from "./original/M02.json";
+import m3 from "./original/M03.json";
 export function field(mapId:FieldId):Field{
   if(!Object.hasOwn(titles,mapId))throw Error("Unknown field");
-  const hills=mapId==="M03"?[[545,300],[575,650]]:[];
+  const {bounds,hills}={M01:m1,M02:m2,M03:m3}[mapId];
+  const sx=plain.bounds.width/(bounds.maxX-bounds.minX),sz=plain.bounds.height/(bounds.maxZ-bounds.minZ);
   // 84 leaves 84 at depth five: four mounted pitches + radius + terrain margin.
   const cells=plain.cells.map(c=>({...c,frontCenter:{...c.frontCenter,
     x:plain.bounds.width/2+(c.side==="left"?-1:1)*(140+84*(c.depth-1))}}));
-  return {...plain,cells,mapId,mapVersion:"integration-1",visualAssetKey:"trial/"+mapId,
-    elevation:hills.map(([x,y])=>({area:[[x-48,y-48],[x+48,y-48],[x+48,y+48],[x-48,y+48]],height:26})),
+  return {...plain,cells,mapId,mapVersion:"0.9-L",visualAssetKey:"original/"+mapId,
+    elevation:hills.map(h=>{
+      const x=(h.x-bounds.minX)*sx,y=(h.z-bounds.minZ)*sz,w=h.platformWidth*sx/2,d=h.platformDepth*sz/2;
+      return {area:[[x-w,y-d],[x+w,y-d],[x+w,y+d],[x-w,y+d]],height:h.height*sz};
+    }),
     sample(x,y){
       let z=0;
-      for(const [cx,cy] of hills){
-        const t=Math.max(0,Math.min(1,(120-Math.max(Math.abs(x-cx),Math.abs(y-cy)))/72));
-        z=Math.max(z,26*t*t*(3-2*t));
+      for(const h of hills){
+        const u=Math.abs(x/sx+bounds.minX-h.x)/h.width,v=Math.abs(y/sz+bounds.minZ-h.z)/h.depth;
+        const t=Math.max(0,1-Math.hypot(Math.max(0,(u-.22)/.28),Math.max(0,(v-.25)/.25)));
+        z=Math.max(z,h.height*sz*Math.cos(35*Math.PI/180)*t*t*(3-2*t));
       }
       return z;
     }};

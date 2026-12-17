@@ -7,7 +7,7 @@
 .de-choose{display:flex;flex-direction:column;justify-content:center;background:linear-gradient(#1b403a,#10201e)}
 .de-choose section{display:flex;justify-content:center;gap:2%;margin:2% auto;width:min(96%,1100px)}
 .de-choose section button{width:31%;padding:6px;font-size:18px;line-height:1.6}
-.de-choose canvas{display:block;width:100%;height:min(42dvh,300px);object-fit:cover;margin-bottom:6px}
+.de-choose img{display:block;width:100%;height:min(42dvh,300px);object-fit:cover;margin-bottom:6px}
 .de-choose small{display:block;font-size:12px;color:#d8c8a5}
 .de-board>canvas,.de-ui,.de-end{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .de-ui{pointer-events:none}

@@ -5,7 +5,7 @@ import {Camera,ground,tilt} from "./projection";
 import {label} from "./report";
 
 export class Board {
-  private surface:HTMLCanvasElement;
+  private surface:HTMLImageElement;
   private ctx:CanvasRenderingContext2D;
   constructor(private canvas:HTMLCanvasElement,readonly cam:Camera,private renderer:SandboxRenderer){
     this.surface=ground(cam.map);
@@ -18,15 +18,11 @@ export class Board {
     const w=Math.round(cam.width*ratio),h=Math.round(cam.height*ratio);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
     ctx.setTransform(ratio,0,0,ratio,0,0);
-    const corner=cam.project({x:0,y:0});
-    ctx.save();
-    ctx.translate(corner.x,corner.y);
-    ctx.scale(cam.scale,cam.scale);
-    ctx.fillStyle=ctx.createPattern(this.surface,"repeat")!;
-    ctx.fillRect(-corner.x/cam.scale,-corner.y/cam.scale,cam.width/cam.scale,cam.height/cam.scale);
-    ctx.restore();
-    ctx.fillStyle="#18381d55";ctx.fillRect(0,0,cam.width,cam.height);
-    ctx.drawImage(this.surface,corner.x,corner.y,this.surface.width*cam.scale,this.surface.height*cam.scale);
+    if(!this.surface.naturalWidth)return;
+    const {width,height}=cam.map.bounds;
+    const center=cam.project({x:width/2,y:height/2});
+    const sw=width*cam.scale*20/14,sh=height*tilt*cam.scale*20/14;
+    ctx.drawImage(this.surface,center.x-sw/2,center.y-sh/2,sw,sh);
   }
   private figure(unit:BattleUnitView,point:Point,size:number,time:number){
     const ctx=this.ctx;
@@ -43,13 +39,13 @@ export class Board {
     for(const c of cam.map.cells){
       const p=cam.project(c.frontCenter),u=at(c),active=!!u&&u.formationId===selected;
       const target=c.cellId===hover?.cellId&&c.side==="left";
-      if(c.side==="left"||u){
+      if(selected&&c.side==="left"){
         ctx.fillStyle=target?"#f3c95cbe":active?"#184c78d9":u?(c.side==="left"?"#114770ad":"#812925b5"):selected?"#0e34533d":"#0e345318";
         ctx.fillRect(p.x-w/2,p.y-h/2,w,h);
         ctx.strokeStyle=active||target?"#ffe08e":"#ffffff55";
         ctx.strokeRect(p.x-w/2,p.y-h/2,w,h);
       }
-      if(!u)continue;
+      if(!u||!portraits.size)continue;
       this.figure(portraits.get(u.formationId)!,{x:p.x-w*.28,y:p.y},Math.min(w/47,h/29),0);
       ctx.font=`bold ${Math.max(8,Math.min(15,w/5))}px system-ui`;
       ctx.textAlign="center";ctx.fillStyle="#fff";

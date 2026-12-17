@@ -2,7 +2,11 @@
 
 使用者已授權把 V4 的瀏覽器建置公開到 [獨立的 GitHub Pages](https://david-ylai.github.io/idlearmy-v4-playtest/)。這是手機瀏覽器版，非原生 App；可使用行動網路，不必讓開發機持續執行。
 
-## 本期：V4.3 D＋E 2612170150
+## 本期：V4.3 D＋E 2612170943
+
+v4-army-deployment-1 不變。M01～03 V0.9 原地表、V0.6 介面、真實戰報，待人工試玩。
+
+## 歷史：V4.3 D＋E 2612170150
 
 v4-army-deployment-1。橫向操作：軍團 → 出征 → M01～03 驗證場 → 部署 → 開戰 → 戰報／重挑。場景與戰報僅在本頁工作階段保留。未接入指定原型資產。開發模式 ?version=4&plain-test 保留 C.2。
 
