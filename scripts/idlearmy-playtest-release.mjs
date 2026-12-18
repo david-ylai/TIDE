@@ -20,7 +20,8 @@ export function readPlaytestRelease() {
   }
   const stamp = formatPlaytestCompletion(new Date(data.completedAt));
   if (stamp.playtestVersion !== data.playtestVersion || stamp.completedAt !== data.completedAt ||
-      typeof data.rulesVersion !== "string" || !data.rulesVersion.startsWith("v4-") ||
+      typeof data.rulesVersion !== "string" ||
+      !(data.rulesVersion.startsWith("v4-") || data.rulesVersion === "v43-soldiers-2-111111") ||
       typeof data.summary !== "string" || !data.summary.trim()) throw new Error("Invalid IDLEARMY playtest release");
   return data;
 }
