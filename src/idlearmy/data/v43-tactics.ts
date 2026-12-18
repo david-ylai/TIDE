@@ -17,8 +17,9 @@ export const v43B1Trial=snapshotBattleConfiguration({...v43TacticsTrial,
 const impact = { bonus: 30, second: .75, ticks: 6, stun: 3 };
 export function soldierTrial(ai: SoldierAI) {
   const key = [ai.flank, ai.recovery, ai.intercept, !!ai.impact, ai.coordination, ai.relief].map(Number).join("");
+  const version = (ai.integrated ? "v43-soldiers-2-" : "v43-soldiers-1-") + key;
   return snapshotBattleConfiguration({
-    ...v43B1Trial, version: "v43-soldiers-1-" + key, rulesVersion: "v43-soldiers-1-" + key,
+    ...v43B1Trial, version, rulesVersion: version,
     rules: { ...v43B1Trial.rules, soldierAI: ai },
   });
 }
@@ -27,3 +28,4 @@ export const soldierAIProfiles = Array.from({ length: 6 }, (_, i) => soldierTria
   coordination: i >= 4, relief: i >= 5,
 }));
 export const step07Trial = soldierAIProfiles[5];
+export const step08Trial = soldierTrial({ ...step07Trial.rules.soldierAI!, integrated: true });

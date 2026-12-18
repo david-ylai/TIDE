@@ -45,7 +45,7 @@ export function createRegimentFormation(
     private readonly relief=rules.soldierAI?.relief ? new Relief(rules) : undefined;
     private refresh = 0;
     private time = 0;
-    private readonly cavalry = rules.cavalryTrial ? new CavalryApproach(rules.cavalryTrial, rules.soldierAI?.intercept) : undefined;
+    private readonly cavalry = rules.cavalryTrial ? new CavalryApproach(rules.cavalryTrial, rules.soldierAI?.intercept, rules.soldierAI?.integrated) : undefined;
     private readonly flanks = rules.regimentFlanks ? new RegimentFlanks(rules.dynamicFrontage?.continuousSupport,
       rules.meleeBehaviors) : undefined;
     private readonly zones = rules.regimentFlanks === "b2" || rules.regimentFlanks === "b3"

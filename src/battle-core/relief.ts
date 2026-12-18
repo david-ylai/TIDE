@@ -19,6 +19,7 @@ export class Relief {
 
   update(positions:readonly SquadPosition[], commands:ReadonlyMap<string,RegimentCommand>,
     terrain:BattleTerrain, time:number, index:SpatialIndex) {
+    const integrated=this.rules.soldierAI?.integrated;
     for (const side of [0,1]) {
       const friends=positions.filter(p=>p.squad.team===side && !p.squad.holdArea && p.squad.regimentId);
       const enemies=positions.filter(p=>p.squad.team!==side);
@@ -79,7 +80,18 @@ export class Relief {
         if(!old || old.squad!==owner || best.remaining<old.remaining-this.rules.balance.stuckProgress)
           this.pursuits.set(id,{squad:owner,remaining:best.remaining,improved:time});
         busy.add(owner);
-        const covered=e.living.every(v=>friends.some(f=>f.living.some(u=>contact(u,v))));
+        let covered=e.living.every(v=>friends.some(f=>f.living.some(u=>contact(u,v))));
+        // Reserve one reachable pursuer per uncovered survivor before
+        // releasing other formations. Do not interrupt ongoing attacks.
+        if(integrated && !covered && enemies.length>1) {
+          const needed=e.living.length-1; // The selected owner already covers one.
+          const backup=options.filter(o=>!o.engaged && !o.stalled && !busy.has(o.p.squad.id) &&
+            cmd(o.p).targetSquad===id).slice(0,needed);
+          if(backup.length===needed && !best.stalled) {
+            for(const o of backup) busy.add(o.p.squad.id);
+            covered=true;
+          }
+        }
         if(covered || enemies.length===1) protectedTargets.add(id);
         if(enemies.length===1 && e.living.length===1) {
           for(const p of friends) if(!busy.has(p.squad.id)){
@@ -98,7 +110,7 @@ export class Relief {
           c.reliefTarget=reserved.target;
         } else this.reassigned.delete(p.squad.id);
         if(old===undefined || !protectedTargets.has(old) || busy.has(p.squad.id) ||
-            c.flankManeuver?.mountedApproach || p.squad.kind==="archer") continue;
+            c.flankManeuver?.mountedApproach || (!integrated && p.squad.kind==="archer")) continue;
         const options=enemies.filter(e=>!protectedTargets.has(e.squad.id)).map(e=>{
           const count=load.get(e.squad.id)??0;
           const allies=friends.filter(a=>a!==p && cmd(a).targetSquad===e.squad.id && gap(a,e)<this.rules.balance.localEngage);

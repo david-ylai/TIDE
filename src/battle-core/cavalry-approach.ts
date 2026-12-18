@@ -57,7 +57,8 @@ export class CavalryApproach {
   private readonly lineOrigins = new Map<string,ReadonlyMap<number,Point>>();
   private readonly tails = new Map<string,number>();
   private nextPlan = 0;
-  constructor(private readonly rules: CavalryTrialRules, private readonly intercept = false) {}
+  constructor(private readonly rules: CavalryTrialRules, private readonly intercept = false,
+    private readonly integrated = false) {}
 
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>, terrain: BattleTerrain, time: number, dt: number) {
     if (terrain.highland) return;
@@ -129,7 +130,8 @@ export class CavalryApproach {
         const remaining = plan.path.reduce((sum,p,i) => sum + gap(i ? plan!.path[i-1] : center,p),0);
         const lead = living[0].stats.radius * 2;
         const stale = plan.misses >= 2;
-        const revised = stale || plan.path.length>1
+        // A shorter path through the front can cancel a working flank.
+        const revised = stale || (!this.integrated && plan.path.length>1)
           ? this.find(group,center,enemy,bodies,terrain,time) : undefined;
         if (revised) {
           const cost = revised.path.reduce((sum,p,i) => sum + gap(i ? revised.path[i-1] : center,p),0);
@@ -201,6 +203,18 @@ export class CavalryApproach {
             this.lines.set(id,line);
             this.lineOrigins.set(id,offsets);
           }
+        }
+      }
+      // Check the outer riders even during follow-through. Never point a
+      // retained formation beyond a lateral boundary after passing its target.
+      const axis=line?.forward ?? wedgeAxis;
+      if (this.integrated && axis && axis.x !== 0) {
+        const outer=axis.x>0 ? Math.max(...living.map(u=>u.x)) : Math.min(...living.map(u=>u.x));
+        const next=outer+axis.x*radius*2;
+        if ((next<radius || next>terrain.world.width-radius) &&
+            target.living.every(u=>(u.x-outer)*axis.x<=0)) {
+          handoff(true);
+          continue;
         }
       }
       if (wedgeAxis) {

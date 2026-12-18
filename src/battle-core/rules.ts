@@ -10,6 +10,7 @@ import type { RangedLineRules } from "./ranged-line";
 import type { CavalryTrialRules } from "./cavalry-approach";
 
 export interface SoldierAI {
+  readonly integrated?: true;
   readonly flank: boolean;
   readonly recovery: boolean;
   readonly intercept: boolean;

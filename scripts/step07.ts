@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
 import { b1ReviewScenario } from "../src/idlearmy/data/v43-b1-review";
-import { soldierAIProfiles,step07Trial,v43B1Trial } from "../src/idlearmy/data/v43-tactics";
+import { soldierAIProfiles,step07Trial,step08Trial,v43B1Trial } from "../src/idlearmy/data/v43-tactics";
 import { cavalryScenario,type CavalryCase } from "../src/idlearmy/data/c3-scenarios";
 import { withBattleRules } from "../src/idlearmy/data/support-scenarios";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
@@ -11,7 +11,9 @@ import { beginFollow,followStep,nextContact } from "../src/battle-core/charge-fo
 import { createCharge } from "../src/battle-core/charge";
 import { createTiming } from "../src/battle-core/timing";
 
-function testScene(key:string,profile=step07Trial) {
+const testedTrial=process.env.STEP08 ? step08Trial : step07Trial;
+
+function testScene(key:string,profile=testedTrial) {
   const scene = key==="T1"||key==="T2"||key==="T3"||key==="T4"||key==="T5"
     ? b1ReviewScenario(key) : cavalryScenario(key as CavalryCase);
   const armies=scene.armies.map(a=>({...a,progress:{...a.progress,formations:a.progress.formations.map(f=>
@@ -19,7 +21,7 @@ function testScene(key:string,profile=step07Trial) {
   return new ScenarioBattle(withBattleRules({...scene,armies},profile));
 }
 
-function match(key:string,profile=step07Trial) {
+function match(key:string,profile=testedTrial) {
   const ctx=testScene(key,profile), b=ctx.battle, H=createHash("sha256");
   const victims=new Map<number,Set<number>>();
   let bowHits=0,doubles=0,blocks=0,standby=0,relief=0;
@@ -49,7 +51,7 @@ function match(key:string,profile=step07Trial) {
 }
 
 function probes() {
-  const ctx=testScene("T1"),b=ctx.battle,r=step07Trial.rules;
+  const ctx=testScene("T1"),b=ctx.battle,r=testedTrial.rules;
   const rider=b.store.units.find(u=>u.kind==="cavalry" && u.team===0)!;
   const [first,second,third]=b.store.units.filter(u=>u.team===1 && u.kind==="infantry");
   const {index,terrain}=b;
@@ -107,7 +109,7 @@ function collisions(braced:boolean) {
   assert(u.chargeSpent && u.followThrough);
   for(let tick=2;tick<=7 && u.followThrough;tick++){
     u.prevX=u.x;u.prevY=u.y;
-    assert(followStep(u,tick,step07Trial.rules,b.terrain,b.index));
+    assert(followStep(u,tick,testedTrial.rules,b.terrain,b.index));
     b.index.rebuild([u,p]);
     b.combat.tick(tick/20,tick);
   }
@@ -177,8 +179,8 @@ collisions(true);
 collisions(false);
 lastEnemy();
 probes();
-for(const cfg of [v43B1Trial,...soldierAIProfiles]){
-  for(const key of cfg===step07Trial||cfg===v43B1Trial?["T1","T2","T3","T4","T5","K1","K2","K3","K4","K5","K6"]:["T1"]){
+for(const cfg of [v43B1Trial,...soldierAIProfiles.slice(0,-1),testedTrial]){
+  for(const key of cfg===testedTrial||cfg===v43B1Trial?["T1","T2","T3","T4","T5","K1","K2","K3","K4","K5","K6"]:["T1"]){
     const row=match(key,cfg);
     assert.deepEqual(match(key,cfg),row);
     console.log(JSON.stringify(row));

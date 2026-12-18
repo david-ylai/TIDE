@@ -40,6 +40,11 @@ export class ArmyTactics implements FormationStrategy {
 
   update(positions:readonly SquadPosition[], commands:ReadonlyMap<string,RegimentCommand>,
     terrain:BattleTerrain,time:number,schedule?:DecisionSchedule):void {
+    const live=new Set(positions.map(p=>p.squad.id));
+    const invalid=[...this.memory.values()].some(m=>m.revision!==terrain.navigation.revision||
+      m.decision.target!==undefined&&!live.has(m.decision.target));
+    if(!invalid&&time<this.nextAt)return;
+    if(!invalid&&schedule&&!schedule.due("formationTactics"))return;
     const groups=new Map<string,Group>();
     for(const p of positions) {
       const id=p.squad.regimentId;if(!id)continue;
@@ -48,11 +53,6 @@ export class ArmyTactics implements FormationStrategy {
       g.positions.push(p);g.units.push(...p.living);
     }
     for(const g of groups.values())g.center=mean(g.units);
-    const live=new Set(positions.map(p=>p.squad.id));
-    const invalid=[...this.memory.values()].some(m=>m.revision!==terrain.navigation.revision||
-      m.decision.target!==undefined&&!live.has(m.decision.target));
-    if(!invalid&&time<this.nextAt)return;
-    if(!invalid&&schedule&&!schedule.due("formationTactics"))return;
     this.nextAt=time+this.parameters.interval;
     schedule?.record("formationTactics");
     const claims=new Map<number,number>();

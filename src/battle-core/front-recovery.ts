@@ -48,8 +48,12 @@ export class FrontRecovery {
     }
     const leash = Math.max(unit.stats.radius * cohesionRadii, distance(unit, origin));
     const accepts = (point: Point) => distance(point, origin) <= leash;
-    const available = (p: Point) => !claims.some(c => c.owner !== unit.id &&
-      distance(c.point, p) < (c.radius + terrain.friendlyRadius(unit)) * this.soft) &&
+    const friendly = terrain.friendlyRadius(unit);
+    const available = (p: Point) => !claims.some(c => {
+      const limit = (c.radius + friendly) * this.soft;
+      return c.owner !== unit.id && Math.abs(c.point.x-p.x) < limit && Math.abs(c.point.y-p.y) < limit &&
+        distance(c.point, p) < limit;
+    }) &&
       !(state.failed && state.failed.until > time && distance(state.failed.point, p) < unit.stats.radius);
     const clear = (from: Point, to: Point) => accepts(to) &&
       pressureLegClear(unit, from, to, terrain, index, this.soft);

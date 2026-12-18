@@ -71,6 +71,12 @@ export function createSpatialIndex(
         output.push(item.unit);
       return output;
     }
+    // For a batch of tightly clustered probes, search each tree once.
+    // Keep the index snapshot bounds, even if a soldier has since moved.
+    localBodies(x: number, y: number, radius: number) {
+      const box = { minX: x-radius, maxX: x+radius, minY: y-radius, maxY: y+radius };
+      return this.trees[0].search(box).concat(this.trees[1].search(box));
+    }
     nearest(
       unit: Soldier,
       radius: number,
