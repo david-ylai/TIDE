@@ -39,7 +39,7 @@ try {
       if(retry)await act("skip6");
       await press("#pause");
       const canvas=at("#map");
-      assert.equal(await canvas.getAttribute("data-rules"),"v4-army-deployment-1");
+      assert.equal(await canvas.getAttribute("data-rules"),"v43-soldiers-2-111111");
       assert.equal(await canvas.getAttribute("data-live"),await canvas.getAttribute("data-drawn"));
       await press("#speed");await press("#speed");await press("#pause");
       await at("#dialog[data-tone]").waitFor({timeout:180000});
@@ -151,7 +151,7 @@ try {
     const r=await page.request.get(new URL("playtest-build.json",url).href+"?audit="+Date.now());
     assert.ok(r.ok());
     const manifest=await r.json();
-    assert.equal(manifest.commit,sha);assert.equal(manifest.rulesVersion,"v4-army-deployment-1");
+    assert.equal(manifest.commit,sha);assert.equal(manifest.rulesVersion,"v43-soldiers-2-111111");
     assert.equal(manifest.branch,"nightly/idlearmy-v4-v01");
     assert.equal(release,`試玩 ${manifest.playtestVersion}`);
   }

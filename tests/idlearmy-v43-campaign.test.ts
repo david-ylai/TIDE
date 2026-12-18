@@ -32,7 +32,10 @@ it("clears the ten stages through battle only, preserving purchases, placements 
     const {gold,iron,cleared}=g.view,stage=g.stage!;
     if(retry)send({type:"retryBattle",battleId:g.recent[0].battleId});
     else send({type:"fight",mapId:stage.map});
+    expect(g.rulesVersion).toBe("v43-soldiers-2-111111");
+    const started=performance.now();
     for(let i=0;i<2400&&!g.result;i++)g.step();
+    if(stage.no===10)console.log("Stage 10 simulation ms",Math.round(performance.now()-started));
     const r=g.recent[0];
     console.log(stage.no,r.result.winnerArmyId,r.result.seconds,r.rows.filter(f=>f.armyId==="blue").reduce((a,f)=>a+f.alive,0),r.gold,r.iron);
     expect(r.result.winnerArmyId).toBe(win?"blue":"red");

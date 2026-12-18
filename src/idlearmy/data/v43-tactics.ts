@@ -12,7 +12,7 @@ export const v43B1Trial=snapshotBattleConfiguration({...v43TacticsTrial,
   version:"playtest-v43-tactics-b1-140",rulesVersion:"v4-role-tactics-reengage-1",
   tactics:{...tacticalParameters,mountedNeighbourBearing:true}});
 
-// Explicit test profiles only. No change to the campaign's B.1 default.
+// Versioned profiles; the campaign selects the integrated STEP 08 preset.
 export function soldierTrial(ai: SoldierAI) {
   const key = [ai.flank, ai.recovery, ai.intercept, !!ai.impact, ai.coordination, ai.relief].map(Number).join("");
   const version = (ai.integrated ? "v43-soldiers-2-" : "v43-soldiers-1-") + key;
