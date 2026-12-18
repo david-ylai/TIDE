@@ -4,6 +4,7 @@ import type { BattleRules } from "../rules";
 // Data only. Never keep formation routes, target locks or timers in these defaults.
 export interface SoldierAI {
   readonly integrated?: true;
+  readonly movingIntercept?: true;
   readonly flank: boolean;
   readonly recovery: boolean;
   readonly intercept: boolean;
@@ -30,6 +31,9 @@ export interface CavalryTrialRules {
 
 export const aiTiming = Object.freeze({
   cavalryRefresh: .35,
+  leadSeconds: .75,
+  counterSeconds: 1.8,
+  steerRadiansPerSecond: 2.4,
   staleChecks: 2,
   flankRefresh: .2,
   firstRetryDivisor: 3,

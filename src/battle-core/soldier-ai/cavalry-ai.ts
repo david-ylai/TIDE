@@ -1,3 +1,4 @@
+import { trackFront, type FrontTrack } from "./moving-intercept";
 import { aiTiming, type CavalryTrialRules } from "./ai-config";
 import type { Point, Soldier } from "../domain";
 import type { RegimentCommand } from "../regiment-formation";
@@ -6,7 +7,7 @@ import type { BattleTerrain } from "../terrain";
 import { segmentDistance } from "../contact-space";
 import { crowdedChargeFront,lineFor,lineOffsets,type MountedLine } from "./mounted-line";
 
-type Approach = { liveGap?: number; misses?: number; enemy: number; side: -1 | 1; path: Point[]; offsets: Map<number, Point>;
+type Approach = { track?: FrontTrack; liveGap?: number; misses?: number; enemy: number; side: -1 | 1; path: Point[]; offsets: Map<number, Point>;
   bestGap: number; lastProgress: number; revision: number; closing?: boolean; concentrated?: boolean };
 type Wedge = { axis: Point; frame: Map<number,Point>; blend: number };
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -43,7 +44,7 @@ export class CavalryApproach {
   private readonly tails = new Map<string,number>();
   private nextPlan = 0;
   constructor(private readonly rules: CavalryTrialRules, private readonly intercept = false,
-    private readonly integrated = false) {}
+    private readonly integrated = false, private readonly movingIntercept = false) {}
 
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>, terrain: BattleTerrain, time: number, dt: number) {
     if (terrain.highland) return;
@@ -98,9 +99,14 @@ export class CavalryApproach {
       }
       const bodies = positions.filter(p => p !== group).flatMap(p => p.living);
       let plan = this.routes.get(id);
+      let invalidated = false;
       if (plan && (!enemy.some(e => e.squad.id === plan!.enemy) || plan.revision !== terrain.navigation.revision)) {
         if(this.tails.has(id)) { handoff(true); continue; }
         this.routes.delete(id); plan = undefined;
+        if (this.movingIntercept) {
+          this.wedges.delete(id);
+          invalidated = true;
+        }
         this.lines.delete(id);
         this.lineOrigins.delete(id);
       }
@@ -140,6 +146,23 @@ export class CavalryApproach {
           plan.path[0] = average(target.living);
         }
       }
+      // Track the live front independently of the expensive corridor refresh.
+      // A committed attack or the tail of a charge owns its original heading.
+      if (plan?.track && !this.tails.has(id) && !living.some(u=>u.attackAt>=0 || u.followThrough)) {
+        const front=enemy.find(e=>e.squad.id===plan!.enemy)!;
+        const line=this.lines.get(id);
+        const aim=trackFront(plan.track, center, average(front.living), front.living.length,
+          living, plan.path, line, terrain, dt, front, enemy);
+        if (aim) {
+          plan.path[0]=aim.point;
+          if (line) this.lines.set(id,{...line, forward:aim.axis});
+          if (!plan.closing) {
+            plan.closing=true;
+            plan.bestGap=gap(center,aim.point);
+            plan.lastProgress=time;
+          }
+        }
+      }
       if (plan) {
         const d = gap(center, plan.path[0]), radius = living[0].stats.radius;
         if (d < plan.bestGap - 3) { plan.bestGap = d; plan.lastProgress = time; }
@@ -154,13 +177,13 @@ export class CavalryApproach {
           handoff(true); continue;
         }
       }
-      if (!plan && refresh) {
+      if (!plan && (refresh || invalidated)) {
         plan = this.find(group, center, enemy, bodies, terrain, time);
         if (plan) this.routes.set(id, plan);
       }
       if (!plan) continue;
       const target = enemy.find(e => e.squad.id === plan!.enemy)!;
-      if (this.intercept && plan.closing && refresh && !this.tails.has(id) &&
+      if (this.intercept && plan.closing && !plan.track?.active && refresh && !this.tails.has(id) &&
           terrain.canMove(center,target,living[0].stats.radius)) plan.path[0]=average(target.living);
       const point = plan.path[0];
       const distance = gap(center, target) || 1;
@@ -293,7 +316,8 @@ export class CavalryApproach {
           if (length > initial * this.rules.detourRatio || length >= score ||
               !corridor(origin, offsets, group.living, path, bodies, terrain)) continue;
           score = length;
-          best = { enemy: archer.squad.id, side, path, offsets, bestGap: gap(origin, path[0]),
+          best = { ...(this.movingIntercept ? {track:{last:goal,origin:goal,count:archer.living.length}} : {}),
+            enemy: archer.squad.id, side, path, offsets, bestGap: gap(origin, path[0]),
             lastProgress: time, revision: terrain.navigation.revision };
         }
       }

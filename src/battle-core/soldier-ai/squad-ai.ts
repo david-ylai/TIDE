@@ -11,7 +11,8 @@ import { RegimentFlanks } from "./regiment-flanks";
 export function createSquadAI(rules: BattleRules) {
   const ai = rules.soldierAI;
   const relief = ai?.relief ? new Relief(rules) : undefined;
-  const cavalry = rules.cavalryTrial ? new CavalryApproach(rules.cavalryTrial, ai?.intercept, ai?.integrated) : undefined;
+  const cavalry = rules.cavalryTrial ? new CavalryApproach(rules.cavalryTrial, ai?.intercept, ai?.integrated,
+    ai?.movingIntercept) : undefined;
   const flanks = rules.regimentFlanks ? new RegimentFlanks(rules.dynamicFrontage?.continuousSupport,
     rules.meleeBehaviors) : undefined;
 
