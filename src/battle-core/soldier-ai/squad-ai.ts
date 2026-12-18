@@ -1,3 +1,4 @@
+import { GlobalPursuit } from "./global-pursuit";
 import type { BattleRules } from "../rules";
 import type { RegimentCommand } from "../regiment-formation";
 import type { SquadPosition } from "../squad-tactics";
@@ -10,6 +11,7 @@ import { RegimentFlanks } from "./regiment-flanks";
 // Create once per battle. Never cache these controllers on the shared kernel.
 export function createSquadAI(rules: BattleRules) {
   const ai = rules.soldierAI;
+  const pursuit = ai?.globalPursuit ? new GlobalPursuit(rules) : undefined;
   const relief = ai?.relief ? new Relief(rules) : undefined;
   const cavalry = rules.cavalryTrial ? new CavalryApproach(rules.cavalryTrial, ai?.intercept, ai?.integrated,
     ai?.movingIntercept) : undefined;
@@ -35,6 +37,7 @@ export function createSquadAI(rules: BattleRules) {
       c.destination = { ...c.center };
       c.flankManeuver = undefined;
     }
+    pursuit?.update(positions, commands, terrain, time);
   }
 
   return { beforeOrders, afterOrders, hasFlanks: !!flanks, hasCavalry: !!cavalry };

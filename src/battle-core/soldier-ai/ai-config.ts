@@ -5,6 +5,7 @@ import type { BattleRules } from "../rules";
 export interface SoldierAI {
   readonly integrated?: true;
   readonly movingIntercept?: true;
+  readonly globalPursuit?: true;
   readonly flank: boolean;
   readonly recovery: boolean;
   readonly intercept: boolean;

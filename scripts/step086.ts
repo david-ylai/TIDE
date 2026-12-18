@@ -5,8 +5,10 @@ import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { cavalryScenario } from "../src/idlearmy/data/c3-scenarios";
 import { prototypeArmy } from "../src/idlearmy/data/c1-scenarios";
 import { scenarioSetup } from "../src/idlearmy/battle/scenario";
-import { step08Trial, step086Trial } from "../src/idlearmy/data/v43-tactics";
+import { step08Trial, step086Trial, step087Trial } from "../src/idlearmy/data/v43-tactics";
 import { snapshotBattleConfiguration } from "../src/idlearmy/battle/runtime";
+
+const tested=process.env.PURSUIT ? step087Trial : step086Trial;
 
 function cross(configuration: typeof step08Trial, speed:number, start:number, reverse=false) {
   const b=new ArmyBattle({...scenarioSetup(cavalryScenario("K2")),configuration});
@@ -41,7 +43,7 @@ function cross(configuration: typeof step08Trial, speed:number, start:number, re
 
 function lostTarget() {
   const scene=cavalryScenario("K2");
-  const b=new ArmyBattle({...scenarioSetup(scene),configuration:step086Trial,
+  const b=new ArmyBattle({...scenarioSetup(scene),configuration:tested,
     armies:[scene.armies[0],prototypeArmy("red",[["archer",15,490,392],["archer",15,650,350]])]});
   for(let i=0;i<4;i++)b.step();
   const rider=b.store.units[0];
@@ -55,16 +57,16 @@ function lostTarget() {
   assert(b.store.units.some(u=>u.team===0 && u.moving));
 }
 lostTarget();
-assert.throws(()=>snapshotBattleConfiguration({...step086Trial,rules:{...step086Trial.rules,
-  soldierAI:{...step086Trial.rules.soldierAI!,intercept:false}}}),/rules.soldierAI/);
-assert.deepEqual(cross(step08Trial,0,0),cross(step086Trial,0,0));
+assert.throws(()=>snapshotBattleConfiguration({...tested,rules:{...tested.rules,
+  soldierAI:{...tested.rules.soldierAI!,intercept:false}}}),/rules.soldierAI/);
+assert.deepEqual(cross(step08Trial,0,0),cross(tested,0,0));
 for(const speed of [35,55,70,-55])for(const start of [0,25,42]){
-  const before=cross(step08Trial,speed,start),after=cross(step086Trial,speed,start);
+  const before=cross(step08Trial,speed,start),after=cross(tested,speed,start);
   console.log(JSON.stringify({speed,start,before,after}));
   assert(after.first>0 && after.first<=120 && after.longest===0 && after.individual<5);
 }
 for(const speed of [-55,55]){
-  const after=cross(step086Trial,speed,0,true);
+  const after=cross(tested,speed,0,true);
   console.log(JSON.stringify({speed,reverse:true,after}));
   assert(after.first>0 && after.longest<5);
 }

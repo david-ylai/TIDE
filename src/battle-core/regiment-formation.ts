@@ -9,6 +9,7 @@ import { RegimentZones } from "./regiment-zones";
 import type { FormationDecision, FormationStrategy } from "./formation-strategy";
 
 export interface RegimentCommand {
+  pursuit?: Map<number, Point>;
   standby?: boolean;
   reliefTarget?: number;
   tactic?: FormationDecision;

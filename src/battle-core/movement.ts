@@ -415,6 +415,18 @@ export function createMovement(
         if (unit.raid) unit.raid.phase = "runup";
       }
       const squad = squads[unit.squad];
+      const pursuit = command?.pursuit?.get(unit.id);
+      if (pursuit !== undefined && unit.attackAt < 0) {
+        const style = behaviorOf(rules, unit);
+        if (!nearestAttackTarget(unit, terrain, index, terrain.attackRange(unit),
+          v => legalThrust(style, unit, v, index))) {
+          index.changeTarget(unit, -1);
+          unit.movementIntent = "marching";
+          advance(unit, pursuit, unit.stats.speed, dt, terrain, index, time, true, undefined,
+            false, true, false, previousTravel);
+          continue;
+        }
+      }
       const flank = command?.flankManeuver;
       if (command && flank?.phase === "march" && (!(flank.impactLine ||
           flank.mountedApproach && rules.cavalryTrial?.individualMelee) || !unit.chargeSpent) &&
