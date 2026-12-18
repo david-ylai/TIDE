@@ -9,7 +9,7 @@ import { deployArmies } from "./deployment";
 import { createFormationRegroup } from "./formation-pace";
 import { remainingPower, settleArmyBattle } from "./outcome";
 import { validateScene } from "./validation";
-import { ArmyTactics } from "./army-tactics";
+import { ArmyTactics } from "../../battle-core/soldier-ai/soldier-ai";
 import type {
   ArmyBattleSetup,
   ArmySkillOrder,

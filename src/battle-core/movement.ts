@@ -8,16 +8,14 @@ import type { createFormationSlots } from "./formation-slots";
 import type { createSquadTactics } from "./squad-tactics";
 import type { createSteering } from "./steering";
 import type { createFormationMarch } from "./formation-march";
-import type { createMovementRecovery } from "./movement-recovery";
 import type { createCharge } from "./charge";
-import type { createRangedSupport } from "./ranged-support";
-import type { createPikeSupport } from "./pike-support";
-import type { createRangedDistance } from "./ranged-distance";
-import type { createLocalTargeting } from "./local-targeting";
 import type { createHighlandTactics } from "./highland-tactics";
 import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
-import { followStep } from "./charge-follow";
+import {
+  createSoldierAI, followStep, type createMovementRecovery, type createRangedSupport,
+  type createPikeSupport, type createRangedDistance, type createLocalTargeting,
+} from "./soldier-ai/soldier-ai";
 import { angleDelta } from "./movement-policy";
 import { ContactLine, type ContactPlanner } from "./contact-line";
 import { EffectiveFrontage } from "./effective-frontage";
@@ -46,8 +44,7 @@ export function createMovement(
   const { advanceRegimentSquads } = formationMarch;
   const { recoverBlockedMovement } = movementRecovery;
   const { isControlled, canCharge, closeForCharge } = charge;
-  const meleeThreatRadius = Math.max(...Object.values(rules.unitProfiles)
-    .filter(stats=>stats.range<rules.unitProfiles.archer.range).map(stats=>stats.range)) + B.collisionBroadphaseRadius;
+  const decideSoldier = createSoldierAI(rules, localTargeting, charge);
   const { rangedSupportPositions } = rangedSupport;
   const { pikeSupportPositions } = pikeSupport;
   const { rangedRetreat } = rangedDistance;
@@ -389,70 +386,7 @@ export function createMovement(
         }
         continue;
       }
-      if (rules.soldierAI?.coordination && unit.attackAt>=0 && unit.kind==="spearman") continue;
-      if (rules.soldierAI?.coordination && !unit.garrison && unit.attackAt < 0) {
-        const other = unit.team===0 ? 1 : 0;
-        const gap = (v: Soldier) => Math.hypot(v.x-unit.x,v.y-unit.y);
-        if (unit.kind==="archer" && time>=unit.cooldown) {
-          const aimed = (v:Soldier)=>Number(v.attackAt>=0 && v.attackTarget===unit.id);
-          const threat=index.nearby(unit.x,unit.y,meleeThreatRadius,other)
-            .filter(v=>v.kind!=="archer" && canStrike(v,unit,terrain) && canStrike(unit,v,terrain) &&
-              legalThrust(behaviorOf(rules,v),v,unit,index))
-            .sort((a,b)=>aimed(b)-aimed(a)||Number(b.id===unit.target)-Number(a.id===unit.target)||
-              gap(a)-gap(b)||a.id-b.id)[0];
-          if(threat){
-            index.changeTarget(unit,threat.id);
-            unit.facing=Math.atan2(threat.x-unit.x,unit.y-threat.y);
-            unit.stuck=unit.avoidance=undefined;
-            continue;
-          }
-        }
-        if (unit.kind==="spearman") {
-          const reach=B.chargeRunup+B.pikeStopDistance;
-          const rider=index.nearby(unit.x,unit.y,reach,other).filter(v=>{
-            if(!canCharge(v,time,terrain) && !v.followThrough) return false;
-            const x=v.x-unit.x,y=v.y-unit.y,d=gap(v);
-            return d>0 && d<=reach && (x*Math.sin(unit.heading)-y*Math.cos(unit.heading))>d*B.pikeFrontalDot &&
-              (y*Math.cos(v.heading)-x*Math.sin(v.heading))>=d*rules.charge.frontalDot && terrain.canAttack(unit,v,false);
-          }).sort((a,b)=>gap(a)-gap(b)||a.id-b.id)[0];
-          if(rider) {
-            unit.preparingPike=true;
-            unit.facing=Math.atan2(rider.x-unit.x,unit.y-rider.y);
-            index.changeTarget(unit,rider.id);
-            unit.stuck=undefined;
-            continue;
-          }
-        }
-        if(unit.meleeStyle==="shield"){
-          const previous=store.get(unit.target);
-          if(previous && previous.hp<=0) unit.screenLost=true;
-          if(unit.screenLost){
-            const reach=terrain.attackRange(unit);
-            const enemy=nearestAttackTarget(unit,terrain,index,reach);
-            const pinned=index.nearby(unit.x,unit.y,reach*2,unit.team).some(v=>
-              v!==unit && v.hp>0 && v.meleeStyle==="shield" && v.squad===unit.squad &&
-              gap(v)<=reach*2 && v.attackAt>=0 && (store.get(v.attackTarget)?.hp??0)>0);
-            if(enemy || pinned){
-              index.changeTarget(unit,enemy?.id??-1);
-              if(enemy) {
-                unit.screenLost=false;
-                unit.facing=Math.atan2(enemy.x-unit.x,unit.y-enemy.y);
-              }
-              unit.stuck=undefined;
-              continue;
-            }
-            unit.screenLost=false;
-          }
-        }
-      }
-      if(command?.standby && unit.attackAt<0 && !unit.garrison){
-        const target=nearestAttackTarget(unit,terrain,index,terrain.attackRange(unit),
-          v=>legalThrust(behaviorOf(rules,unit),unit,v,index));
-        index.changeTarget(unit,target?.id??-1);
-        if(target) unit.facing=Math.atan2(target.x-unit.x,unit.y-target.y);
-        unit.stuck=undefined;
-        continue;
-      }
+      if (decideSoldier(unit, store, terrain, index, time, command?.standby)) continue;
       if (unit.recharge) {
         if (time < unit.recharge.until) continue;
         if (

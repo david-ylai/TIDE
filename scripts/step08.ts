@@ -70,10 +70,12 @@ function run(name:string) {
   const start=new Map(riders.map(u=>[u.id,u.x]));
   const events:number[][]=[],frames:number[][]=[],previous=new Map<number,number>();
   const trace=!!process.env.TRACE;
+  const detail=process.env.AI_TRACE ? createHash("sha256") : undefined;
   let freeShared=0,freePeak=0,peak=0,shared=0,advancePeak=0,advanceShared=0,outer=0,bowHits=0,blocks=0,firstBow=0;
   let maxX=0,firstRider=0,hitCount=0;
   const edge=new Set<number>();
   b.events.subscribe(e=>{
+    detail?.update(JSON.stringify([e.tick,e.type,e.sourceId,e.targetId,e.amount]));
     if(e.type==="chargeBlocked")blocks++;
     if(e.sourceId===null || e.targetId===null)return;
     const u=units[e.sourceId],v=units[e.targetId];
@@ -99,6 +101,12 @@ function run(name:string) {
     b.step();
     timings.push(performance.now()-t);
     digest.update(JSON.stringify(units.map(u=>[u.hp,u.x,u.y,u.target,u.attackAt])));
+    if(detail) {
+      detail.update(JSON.stringify(units.map(u=>[u.hp,u.x,u.y,u.target,u.attackAt,u.attackTarget,u.chargeSpent,
+        u.followThrough,u.stuck,u.moving,u.facing,u.heading,u.preparingPike,u.control,u.screenLost])));
+      detail.update(JSON.stringify([...b.regimentalFormation.commands].map(([id,c])=>[id,c.targetSquad,c.waiting,
+        c.standby,c.reliefTarget,c.flankManeuver?.phase,c.destination,c.mountedContact])));
+    }
     if(trace)frames.push(units.flatMap(u=>u.hp>0?[Math.round(u.x),Math.round(u.y)]:[-1,-1]));
     for(const u of riders)if(u.hp>0 && !first.has(u.id)){
       maxX=Math.max(maxX,u.x);
@@ -140,7 +148,7 @@ function run(name:string) {
   return {name,seed,ticks:b.tick,win:b.result.winnerArmyId,hitCount,bowHits,firstBow,firstRider,
     mounted:first.size,charge:hits.size,twice:doubles.size,blocks,peak,shared,advancePeak,advanceShared,freePeak,freeShared,
     maxX:Math.round(maxX),edge:edge.size,outer,p95:+timings[Math.ceil(.95*timings.length)-1].toFixed(3),
-    ms:+timings.reduce((a,v)=>a+v,0).toFixed(1),digest:digest.digest("hex")};
+    ms:+timings.reduce((a,v)=>a+v,0).toFixed(1),digest:digest.digest("hex"),...(detail ? {detail:detail.digest("hex")} : {})};
 }
 // Inject an outer rider at the lateral boundary during the retained march.
 // A normal deployment need not visit the boundary for this guard to be tested.

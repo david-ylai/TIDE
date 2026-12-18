@@ -7,17 +7,8 @@ import type { SharedFrontageRules } from "./shared-frontage";
 import type { DynamicFrontageRules } from "./front-bearing";
 import type { MeleeBehavior, MeleeStyleId } from "./melee-behavior";
 import type { RangedLineRules } from "./ranged-line";
-import type { CavalryTrialRules } from "./cavalry-approach";
-
-export interface SoldierAI {
-  readonly integrated?: true;
-  readonly flank: boolean;
-  readonly recovery: boolean;
-  readonly intercept: boolean;
-  readonly coordination: boolean;
-  readonly relief: boolean;
-  readonly impact?: { readonly bonus: number; readonly second: number; readonly ticks: number; readonly stun: number };
-}
+import type { SoldierAI, CavalryTrialRules } from "./soldier-ai/ai-config";
+export type { SoldierAI } from "./soldier-ai/ai-config";
 
 export interface BattleRules {
   readonly soldierAI?: SoldierAI;

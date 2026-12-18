@@ -1,3 +1,4 @@
+import { targetingDefaults } from "../../battle-core/soldier-ai/ai-config";
 import type { BattleRules } from "../../battle-core/rules";
 import type { FormationDefinition, FormationId, SoldierState } from "../../battle-core/domain";
 import { prototypeHighlands, prototypeTerrains, prototypeWorld } from "./prototype-terrain";
@@ -264,35 +265,7 @@ export const idleArmyPrototypeRules = {
     meleeImpactTolerance: 8,
     hitFlashSeconds: 0.12,
   },
-  ai: {
-    formationPaceQuantile: 0.25,
-    meleeStopInset: 0.5,
-    targetClaimPenalty: 12,
-    targetBehindPenalty: 24,
-    targetLanePenalty: 0.35,
-    targetHoldSeconds: 0.6,
-    reserveLossFraction: 0.4,
-    reserveLaneWidth: 30,
-    archer: {
-      preferredRangeRatio: 0.82,
-      minimumSafeRange: 46,
-      resumeFireRange: 74,
-      decisionInterval: 0.15,
-      switchCooldown: 0.6,
-      maxRetreat: 80,
-      blockedSeconds: 1.5,
-      retrySeconds: 1,
-      rearBias: 0.8,
-    },
-    cavalry: {
-      maxRouteAttempts: 2,
-      fallbackSeconds: 8,
-      maxRouteSeconds: 18,
-      routeTimeAllowance: 2,
-      pikeLanePenalty: 5,
-      laneClaimPenalty: 24,
-    },
-  },
+  ai: targetingDefaults,
   charge: {
     maxTargets: 3,
     splashReach: 30,

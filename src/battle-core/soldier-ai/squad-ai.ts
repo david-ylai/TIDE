@@ -1,0 +1,40 @@
+import type { BattleRules } from "../rules";
+import type { RegimentCommand } from "../regiment-formation";
+import type { SquadPosition } from "../squad-tactics";
+import type { BattleTerrain } from "../terrain";
+import type { SpatialIndex } from "../spatial-index";
+import { Relief } from "./relief";
+import { CavalryApproach } from "./cavalry-ai";
+import { RegimentFlanks } from "./regiment-flanks";
+
+// Create once per battle. Never cache these controllers on the shared kernel.
+export function createSquadAI(rules: BattleRules) {
+  const ai = rules.soldierAI;
+  const relief = ai?.relief ? new Relief(rules) : undefined;
+  const cavalry = rules.cavalryTrial ? new CavalryApproach(rules.cavalryTrial, ai?.intercept, ai?.integrated) : undefined;
+  const flanks = rules.regimentFlanks ? new RegimentFlanks(rules.dynamicFrontage?.continuousSupport,
+    rules.meleeBehaviors) : undefined;
+
+  function beforeOrders(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
+    terrain: BattleTerrain, time: number, index?: SpatialIndex) {
+    if (!relief || !index) return;
+    for (const c of commands.values()) {
+      c.standby = false;
+      c.reliefTarget = undefined;
+    }
+    relief.update(positions, commands, terrain, time, index);
+  }
+
+  function afterOrders(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
+    terrain: BattleTerrain, time: number, dt: number) {
+    flanks?.update(positions, commands, terrain, time, ai?.flank);
+    cavalry?.update(positions, commands, terrain, time, dt);
+    if (relief) for (const c of commands.values()) if (c.standby) {
+      c.waiting = true;
+      c.destination = { ...c.center };
+      c.flankManeuver = undefined;
+    }
+  }
+
+  return { beforeOrders, afterOrders, hasFlanks: !!flanks, hasCavalry: !!cavalry };
+}

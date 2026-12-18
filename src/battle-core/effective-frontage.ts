@@ -13,7 +13,7 @@ import { FrontBearing, type DynamicFrontageRules } from "./front-bearing";
 import { FrontRecovery } from "./front-recovery";
 import { behaviorOf, legalThrust } from "./melee-behavior";
 import type { BattleRules } from "./rules";
-import { pikePocket } from "./line-pike-support";
+import { pikePocket, nearbyShields } from "./soldier-ai/soldier-ai";
 
 type Stage = NonNullable<LineOrder["stage"]>;
 type Claim = { point: Point; radius: number; owner?: number };
@@ -356,10 +356,7 @@ export class EffectiveFrontage implements ContactPlanner {
         .filter(v => distance(u, v.point) < radius * 6 && dot(u, forward) <= dot(v.point, forward) + radius)
         .sort((a, b) => distance(u, a.point) - distance(u, b.point))[0]?.point : undefined;
       if (style?.supportFromRear) {
-        const guards = index.nearby(u.x, u.y, radius * 9, u.team)
-          .filter(ally => ally.squad !== u.squad && ally.meleeStyle === "shield" && (ready.has(ally.id) || this.ai?.coordination && ally.hp > 0) &&
-            dot(ally, forward) > dot(u, forward) + radius * .5)
-          .sort((a, b) => distance(u, a) - distance(u, b) || a.id - b.id).slice(0, 4);
+        const guards = nearbyShields(u, index, radius, forward, ready, this.ai);
         for (const guard of guards) {
           const pocket = pikePocket(u, guard, forward, index, terrain,
             claimed.filter(claim => claim.owner !== u.id && claim.owner !== guard.id).map(claim => claim.point),

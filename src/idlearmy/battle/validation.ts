@@ -3,7 +3,7 @@ import { validateDecisionIntervals } from "../../battle-core/decision-schedule";
 import { meleeStyleIds } from "../../battle-core/melee-behavior";
 import { idleArmyRules } from "../data/foundation";
 import { idleArmyPrototypeRules } from "../data/prototype-battle-rules";
-import { tacticalParameters } from "../data/tactical-parameters";
+import { tacticalParameters, chargeImpact, soldierTickRate } from "../../battle-core/soldier-ai/ai-config";
 import type { ArmyBattleConfiguration, ArmyBattleSetup } from "./contracts";
 
 function invalid(path: string): never { throw new Error(`Invalid battle configuration: ${path}`); }
@@ -165,11 +165,12 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     invalid("rules.highlandBowAscent");
   if (rules.soldierAI !== undefined) {
     const ai = rules.soldierAI;
-    if (!ai || (ai.integrated !== undefined && ai.integrated !== true) || !rules.cavalryTrial || rules.balance.hz !== 20 || !config.tactics ||
+    if (!ai || (ai.integrated !== undefined && ai.integrated !== true) || !rules.cavalryTrial || rules.balance.hz !== soldierTickRate || !config.tactics ||
         [ai.flank,ai.recovery,ai.intercept,ai.coordination,ai.relief].some(v => typeof v !== "boolean"))
       invalid("rules.soldierAI");
     const hit = ai.impact;
-    if (hit !== undefined && (!hit || hit.bonus !== 30 || hit.second !== .75 || hit.ticks !== 6 || hit.stun !== 3))
+    if (hit !== undefined && (!hit || hit.bonus !== chargeImpact.bonus || hit.second !== chargeImpact.second ||
+        hit.ticks !== chargeImpact.ticks || hit.stun !== chargeImpact.stun))
       invalid("rules.soldierAI.impact");
   }
   if (rules.cavalryTrial !== undefined) {

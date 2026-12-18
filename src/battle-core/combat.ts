@@ -18,7 +18,7 @@ import type { createRunGuards } from "./run-guards";
 import type { RunGuards as BattleGuards } from "./run-guards";
 import type { createRunProjectiles } from "./run-projectiles";
 import type { createRunTactics } from "./run-tactics";
-import { beginFollow, nextContact } from "./charge-follow";
+import { beginFollow, nextContact } from "./soldier-ai/soldier-ai";
 import type { createCharge } from "./charge";
 import type { BattleRules } from "./rules";
 import type { HeroCombatPolicy } from "./hero-policy";

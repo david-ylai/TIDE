@@ -1,13 +1,11 @@
-import { Relief } from "./relief";
 import type { SpatialIndex } from "./spatial-index";
 import type { Point, Soldier, Squad } from "./domain";
 import type { SquadPosition } from "./squad-tactics";
 import type { BattleTerrain } from "./terrain";
 import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
-import { RegimentFlanks, type RegimentFlank } from "./regiment-flanks";
+import { createSquadAI, type RegimentFlank } from "./soldier-ai/soldier-ai";
 import { RegimentZones } from "./regiment-zones";
-import { CavalryApproach } from "./cavalry-approach";
 import type { FormationDecision, FormationStrategy } from "./formation-strategy";
 
 export interface RegimentCommand {
@@ -42,12 +40,9 @@ export function createRegimentFormation(
 
   /** Plans regiment intent only. No squad anchor or soldier position is written here. */
   class RegimentFormation {
-    private readonly relief=rules.soldierAI?.relief ? new Relief(rules) : undefined;
+    private readonly squadAI = createSquadAI(rules);
     private refresh = 0;
     private time = 0;
-    private readonly cavalry = rules.cavalryTrial ? new CavalryApproach(rules.cavalryTrial, rules.soldierAI?.intercept, rules.soldierAI?.integrated) : undefined;
-    private readonly flanks = rules.regimentFlanks ? new RegimentFlanks(rules.dynamicFrontage?.continuousSupport,
-      rules.meleeBehaviors) : undefined;
     private readonly zones = rules.regimentFlanks === "b2" || rules.regimentFlanks === "b3"
       ? new RegimentZones(rules.regimentFlanks === "b3", !!rules.sharedFrontage) : undefined;
     readonly commands = new Map<string, RegimentCommand>();
@@ -105,13 +100,7 @@ export function createRegimentFormation(
       const retarget = this.refresh <= 0 && (decisions?.due("formationTactics") ?? true);
       if (retarget) this.refresh = R.formation.commandRefresh;
       this.strategy?.update(positions, this.commands, terrain, this.time + dt, decisions);
-      if (this.relief && index) {
-        for (const c of this.commands.values()) {
-          c.standby=false;
-          c.reliefTarget=undefined;
-        }
-        this.relief.update(positions,this.commands,terrain,this.time+dt,index);
-      }
+      this.squadAI.beforeOrders(positions, this.commands, terrain, this.time + dt, index);
       const claims = new Map<string | number, number>();
       for (const [id, group] of groups) {
         const coordinated = this.canCoordinate?.(id) ?? true;
@@ -142,7 +131,7 @@ export function createRegimentFormation(
         const enemies = sides[1 - group[0].squad.team];
         const backline = enemies.filter((p) => p.squad.kind === "archer");
         const candidates =
-          !this.cavalry && kind === "cavalry" &&
+          !this.squadAI.hasCavalry && kind === "cavalry" &&
           !terrain.definition.obstacles.length &&
           backline.length
             ? backline
@@ -280,16 +269,8 @@ export function createRegimentFormation(
               y: command.front.y - forward.y * ahead,
             };
       }
-      if (this.flanks) {
-        this.time += dt;
-        this.flanks.update(positions, this.commands, terrain, this.time, rules.soldierAI?.flank);
-      }
-      this.cavalry?.update(positions, this.commands, terrain, this.time, dt);
-      if (this.relief) for (const c of this.commands.values()) if(c.standby) {
-        c.waiting=true;
-        c.destination={...c.center};
-        c.flankManeuver=undefined;
-      }
+      if (this.squadAI.hasFlanks) this.time += dt;
+      this.squadAI.afterOrders(positions, this.commands, terrain, this.time, dt);
       this.strategy?.reconcile?.(this.commands, this.time);
       if (this.strategy) for (const [id, command] of this.commands)
         command.tactic = this.strategy.describe(id);

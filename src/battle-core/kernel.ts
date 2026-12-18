@@ -1,3 +1,4 @@
+import { createLocalTargeting, createMovementRecovery, createRangedDistance, createRangedSupport, createPikeSupport } from "./soldier-ai/soldier-ai";
 import type { BattleRules } from "./rules";
 import type { HeroCombatPolicy } from "./hero-policy";
 import { createArrowTrajectory } from "./arrow-trajectory";
@@ -14,13 +15,8 @@ import { createFormationLayout } from "./formation-layout";
 import { createSquadTactics } from "./squad-tactics";
 import { createFormationSlots } from "./formation-slots";
 import { createFormationMarch } from "./formation-march";
-import { createLocalTargeting } from "./local-targeting";
 import { createHighlandTactics } from "./highland-tactics";
 import { createSteering } from "./steering";
-import { createMovementRecovery } from "./movement-recovery";
-import { createRangedDistance } from "./ranged-distance";
-import { createRangedSupport } from "./ranged-support";
-import { createPikeSupport } from "./pike-support";
 import { createMovement } from "./movement";
 import { createRegimentFormation } from "./regiment-formation";
 import { createUnitState } from "./unit-state";

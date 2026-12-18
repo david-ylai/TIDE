@@ -1,3 +1,4 @@
+import { cavalryDefaults } from "../../battle-core/soldier-ai/ai-config";
 import { createBattleKernel } from "../../battle-core/kernel";
 import { frontPlateau } from "../data/prototype-terrain";
 import { idleArmyPrototypeRules } from "../data/prototype-battle-rules";
@@ -290,7 +291,7 @@ export const cavalryTrialConfiguration = snapshotBattleConfiguration({
   version: "prototype-v42-c3-cavalry-140",
   rulesVersion: "v4-engagement-cavalry-trial-1",
   rules: { ...archerTrialConfiguration.rules,
-    cavalryTrial: { speedGain: .18, detourRatio: 1.55, laneMargin: 11, stallSeconds: 1.8, contactMargin: 2.8 },
+    cavalryTrial: cavalryDefaults,
   },
 });
 export const coordinatedArchers = snapshotBattleConfiguration({
