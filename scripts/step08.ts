@@ -6,7 +6,7 @@ import { defaults,deploy } from "../src/idlearmy/trial/plain";
 import { stages } from "../src/idlearmy/trial/campaign";
 import { trial } from "../src/idlearmy/trial/settings";
 import { prototypeArmy } from "../src/idlearmy/data/c1-scenarios";
-import { step087Trial,step086Trial,step08Trial,step07Trial,v43B1Trial } from "../src/idlearmy/data/v43-tactics";
+import { step088Trial, step087Trial,step086Trial,step08Trial,step07Trial,v43B1Trial } from "../src/idlearmy/data/v43-tactics";
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { b1ReviewScenario } from "../src/idlearmy/data/v43-b1-review";
@@ -15,7 +15,7 @@ import { unitReviewScenario } from "../src/idlearmy/data/v43-review";
 import { scenarioSetup, type BattleScenario } from "../src/idlearmy/battle/scenario";
 import { prototypeWorld } from "../src/idlearmy/data/prototype-terrain";
 
-const configuration=process.env.BASE?v43B1Trial:process.env.PREVIOUS?step07Trial:process.env.PURSUIT ? step087Trial : process.env.TRACK?step086Trial:step08Trial;
+const configuration=process.env.BASE?v43B1Trial:process.env.PREVIOUS?step07Trial:process.env.RETARGET ? step088Trial : process.env.PURSUIT ? step087Trial : process.env.TRACK?step086Trial:step08Trial;
 function setup(key:string, seed:number) {
   if (!key.startsWith("G")) {
     const k=key.slice(0,2);
@@ -166,7 +166,7 @@ function edgeProbe(key:string) {
     b.index.rebuild(b.store.units);
     b.step();
     assert(!b.fault && rider.chargeSpent);
-    if(configuration===step08Trial || configuration===step086Trial || configuration===step087Trial) {
+    if(configuration===step08Trial || configuration===step086Trial || configuration===step087Trial || configuration===step088Trial) {
       assert(!cmd.flankManeuver && cmd.mountedContact?.rejoin && !cmd.mountedContact.retainMarch);
       assert(cmd.mountedContact.until<=b.time+1e-8);
     } else assert(cmd.mountedContact?.retainMarch);
@@ -182,7 +182,7 @@ const cases=args.length?args:["K4","T4","G6","K3","K4out","K4m","K3m","T4m","K1"
   "T1","T2","T3","T5","U3","U4","U7","K4:17","T4:17","G1","G2","G3","G4","G5","G7","G8","G9","G10","E1","E1m"];
 for(const name of cases) {
   const result=run(name);
-  if(configuration===step08Trial || configuration===step086Trial || configuration===step087Trial) {
+  if(configuration===step08Trial || configuration===step086Trial || configuration===step087Trial || configuration===step088Trial) {
     // Regression bounds refer only to the fixed deployments above.
     if(!args.length || name==="E1" || name==="E1m")assert.equal(result.edge,0,name);
     if(name==="K4")assert(result.firstBow>0 && result.firstBow<88 && result.bowHits>=24);

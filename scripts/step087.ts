@@ -3,9 +3,11 @@ import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { cavalryScenario } from "../src/idlearmy/data/c3-scenarios";
 import { prototypeArmy } from "../src/idlearmy/data/c1-scenarios";
 import { scenarioSetup } from "../src/idlearmy/battle/scenario";
-import { step087Trial, step086Trial } from "../src/idlearmy/data/v43-tactics";
+import { step088Trial, step087Trial, step086Trial } from "../src/idlearmy/data/v43-tactics";
 
-function drill(kind:"shield"|"swordsman"|"spearman"|"cavalry"|"archer", count:number, configuration=step087Trial, stalled=false) {
+const tested=process.env.RETARGET ? step088Trial : step087Trial;
+
+function drill(kind:"shield"|"swordsman"|"spearman"|"cavalry"|"archer", count:number, configuration=tested, stalled=false) {
   const b=new ArmyBattle({...scenarioSetup(cavalryScenario("K2")),configuration,
     armies:[prototypeArmy("blue",[[kind,15,220,700]]),
       prototypeArmy("red",[["shield",15,220,495],["shield",15,820,155]])]});
@@ -58,7 +60,7 @@ for(const kind of ["shield","swordsman","spearman","archer","cavalry"] as const)
 
 for(const count of [2,3,15]) {
   const before=drill("shield",count,step086Trial,true);
-  const after=drill("shield",count,step087Trial,true);
+  const after=drill("shield",count,tested,true);
   assert(before.longest>=60 && before.pursue===0);
   assert(after.pursue>0 && after.longest<=(count<=3?7:15));
   assert(after.second<before.second);

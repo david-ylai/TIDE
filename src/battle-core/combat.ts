@@ -18,7 +18,7 @@ import type { createRunGuards } from "./run-guards";
 import type { RunGuards as BattleGuards } from "./run-guards";
 import type { createRunProjectiles } from "./run-projectiles";
 import type { createRunTactics } from "./run-tactics";
-import { beginFollow, nextContact } from "./soldier-ai/soldier-ai";
+import { beginFollow, nextContact, DynamicTargeting } from "./soldier-ai/soldier-ai";
 import type { createCharge } from "./charge";
 import type { BattleRules } from "./rules";
 import type { HeroCombatPolicy } from "./hero-policy";
@@ -48,6 +48,7 @@ export function createCombat(
   const { canCharge, closeForCharge, chargeTargets, finishRaidImpact, isBracedAgainst, isControlled, stagger } = charge;
 
   class CombatSystem {
+    private readonly targeting = rules.soldierAI?.dynamicTargeting ? new DynamicTargeting(rules) : undefined;
     observeAttackStart?: (
       source: Readonly<Soldier>,
       target: Readonly<Soldier>,
@@ -85,6 +86,7 @@ export function createCombat(
           this.guards.resetHold(event.targetId);
       });
       store.observeHealth((change) => {
+        this.targeting?.hurt(change);
         this.journal.recordHealth(change, store, heroKind);
         if (change.killed) this.attackFacts?.interrupt(change.unit, change.time);
       });
@@ -462,6 +464,8 @@ export function createCombat(
             this.attackFacts?.cancel(u.id, target.id, target, time, attackId);
           }
         }
+        if (this.targeting && !canCharge(u, time, this.terrain))
+          this.targeting.update(u, this.store, this.index, this.terrain, time, tick);
         if (
           u.attackAt >= 0 || u.followThrough || u.preparingPike ||
           time < u.cooldown ||

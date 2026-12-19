@@ -12,6 +12,7 @@ import { createShieldAI } from "./shield-ai";
 
 // Public battle integration surface. Data modules may import ai-config directly.
 export * from "./ai-config";
+export { DynamicTargeting } from "./dynamic-targeting";
 export { ArmyTactics } from "./army-ai";
 export { createSquadAI } from "./squad-ai";
 export { createMovementRecovery } from "./movement-recovery";

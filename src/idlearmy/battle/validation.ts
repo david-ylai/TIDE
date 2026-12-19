@@ -165,7 +165,8 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     invalid("rules.highlandBowAscent");
   if (rules.soldierAI !== undefined) {
     const ai = rules.soldierAI;
-    if (!ai || (ai.globalPursuit !== undefined && (ai.globalPursuit !== true || !ai.movingIntercept || !ai.relief)) ||
+    if (!ai || (ai.dynamicTargeting !== undefined && (ai.dynamicTargeting !== true || !ai.globalPursuit)) ||
+        (ai.globalPursuit !== undefined && (ai.globalPursuit !== true || !ai.movingIntercept || !ai.relief)) ||
         (ai.movingIntercept !== undefined && (ai.movingIntercept !== true || !ai.integrated || !ai.intercept)) ||
         (ai.integrated !== undefined && ai.integrated !== true) || !rules.cavalryTrial || rules.balance.hz !== soldierTickRate || !config.tactics ||
         [ai.flank,ai.recovery,ai.intercept,ai.coordination,ai.relief].some(v => typeof v !== "boolean"))
