@@ -13,7 +13,8 @@ export function beginFollow(u: Soldier, first: Soldier, tick: number, rules: Bat
 
 // Advance only to the earliest body on the original ray. A living first
 // victim can obstruct the path just like a friendly soldier.
-export function followStep(u: Soldier, tick: number, rules: BattleRules, terrain: BattleTerrain, index: SpatialIndex) {
+export function followStep(u: Soldier, tick: number, rules: BattleRules, terrain: BattleTerrain, index: SpatialIndex,
+  authorize?: () => boolean) {
   const run = u.followThrough, cfg = rules.cavalryTrial;
   if (!run || !cfg || tick > run.until || terrain.passages?.squads.has(u.squad) ||
       Math.abs(angleDelta(u.heading,run.heading)) > rules.charge.maxTurn) return false;
@@ -35,6 +36,7 @@ export function followStep(u: Soldier, tick: number, rules: BattleRules, terrain
   const next={x:u.x+dx*step,y:u.y+dy*step};
   if (step <= rules.balance.motionThreshold || !terrain.canMove(u,next,u.stats.radius) ||
       !terrain.sample(next.x,next.y).charge) return false;
+  if (authorize && !authorize()) return false;
   u.facing=run.heading;
   u.moving=true;
   u.movementIntent="engaging";

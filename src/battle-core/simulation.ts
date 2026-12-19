@@ -13,6 +13,7 @@ import type { CombatEffectSource } from "./combat-effects";
 import type { FormationCommandPlanner } from "./regiment-formation";
 import { DecisionSchedule, type DecisionIntervals } from "./decision-schedule";
 import type { BattleMovementPolicy } from "./movement-policy";
+import type { MovementArbiter } from "./soldier-ai/soldier-ai";
 import type { ContactPlanner } from "./contact-line";
 
 export interface BattleRuntime {
@@ -45,6 +46,8 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   private stepping = false;
   private failure?: Readonly<{ tick: number; message: string }>;
   private readonly decisions?: DecisionSchedule;
+  private readonly arbiter?: MovementArbiter;
+  describeMovement() { return this.arbiter?.inspect(); }
   private readonly contactLine?: ContactPlanner;
   readonly hz: number;
 
@@ -73,6 +76,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   ) {
     const { kernel } = runtime;
     this.hz = kernel.hz;
+    this.arbiter = kernel.movement.createArbiter();
     this.contactLine = kernel.movement.createContactLine();
     if (options.decisionIntervals)
       this.decisions = new DecisionSchedule(options.decisionIntervals);
@@ -151,6 +155,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
     this.index.rebuild(this.store.units);
     observer?.begin("movement");
     const aiStarted = measureAI ? performance.now() : 0;
+    this.arbiter?.begin(this.tick);
     kernel.movement.moveArmy(
       this.store,
       this.squads,
@@ -164,6 +169,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       this.decisions,
       this.options.marchPace,
       this.contactLine,
+      this.arbiter,
     );
     if (measureAI) this.measuredAI = performance.now() - aiStarted;
     observer?.begin("collision");
@@ -173,12 +179,14 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       this.terrain,
       this.options.opposingContactScale,
     );
+    this.arbiter?.settle(this.store);
     observer?.begin("motion");
     kernel.motion.settleMotion(this.store.units, this.terrain, dt, this.time, this.events);
     observer?.begin("spatial");
     this.index.rebuild(this.store.units);
     observer?.begin("combat");
     this.combat.tick(this.time, this.tick);
+    this.arbiter?.afterCombat(this.store, u => kernel.charge.isControlled(u,this.time) || this.time<(u.castUntil??0));
     observer?.begin("result");
     this.result = this.resolveResult();
     if (this.result !== null) this.onSettled?.(this.result);

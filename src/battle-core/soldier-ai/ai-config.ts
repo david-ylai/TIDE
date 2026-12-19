@@ -8,6 +8,7 @@ export interface SoldierAI {
   readonly globalPursuit?: true;
   readonly dynamicTargeting?: true;
   readonly distribution?: true;
+  readonly arbitration?: true;
   readonly flank: boolean;
   readonly recovery: boolean;
   readonly intercept: boolean;
@@ -127,4 +128,12 @@ export const tacticalParameters: TacticalParameters = Object.freeze({
   crowdingCost: 70,
   supportBenefit: 32,
   roleBenefit: 35,
+});
+
+export const reservationTicks = Object.freeze({
+  move: 4, attack: 12, fill: 8, flank: 8, gap: 6, landing: 6, lane: 12,
+});
+export const taskPriority = Object.freeze({
+  safety: 0, passage: 0, windup: 1, impact: 1, defense: 2, attack: 3,
+  charge: 4, fill: 4, gap: 5, flank: 5, reinforce: 6, march: 7, reserve: 8,
 });
