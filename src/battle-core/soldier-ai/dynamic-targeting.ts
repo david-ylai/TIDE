@@ -1,3 +1,4 @@
+import type { AttackBudget } from "./attack-budget";
 import type { Soldier } from "../domain";
 import type { BattleRules } from "../rules";
 import type { SoldierStore, HealthChange } from "../soldier-store";
@@ -26,7 +27,7 @@ export class DynamicTargeting {
       this.hits.set(change.unit.id,{id:change.sourceId,time:change.time,pending:true});
   }
 
-  update(u:Soldier,store:SoldierStore,index:SpatialIndex,terrain:BattleTerrain,time:number,tick:number) {
+  update(u:Soldier,store:SoldierStore,index:SpatialIndex,terrain:BattleTerrain,time:number,tick:number,budget?:AttackBudget) {
     if(u.hero || u.garrison || !u.regimentId || u.attackAt>=0 || u.preparingPike ||
       u.followThrough || u.recharge || u.ranged?.mode==="retreating") return;
     const lock=this.locks.get(u.id);
@@ -39,7 +40,8 @@ export class DynamicTargeting {
       gap(u,v)<=reach+v.stats.radius && (!u.supportForward || forwardOf(u,v,u.supportForward)) &&
       terrain.canAttack(u,v,u.kind==="archer") && legalThrust(style,u,v,index);
     const previous=lock && store.get(lock.id);
-    const current=valid(previous) ? previous : valid(proposed) ? proposed : undefined;
+    const open=(v:Soldier)=>!budget || u.kind!=="archer" || time<u.cooldown || !budget.covered(v);
+    const current=valid(previous) && open(previous) ? previous : valid(proposed) && open(proposed) ? proposed : undefined;
     // Respect released movement orders and ranged firing positions. A melee lock
     // that just became illegal can be replaced at contact without a new order.
     const released=u.kind==="archer" || !previous || previous.id!==u.target;
@@ -64,7 +66,7 @@ export class DynamicTargeting {
     if(hit) hit.pending=false;
     let best:Soldier|undefined, high=-Infinity, held=0;
     for(const v of index.nearby(u.x,u.y,reach,side)) {
-      if(!valid(v)) continue;
+      if(!valid(v) || !open(v)) continue;
       const victim=store.get(v.attackAt>=0?v.attackTarget:v.target);
       const backline=victim && victim.hp>0 && victim.team===u.team && victim.kind==="archer";
       const charging=v.kind==="cavalry" && (!!v.chargeArmed || !!v.followThrough);
@@ -79,6 +81,7 @@ export class DynamicTargeting {
       else if(u.meleeStyle==="shield") score+=backline?75:charging?25:0;
       else score+=(flank?22:0)+10*(1-distance)+(index.targetClaims(v.id)<=1?8:0);
       score-=Math.min(3,Math.max(0,index.targetClaims(v.id)-Number(u.target===v.id)-1))*5;
+      if(budget && u.kind!=="archer" && budget.crowded(v) && victim!==u && !charging) score*=.65;
       if(v===current) held=score;
       if(score>high || score===high && v.id<(best?.id??Infinity)) { high=score; best=v; }
     }

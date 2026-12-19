@@ -386,7 +386,7 @@ export function createMovement(
         }
         continue;
       }
-      if (decideSoldier(unit, store, terrain, index, time, command?.standby)) continue;
+      if (decideSoldier(unit, store, terrain, index, time, command?.standby || command?.chaseReserve?.has(unit.id))) continue;
       if (unit.recharge) {
         if (time < unit.recharge.until) continue;
         if (

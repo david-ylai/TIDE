@@ -7,6 +7,7 @@ export interface SoldierAI {
   readonly movingIntercept?: true;
   readonly globalPursuit?: true;
   readonly dynamicTargeting?: true;
+  readonly distribution?: true;
   readonly flank: boolean;
   readonly recovery: boolean;
   readonly intercept: boolean;

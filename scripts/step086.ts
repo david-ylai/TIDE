@@ -5,10 +5,10 @@ import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { cavalryScenario } from "../src/idlearmy/data/c3-scenarios";
 import { prototypeArmy } from "../src/idlearmy/data/c1-scenarios";
 import { scenarioSetup } from "../src/idlearmy/battle/scenario";
-import { step08Trial, step086Trial, step088Trial, step087Trial } from "../src/idlearmy/data/v43-tactics";
+import { step08Trial, step086Trial, step089Trial, step088Trial, step087Trial } from "../src/idlearmy/data/v43-tactics";
 import { snapshotBattleConfiguration } from "../src/idlearmy/battle/runtime";
 
-const tested=process.env.RETARGET ? step088Trial : process.env.PURSUIT ? step087Trial : step086Trial;
+const tested=process.env.DISTRIBUTE ? step089Trial : process.env.RETARGET ? step088Trial : process.env.PURSUIT ? step087Trial : step086Trial;
 
 function cross(configuration: typeof step08Trial, speed:number, start:number, reverse=false) {
   const b=new ArmyBattle({...scenarioSetup(cavalryScenario("K2")),configuration});

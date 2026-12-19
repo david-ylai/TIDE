@@ -18,7 +18,7 @@ import type { createRunGuards } from "./run-guards";
 import type { RunGuards as BattleGuards } from "./run-guards";
 import type { createRunProjectiles } from "./run-projectiles";
 import type { createRunTactics } from "./run-tactics";
-import { beginFollow, nextContact, DynamicTargeting } from "./soldier-ai/soldier-ai";
+import { beginFollow, nextContact, DynamicTargeting, AttackBudget } from "./soldier-ai/soldier-ai";
 import type { createCharge } from "./charge";
 import type { BattleRules } from "./rules";
 import type { HeroCombatPolicy } from "./hero-policy";
@@ -49,6 +49,7 @@ export function createCombat(
 
   class CombatSystem {
     private readonly targeting = rules.soldierAI?.dynamicTargeting ? new DynamicTargeting(rules) : undefined;
+    private readonly budget = rules.soldierAI?.distribution ? new AttackBudget(rules) : undefined;
     observeAttackStart?: (
       source: Readonly<Soldier>,
       target: Readonly<Soldier>,
@@ -205,6 +206,7 @@ export function createCombat(
       if (this.finished) return;
       this.store.setTime(time);
       this.guards.tick(time);
+      this.budget?.begin(this.store, this.impacts, this.terrain, v => this.guards.reduction(v, time));
       for (const u of this.store.units) {
         if (this.attackFacts && (u.hp <= 0 || u.attackAt < 0))
           this.attackFacts.interrupt(u, time);
@@ -465,7 +467,7 @@ export function createCombat(
           }
         }
         if (this.targeting && !canCharge(u, time, this.terrain))
-          this.targeting.update(u, this.store, this.index, this.terrain, time, tick);
+          this.targeting.update(u, this.store, this.index, this.terrain, time, tick, this.budget);
         if (
           u.attackAt >= 0 || u.followThrough || u.preparingPike ||
           time < u.cooldown ||
@@ -474,6 +476,7 @@ export function createCombat(
           continue;
         const target = this.store.get(u.target);
         if (!target || target.hp <= 0 || (strictEngagement && target.team === u.team)) continue;
+        if (this.budget && u.kind === "archer" && !u.hero && !u.garrison && this.budget.covered(target)) continue;
         if (u.supportForward && !forwardOf(u, target, u.supportForward)) continue;
         if (rules.cavalryTrial && canCharge(u, time, this.terrain) && !closeForCharge(u, target)) continue;
         if (!legalThrust(behaviorOf(rules, u), u, target, this.index)) continue;
@@ -494,6 +497,7 @@ export function createCombat(
         );
         u.attackAt = time + u.stats.windup;
         u.attackTarget = target.id;
+        this.budget?.commit(u, target, this.terrain, this.guards.reduction(target,time));
         if (rules.frontline === "v2" || rules.frontline === "v3") u.attackSupportForward = u.supportForward;
         u.cooldown = time + u.stats.interval;
         u.moving = false;

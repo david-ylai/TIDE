@@ -11,6 +11,7 @@ import type { FormationDecision, FormationStrategy } from "./formation-strategy"
 export interface RegimentCommand {
   pursuit?: Map<number, Point>;
   standby?: boolean;
+  chaseReserve?: Set<number>;
   reliefTarget?: number;
   tactic?: FormationDecision;
   center: Point;

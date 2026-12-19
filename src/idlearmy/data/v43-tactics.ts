@@ -15,7 +15,7 @@ export const v43B1Trial=snapshotBattleConfiguration({...v43TacticsTrial,
 // Explicit test profiles only. No change to the campaign's B.1 default.
 export function soldierTrial(ai: SoldierAI) {
   const key = [ai.flank, ai.recovery, ai.intercept, !!ai.impact, ai.coordination, ai.relief].map(Number).join("");
-  const version = (ai.dynamicTargeting ? "v43-soldiers-5-" : ai.globalPursuit ? "v43-soldiers-4-" : ai.movingIntercept ? "v43-soldiers-3-" : ai.integrated ? "v43-soldiers-2-" : "v43-soldiers-1-") + key;
+  const version = (ai.distribution ? "v43-soldiers-6-" : ai.dynamicTargeting ? "v43-soldiers-5-" : ai.globalPursuit ? "v43-soldiers-4-" : ai.movingIntercept ? "v43-soldiers-3-" : ai.integrated ? "v43-soldiers-2-" : "v43-soldiers-1-") + key;
   return snapshotBattleConfiguration({
     ...v43B1Trial, version, rulesVersion: version,
     rules: { ...v43B1Trial.rules, soldierAI: ai },
@@ -27,3 +27,4 @@ export const step08Trial = soldierTrial(integratedPreset);
 export const step086Trial = soldierTrial({ ...integratedPreset, movingIntercept: true });
 export const step087Trial = soldierTrial({ ...integratedPreset, movingIntercept: true, globalPursuit: true });
 export const step088Trial = soldierTrial({ ...integratedPreset, movingIntercept: true, globalPursuit: true, dynamicTargeting: true });
+export const step089Trial = soldierTrial({ ...step088Trial.rules.soldierAI!, distribution: true });

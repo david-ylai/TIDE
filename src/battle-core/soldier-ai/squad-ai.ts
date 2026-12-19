@@ -23,6 +23,7 @@ export function createSquadAI(rules: BattleRules) {
     if (!relief || !index) return;
     for (const c of commands.values()) {
       c.standby = false;
+      c.chaseReserve?.clear();
       c.reliefTarget = undefined;
     }
     relief.update(positions, commands, terrain, time, index);

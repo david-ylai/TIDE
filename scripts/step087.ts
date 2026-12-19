@@ -3,9 +3,9 @@ import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { cavalryScenario } from "../src/idlearmy/data/c3-scenarios";
 import { prototypeArmy } from "../src/idlearmy/data/c1-scenarios";
 import { scenarioSetup } from "../src/idlearmy/battle/scenario";
-import { step088Trial, step087Trial, step086Trial } from "../src/idlearmy/data/v43-tactics";
+import { step089Trial, step088Trial, step087Trial, step086Trial } from "../src/idlearmy/data/v43-tactics";
 
-const tested=process.env.RETARGET ? step088Trial : step087Trial;
+const tested=process.env.DISTRIBUTE ? step089Trial : process.env.RETARGET ? step088Trial : step087Trial;
 
 function drill(kind:"shield"|"swordsman"|"spearman"|"cavalry"|"archer", count:number, configuration=tested, stalled=false) {
   const b=new ArmyBattle({...scenarioSetup(cavalryScenario("K2")),configuration,
