@@ -10,6 +10,7 @@ export interface SoldierAI {
   readonly distribution?: true;
   readonly arbitration?: true;
   readonly frontRank?: true;
+  readonly envelopment?: true;
   readonly flank: boolean;
   readonly recovery: boolean;
   readonly intercept: boolean;
@@ -142,4 +143,10 @@ export const taskPriority = Object.freeze({
 // Lateral, advance and voluntary retreat in body diameters, then idle ticks.
 export const frontLimits = Object.freeze({
   shield: [0.75,1,0.5,12], sword: [2,2,1,6], pike: [1,1,1,8], mounted: [3,3,1.5,4],
+} as const);
+
+export const openingRules = Object.freeze({
+  // Minimum clear width, unsupported and supported depth in body diameters.
+  sword: [1.15,3,6], shield: [1.35,1,2], pike: [1.30,1.5,3], mounted: [1.40,4,8],
+  gallop: [1.60,4,8],
 } as const);

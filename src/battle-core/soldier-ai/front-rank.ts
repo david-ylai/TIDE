@@ -49,6 +49,7 @@ export class FrontRank {
   private reserves=new Set<number>();
   private protectedIds=new Set<number>();
   inspect() { return this.records.map(r=>({...r,point:copy(r.point)})); }
+  reserved(id:number) { return this.reserves.has(id); }
   protected(id:number) { return this.protectedIds.has(id); }
   reset() { this.reserves.clear();this.seats.clear();this.records=[];this.idle.clear();this.protectedIds.clear(); }
 

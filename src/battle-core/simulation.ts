@@ -57,6 +57,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   get fault() { return this.failure; }
   get acceptsCommands(): boolean { return this.result === null && !this.failure; }
   describeFrontRank() { return this.contactLine?.inspectFront?.(); }
+  describeManeuvers() { return this.contactLine?.inspectManeuvers?.(); }
   describeContactLine() { return this.contactLine?.inspect(); }
 
   protected constructor(

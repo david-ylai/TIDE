@@ -13,7 +13,7 @@ import { FrontBearing, type DynamicFrontageRules } from "./front-bearing";
 import { FrontRecovery } from "./front-recovery";
 import { behaviorOf, legalThrust } from "./melee-behavior";
 import type { BattleRules } from "./rules";
-import { FrontRank, pikePocket, nearbyShields } from "./soldier-ai/soldier-ai";
+import { Envelopment, FrontRank, pikePocket, nearbyShields } from "./soldier-ai/soldier-ai";
 
 type Stage = NonNullable<LineOrder["stage"]>;
 type Claim = { point: Point; radius: number; owner?: number };
@@ -46,6 +46,8 @@ export class EffectiveFrontage implements ContactPlanner {
   private readonly shared?: SharedFrontage;
   private readonly bearing?: FrontBearing;
   private readonly recovery?: FrontRecovery;
+  private readonly maneuvers?: Envelopment[];
+  inspectManeuvers() { return this.maneuvers?.flatMap(m=>m.inspect())??[]; }
   private readonly ranks?: FrontRank[];
   inspectFront() { return this.ranks?.flatMap(r=>r.inspect())??[]; }
   protectedFront(id:number) { return this.ranks?.some(r=>r.protected(id))??false; }
@@ -56,6 +58,7 @@ export class EffectiveFrontage implements ContactPlanner {
     private readonly contactWrap = false, shared?: SharedFrontageRules, dynamic?: DynamicFrontageRules,
     readonly meleeBehaviors?: BattleRules["meleeBehaviors"], private readonly stableMountedRoute = false,
     private readonly ai?: BattleRules["soldierAI"]) {
+    if (ai?.envelopment) this.maneuvers=[new Envelopment(),new Envelopment()];
     if (ai?.frontRank) this.ranks=[new FrontRank(),new FrontRank()];
     this.continuous = dynamic?.continuousSupport === true;
     this.regroup = dynamic?.rejoin !== undefined;
@@ -81,10 +84,10 @@ export class EffectiveFrontage implements ContactPlanner {
     terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time = 0, lethal?:ReadonlySet<number>) {
     this.orders.clear();
     this.frameAxes.clear();
-    if (terrain.highland) { this.ranks?.forEach(r=>r.reset()); return; }
+    if (terrain.highland) { this.ranks?.forEach(r=>r.reset()); this.maneuvers?.forEach(m=>m.reset()); return; }
     const sides = [0, 1].map(team => positions.filter(p => p.squad.team === team));
     const bySquad = this.shared && new Map(positions.map(p => [p.squad.id, p]));
-    if (!sides[0].length || !sides[1].length) { this.ranks?.forEach(r=>r.reset()); return; }
+    if (!sides[0].length || !sides[1].length) { this.ranks?.forEach(r=>r.reset()); this.maneuvers?.forEach(m=>m.reset()); return; }
     this.axis ??= basis(center(sides[0]), center(sides[1]));
     const teamSide = this.axis.side;
     const flankFor = (p: SquadPosition) => p.squad.regimentId ? commands.get(p.squad.regimentId)?.flankManeuver : undefined;
@@ -220,6 +223,8 @@ export class EffectiveFrontage implements ContactPlanner {
       }
       const expired=this.ranks?.[team].update(groups,commands,this.frameAxes,ready,this.orders,
         terrain,index,Math.round(time*20),this.softCollision,lethal);
+      if(this.ranks) this.maneuvers?.[team].update(groups,commands,this.frameAxes,ready,this.orders,
+        this.ranks[team],terrain,index,Math.round(time*20),this.softCollision,sides[other]);
       if(expired?.size) for(const p of groups) for(const u of p.living) if(expired.has(u.id)) {
         // Wake this soldier only. Other members retain valid paths and slots.
         u.thinkAt=0;

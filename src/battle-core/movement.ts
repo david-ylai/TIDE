@@ -325,7 +325,7 @@ export function createMovement(
             options.push({task:"charge"});
           else if (flank?.phase==="march" && !line) options.push({task:"flank"});
           if (line && !mounted && !line.reason && contactLine?.shouldMove(u,line)) {
-            const task: "fill"|"flank"|"attack"|"march"=line.role==="fill" ? "fill" : line.role==="outer" || line.role==="extension" ?
+            const task: "gap"|"fill"|"flank"|"attack"|"march"=line.maneuver==="gap" ? "gap" : line.role==="fill" ? "fill" : line.role==="outer" || line.role==="extension" ?
               "flank" : line.stage==="engage" || line.reservation ? "attack" : "march";
             const claim=task==="march" || (!line.reservation && task!=="fill") ? undefined :
               {kind:task,point:line.reservation??line.point,route:line.lineSquad,target:line.approachTarget??line.guard} as const;

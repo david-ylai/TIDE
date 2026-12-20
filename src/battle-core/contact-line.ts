@@ -30,10 +30,12 @@ export interface LineOrder {
   readonly reengaging?: boolean;
   readonly idleSeconds?: number;
   readonly approachTarget?: number;
+  readonly maneuver?: "gap" | "flank";
 }
 
 export interface ContactPlanner {
   inspectFront?(): import("./soldier-ai/soldier-ai").FrontRecord[];
+  inspectManeuvers?(): import("./soldier-ai/soldier-ai").ManeuverRecord[];
   protectedFront?(id:number):boolean;
   readonly stable: boolean;
   readonly activeFronts: boolean;
