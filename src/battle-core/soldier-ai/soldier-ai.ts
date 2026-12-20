@@ -12,6 +12,7 @@ import { createShieldAI } from "./shield-ai";
 
 // Public battle integration surface. Data modules may import ai-config directly.
 export * from "./ai-config";
+export { FrontRank, type FrontRecord } from "./front-rank";
 export { MovementArbiter } from "./movement-arbiter";
 export { DynamicTargeting } from "./dynamic-targeting";
 export { AttackBudget } from "./attack-budget";

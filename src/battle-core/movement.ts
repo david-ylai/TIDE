@@ -197,6 +197,7 @@ export function createMovement(
     marchPace?: FormationPacePolicy,
     contactLine?: ContactPlanner,
     arbiter?: MovementArbiter,
+    lethal?: ReadonlySet<number>,
   ): void {
     const advance: typeof moveStep = arbiter ? (...args) => {
       if (arbiter.commit(args[0].id)) moveStep(...args);
@@ -301,7 +302,7 @@ export function createMovement(
         decisions,
         terrain.passages?.squads,
       );
-    if (regiments) contactLine?.update(positions, regiments.commands, terrain, index, terrain.passages?.squads, time);
+    if (regiments) contactLine?.update(positions, regiments.commands, terrain, index, terrain.passages?.squads, time, lethal);
     if (arbiter) {
       // Reserve explicit orders only. Projected window routes are transient planner hints.
       for (const u of store.units) {

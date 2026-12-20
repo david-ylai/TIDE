@@ -13,7 +13,7 @@ import { FrontBearing, type DynamicFrontageRules } from "./front-bearing";
 import { FrontRecovery } from "./front-recovery";
 import { behaviorOf, legalThrust } from "./melee-behavior";
 import type { BattleRules } from "./rules";
-import { pikePocket, nearbyShields } from "./soldier-ai/soldier-ai";
+import { FrontRank, pikePocket, nearbyShields } from "./soldier-ai/soldier-ai";
 
 type Stage = NonNullable<LineOrder["stage"]>;
 type Claim = { point: Point; radius: number; owner?: number };
@@ -46,6 +46,9 @@ export class EffectiveFrontage implements ContactPlanner {
   private readonly shared?: SharedFrontage;
   private readonly bearing?: FrontBearing;
   private readonly recovery?: FrontRecovery;
+  private readonly ranks?: FrontRank[];
+  inspectFront() { return this.ranks?.flatMap(r=>r.inspect())??[]; }
+  protectedFront(id:number) { return this.ranks?.some(r=>r.protected(id))??false; }
   private readonly continuous: boolean;
   private readonly regroup: boolean;
 
@@ -53,6 +56,7 @@ export class EffectiveFrontage implements ContactPlanner {
     private readonly contactWrap = false, shared?: SharedFrontageRules, dynamic?: DynamicFrontageRules,
     readonly meleeBehaviors?: BattleRules["meleeBehaviors"], private readonly stableMountedRoute = false,
     private readonly ai?: BattleRules["soldierAI"]) {
+    if (ai?.frontRank) this.ranks=[new FrontRank(),new FrontRank()];
     this.continuous = dynamic?.continuousSupport === true;
     this.regroup = dynamic?.rejoin !== undefined;
     if (shared) this.shared = new SharedFrontage(shared, softCollision, this.continuous);
@@ -74,13 +78,13 @@ export class EffectiveFrontage implements ContactPlanner {
   }
 
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
-    terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time = 0) {
+    terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time = 0, lethal?:ReadonlySet<number>) {
     this.orders.clear();
     this.frameAxes.clear();
-    if (terrain.highland) return;
+    if (terrain.highland) { this.ranks?.forEach(r=>r.reset()); return; }
     const sides = [0, 1].map(team => positions.filter(p => p.squad.team === team));
     const bySquad = this.shared && new Map(positions.map(p => [p.squad.id, p]));
-    if (!sides[0].length || !sides[1].length) return;
+    if (!sides[0].length || !sides[1].length) { this.ranks?.forEach(r=>r.reset()); return; }
     this.axis ??= basis(center(sides[0]), center(sides[1]));
     const teamSide = this.axis.side;
     const flankFor = (p: SquadPosition) => p.squad.regimentId ? commands.get(p.squad.regimentId)?.flankManeuver : undefined;
@@ -213,6 +217,12 @@ export class EffectiveFrontage implements ContactPlanner {
         for (const u of group.living)
           this.applyRecovery(u, actual, index, terrain, claimed, time, ready.has(u.id), detachedStale.has(u.id),
             !!commands.get(group.squad.regimentId!)?.mountedContact?.individualMelee);
+      }
+      const expired=this.ranks?.[team].update(groups,commands,this.frameAxes,ready,this.orders,
+        terrain,index,Math.round(time*20),this.softCollision,lethal);
+      if(expired?.size) for(const p of groups) for(const u of p.living) if(expired.has(u.id)) {
+        // Wake this soldier only. Other members retain valid paths and slots.
+        u.thinkAt=0;
       }
     }
   }

@@ -56,6 +56,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   }
   get fault() { return this.failure; }
   get acceptsCommands(): boolean { return this.result === null && !this.failure; }
+  describeFrontRank() { return this.contactLine?.inspectFront?.(); }
   describeContactLine() { return this.contactLine?.inspect(); }
 
   protected constructor(
@@ -170,6 +171,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       this.options.marchPace,
       this.contactLine,
       this.arbiter,
+      this.combat.frontThreats(this.time),
     );
     if (measureAI) this.measuredAI = performance.now() - aiStarted;
     observer?.begin("collision");
@@ -178,6 +180,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       this.index,
       this.terrain,
       this.options.opposingContactScale,
+      this.contactLine,
     );
     this.arbiter?.settle(this.store);
     observer?.begin("motion");

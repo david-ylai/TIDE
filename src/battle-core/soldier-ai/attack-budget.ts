@@ -15,15 +15,17 @@ export class AttackBudget {
   crowded(v:Soldier) { return (this.melee.get(v.id)??0)>=4; }
 
   begin(store:SoldierStore,impacts:readonly Impact[],terrain:BattleTerrain,
-    protection:(target:Soldier)=>number) {
+    protection:(target:Soldier)=>number, launchedOnly=false) {
     this.arrows.clear();
     this.melee.clear();
     for(const shot of impacts) {
+      if(launchedOnly && !shot.launched) continue;
       if(shot.kind!=="arrow" || shot.projectilePath || shot.radius || shot.skill) continue;
       const v=store.get(shot.target);
       if(v && v.hp>0 && v.team!==shot.team)
         this.arrow({x:shot.originX,y:shot.originY},v,shot.damage,terrain,protection(v));
     }
+    if(launchedOnly) return;
     for(const u of store.units) if(u.hp>0 && u.attackAt>=0 && !u.hero) {
       const v=store.get(u.attackTarget);
       if(v && v.hp>0 && v.team!==u.team &&

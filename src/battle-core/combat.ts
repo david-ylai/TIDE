@@ -50,6 +50,11 @@ export function createCombat(
   class CombatSystem {
     private readonly targeting = rules.soldierAI?.dynamicTargeting ? new DynamicTargeting(rules) : undefined;
     private readonly budget = rules.soldierAI?.distribution ? new AttackBudget(rules) : undefined;
+    frontThreats(time:number) {
+      if (!rules.soldierAI?.frontRank || !this.budget) return;
+      this.budget.begin(this.store,this.impacts,this.terrain,v=>this.guards.reduction(v,time),true);
+      return new Set(this.store.units.filter(u=>u.hp>0 && this.budget!.covered(u)).map(u=>u.id));
+    }
     observeAttackStart?: (
       source: Readonly<Soldier>,
       target: Readonly<Soldier>,

@@ -24,6 +24,7 @@ export function createCollision(
     index: SpatialIndex,
     terrain: BattleTerrain,
     opposingContactScale = 1,
+    line?: import("./contact-line").ContactPlanner,
   ): void {
     let workspace = workspaces.get(store);
     if (!workspace) {
@@ -80,10 +81,19 @@ export function createCollision(
         maxPush = Math.max(maxPush, push);
         const fromU = sweep ? { x: u.x, y: u.y } : undefined;
         const fromV = sweep ? { x: v.x, y: v.y } : undefined;
-        u.x -= (dx / distance) * push;
-        u.y -= (dy / distance) * push;
-        v.x += (dx / distance) * push;
-        v.y += (dy / distance) * push;
+        // Only a lower-priority incoming replacement yields, and only into free terrain.
+        let share=1;
+        if (rules.soldierAI?.frontRank && line && u.team===v.team) {
+          const yields=(a:Soldier,b:Soldier,sign:number)=>a.moving && line.get(a.id)?.role==="fill" &&
+            !line.protectedFront?.(a.id) && line.protectedFront?.(b.id) &&
+            terrain.canMove(a,{x:a.x+sign*dx/distance*push*2,y:a.y+sign*dy/distance*push*2},a.stats.radius);
+          if(yields(u,v,-1)) share=2;
+          else if(yields(v,u,1)) share=0;
+        }
+        u.x -= (dx / distance) * push*share;
+        u.y -= (dy / distance) * push*share;
+        v.x += (dx / distance) * push*(2-share);
+        v.y += (dy / distance) * push*(2-share);
         // On an obstacle-free map an in-bounds projection is an exact no-op.
         // Highland segment constraints always run, even when the endpoint is free.
         if (!openTerrain || !terrain.isFree(u, u.stats.radius))
