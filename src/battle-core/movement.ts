@@ -1,3 +1,4 @@
+import { coastStep } from "./soldier-ai/charge-waves";
 import { liveTail } from "./soldier-ai/mounted-lanes";
 import type { Point, Soldier, Squad, Team } from "./domain";
 import type { SoldierStore } from "./soldier-store";
@@ -174,9 +175,16 @@ export function createMovement(
     unit.intendedTravel = { x: unit.x - unit.prevX, y: unit.y - unit.prevY };
   }
 
+  function finishRun(unit:Soldier,target:Soldier){
+    if(!rules.soldierAI?.chargeWaves || !unit.chargeSpent || unit.chargeDistance<=0)return false;
+    const room=Math.hypot(target.x-unit.x,target.y-unit.y)-unit.stats.radius-target.stats.radius;
+    return room>0 && unit.chargeDistance+room>=B.chargeRunup;
+  }
+
   function closeMounted(unit: Soldier, target: Soldier, terrain: BattleTerrain, index: SpatialIndex, dt: number, time: number,
     travel?: Point, arbiter?: MovementArbiter) {
-    if (!rules.cavalryTrial || !canCharge(unit, time, terrain) || closeForCharge(unit, target)) return;
+    if (!rules.cavalryTrial || (!canCharge(unit, time, terrain) && !finishRun(unit,target)) || closeForCharge(unit, target)) return;
+    if(rules.soldierAI?.chargeWaves && unit.chargeSpent)unit.chargeGoal={x:target.x,y:target.y};
     unit.movementIntent = "engaging";
     arbiter?.replace(unit.id,"impact");
     if (arbiter && !arbiter.commit(unit.id)) return;
@@ -314,7 +322,7 @@ export function createMovement(
         if (isControlled(u,time) || time<(u.castUntil??0)) options.push({task:"safety"});
         if (u.attackAt>=0 && (store.get(u.attackTarget)?.hp??0)>0) options.push({task:"windup"});
         if (fileGoals?.has(u.id) && !options.length) options.push({task:"passage"});
-        if (u.followThrough && !options.length) options.push({task:"impact"});
+        if ((u.followThrough || u.coast) && !options.length) options.push({task:"impact"});
         if (cmd?.standby || cmd?.chaseReserve?.has(u.id)) options.push({task:"reserve"});
         // GlobalPursuit has already checked loss/stall, transit and local engagement.
         // Its replacement order invalidates slots on the abandoned line.
@@ -373,6 +381,20 @@ export function createMovement(
       if (experimentalFrontage) unit.movementWait = undefined;
       unit.movementIntent = "holding";
       if (unit.hp <= 0) continue;
+      if(rules.soldierAI?.chargeWaves && unit.kind==="cavalry"){
+        unit.coastingStep=false;
+        unit.chargeGoal=undefined;
+        if(unit.coast){
+          if(unit.attackAt<0 && !isControlled(unit,time) && time>=(unit.castUntil??0) &&
+            !fileGoals?.has(unit.id) && !terrain.passages?.squads.has(unit.squad) &&
+            coastStep(unit,terrain,index,rules,dt,()=>!arbiter || arbiter.commit(unit.id))){
+            index.changeTarget(unit,-1);
+            continue;
+          }
+          unit.coast=undefined;
+          if(arbiter?.task(unit.id)==="impact")arbiter.replace(unit.id,"march");
+        }
+      }
       if (unit.preparingPike) unit.preparingPike = false;
       if (arbiter?.task(unit.id)==="safety") {
         unit.followThrough=unit.stuck=undefined;
@@ -474,6 +496,12 @@ export function createMovement(
       }
       const squad = squads[unit.squad];
       const pursuit = command?.pursuit?.get(unit.id);
+      if(rules.soldierAI?.chargeWaves && unit.kind==="cavalry" && unit.chargeSpent &&
+          !terrain.highland && !squad?.holdArea && !command?.standby && !command?.waiting){
+        const front=bySquad.get(command?.targetSquad??-1);
+        const goal=pursuit??(front && front.squad.team!==unit.team ? front : undefined);
+        if(goal)unit.chargeGoal={x:goal.x,y:goal.y};
+      }
       if (pursuit !== undefined && unit.attackAt < 0 && (!arbiter || arbiter.task(unit.id)==="reinforce")) {
         const style = behaviorOf(rules, unit);
         if (!nearestAttackTarget(unit, terrain, index, terrain.attackRange(unit),
@@ -604,6 +632,10 @@ export function createMovement(
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
           if (contactLine?.stable) unit.avoidance = unit.stuck = undefined;
+          if(rules.soldierAI?.chargeWaves && unit.chargeSpent && (canCharge(unit,time,terrain) || finishRun(unit,target))){
+            closeMounted(unit,target,terrain,index,dt,time,previousTravel,arbiter);
+            continue;
+          }
           const contact = rules.meleeContact;
           if (contact && (unit.kind === "infantry" || style) && unit.cooldown - time >= dt) {
             const dx = target.x - unit.x, dy = target.y - unit.y;

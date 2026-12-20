@@ -82,9 +82,9 @@ export function createCharge(
   ): boolean {
     return (
       unit.kind === "cavalry" &&
-      (!rules.cavalryTrial || !unit.chargeSpent && !terrain.passages?.squads.has(unit.squad)) &&
+      (!rules.cavalryTrial || (!unit.chargeSpent || !!rules.soldierAI?.chargeWaves && !!unit.chargeArmed) && !terrain.passages?.squads.has(unit.squad)) &&
       unit.hp > 0 &&
-      time >= unit.chargeReadyAt &&
+      (!!rules.soldierAI?.chargeWaves || time >= unit.chargeReadyAt) &&
       unit.chargeDistance >= B.chargeRunup &&
       !isControlled(unit, time) &&
       terrain.sample(unit.x, unit.y).charge

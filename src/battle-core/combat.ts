@@ -19,6 +19,7 @@ import type { RunGuards as BattleGuards } from "./run-guards";
 import type { createRunProjectiles } from "./run-projectiles";
 import type { createRunTactics } from "./run-tactics";
 import { beginFollow, nextContact, DynamicTargeting, AttackBudget } from "./soldier-ai/soldier-ai";
+import { afterImpact } from "./soldier-ai/charge-waves";
 import type { createCharge } from "./charge";
 import type { BattleRules } from "./rules";
 import type { HeroCombatPolicy } from "./hero-policy";
@@ -224,6 +225,7 @@ export function createCombat(
           }
           continue;
         }
+        if (u.coastingStep) continue;
         if (time < (u.castUntil ?? 0)) continue;
         if (u.recharge) continue;
         // Pikes must face the rider: a flank hit is not magically countered.
@@ -270,7 +272,7 @@ export function createCombat(
             }
             resetChargeDistance(u);
             if (rules.cavalryTrial) u.chargeSpent = true;
-            u.chargeReadyAt = time + B.chargeCooldown;
+            u.chargeReadyAt = rules.soldierAI?.chargeWaves ? 0 : time + B.chargeCooldown;
             u.attackAt = -1;
             this.attackFacts?.interrupt(u, time);
             stagger(pike, u, R.pikeStopSeconds, time, this.journal);
@@ -298,7 +300,10 @@ export function createCombat(
           const victim = nextContact(u,this.index,this.terrain,rules);
           if (victim) {
             u.followThrough = undefined;
+            const oldX=victim.x,oldY=victim.y;
             this.damage(u,victim,(u.stats.damage+hit.bonus)*hit.second,time,true,undefined,u,run.attackId);
+            if(rules.soldierAI?.chargeWaves)
+              afterImpact(u,victim,Math.hypot(victim.x-oldX,victim.y-oldY)>0,this.index,rules);
             stagger(u,victim,hit.stun/B.hz,time,this.journal,hit.stun);
             this.journal.publish({type:"chargeImpact",amount:1,team:u.team},time,u.id,victim.id,u);
           }
@@ -426,6 +431,7 @@ export function createCombat(
                         R.secondaryDistanceFloor,
                         1 - Math.hypot(dx, dy) / R.splashReach,
                       );
+                const oldX=victim.x,oldY=victim.y;
                 this.damage(
                   u,
                   victim,
@@ -438,6 +444,10 @@ export function createCombat(
                 );
                 stagger(u, victim, hit ? hit.stun/B.hz : R.staggerSeconds, time, this.journal, hit?.stun);
                 if (hit) beginFollow(u,victim,tick,rules,attackId);
+                if(rules.soldierAI?.chargeWaves){
+                  u.chargeRound=(u.chargeRound??0)+1;
+                  afterImpact(u,victim,Math.hypot(victim.x-oldX,victim.y-oldY)>0,this.index,rules);
+                }
               }
               this.journal.publish(
                 { type: "chargeImpact", amount: targets.length, team: u.team },
@@ -448,7 +458,7 @@ export function createCombat(
               );
               resetChargeDistance(u);
               if (rules.cavalryTrial) u.chargeSpent = true;
-              u.chargeReadyAt = time + B.chargeCooldown;
+              u.chargeReadyAt = rules.soldierAI?.chargeWaves ? 0 : time + B.chargeCooldown;
               finishRaidImpact(u, time);
               if (!rules.cavalryTrial) reformRider(u, time, this.runEffects, this.terrain);
             } else {

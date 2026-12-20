@@ -5,10 +5,10 @@ import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { cavalryScenario } from "../src/idlearmy/data/c3-scenarios";
 import { prototypeArmy } from "../src/idlearmy/data/c1-scenarios";
 import { scenarioSetup } from "../src/idlearmy/battle/scenario";
-import { step08Trial, step0810ETrial, step086Trial, step089Trial, step088Trial, step087Trial } from "../src/idlearmy/data/v43-tactics";
+import { step08Trial, step0810FTrial,step0810ETrial, step086Trial, step089Trial, step088Trial, step087Trial } from "../src/idlearmy/data/v43-tactics";
 import { snapshotBattleConfiguration } from "../src/idlearmy/battle/runtime";
 
-const tested=process.env.LANES ? step0810ETrial : process.env.DISTRIBUTE ? step089Trial : process.env.RETARGET ? step088Trial : process.env.PURSUIT ? step087Trial : step086Trial;
+const tested=process.env.WAVES ? step0810FTrial : process.env.LANES ? step0810ETrial : process.env.DISTRIBUTE ? step089Trial : process.env.RETARGET ? step088Trial : process.env.PURSUIT ? step087Trial : step086Trial;
 
 function cross(configuration: typeof step08Trial, speed:number, start:number, reverse=false) {
   const b=new ArmyBattle({...scenarioSetup(cavalryScenario("K2")),configuration});
@@ -60,7 +60,7 @@ lostTarget();
 assert.throws(()=>snapshotBattleConfiguration({...tested,rules:{...tested.rules,
   soldierAI:{...tested.rules.soldierAI!,intercept:false}}}),/rules.soldierAI/);
 const stationary=cross(tested,0,0), baseline=cross(step08Trial,0,0);
-if(tested===step0810ETrial){
+if(tested===step0810ETrial || tested===step0810FTrial){
   assert(stationary.first>0 && stationary.first<=baseline.first && stationary.firstContact>0 &&
     stationary.firstContact<=baseline.firstContact && stationary.individual===0 && stationary.longest===0);
 } else assert.deepEqual(baseline,stationary);

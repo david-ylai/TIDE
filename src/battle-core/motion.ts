@@ -1,3 +1,4 @@
+import { forwardTravel } from "./soldier-ai/charge-waves";
 import type { Soldier } from "./domain";
 import type { BattleTerrain } from "./terrain";
 import type { SpatialIndex } from "./spatial-index";
@@ -65,8 +66,10 @@ export function createMotion(
       if (travel === distance) break;
     }
     const moved = Math.hypot(target.x - x, target.y - y);
-    if (target.kind === "cavalry" && moved >= R.interruptKnockback)
+    if (target.kind === "cavalry" && moved >= R.interruptKnockback) {
       resetChargeDistance(target);
+      if(rules.soldierAI?.chargeWaves)target.coast=target.followThrough=undefined;
+    }
     return moved;
   }
 
@@ -101,9 +104,12 @@ export function createMotion(
           u.walkDistance = (u.walkDistance ?? 0) + distance;
         u.facing = Math.atan2(intended?.x ?? dx, -(intended?.y ?? dy));
       }
-      if (u.kind === "cavalry" && (!rules.cavalryTrial || !u.chargeSpent)) {
+      const repeat=rules.soldierAI?.chargeWaves && u.kind==="cavalry" && u.chargeSpent;
+      if (u.kind === "cavalry" && (!rules.cavalryTrial || !u.chargeSpent || repeat)) {
+        const credit=repeat ? forwardTravel(u,distance,rules,dt) : distance;
         const surface = terrain.sample(u.x, u.y).charge;
-        if (!surface || isControlled(u, time)) resetChargeDistance(u);
+        if (!surface || isControlled(u, time) || (repeat && (u.coastingStep || u.followThrough ||
+          terrain.passages?.squads.has(u.squad) || (u.moving && credit<B.motionThreshold)))) resetChargeDistance(u);
         else if (u.moving) {
           const heading = u.facing!;
           const turn =
@@ -118,11 +124,11 @@ export function createMotion(
           if (turn > R.maxTurn) resetChargeDistance(u);
           u.chargeHeading ??= heading;
           u.chargeStoppedSeconds = 0;
-          u.chargeDistance = Math.min(B.chargeRunup, u.chargeDistance + distance);
+          u.chargeDistance = Math.min(B.chargeRunup, u.chargeDistance + credit);
           if (
             !u.chargeArmed &&
             u.chargeDistance >= B.chargeRunup &&
-            time >= u.chargeReadyAt
+            (rules.soldierAI?.chargeWaves || time >= u.chargeReadyAt)
           ) {
             u.chargeArmed = true;
             events?.publish(
