@@ -16,6 +16,7 @@ export interface RegimentFlank {
   readonly slotLead?: number;
   readonly impactLine?: true;
   readonly mountedApproach?: true;
+  readonly braking?: true;
 }
 
 interface Plan {

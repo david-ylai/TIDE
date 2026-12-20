@@ -1,3 +1,4 @@
+import { liveTail } from "./soldier-ai/mounted-lanes";
 import type { Point, Soldier, Squad, Team } from "./domain";
 import type { SoldierStore } from "./soldier-store";
 import type { SpatialIndex } from "./spatial-index";
@@ -400,9 +401,11 @@ export function createMovement(
       // Arrival of the lead rank releases the march route, not every rider's
       // momentum. Only an existing run-up may finish during the tail window.
       if (contact && !unit.chargeSpent && unit.attackAt < 0 &&
-          (time >= contact.until || unit.chargeDistance <= 0 ||
+          ((contact.activeTail ? !contact.activeTail.has(unit.id) :
+            contact.dynamic ? !liveTail(unit,contact.forward,store.units,terrain,dt) : time >= contact.until) ||
+            unit.chargeDistance <= 0 ||
             (unit.chargeStoppedSeconds ?? 0) >= dt*(contact.retainMarch?3:1) ||
-            unit.chargeDistance + (contact.until-time)*unit.stats.speed*(1+rules.cavalryTrial!.speedGain) < B.chargeRunup ||
+            !contact.activeTail && !contact.dynamic && unit.chargeDistance + (contact.until-time)*unit.stats.speed*(1+rules.cavalryTrial!.speedGain) < B.chargeRunup ||
             terrain.passages?.squads.has(unit.squad))) {
         unit.chargeSpent = true;
         unit.chargeArmed = false;
@@ -507,10 +510,13 @@ export function createMovement(
         const dx = command.destination.x - flank.center.x, dy = command.destination.y - flank.center.y;
         const lead = Math.min(1, (flank.slotLead??B.anchorLead) / (Math.hypot(dx, dy) || 1));
         const next = { x: flank.center.x + dx * lead + offset.x, y: flank.center.y + dy * lead + offset.y };
-        let speed=unit.stats.speed;
+        let speed=flank.braking ? unit.stats.speed*.7 : unit.stats.speed;
         if(flank.slotLead!==undefined) {
           const d=Math.hypot(dx,dy)||1;
-          const forward=(dx*(next.x-unit.x)+dy*(next.y-unit.y))/d;
+          const slotAdvance=(dx*(next.x-unit.x)+dy*(next.y-unit.y))/d;
+          // Stay in motion while a rotating cone catches up with its leading riders.
+          const forward=rules.soldierAI?.cavalryLanes && flank.impactLine ?
+            Math.max(slotAdvance,flank.slotLead*.25) : slotAdvance;
           if(forward<0) continue;
           const lateral=(dy*(next.x-unit.x)-dx*(next.y-unit.y))/d;
           const correction=Math.max(0,Math.abs(lateral)-unit.stats.radius*(flank.mountedApproach ? .4 : .15));

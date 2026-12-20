@@ -25,7 +25,10 @@ export class GlobalPursuit {
       if(c.standby || squad.holdArea || terrain.passages?.squads.has(squad.id) ||
         living.some(u=>u.garrison || u.hero || u.followThrough || u.recharge ||
           u.kind==="cavalry" && !u.chargeSpent && (c.flankManeuver?.mountedApproach || c.mountedContact))) {
-        this.watch.delete(squad.id);
+        // Preserve the last front across the transition from tail to independent pursuit.
+        if(this.rules.soldierAI?.cavalryLanes && c.mountedContact?.retainMarch)
+          this.watch.set(squad.id,{x:squad.x,y:squad.y,since:time,objective:c.targetSquad});
+        else this.watch.delete(squad.id);
         continue;
       }
       const center={x:0,y:0};

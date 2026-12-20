@@ -25,7 +25,7 @@ export interface RegimentCommand {
   waiting: boolean;
   bracing: boolean;
   flankManeuver?: RegimentFlank;
-  mountedContact?: { until: number; forward: Point; rejoin: boolean; retainMarch?: true; individualMelee?: true };
+  mountedContact?: { until: number; forward: Point; rejoin: boolean; retainMarch?: true; dynamic?: true; activeTail?: ReadonlySet<number>; individualMelee?: true };
   joiningZone?: boolean;
   coordinating?: boolean;
 }

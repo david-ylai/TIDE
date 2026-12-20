@@ -14,7 +14,7 @@ export function createSquadAI(rules: BattleRules) {
   const pursuit = ai?.globalPursuit ? new GlobalPursuit(rules) : undefined;
   const relief = ai?.relief ? new Relief(rules) : undefined;
   const cavalry = rules.cavalryTrial ? new CavalryApproach(rules.cavalryTrial, ai?.intercept, ai?.integrated,
-    ai?.movingIntercept) : undefined;
+    ai?.movingIntercept, ai?.cavalryLanes, rules.balance.chargeRunup) : undefined;
   const flanks = rules.regimentFlanks ? new RegimentFlanks(rules.dynamicFrontage?.continuousSupport,
     rules.meleeBehaviors) : undefined;
 

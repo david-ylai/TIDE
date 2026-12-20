@@ -11,6 +11,7 @@ export interface SoldierAI {
   readonly arbitration?: true;
   readonly frontRank?: true;
   readonly envelopment?: true;
+  readonly cavalryLanes?: true;
   readonly flank: boolean;
   readonly recovery: boolean;
   readonly intercept: boolean;
