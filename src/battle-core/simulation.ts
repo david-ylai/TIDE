@@ -192,6 +192,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       this.contactLine,
       this.arbiter,
       this.combat.frontThreats(this.time),
+      observer?.movement?.bind(observer),
     );
     if (measureAI) this.measuredAI = performance.now() - aiStarted;
     observer?.begin("collision");

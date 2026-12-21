@@ -1,3 +1,4 @@
+import type { MovementMark } from "./observation";
 import type { ContactPlanner, LineOrder } from "./contact-line";
 import type { Point, Soldier } from "./domain";
 import type { RegimentCommand } from "./regiment-formation";
@@ -81,7 +82,7 @@ export class EffectiveFrontage implements ContactPlanner {
   }
 
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
-    terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time = 0, lethal?:ReadonlySet<number>) {
+    terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time = 0, lethal?:ReadonlySet<number>, mark?:MovementMark) {
     this.orders.clear();
     this.frameAxes.clear();
     if (terrain.highland) { this.ranks?.forEach(r=>r.reset()); this.maneuvers?.forEach(m=>m.reset()); return; }
@@ -221,10 +222,13 @@ export class EffectiveFrontage implements ContactPlanner {
           this.applyRecovery(u, actual, index, terrain, claimed, time, ready.has(u.id), detachedStale.has(u.id),
             !!commands.get(group.squad.regimentId!)?.mountedContact?.individualMelee);
       }
+      mark?.("fill");
       const expired=this.ranks?.[team].update(groups,commands,this.frameAxes,ready,this.orders,
         terrain,index,Math.round(time*20),this.softCollision,lethal);
+      mark?.("envelopment");
       if(this.ranks) this.maneuvers?.[team].update(groups,commands,this.frameAxes,ready,this.orders,
         this.ranks[team],terrain,index,Math.round(time*20),this.softCollision,sides[other]);
+      mark?.("front");
       if(expired?.size) for(const p of groups) for(const u of p.living) if(expired.has(u.id)) {
         // Wake this soldier only. Other members retain valid paths and slots.
         u.thinkAt=0;

@@ -1,3 +1,4 @@
+import type { MovementMark } from "../observation";
 import { ArmyAllocation } from "./army-allocation";
 import { GlobalPursuit } from "./global-pursuit";
 import type { BattleRules } from "../rules";
@@ -21,8 +22,9 @@ export function createSquadAI(rules: BattleRules) {
     rules.meleeBehaviors) : undefined;
 
   function beforeOrders(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
-    terrain: BattleTerrain, time: number, index?: SpatialIndex) {
+    terrain: BattleTerrain, time: number, index?: SpatialIndex, mark?:MovementMark) {
     if (!relief || !index) return;
+    mark?.("relief");
     for (const c of commands.values()) {
       c.standby = false;
       c.chaseReserve?.clear();
@@ -30,13 +32,17 @@ export function createSquadAI(rules: BattleRules) {
       if(allocation)c.chaseOwner=undefined;
     }
     relief.update(positions, commands, terrain, time, index);
+    mark?.("allocation");
     allocation?.update(positions,commands,terrain,Math.round(time*rules.balance.hz));
   }
 
   function afterOrders(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
-    terrain: BattleTerrain, time: number, dt: number) {
+    terrain: BattleTerrain, time: number, dt: number, mark?:MovementMark) {
+    mark?.("flanks");
     flanks?.update(positions, commands, terrain, time, ai?.flank);
-    cavalry?.update(positions, commands, terrain, time, dt);
+    mark?.("mounted");
+    cavalry?.update(positions, commands, terrain, time, dt, mark);
+    mark?.("pursuit");
     if (relief) for (const c of commands.values()) if (c.standby) {
       c.waiting = true;
       c.destination = { ...c.center };

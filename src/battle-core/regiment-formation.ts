@@ -1,3 +1,4 @@
+import type { MovementMark } from "./observation";
 import type { SpatialIndex } from "./spatial-index";
 import type { Point, Soldier, Squad } from "./domain";
 import type { SquadPosition } from "./squad-tactics";
@@ -90,6 +91,7 @@ export function createRegimentFormation(
       dt: number,
       decisions?: DecisionSchedule,
       index?: SpatialIndex,
+      mark?: MovementMark,
     ): void {
       const groups = new Map<string, SquadPosition[]>();
       const sides = [
@@ -105,8 +107,10 @@ export function createRegimentFormation(
       this.refresh -= dt;
       const retarget = this.refresh <= 0 && (decisions?.due("formationTactics") ?? true);
       if (retarget) this.refresh = R.formation.commandRefresh;
+      mark?.("strategy");
       this.strategy?.update(positions, this.commands, terrain, this.time + dt, decisions);
-      this.squadAI.beforeOrders(positions, this.commands, terrain, this.time + dt, index);
+      this.squadAI.beforeOrders(positions, this.commands, terrain, this.time + dt, index, mark);
+      mark?.("orders");
       const claims = new Map<string | number, number>();
       for (const [id, group] of groups) {
         const coordinated = this.canCoordinate?.(id) ?? true;
@@ -282,7 +286,8 @@ export function createRegimentFormation(
             };
       }
       if (this.squadAI.hasFlanks) this.time += dt;
-      this.squadAI.afterOrders(positions, this.commands, terrain, this.time, dt);
+      this.squadAI.afterOrders(positions, this.commands, terrain, this.time, dt, mark);
+      mark?.("orders");
       this.strategy?.reconcile?.(this.commands, this.time);
       if (this.strategy) for (const [id, command] of this.commands)
         command.tactic = this.strategy.describe(id);

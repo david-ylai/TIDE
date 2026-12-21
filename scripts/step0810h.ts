@@ -1,34 +1,7 @@
 import assert from "node:assert/strict";
 import type { BattlePhase,BattleStepObserver } from "../src/battle-core/observation";
 import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
-import { prototypeArmy,type PrototypePlacement } from "../src/idlearmy/data/c1-scenarios";
-import { cavalryScenario } from "../src/idlearmy/data/c3-scenarios";
-import { scenarioSetup } from "../src/idlearmy/battle/scenario";
-import { step0810HTrial } from "../src/idlearmy/data/v43-tactics";
-
-function battle(n:number){
-  const side=(blue:boolean)=>{
-    const slots:PrototypePlacement[]=[];
-    for(let i=0;i<n/25;i++){
-      const y=Math.floor(i/8)*86;
-      slots.push([(["shield","swordsman","spearman","archer","cavalry"] as const)[i%5],24,
-        60+i%8*120,blue?640+y:465-y]);
-    }
-    return prototypeArmy(blue?"blue":"red",slots);
-  };
-  const b=new ArmyBattle({...scenarioSetup(cavalryScenario("K4")),configuration:step0810HTrial,
-    armies:[side(true),side(false)],seed:43});
-  assert.equal(b.store.units.length,2*n);
-  const units=b.store.units;
-  for(const [i,u] of units.entries()){
-    assert(b.terrain.isFree(u,u.stats.radius),"outside field");
-    for(let j=0;j<i;j++){
-      const v=units[j];
-      assert(Math.hypot(u.x-v.x,u.y-v.y)>=u.stats.radius+v.stats.radius-1e-6,"deployment overlap "+u.squad+"/"+v.squad);
-    }
-  }
-  return b;
-}
+import { stressBattle as battle } from "./soldier-stress";
 if(process.env.STRESS){
   for(const n of [50,100,200,300,500,1000]){
     let b:ArmyBattle;

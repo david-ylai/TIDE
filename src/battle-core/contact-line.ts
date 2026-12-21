@@ -1,3 +1,4 @@
+import type { MovementMark } from "./observation";
 import type { Point, Soldier } from "./domain";
 import type { RegimentCommand } from "./regiment-formation";
 import type { SpatialIndex } from "./spatial-index";
@@ -43,7 +44,7 @@ export interface ContactPlanner {
   inspect(): (LineOrder & { id: number })[];
   shouldMove(unit: Soldier, order: LineOrder): boolean;
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
-    terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time?: number, lethal?:ReadonlySet<number>): void;
+    terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time?: number, lethal?:ReadonlySet<number>, mark?:MovementMark): void;
 }
 
 const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;

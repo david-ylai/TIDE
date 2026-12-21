@@ -1,3 +1,4 @@
+import type { MovementMark } from "./observation";
 import { BattleRecovery } from "./soldier-ai/battle-recovery";
 import { coastStep } from "./soldier-ai/charge-waves";
 import { liveTail } from "./soldier-ai/mounted-lanes";
@@ -183,14 +184,16 @@ export function createMovement(
   }
 
   function closeMounted(unit: Soldier, target: Soldier, terrain: BattleTerrain, index: SpatialIndex, dt: number, time: number,
-    travel?: Point, arbiter?: MovementArbiter) {
+    travel?: Point, arbiter?: MovementArbiter, mark?:MovementMark) {
     if (!rules.cavalryTrial || (!canCharge(unit, time, terrain) && !finishRun(unit,target)) || closeForCharge(unit, target)) return;
     if(rules.soldierAI?.chargeWaves && unit.chargeSpent)unit.chargeGoal={x:target.x,y:target.y};
     unit.movementIntent = "engaging";
     arbiter?.replace(unit.id,"impact");
     if (arbiter && !arbiter.commit(unit.id)) return;
+    mark?.("step");
     moveStep(unit, meleeApproach(unit, target, 0), unit.stats.speed, dt, terrain, index, time,
       true, undefined, false, true, true, travel);
+    mark?.("units");
   }
 
   function moveArmy(
@@ -208,9 +211,13 @@ export function createMovement(
     contactLine?: ContactPlanner,
     arbiter?: MovementArbiter,
     lethal?: ReadonlySet<number>,
+    mark?: MovementMark,
   ): void {
-    const advance: typeof moveStep = arbiter ? (...args) => {
-      if (arbiter.commit(args[0].id)) moveStep(...args);
+    const advance: typeof moveStep = arbiter || mark ? (...args) => {
+      if (arbiter && !arbiter.commit(args[0].id)) return;
+      mark?.("step");
+      moveStep(...args);
+      mark?.("units");
     } : moveStep;
     store.setTime(time);
     index.prepareTargetClaims(store.units);
@@ -224,7 +231,9 @@ export function createMovement(
       }
     }
     const positions = locateSquads(squads, store);
-    regiments?.update(positions, terrain, dt, decisions, index);
+    mark?.("orders");
+    regiments?.update(positions, terrain, dt, decisions, index, mark);
+    mark?.("routes");
     if (regiments) terrain.passages?.update(positions, regiments.commands, index, time, dt);
     const fileGoals = terrain.passages?.goals.size ? terrain.passages.goals : undefined;
     const assaultRoutes = planHighlandRoutes(
@@ -239,6 +248,7 @@ export function createMovement(
     const routes = terrain.highland
       ? new Map<number, Point>()
       : planSquadRoutes(positions, terrain, time, regiments?.commands, decisions);
+    mark?.("march");
     const bySquad = new Map(positions.map((p) => [p.squad.id, p]));
     // Snapshot contact before any soldier moves, independent of iteration order.
     const firing = rules.rangedLine?.coordinated && !terrain.highland
@@ -312,10 +322,13 @@ export function createMovement(
         decisions,
         terrain.passages?.squads,
       );
-    if (regiments) contactLine?.update(positions, regiments.commands, terrain, index, terrain.passages?.squads, time, lethal);
+    mark?.("front");
+    if (regiments) contactLine?.update(positions, regiments.commands, terrain, index, terrain.passages?.squads, time, lethal, mark);
     if (arbiter) {
+      mark?.("recovery");
       arbiter.recovery?.update(positions,regiments?.commands,contactLine,store,terrain,Math.round(time*B.hz),time,lethal,
         u=>isControlled(u,time) || time<(u.castUntil??0), (u,v)=>canStrike(u,v,terrain,terrain.attackRange(u)));
+      mark?.("claims");
       // Reserve explicit orders only. Projected window routes are transient planner hints.
       for (const u of store.units) {
         if (u.hp<=0) continue;
@@ -349,8 +362,10 @@ export function createMovement(
         }
         arbiter.propose(u,terrain.friendlyRadius(u)*B.softCollision,options);
       }
+      mark?.("resolve");
       arbiter.resolve(store,terrain);
     }
+    mark?.("units");
     const front = hero ? store.units.filter(
       (u) =>
         u.team === 0 &&
@@ -534,7 +549,7 @@ export function createMovement(
           if (threat && (!runup || canCharge(unit,time,terrain))) {
             index.changeTarget(unit, threat.id);
             unit.facing = Math.atan2(threat.x - unit.x, unit.y - threat.y);
-            closeMounted(unit, threat, terrain, index, dt, time, previousTravel, arbiter);
+            closeMounted(unit, threat, terrain, index, dt, time, previousTravel, arbiter, mark);
             continue;
           }
         }
@@ -639,7 +654,7 @@ export function createMovement(
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
           if (contactLine?.stable) unit.avoidance = unit.stuck = undefined;
           if(rules.soldierAI?.chargeWaves && unit.chargeSpent && (canCharge(unit,time,terrain) || finishRun(unit,target))){
-            closeMounted(unit,target,terrain,index,dt,time,previousTravel,arbiter);
+            closeMounted(unit,target,terrain,index,dt,time,previousTravel,arbiter,mark);
             continue;
           }
           const contact = rules.meleeContact;
@@ -680,7 +695,7 @@ export function createMovement(
         if (target) {
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
-          closeMounted(unit, target, terrain, index, dt, time, previousTravel, arbiter);
+          closeMounted(unit, target, terrain, index, dt, time, previousTravel, arbiter, mark);
           continue;
         }
         if (contact && !unit.chargeSpent) {
