@@ -1,3 +1,4 @@
+import { reuseFront,type FrontPlan } from "./front-schedule";
 import { FrontSpace,WindowClaims } from "./front-space";
 import type { MovementMark } from "./observation";
 import type { ContactPlanner, LineOrder } from "./contact-line";
@@ -42,8 +43,9 @@ export class EffectiveFrontage implements ContactPlanner {
   private readonly pressure = new Map<number, PressureRoute>();
   private readonly observedFoes = new Map<number, readonly Soldier[]>();
   private readonly openings = new Map<number, { point: Point; expires: number }[]>();
-  private readonly planned = new Map<number, { expires: number; topology: string; orders: Map<number, LineOrder> }>();
+  private readonly planned = new Map<number, { expires: number; topology: string; plan?: FrontPlan; orders: Map<number, LineOrder> }>();
   private axis?: ReturnType<typeof basis>;
+  private largeBattle?:boolean;
   private terrainRevision = -1;
   private readonly shared?: SharedFrontage;
   private readonly bearing?: FrontBearing;
@@ -87,6 +89,9 @@ export class EffectiveFrontage implements ContactPlanner {
     this.orders.clear();
     this.frameAxes.clear();
     if (terrain.highland) { this.ranks?.forEach(r=>r.reset()); this.maneuvers?.forEach(m=>m.reset()); return; }
+    // Fix the workload tier at deployment. Casualties must not switch the
+    // scheduling policy back and forth during contact.
+    this.largeBattle??=!!this.ai?.frontSchedule && positions.reduce((n,p)=>n+p.living.length,0)>=500;
     const space=new FrontSpace(index);
     const sides = [0, 1].map(team => positions.filter(p => p.squad.team === team));
     const bySquad = this.shared && new Map(positions.map(p => [p.squad.id, p]));
@@ -152,6 +157,9 @@ export class EffectiveFrontage implements ContactPlanner {
         const initialForward = mounted?.individualMelee ? mounted.forward : flank?.forward ?? mounted?.forward ?? teamForward;
         const canDefend = p.living.some(u => ready.has(u.id));
         const wasInContact = this.contacted.has(id);
+        // Before first contact, formation march owns the route. The ready
+        // check above still runs at full rate, including on first contact.
+        if(this.largeBattle && this.contactWrap && !wasInContact && !canDefend && !mounted)continue;
         const nearby = index.nearby(actual.x, actual.y, this.contactWrap ? 124 : 102, other)
           .filter(e => e.hp > 0 && terrain.canAttack(actual, e, false));
         const contactTime = this.firstContact.get(id) ?? time;
@@ -171,8 +179,13 @@ export class EffectiveFrontage implements ContactPlanner {
           .filter(e => Math.abs(dot(e, side) - lane) <= width + radius * (this.contactWrap ? 6 : 2))
           .sort((a, b) => dot(a, forward) - dot(b, forward) || a.id - b.id);
         if (!foes.length && !canDefend) { this.planned.delete(id); continue; }
-        const closest = foes.reduce((min, e) =>
-          Math.min(min, ...p.living.map(u => distance(u, e))), Infinity);
+        // Only threshold comparisons follow. Once inside the close band
+        // there is no need to measure the rest of the enemy formation.
+        let closest=Infinity;
+        if(!canDefend)for(const e of foes){
+          for(const u of p.living)closest=Math.min(closest,distance(u,e));
+          if(closest<=35)break;
+        }
         const infantryClose = closest <= 35 || canDefend;
         if (this.contactWrap) {
           // Leave all pre-contact movement to the normal formation march.
@@ -202,7 +215,7 @@ export class EffectiveFrontage implements ContactPlanner {
         }
         this.frameAxes.set(id, forward);
         this.engage(p, foes, lane, actual, forward, side, radius, width, ready, claimed, terrain, index, space, time, stage,
-          !!mounted?.individualMelee);
+          !!mounted?.individualMelee, this.largeBattle && !mounted && p.squad.kind!=="cavalry", stale.size>0);
         if (!this.regroup) for (const u of p.living)
           this.applyRecovery(u, actual, index, terrain, claimed, time, ready.has(u.id), stale.has(u.id));
         if (bySquad && this.shared) {
@@ -279,21 +292,27 @@ export class EffectiveFrontage implements ContactPlanner {
 
   private engage(p: SquadPosition, foes: readonly Soldier[], lane: number, actual: Point, forward: Point,
     side: Point, radius: number, width: number, ready: ReadonlySet<number>, claimed: Claim[],
-    terrain: BattleTerrain, index: SpatialIndex, space:FrontSpace, time: number, stage: Stage, preferNearContact = false) {
+    terrain: BattleTerrain, index: SpatialIndex, space:FrontSpace, time: number, stage: Stage, preferNearContact: boolean, stagger:boolean, stale:boolean) {
     const id = p.squad.id;
     const live = new Map(foes.map(u => [u.id, u]));
     const followThrough = this.contactWrap && time < (this.firstContact.get(id) ?? time) + .45;
-    const topology = `${stage}:${p.living.length}:${foes.map(e => e.id).sort((a, b) => a - b).join(",")}${followThrough ? ":close-up" : ""}`;
+    const tick=Math.round(time*20);
+    const topology = stagger ? "" : `${stage}:${p.living.length}:${foes.map(e => e.id).sort((a, b) => a - b).join(",")}${followThrough ? ":close-up" : ""}`;
     const saved = this.planned.get(id);
-    const reachedLeg = this.proactive && p.living.some(u => {
+    const reachedLeg = !stagger && this.proactive && p.living.some(u => {
       const order = saved?.orders.get(u.id);
       return order?.pressure && !ready.has(u.id) && !this.shouldMove(u, order);
     });
-    const obstructedLeg = this.contactWrap && p.living.some(u => saved?.orders.get(u.id)?.pressure &&
+    const obstructedLeg = !stagger && this.contactWrap && p.living.some(u => saved?.orders.get(u.id)?.pressure &&
       u.movementWait === "body" && !ready.has(u.id));
-    if (saved && saved.expires > time && saved.topology === topology && !reachedLeg && !obstructedLeg) {
+    const reuse=stagger ? saved?.plan && reuseFront(saved.plan,id,tick,stage,followThrough,p.living,ready,foes,stale)
+      : saved && !saved.plan && saved.expires > time && saved.topology === topology && !reachedLeg && !obstructedLeg;
+    if (saved && reuse) {
       for (const u of p.living) {
         const route = this.routes.get(u.id), order = saved.orders.get(u.id);
+        if(stagger && order?.role==="pike" && order.reservation && !ready.has(u.id))
+          claimed.push({ point:order.reservation,radius:terrain.friendlyRadius(u),owner:u.id });
+        if(ready.has(u.id))saved.plan?.ready.add(u.id);
         if (ready.has(u.id)) this.put(u, this.twoRanks && order?.wing ? "outer" : "rank", "engage", u,
           undefined, false, this.twoRanks ? order?.row : undefined, this.twoRanks ? order?.wing : undefined);
         else if (order) this.orders.set(u.id, order);
@@ -324,7 +343,8 @@ export class EffectiveFrontage implements ContactPlanner {
       distance(q, actual) < 80;
     const friendlyRadius = Math.max(...p.living.map(u => terrain.friendlyRadius(u)));
     const checks=new WindowClaims(claimed,this.softCollision);
-    const windows = attackWindows(radius, range, foes, forward, accepts, terrain, space, this.softCollision, false, friendlyRadius);
+    let candidates:ReturnType<typeof attackWindows>|undefined;
+    const windows = () => candidates ??= attackWindows(radius, range, foes, forward, accepts, terrain, space, this.softCollision, false, friendlyRadius);
     const reachInRanks = range / (2 * radius * this.softCollision);
     const rankCount = p.squad.kind === "cavalry"
       ? reachInRanks >= 3 ? 3 : reachInRanks >= 2 || preferNearContact ? 2 : 1
@@ -365,7 +385,7 @@ export class EffectiveFrontage implements ContactPlanner {
           !claimed.some(c => distance(c.point, retained) < (c.radius + terrain.friendlyRadius(u)) * this.softCollision) &&
           pressureLegClear(u, u, retained, terrain, space, this.softCollision) ?
           { ...old, advance: retained } :
-          reachWindow(u, windows, claimed, terrain, space, accepts, this.softCollision, retained, true, radius * 5, checks);
+          reachWindow(u, windows(), claimed, terrain, space, accepts, this.softCollision, retained, true, radius * 5, checks);
         if (route) {
           this.routes.set(u.id, route);
           this.pressure.delete(u.id);
@@ -444,7 +464,7 @@ export class EffectiveFrontage implements ContactPlanner {
       const target = old && live.get(old.target);
       const retained = old && target && accepts(old.space) && terrain.canAttack(old.space, target, false) &&
         distance(old.space, target) <= terrain.attackRange(u) + target.stats.radius ? old.space : undefined;
-      let route = opening ? undefined : reachWindow(u, windows, claimed, terrain, space, accepts, this.softCollision,
+      let route = opening ? undefined : reachWindow(u, windows(), claimed, terrain, space, accepts, this.softCollision,
         retained, this.proactive, this.proactive ? radius * 3.2 : undefined, checks);
       if (!route && this.proactive) {
         const legalFollow = (q: Point) => acceptsPressure(q, opening) &&
@@ -454,19 +474,21 @@ export class EffectiveFrontage implements ContactPlanner {
           forward, side, legalFollow, claimed, terrain, space, this.softCollision, priorPressure?.direction, opening,
           undefined, .95) : undefined);
         if (push) { this.setPressure(u, push, stage, claimed, terrain, row); continue; }
-        route = reachWindow(u, windows, claimed, terrain, space, accepts, this.softCollision, retained, false, undefined, checks);
+        route = reachWindow(u, windows(), claimed, terrain, space, accepts, this.softCollision, retained, false, undefined, checks);
       }
       this.pressure.delete(u.id);
       if (!route) {
         this.routes.delete(u.id);
-        this.put(u, "reserve", stage, u, windows.length ? "blocked" : "no-window", false, row);
+        this.put(u, "reserve", stage, u, windows().length ? "blocked" : "no-window", false, row);
         continue;
       }
       this.routes.set(u.id, route);
       claimed.push({ point: route.space, radius: terrain.friendlyRadius(u), owner: u.id });
       this.put(u, "rank", stage, route.advance, undefined, false, row);
     }
-    this.planned.set(id, { expires: time + .18, topology,
+    const plan=stagger ? {tick,stage,closeUp:followThrough,members:p.living.slice(),foes,
+      ready:new Set(p.living.filter(u=>ready.has(u.id)).map(u=>u.id))} : undefined;
+    this.planned.set(id, { expires: time + .18, topology, plan,
       orders: new Map(p.living.map(u => [u.id, this.orders.get(u.id)!])) });
   }
 
