@@ -13,6 +13,7 @@ export interface SoldierAI {
   readonly envelopment?: true;
   readonly cavalryLanes?: true;
   readonly chargeWaves?: true;
+  readonly armyAllocation?: true;
   readonly flank: boolean;
   readonly recovery: boolean;
   readonly intercept: boolean;

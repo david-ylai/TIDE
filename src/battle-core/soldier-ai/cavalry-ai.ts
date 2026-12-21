@@ -144,7 +144,7 @@ export class CavalryApproach {
         plan.risk=risk ? (plan.risk??0)+dt : 0;
         plan.blocked=stopped ? (plan.blocked??0)+dt : 0;
         if(plan.blocked>=.2-1e-8 || Math.abs(plan.risk-.2)<1e-8){
-          const revised=this.find(group,center,enemy,bodies,terrain,time);
+          const revised=this.find(group,center,enemy,bodies,terrain,time,cmd.chaseOwner??cmd.reliefTarget??cmd.armyTarget);
           const alternate=revised && (revised.enemy!==plan.enemy || gap(revised.path[0],plan.path[0])>living[0].stats.radius*2);
           if(alternate && (stopped || revised.enemy===plan.enemy && revised.path.length<plan.path.length)){
             revised.blocked=plan.blocked;
@@ -169,7 +169,7 @@ export class CavalryApproach {
         const stale = plan.misses >= aiTiming.staleChecks;
         // A shorter path through the front can cancel a working flank.
         const revised = stale || (!this.integrated && plan.path.length>1)
-          ? this.find(group,center,enemy,bodies,terrain,time) : undefined;
+          ? this.find(group,center,enemy,bodies,terrain,time,cmd.chaseOwner??cmd.reliefTarget??cmd.armyTarget) : undefined;
         if (revised) {
           const cost = revised.path.reduce((sum,p,i) => sum + gap(i ? revised.path[i-1] : center,p),0);
           const nearer = revised.enemy !== plan.enemy && cost + lead < remaining &&
@@ -226,7 +226,7 @@ export class CavalryApproach {
       if (!plan && (refresh || invalidated)) {
         const heading=incoming;
         const ahead=heading ? enemy.filter(e=>(e.x-center.x)*heading.x+(e.y-center.y)*heading.y>0) : enemy;
-        plan = this.find(group, center, ahead, bodies, terrain, time);
+        plan = this.find(group, center, ahead, bodies, terrain, time,cmd.chaseOwner??cmd.reliefTarget??cmd.armyTarget);
         if(!plan && heading){handoff(true);continue;}
         if(plan && heading && living.some(u=>u.chargeArmed))plan.turning=heading;
         if (plan) this.routes.set(id, plan);
@@ -370,7 +370,7 @@ export class CavalryApproach {
   }
 
   private find(group: SquadPosition, origin: Point, enemy: readonly SquadPosition[], bodies: readonly Soldier[],
-    terrain: BattleTerrain, time: number): Approach | undefined {
+    terrain: BattleTerrain, time: number, allocation?:number): Approach | undefined {
     const offsets = new Map(group.living.map(u => [u.id, { x: u.x - origin.x, y: u.y - origin.y }]));
     const extent = Math.max(...group.living.map(u => Math.abs(u.x - origin.x) + u.stats.radius));
     const archers = enemy.filter(p => p.squad.kind === "archer").sort((a,b)=>gap(a,origin)-gap(b,origin)).slice(0,3);
@@ -425,6 +425,8 @@ export class CavalryApproach {
             const pair=candidate.living.some(u=>u!==v && gap(u,v)<r*4);
             cost=length*.08-value+Math.max(0,ratio-1.25)*25+focus*3-(pair?3:0)-(run>=this.runup?4:0)+
               this.lanes.cost(group.squad.regimentId!,group.living[0],origin,path[0],last,time,extent);
+            if(allocation!==undefined && allocation!==candidate.squad.id)
+              cost+=candidate.living.length<=2?100:8;
           } else if(length>initial*this.rules.detourRatio)continue;
           if(cost>=score || !corridor(origin,offsets,group.living,path,bodies,terrain,!!this.lanes))continue;
           score=cost;

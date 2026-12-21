@@ -50,6 +50,8 @@ export class Relief {
         const c=cmd(p);
         if (c.targetSquad!==undefined) load.set(c.targetSquad,(load.get(c.targetSquad)??0)+1);
         if (c.bracing || terrain.passages?.squads.has(p.squad.id) ||
+            this.rules.soldierAI?.armyAllocation && (c.flankManeuver?.mountedApproach ||
+              c.mountedContact?.retainMarch || p.living.some(u=>u.coast)) ||
             p.living.some(u=>u.attackAt>=0 || u.followThrough ||
               index.nearby(u.x,u.y,terrain.attackRange(u),enemyTeam).some(v=>v.hp>0 && contact(u,v))))
           busy.add(p.squad.id);
@@ -83,6 +85,8 @@ export class Relief {
         }
         if(!old || old.squad!==owner || best.remaining<old.remaining-this.rules.balance.stuckProgress)
           this.pursuits.set(id,{squad:owner,remaining:best.remaining,improved:time});
+        if(this.rules.soldierAI?.armyAllocation && (!best.engaged || cmd(best.p).targetSquad===id))
+          cmd(best.p).chaseOwner=id;
         busy.add(owner);
         let covered=e.living.every(v=>friends.some(f=>f.living.some(u=>contact(u,v))));
         // Reserve one reachable pursuer per uncovered survivor before
@@ -94,7 +98,10 @@ export class Relief {
           const backup=options.filter(o=>!o.engaged && !o.stalled && !busy.has(o.p.squad.id) &&
             cmd(o.p).targetSquad===id).slice(0,needed);
           if(backup.length===needed && !best.stalled) {
-            for(const o of backup) busy.add(o.p.squad.id);
+            for(const o of backup){
+              busy.add(o.p.squad.id);
+              if(this.rules.soldierAI?.armyAllocation)cmd(o.p).chaseOwner=id;
+            }
             covered=true;
           }
         }

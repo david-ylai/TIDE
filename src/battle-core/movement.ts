@@ -340,6 +340,8 @@ export function createMovement(
               {kind:task,point:line.reservation??line.point,route:line.lineSquad,target:line.approachTarget??line.guard} as const;
             options.push({task,claim});
           }
+          if(cmd?.reinforcements?.has(u.id) && !cmd.flankManeuver && !cmd.bracing)
+            options.push({task:"reinforce"});
           if (!options.some(o=>o.task==="march")) options.push({task:"march"});
         }
         arbiter.propose(u,terrain.friendlyRadius(u)*B.softCollision,options);
@@ -495,7 +497,8 @@ export function createMovement(
         if (unit.raid) unit.raid.phase = "runup";
       }
       const squad = squads[unit.squad];
-      const pursuit = command?.pursuit?.get(unit.id);
+      const pursuit = command?.pursuit?.get(unit.id) ??
+        (arbiter?.task(unit.id)==="reinforce" ? command?.reinforcements?.get(unit.id) : undefined);
       if(rules.soldierAI?.chargeWaves && unit.kind==="cavalry" && unit.chargeSpent &&
           !terrain.highland && !squad?.holdArea && !command?.standby && !command?.waiting){
         const front=bySquad.get(command?.targetSquad??-1);

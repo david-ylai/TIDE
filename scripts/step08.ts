@@ -6,7 +6,7 @@ import { defaults,deploy } from "../src/idlearmy/trial/plain";
 import { stages } from "../src/idlearmy/trial/campaign";
 import { trial } from "../src/idlearmy/trial/settings";
 import { prototypeArmy } from "../src/idlearmy/data/c1-scenarios";
-import { step0810FTrial,step0810ETrial,step0810DTrial,step0810CTrial,step0810BTrial,step089Trial, step088Trial, step087Trial,step086Trial,step08Trial,step07Trial,v43B1Trial } from "../src/idlearmy/data/v43-tactics";
+import { step0810GTrial,step0810FTrial,step0810ETrial,step0810DTrial,step0810CTrial,step0810BTrial,step089Trial, step088Trial, step087Trial,step086Trial,step08Trial,step07Trial,v43B1Trial } from "../src/idlearmy/data/v43-tactics";
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { b1ReviewScenario } from "../src/idlearmy/data/v43-b1-review";
@@ -15,7 +15,7 @@ import { unitReviewScenario } from "../src/idlearmy/data/v43-review";
 import { scenarioSetup, type BattleScenario } from "../src/idlearmy/battle/scenario";
 import { prototypeWorld } from "../src/idlearmy/data/prototype-terrain";
 
-const configuration=process.env.BASE?v43B1Trial:process.env.PREVIOUS?step07Trial:process.env.WAVES ? step0810FTrial : process.env.LANES ? step0810ETrial : process.env.ENVELOP ? step0810DTrial : process.env.FRONT_RANK ? step0810CTrial : process.env.ARBITRATE ? step0810BTrial : process.env.DISTRIBUTE ? step089Trial : process.env.RETARGET ? step088Trial : process.env.PURSUIT ? step087Trial : process.env.TRACK?step086Trial:step08Trial;
+const configuration=process.env.BASE?v43B1Trial:process.env.PREVIOUS?step07Trial:process.env.ALLOCATE ? step0810GTrial : process.env.WAVES ? step0810FTrial : process.env.LANES ? step0810ETrial : process.env.ENVELOP ? step0810DTrial : process.env.FRONT_RANK ? step0810CTrial : process.env.ARBITRATE ? step0810BTrial : process.env.DISTRIBUTE ? step089Trial : process.env.RETARGET ? step088Trial : process.env.PURSUIT ? step087Trial : process.env.TRACK?step086Trial:step08Trial;
 function setup(key:string, seed:number) {
   if (!key.startsWith("G")) {
     const k=key.slice(0,2);
@@ -82,7 +82,7 @@ function run(name:string) {
     if(e.sourceId===null || e.targetId===null)return;
     const u=units[e.sourceId],v=units[e.targetId];
     if(e.type==="chargeImpact"){
-      if(configuration===step0810FTrial){
+      if((configuration===step0810FTrial || configuration===step0810GTrial)){
         const round=u.chargeRound!;
         assert(round>=1);
         if(round!==rounds.get(u.id)){
@@ -161,7 +161,7 @@ function run(name:string) {
     width:b.terrain.world.width,height:b.terrain.world.height,units:units.map(u=>[u.team,u.archetypeId,u.squad])}));
   timings.sort((a,b)=>a-b);
   return {name,seed,ticks:b.tick,win:b.result.winnerArmyId,hitCount,bowHits,firstBow,firstRider,
-    ...(configuration===step0810FTrial?{repeat,secondHits}:{}),mounted:first.size,charge:hits.size,twice:doubles.size,blocks,peak,shared,advancePeak,advanceShared,freePeak,freeShared,
+    ...((configuration===step0810FTrial || configuration===step0810GTrial)?{repeat,secondHits}:{}),mounted:first.size,charge:hits.size,twice:doubles.size,blocks,peak,shared,advancePeak,advanceShared,freePeak,freeShared,
     maxX:Math.round(maxX),edge:edge.size,outer,p95:+timings[Math.ceil(.95*timings.length)-1].toFixed(3),
     ms:+timings.reduce((a,v)=>a+v,0).toFixed(1),digest:digest.digest("hex"),...(detail ? {detail:detail.digest("hex")} : {})};
 }
@@ -181,7 +181,7 @@ function edgeProbe(key:string) {
     b.index.rebuild(b.store.units);
     b.step();
     assert(!b.fault && rider.chargeSpent);
-    if(configuration===step08Trial || configuration===step086Trial || configuration===step087Trial || configuration===step088Trial || configuration===step089Trial || configuration===step0810BTrial || configuration===step0810CTrial || configuration===step0810DTrial || configuration===step0810ETrial || configuration===step0810FTrial) {
+    if(configuration===step08Trial || configuration===step086Trial || configuration===step087Trial || configuration===step088Trial || configuration===step089Trial || configuration===step0810BTrial || configuration===step0810CTrial || configuration===step0810DTrial || configuration===step0810ETrial || (configuration===step0810FTrial || configuration===step0810GTrial)) {
       assert(!cmd.flankManeuver && cmd.mountedContact?.rejoin && !cmd.mountedContact.retainMarch);
       assert(cmd.mountedContact.until<=b.time+1e-8);
     } else assert(cmd.mountedContact?.retainMarch);
@@ -197,7 +197,7 @@ const cases=args.length?args:["K4","T4","G6","K3","K4out","K4m","K3m","T4m","K1"
   "T1","T2","T3","T5","U3","U4","U7","K4:17","T4:17","G1","G2","G3","G4","G5","G7","G8","G9","G10","E1","E1m"];
 for(const name of cases) {
   const result=run(name);
-  if(configuration===step08Trial || configuration===step086Trial || configuration===step087Trial || configuration===step088Trial || configuration===step089Trial || configuration===step0810BTrial || configuration===step0810CTrial || configuration===step0810DTrial || configuration===step0810ETrial || configuration===step0810FTrial) {
+  if(configuration===step08Trial || configuration===step086Trial || configuration===step087Trial || configuration===step088Trial || configuration===step089Trial || configuration===step0810BTrial || configuration===step0810CTrial || configuration===step0810DTrial || configuration===step0810ETrial || (configuration===step0810FTrial || configuration===step0810GTrial)) {
     // Regression bounds refer only to the fixed deployments above.
     if(!args.length || name==="E1" || name==="E1m")assert.equal(result.edge,0,name);
     if(name==="K4")assert(result.firstBow>0 && result.firstBow<88 && result.bowHits>=24);

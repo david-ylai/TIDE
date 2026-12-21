@@ -13,6 +13,10 @@ export interface RegimentCommand {
   standby?: boolean;
   chaseReserve?: Set<number>;
   reliefTarget?: number;
+  chaseOwner?: number;
+  armyTarget?: number;
+  armySector?: number;
+  reinforcements?: Map<number,Point>;
   tactic?: FormationDecision;
   center: Point;
   destination: Point;
@@ -161,8 +165,11 @@ export function createRegimentFormation(
             undefined,
           );
         }
-        if (command.reliefTarget !== undefined)
-          enemy = candidates.find(p=>p.squad.id===command.reliefTarget) ?? enemy;
+        if (command.armyTarget !== undefined)
+          enemy = candidates.find(p=>p.squad.id===command.armyTarget) ?? enemy;
+        const priority=command.chaseOwner??command.reliefTarget;
+        if (priority !== undefined)
+          enemy = candidates.find(p=>p.squad.id===priority) ?? enemy;
         const priorTarget = command.targetSquad;
         command.targetSquad = enemy?.squad.id;
         command.joiningZone = !!enemy && (utilityTarget
@@ -211,7 +218,10 @@ export function createRegimentFormation(
             Math.abs((u.x - target.x) * side.x + (u.y - target.y) * side.y),
           ),
         );
+        const sector=command.armyTarget===enemy.squad.id ? command.armySector : undefined;
         const rawLane =
+          sector!==undefined && claim>0 && sector%4!==0 ?
+            (sector<4?1:-1)*R.formation.laneSpacing*Math.min(2,claim) :
           claim === 0
             ? 0
             : (claim % 2 ? 1 : -1) *

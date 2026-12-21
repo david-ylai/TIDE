@@ -54,9 +54,14 @@ export class GlobalPursuit {
         }
         if(time-w.since < (small ? .35 : .75)-1e-8) continue;
       }
-      if(!w.goal || w.goal.foe.hp<=0 || time-w.since>=.5) {
+      const assigned=this.rules.soldierAI?.armyAllocation ?
+        c.chaseOwner??c.reliefTarget??(c.armyTarget===c.targetSquad ? c.armyTarget : undefined) : undefined;
+      if(!w.goal || w.goal.foe.hp<=0 || time-w.since>=.5 ||
+          assigned!==undefined && w.goal.foe.squad!==assigned) {
         w.since=time;
-        w.goal=this.choose(center,squad.id,living[0],positions,terrain);
+        const preferred=assigned===undefined?undefined:positions.filter(p=>p.squad.id===assigned);
+        w.goal=(preferred && this.choose(center,squad.id,living[0],preferred,terrain)) ??
+          this.choose(center,squad.id,living[0],positions,terrain);
       }
       if(!w.goal) continue;
       const {foe,path}=w.goal;

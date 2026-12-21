@@ -1,3 +1,4 @@
+import { ArmyAllocation } from "./army-allocation";
 import { GlobalPursuit } from "./global-pursuit";
 import type { BattleRules } from "../rules";
 import type { RegimentCommand } from "../regiment-formation";
@@ -11,6 +12,7 @@ import { RegimentFlanks } from "./regiment-flanks";
 // Create once per battle. Never cache these controllers on the shared kernel.
 export function createSquadAI(rules: BattleRules) {
   const ai = rules.soldierAI;
+  const allocation=ai?.armyAllocation ? new ArmyAllocation() : undefined;
   const pursuit = ai?.globalPursuit ? new GlobalPursuit(rules) : undefined;
   const relief = ai?.relief ? new Relief(rules) : undefined;
   const cavalry = rules.cavalryTrial ? new CavalryApproach(rules.cavalryTrial, ai?.intercept, ai?.integrated,
@@ -25,8 +27,10 @@ export function createSquadAI(rules: BattleRules) {
       c.standby = false;
       c.chaseReserve?.clear();
       c.reliefTarget = undefined;
+      if(allocation)c.chaseOwner=undefined;
     }
     relief.update(positions, commands, terrain, time, index);
+    allocation?.update(positions,commands,terrain,Math.round(time*rules.balance.hz));
   }
 
   function afterOrders(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
