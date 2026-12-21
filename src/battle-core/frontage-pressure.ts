@@ -21,7 +21,7 @@ export interface PressureRoute {
 }
 
 export function pressureLegClear(unit: Soldier, from: Point, to: Point, terrain: BattleTerrain,
-  index: SpatialIndex, soft: number, leaving = true): boolean {
+  index: Pick<SpatialIndex,"nearby">, soft: number, leaving = true): boolean {
   return terrain.canMove(from, to, unit.stats.radius) &&
     bodyPathClear(unit, to, index, true, from, leaving, soft, terrain.opposingPathScale, terrain.friendlyRadius);
 }
@@ -29,15 +29,22 @@ export function pressureLegClear(unit: Soldier, from: Point, to: Point, terrain:
 /** Scout a local forward field, not a route to a weapon slot. A side step is only
  * useful if a legal next leg leads farther toward the live front. */
 export function scoutPressure(unit: Soldier, foes: readonly Soldier[], forward: Point, side: Point,
-  accepts: (point: Point) => boolean, reserved: readonly Claim[], terrain: BattleTerrain, index: SpatialIndex,
+  accepts: (point: Point) => boolean, reserved: readonly Claim[], terrain: BattleTerrain, index: Pick<SpatialIndex,"nearby">,
   soft: number, previousDirection = 0, opening?: Point, shoulder?: ShoulderGuide, stepScale = 1.65): PressureRoute | undefined {
   if (!foes.length) return;
   const stride = unit.stats.radius * stepScale;
   const target = foes.reduce((best, foe) => distance(unit, foe) < distance(unit, best) ? foe : best);
   const initialGap = distance(unit, target);
   const offsetFromOpening = opening ? Math.abs(dot(unit, side) - dot(opening, side)) : 0;
-  const claimed = (point: Point) =>
-    reserved.some(c => distance(c.point, point) < (c.radius + terrain.friendlyRadius(unit)) * soft + .2);
+  const radius=terrain.friendlyRadius(unit);
+  const claimed=(point:Point)=>{
+    for(const c of reserved){
+      const limit=(c.radius+radius)*soft+.2;
+      if(Math.abs(c.point.x-point.x)<limit && Math.abs(c.point.y-point.y)<limit &&
+        distance(c.point,point)<limit)return true;
+    }
+    return false;
+  };
   const open = (from: Point, point: Point, leaving: boolean) => accepts(point) &&
     (!leaving || !claimed(point)) && pressureLegClear(unit, from, point, terrain, index, soft, leaving);
   const offsets = [[0, 1], [-1, 1], [1, 1], [-1, 0], [1, 0]] as const;

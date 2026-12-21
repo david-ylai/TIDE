@@ -1,3 +1,4 @@
+import { FrontSpace,WindowClaims } from "./front-space";
 import type { MovementMark } from "./observation";
 import type { ContactPlanner, LineOrder } from "./contact-line";
 import type { Point, Soldier } from "./domain";
@@ -86,6 +87,7 @@ export class EffectiveFrontage implements ContactPlanner {
     this.orders.clear();
     this.frameAxes.clear();
     if (terrain.highland) { this.ranks?.forEach(r=>r.reset()); this.maneuvers?.forEach(m=>m.reset()); return; }
+    const space=new FrontSpace(index);
     const sides = [0, 1].map(team => positions.filter(p => p.squad.team === team));
     const bySquad = this.shared && new Map(positions.map(p => [p.squad.id, p]));
     if (!sides[0].length || !sides[1].length) { this.ranks?.forEach(r=>r.reset()); this.maneuvers?.forEach(m=>m.reset()); return; }
@@ -199,7 +201,7 @@ export class EffectiveFrontage implements ContactPlanner {
           }
         }
         this.frameAxes.set(id, forward);
-        this.engage(p, foes, lane, actual, forward, side, radius, width, ready, claimed, terrain, index, time, stage,
+        this.engage(p, foes, lane, actual, forward, side, radius, width, ready, claimed, terrain, index, space, time, stage,
           !!mounted?.individualMelee);
         if (!this.regroup) for (const u of p.living)
           this.applyRecovery(u, actual, index, terrain, claimed, time, ready.has(u.id), stale.has(u.id));
@@ -277,7 +279,7 @@ export class EffectiveFrontage implements ContactPlanner {
 
   private engage(p: SquadPosition, foes: readonly Soldier[], lane: number, actual: Point, forward: Point,
     side: Point, radius: number, width: number, ready: ReadonlySet<number>, claimed: Claim[],
-    terrain: BattleTerrain, index: SpatialIndex, time: number, stage: Stage, preferNearContact = false) {
+    terrain: BattleTerrain, index: SpatialIndex, space:FrontSpace, time: number, stage: Stage, preferNearContact = false) {
     const id = p.squad.id;
     const live = new Map(foes.map(u => [u.id, u]));
     const followThrough = this.contactWrap && time < (this.firstContact.get(id) ?? time) + .45;
@@ -321,7 +323,8 @@ export class EffectiveFrontage implements ContactPlanner {
     const accepts = (q: Point) => Math.abs(dot(q, side) - lane) < width && dot(q, forward) <= end &&
       distance(q, actual) < 80;
     const friendlyRadius = Math.max(...p.living.map(u => terrain.friendlyRadius(u)));
-    const windows = attackWindows(radius, range, foes, forward, accepts, terrain, index, this.softCollision, false, friendlyRadius);
+    const checks=new WindowClaims(claimed,this.softCollision);
+    const windows = attackWindows(radius, range, foes, forward, accepts, terrain, space, this.softCollision, false, friendlyRadius);
     const reachInRanks = range / (2 * radius * this.softCollision);
     const rankCount = p.squad.kind === "cavalry"
       ? reachInRanks >= 3 ? 3 : reachInRanks >= 2 || preferNearContact ? 2 : 1
@@ -360,9 +363,9 @@ export class EffectiveFrontage implements ContactPlanner {
           terrain.canAttack(old.space, target, false) ? old.space : undefined;
         const route = retained && old && accepts(retained) && distance(u, retained) > radius * .34 &&
           !claimed.some(c => distance(c.point, retained) < (c.radius + terrain.friendlyRadius(u)) * this.softCollision) &&
-          pressureLegClear(u, u, retained, terrain, index, this.softCollision) ?
+          pressureLegClear(u, u, retained, terrain, space, this.softCollision) ?
           { ...old, advance: retained } :
-          reachWindow(u, windows, claimed, terrain, index, accepts, this.softCollision, retained, true, radius * 5);
+          reachWindow(u, windows, claimed, terrain, space, accepts, this.softCollision, retained, true, radius * 5, checks);
         if (route) {
           this.routes.set(u.id, route);
           this.pressure.delete(u.id);
@@ -392,14 +395,14 @@ export class EffectiveFrontage implements ContactPlanner {
         (!wing || !!priorPressure.wing) && (envelope && priorPressure.wing ? acceptsWing(priorPressure.advance, opening) :
           acceptsPressure(priorPressure.advance, opening, !!priorPressure.wing)) &&
         !claimed.some(c => distance(c.point, priorPressure.advance) < (c.radius + terrain.friendlyRadius(u)) * this.softCollision) &&
-        pressureLegClear(u, u, priorPressure.advance, terrain, index, this.softCollision);
+        pressureLegClear(u, u, priorPressure.advance, terrain, space, this.softCollision);
       if (retainLeg) {
         this.setPressure(u, priorPressure, stage, claimed, terrain, row);
         continue;
       }
       if (this.contactWrap && !wing && old && live.has(old.target) &&
           distance(u, old.advance) > u.stats.radius * .34 && accepts(old.advance) &&
-          pressureLegClear(u, u, old.advance, terrain, index, this.softCollision)) {
+          pressureLegClear(u, u, old.advance, terrain, space, this.softCollision)) {
         claimed.push({ point: old.space, radius: terrain.friendlyRadius(u), owner: u.id });
         this.put(u, "rank", stage, old.advance, undefined, false, row);
         continue;
@@ -410,9 +413,9 @@ export class EffectiveFrontage implements ContactPlanner {
         const outward = edges ? (lateral < edges.left - radius * .40 ? -1 : lateral > edges.right + radius * .40 ? 1 : 0) : 0;
         const wingAccepts = (q: Point) => envelope ? acceptsWing(q, opening) : acceptsPressure(q, opening, true);
         const direct = outward && envelope && dot(u, forward) >= envelope.front - radius ? reachWindow(u,
-          outerWindows ??= attackWindows(radius, range, foes, forward, q => acceptsWing(q), terrain, index,
-            this.softCollision, true, friendlyRadius), claimed, terrain, index, wingAccepts,
-          this.softCollision, undefined, true, radius * 3.4) : undefined;
+          outerWindows ??= attackWindows(radius, range, foes, forward, q => acceptsWing(q), terrain, space,
+            this.softCollision, true, friendlyRadius), claimed, terrain, space, wingAccepts,
+          this.softCollision, undefined, true, radius * 3.4, checks) : undefined;
         if (direct && outward) {
           this.setPressure(u, { advance: direct.advance, space: direct.space, direction: outward, wing: outward, target: direct.target },
             stage, claimed, terrain, row);
@@ -427,9 +430,9 @@ export class EffectiveFrontage implements ContactPlanner {
         const guide = envelope ? { ...wing, edgeAt: envelope.bandAt, front: envelope.front, travel,
           traffic: (sign: -1 | 1) => traffic[sign] } : wing;
         const push = scoutPressure(u, foes, forward, side, wingAccepts, claimed,
-          terrain, index, this.softCollision, oldWing, opening, guide) ?? (envelope ? scoutPressure(u, foes, forward,
+          terrain, space, this.softCollision, oldWing, opening, guide) ?? (envelope ? scoutPressure(u, foes, forward,
           side, wingAccepts, claimed.filter(c => distance(c.point, u) < radius * 2.8),
-          terrain, index, this.softCollision, oldWing, opening, guide, .95) : undefined);
+          terrain, space, this.softCollision, oldWing, opening, guide, .95) : undefined);
         if (push) this.setPressure(u, push, stage, claimed, terrain, row);
         else {
           this.routes.delete(u.id);
@@ -441,17 +444,17 @@ export class EffectiveFrontage implements ContactPlanner {
       const target = old && live.get(old.target);
       const retained = old && target && accepts(old.space) && terrain.canAttack(old.space, target, false) &&
         distance(old.space, target) <= terrain.attackRange(u) + target.stats.radius ? old.space : undefined;
-      let route = opening ? undefined : reachWindow(u, windows, claimed, terrain, index, accepts, this.softCollision,
-        retained, this.proactive, this.proactive ? radius * 3.2 : undefined);
+      let route = opening ? undefined : reachWindow(u, windows, claimed, terrain, space, accepts, this.softCollision,
+        retained, this.proactive, this.proactive ? radius * 3.2 : undefined, checks);
       if (!route && this.proactive) {
         const legalFollow = (q: Point) => acceptsPressure(q, opening) &&
           (!followThrough || Math.abs(dot(q, side) - dot(u, side)) < radius * 2.35);
-        const push = scoutPressure(u, foes, forward, side, legalFollow, claimed, terrain, index,
+        const push = scoutPressure(u, foes, forward, side, legalFollow, claimed, terrain, space,
           this.softCollision, priorPressure?.direction, opening) ?? (this.contactWrap ? scoutPressure(u, foes,
-          forward, side, legalFollow, claimed, terrain, index, this.softCollision, priorPressure?.direction, opening,
+          forward, side, legalFollow, claimed, terrain, space, this.softCollision, priorPressure?.direction, opening,
           undefined, .95) : undefined);
         if (push) { this.setPressure(u, push, stage, claimed, terrain, row); continue; }
-        route = reachWindow(u, windows, claimed, terrain, index, accepts, this.softCollision, retained);
+        route = reachWindow(u, windows, claimed, terrain, space, accepts, this.softCollision, retained, false, undefined, checks);
       }
       this.pressure.delete(u.id);
       if (!route) {

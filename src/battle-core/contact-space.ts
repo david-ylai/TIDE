@@ -11,20 +11,25 @@ export function segmentDistance(from: Point, to: Point, point: Point): number {
 }
 
 /** Only reject autonomous movement. Physics can still resolve contact or knockback. */
-export function bodyPathClear(unit: Soldier, to: Point, index: SpatialIndex, requireFreeEnd = false,
+export function bodyPathClear(unit: Soldier, to: Point, index: Pick<SpatialIndex,"nearby">, requireFreeEnd = false,
   from: Point = unit, leavingContact = true, friendlyScale = 1, enemyScale = 1,
   friendlyRadius = (u: Soldier) => u.stats.radius): boolean {
   const reach = Math.hypot(from.x - to.x, from.y - to.y);
   const mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2;
+  const left=Math.min(from.x,to.x),right=Math.max(from.x,to.x);
+  const top=Math.min(from.y,to.y),bottom=Math.max(from.y,to.y);
   for (const team of [0, 1] as const) for (const other of index.nearby(mx, my, reach / 2 + unit.stats.radius, team)) {
     if (other.hp <= 0 || other.id === unit.id) continue;
     const clearance = team === unit.team
       ? (friendlyRadius(unit) + friendlyRadius(other)) * friendlyScale
       : (unit.stats.radius + other.stats.radius) * enemyScale;
-    const start = leavingContact ? Math.hypot(from.x - other.x, from.y - other.y) : clearance;
+    // The circular query also contains bodies far to either side of a long leg.
+    const pad=clearance+1e-6;
+    if(other.x<left-pad || other.x>right+pad || other.y<top-pad || other.y>bottom+pad)continue;
     if (requireFreeEnd && Math.hypot(to.x - other.x, to.y - other.y) < clearance) return false;
     // A body already touching may leave contact, but cannot cross further in.
-    if (segmentDistance(from, to, other) + 0.001 < Math.min(start, clearance)) return false;
+    const d=segmentDistance(from,to,other)+0.001;
+    if(d<clearance && (!leavingContact || d<Math.hypot(from.x-other.x,from.y-other.y)))return false;
   }
   return true;
 }
