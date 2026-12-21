@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { BattlePhase,BattleStepObserver } from "../src/battle-core/observation";
 import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { prototypeArmy,type PrototypePlacement } from "../src/idlearmy/data/c1-scenarios";
 import { cavalryScenario } from "../src/idlearmy/data/c3-scenarios";
@@ -33,12 +34,22 @@ if(process.env.STRESS){
     let b:ArmyBattle;
     try{b=battle(n);}catch(e){console.log(n,String(e));continue;}
     const times:number[]=[];
+    const phases:Partial<Record<BattlePhase,number>>={};
+    let last:BattlePhase|undefined,at=0;
+    const boundary=(phase?:BattlePhase)=>{
+      const now=performance.now();
+      if(last)phases[last]=(phases[last]??0)+now-at;
+      last=phase;
+      at=now;
+    };
+    const observer:BattleStepObserver={begin:boundary,end:()=>boundary()};
     for(let i=0;i<120 && !b.result;i++){
       const start=performance.now();
-      b.step(true);
+      b.step(true,observer);
       times.push(performance.now()-start);
       assert(!b.fault);
     }
+    console.error(JSON.stringify({perSide:n,ticks:times.length,phaseTotalsMs:phases,heapBytes:process.memoryUsage().heapUsed}));
     times.sort((a,b)=>a-b);
     console.log(n,times.length,times[Math.floor(times.length*.95)].toFixed(2),b.exportAI("json"));
   }

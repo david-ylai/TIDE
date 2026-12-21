@@ -25,11 +25,17 @@ function corridor(origin: Point, offsets: ReadonlyMap<number, Point>, group: rea
       const o = offsets.get(rider.id)!;
       const a = { x: from.x + o.x, y: from.y + o.y }, b = { x: to.x + o.x, y: to.y + o.y };
       if (!terrain.canMove(a, b, rider.stats.radius)) return false;
+      const left=Math.min(a.x,b.x), right=Math.max(a.x,b.x);
+      const top=Math.min(a.y,b.y), bottom=Math.max(a.y,b.y);
       for (const body of blockers) {
         const radius = rider.team === body.team
           ? (terrain.friendlyRadius(rider) + terrain.friendlyRadius(body)) * (terrain.localBodyClearance?.friendly ?? .92)
           : (rider.stats.radius + body.stats.radius) * terrain.opposingPathScale;
-        if (predict && rider.team===body.team && crossing(a,b,body,elapsed,duration,radius))return false;
+        // Include the full prediction horizon plus crossing's speed margin.
+        const moving=predict && rider.team===body.team && body.moving && elapsed<1.5;
+        const pad=radius+(moving?1.6*body.stats.speed:0)+1e-6;
+        if(body.x<left-pad || body.x>right+pad || body.y<top-pad || body.y>bottom+pad)continue;
+        if (moving && crossing(a,b,body,elapsed,duration,radius))return false;
         if (segmentDistance(a, b, body) + .02 < Math.min(radius, gap(a, body))) return false;
       }
     }
@@ -94,7 +100,11 @@ export class CavalryApproach {
       };
       if (passage) { handoff(true); continue; }
       if (living.some(u => u.chargeSpent) || enemy.some(p => p.living.some(v =>
-        living.some(u => gap(u, v) < u.stats.radius + v.stats.radius + 4 && terrain.canAttack(u, v, false))))) {
+        living.some(u => {
+          const reach=u.stats.radius+v.stats.radius+4;
+          return Math.abs(u.x-v.x)<reach && Math.abs(u.y-v.y)<reach &&
+            gap(u,v)<reach && terrain.canAttack(u,v,false);
+        })))) {
         const line=this.lines.get(id);
         const wedge=this.routes.get(id)?.concentrated ? this.wedges.get(id) : undefined;
         if(!line && !wedge){handoff(false);continue;}
@@ -373,6 +383,20 @@ export class CavalryApproach {
     terrain: BattleTerrain, time: number, allocation?:number): Approach | undefined {
     const offsets = new Map(group.living.map(u => [u.id, { x: u.x - origin.x, y: u.y - origin.y }]));
     const extent = Math.max(...group.living.map(u => Math.abs(u.x - origin.x) + u.stats.radius));
+    // The first possible obstruction is often next to the launch point.
+    // Test those bodies first. Both passes use the same exact swept test.
+    const local:Soldier[]=[], distant:Soldier[]=[];
+    const launch=extent+this.rules.laneMargin+40;
+    for(const body of bodies){
+      const list=Math.abs(body.x-origin.x)<=launch && Math.abs(body.y-origin.y)<=launch?local:distant;
+      list.push(body);
+    }
+    const blockers=local.concat(distant);
+    // Stable x ordering preserves equal-coordinate opening choices.
+    const sortedBodies=this.lanes?bodies.slice().sort((a,b)=>a.x-b.x):bodies;
+    const claims=new Map<number,number>();
+    if(this.lanes)for(const u of bodies)if(u.team===group.squad.team && u.target>=0)
+      claims.set(u.target,(claims.get(u.target)??0)+1);
     const archers = enemy.filter(p => p.squad.kind === "archer").sort((a,b)=>gap(a,origin)-gap(b,origin)).slice(0,3);
     let best: Approach | undefined, score = Infinity;
     const closest=this.rules.wedge ? enemy.slice().sort((a,b)=>gap(a,origin)-gap(b,origin))[0] : undefined;
@@ -387,40 +411,52 @@ export class CavalryApproach {
         terrain.navigation.route("mounted:"+group.squad.id,origin,goal,r,undefined,candidate.squad.id,true):[];
       const baseline=route.length ? route.reduce((n,p,i)=>n+gap(i?route[i-1]:origin,p),0):initial;
       const approach = (from: Point) => {
-        const dx = (goal.x - from.x) / (gap(from, goal) || 1), dy = (goal.y - from.y) / (gap(from, goal) || 1);
-        const nose = Math.max(...group.living.map(u => (u.x - origin.x) * dx + (u.y - origin.y) * dy + u.stats.radius));
+        const distance=gap(from,goal)||1;
+        const dx=(goal.x-from.x)/distance,dy=(goal.y-from.y)/distance;
+        let nose=-Infinity;
+        for(const u of group.living)nose=Math.max(nose,(u.x-origin.x)*dx+(u.y-origin.y)*dy+u.stats.radius);
         return { x: goal.x - dx * (nose + 25), y: goal.y - dy * (nose + 25) };
       };
-      const near = bodies.filter(u => (u.y - origin.y) * direction > -40 &&
-        (goal.y - u.y) * direction > -50 && Math.abs(u.x - goal.x) < 300);
+      let left=-goal.x,right=goal.x,previous:Soldier|undefined;
+      const openings:Point[]=[];
+      const minimum=Math.max(2*extent,2*r*openingRules.gallop[0]);
+      for(const u of sortedBodies){
+        if(Math.abs(u.x-goal.x)>=300 || (u.y-origin.y)*direction<=-40 || (goal.y-u.y)*direction<=-50)continue;
+        left=Math.max(left,-u.x+u.stats.radius);
+        right=Math.max(right,u.x+u.stats.radius);
+        if(this.lanes && previous && u.x-previous.x-previous.stats.radius-u.stats.radius>=minimum)
+          openings.push({x:(previous.x+u.x)/2,y:(previous.y+u.y)/2});
+        previous=u;
+      }
       for (const side of [-1, 1] as const) {
-        const outside = side * (Math.max(side * goal.x, ...near.map(u => side * u.x + u.stats.radius)) + extent + this.rules.laneMargin);
+        const outside = side * ((side===-1?left:right) + extent + this.rules.laneMargin);
         const shoulder = { x: outside, y: goal.y - direction * 15 };
         const lip = { x: outside, y: origin.y + direction * Math.min(45, initial * .22) };
-        const paths=[[approach(origin)], [shoulder, approach(shoulder)], [lip, shoulder, approach(shoulder)]];
-        if(this.lanes && side===-1){
+        const end=approach(shoulder);
+        const paths=[[shoulder,end],[lip,shoulder,end]];
+        if(side===-1){
+          paths.unshift([approach(origin)]);
           if(route.length>2)paths.push([...route.slice(1,-1),approach(route[route.length-2])]);
-          const sorted=near.slice().sort((a,b)=>a.x-b.x);
-          for(let i=1;i<sorted.length;i++){
-            const a=sorted[i-1],b=sorted[i];
-            const clearWidth=b.x-a.x-a.stats.radius-b.stats.radius;
-            if(clearWidth<Math.max(2*extent,2*r*openingRules.gallop[0]))continue;
-            const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-            paths.push([mid,approach(mid)]);
-          }
+          for(const mid of openings)paths.push([mid,approach(mid)]);
         }
         for (const path of paths) {
+          if(this.lanes && path.length>1 && best?.enemy===candidate.squad.id && best.path.length===1)continue;
           let length = 0, last = origin;
           for (const point of path) { length += gap(last, point); last = point; }
           let cost=length;
           if(this.lanes){
             const from=path.length===1?origin:path[path.length-2];
-            const v=candidate.living.reduce((a,b)=>gap(a,from)<=gap(b,from)?a:b);
-            const value=entryValue(v,from,time);
             const ratio=(length+gap(last,goal))/baseline;
-            if(path.length>1 && best?.enemy===candidate.squad.id && best.path.length===1)continue;
+            // Maximum entry value 100, pair and run-up bonuses 3 and 4.
+            if(ratio>1.7 || length*.08-100-3-4>=score)continue;
+            let v=candidate.living[0],nearest=gap(v,from);
+            for(let i=1;i<candidate.living.length;i++){
+              const next=candidate.living[i],d=gap(next,from);
+              if(d<nearest){nearest=d;v=next;}
+            }
+            const value=entryValue(v,from,time);
             if(ratio>(value>=80?1.7:1.5))continue;
-            const focus=bodies.filter(u=>u.team===group.squad.team && u.target===v.id).length;
+            const focus=claims.get(v.id)??0;
             const run=gap(from,goal)+group.living[0].chargeDistance;
             const pair=candidate.living.some(u=>u!==v && gap(u,v)<r*4);
             cost=length*.08-value+Math.max(0,ratio-1.25)*25+focus*3-(pair?3:0)-(run>=this.runup?4:0)+
@@ -428,7 +464,7 @@ export class CavalryApproach {
             if(allocation!==undefined && allocation!==candidate.squad.id)
               cost+=candidate.living.length<=2?100:this.recovery?0:8;
           } else if(length>initial*this.rules.detourRatio)continue;
-          if(cost>=score || !corridor(origin,offsets,group.living,path,bodies,terrain,!!this.lanes))continue;
+          if(cost>=score || !corridor(origin,offsets,group.living,path,blockers,terrain,!!this.lanes))continue;
           score=cost;
           best = { ...(this.movingIntercept ? {track:{last:goal,origin:goal,count:candidate.living.length}} : {}),
             enemy: candidate.squad.id, side, path, offsets, bestGap: gap(origin, path[0]),

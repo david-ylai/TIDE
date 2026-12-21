@@ -1,3 +1,4 @@
+import { contactQuery } from "./contact-query";
 import type { Point, Soldier } from "../domain";
 import type { RegimentCommand } from "../regiment-formation";
 import type { SquadPosition } from "../squad-tactics";
@@ -51,8 +52,6 @@ function travel(p:SquadPosition,e:SquadPosition,terrain:BattleTerrain){
   const path=terrain.navigation.route("allocation:"+p.squad.id+":"+e.squad.id,p,to,r,undefined,e.squad.id,true);
   return path.length ? path.reduce((n,q,i)=>n+gap(i?path[i-1]:p,q),0):Infinity;
 }
-const canFight=(u:Soldier,v:Soldier,terrain:BattleTerrain)=>u.attackAt>=0 && u.attackTarget===v.id ||
-  gap(u,v)<=terrain.attackRange(u)+v.stats.radius && terrain.canAttack(u,v,u.kind==="archer");
 const power=(s:Assessment,u:Soldier,v:Soldier)=>s.strength+.15*s.count*(counter(u,v)?1.5:counter(v,u) ? .5 : 1);
 const locked=(u:Soldier)=>u.attackAt>=0 || !!u.followThrough || !!u.coast || !!u.recharge ||
   !!u.garrison || u.hero || !!u.preparingPike;
@@ -98,11 +97,11 @@ export class ArmyAllocation {
     }
     const roster=positions.map(p=>[p.squad.id,Math.min(3,p.living.length),p.squad.regimentId &&
       commands.get(p.squad.regimentId)?.chaseOwner].join("/")).join(",");
+    const contact=contactQuery(positions,terrain);
     const threats=new Set<number>();
     for(const a of positions)if(a.squad.kind==="archer"){
       for(const e of positions)if(e.squad.team!==a.squad.team && e.squad.kind!=="archer" &&
-        e.living.some(u=>a.living.some(v=>u.attackTarget===v.id && u.attackAt>=0 ||
-          gap(u,v)<=u.stats.speed*.75+u.stats.range+v.stats.radius && terrain.canMove(u,v,u.stats.radius))))
+        e.living.some(u=>contact(u,a,u.attackAt>=0,true)))
         threats.add(e.squad.id);
     }
     const alarm=[...threats].join(",");
@@ -117,7 +116,7 @@ export class ArmyAllocation {
       for(const team of [0,1]){
         const allies=[...groups.values()].filter(g=>g.p.squad.team===team);
         const foes=positions.filter(p=>p.squad.team!==team);
-        this.assign(allies,foes,terrain,threats,tick,team);
+        this.assign(allies,foes,terrain,threats,tick,team,contact);
       }
     }
     for(const g of groups.values()){
@@ -125,7 +124,7 @@ export class ArmyAllocation {
       if(g.pinned || c.standby || !o || !live.has(o.target) || c.bracing || c.flankManeuver?.mountedApproach)continue;
       if(c.chaseOwner!==undefined && live.has(c.chaseOwner))continue;
       const prior=live.get(c.targetSquad??-1);
-      if(prior && prior.squad.id!==o.target && g.units.some(u=>prior.living.some(v=>canFight(u,v,terrain))))continue;
+      if(prior && prior.squad.id!==o.target && g.units.some(u=>contact(u,prior,u.attackAt>=0)))continue;
       c.armyTarget=o.target;c.armySector=o.sector;
       const detail=this.details.get(g.id);
       const target=detail && live.get(detail.target);
@@ -135,14 +134,14 @@ export class ArmyAllocation {
       for(const u of g.units){
         if(!remaining || !detail.members.includes(u.id) || locked(u) || c.chaseReserve?.has(u.id) ||
           (u.control?.untilTick??0)>tick || (u.castUntil??0)*20>tick || !terrain.canMove(u,goal,u.stats.radius) ||
-          positions.some(e=>e.squad.team!==u.team && e.living.some(v=>canFight(u,v,terrain))))continue;
+          positions.some(e=>e.squad.team!==u.team && contact(u,e,u.attackAt>=0)))continue;
         (c.reinforcements??=new Map()).set(u.id,goal);
         remaining--;
       }
     }
   }
 
-  private assign(allies:Front[],foes:SquadPosition[],terrain:BattleTerrain,threats:Set<number>,tick:number,team:number){
+  private assign(allies:Front[],foes:SquadPosition[],terrain:BattleTerrain,threats:Set<number>,tick:number,team:number,contact:ReturnType<typeof contactQuery>){
     if(!foes.length)return;
     const load=new Map<number,number>(),sectors=new Map<number,Set<number>>();
     const pending:Front[]=[];
@@ -165,7 +164,7 @@ export class ArmyAllocation {
     for(const g of allies){
       const c=g.cmd;
       const fixed=foes.find(e=>e.squad.id===c.targetSquad);
-      const engaged=(e:SquadPosition)=>g.units.some(u=>e.living.some(v=>canFight(u,v,terrain)));
+      const engaged=(e:SquadPosition)=>g.units.some(u=>contact(u,e,u.attackAt>=0));
       const fight=fixed && engaged(fixed)?fixed:foes.find(engaged);
       const owner=foes.find(e=>e.squad.id===c.chaseOwner);
       const riding=c.flankManeuver?.mountedApproach || c.mountedContact?.retainMarch;
@@ -248,7 +247,7 @@ export class ArmyAllocation {
       const dest=(old && tick<old.until && needs.find(e=>e.squad.id===old.target))||needs[0];
       if(!dest){this.details.delete(g.id);continue;}
       const available=g.units.filter(v=>!locked(v) && v.target<0 && (v.control?.untilTick??0)<=tick &&
-        !foes.some(e=>e.living.some(w=>canFight(v,w,terrain))));
+        !foes.some(e=>contact(v,e,v.attackAt>=0)));
       const held=(v:Soldier)=>Number(old?.target===dest.squad.id && tick<old.until && old.members.includes(v.id));
       available.sort((a,b)=>held(b)-held(a)||gap(a,dest)-gap(b,dest)||a.id-b.id);
       const members=available.slice(0,spare).map(v=>v.id);

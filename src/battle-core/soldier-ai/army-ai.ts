@@ -1,3 +1,4 @@
+import { contactQuery } from "./contact-query";
 import type { Point, Soldier } from "../domain";
 import type { SquadPosition } from "../squad-tactics";
 import type { BattleTerrain } from "../terrain";
@@ -55,6 +56,7 @@ export class ArmyTactics implements FormationStrategy {
     for(const g of groups.values())g.center=mean(g.units);
     this.nextAt=time+this.parameters.interval;
     schedule?.record("formationTactics");
+    const contact=contactQuery(positions,terrain);
     const claims=new Map<number,number>();
     const ordered=[...groups.values()].sort((a,b)=>{
       const active=(g:Group)=>g.units.some(u=>u.attackAt>0)?0:1;
@@ -79,16 +81,17 @@ export class ArmyTactics implements FormationStrategy {
         ? {x:Math.sin(g.units[0].heading),y:-Math.cos(g.units[0].heading)}
         : {x:(enemyCenter.x-g.center.x)/length,y:(enemyCenter.y-g.center.y)/length});
       const origin=old?.origin??{...g.center};
-      const engaged=(enemy:SquadPosition)=>g.units.some(u=>enemy.living.some(v=>
-        (u.attackAt>0&&u.attackTarget===v.id)||distance(u,v)<=terrain.attackRange(u)+v.stats.radius&&terrain.canAttack(u,v,u.kind==="archer")));
+      const engaged=(enemy:SquadPosition)=>g.units.some(u=>contact(u,enemy,u.attackAt>0));
       const fixed=enemies.find(e=>e.squad.id===old?.decision.target&&engaged(e));
       const active=fixed??enemies.find(engaged);
       const command=commands.get(g.id);
       const committedRoute=command?.flankManeuver?.mountedApproach&&g.units.some(u=>!u.chargeSpent)
         ?enemies.find(e=>e.squad.id===command.targetSquad):undefined;
+      const r=Math.max(...g.units.map(u=>u.stats.radius));
+      const reach=Math.min(...g.units.map(u=>terrain.attackRange(u)));
       const candidates:FormationCandidate[]=enemies.map(enemy=>{
-        const target=mean(enemy.living),r=Math.max(...g.units.map(u=>u.stats.radius));
-        const d=distance(g.center,target)||1,reach=Math.min(...g.units.map(u=>terrain.attackRange(u)));
+        const target=mean(enemy.living);
+        const d=distance(g.center,target)||1;
         const end=terrain.slot({x:target.x-(target.x-g.center.x)/d*(reach*.8+r),
           y:target.y-(target.y-g.center.y)/d*(reach*.8+r)},r);
         const direct=terrain.canMove(g.center,end,r);
