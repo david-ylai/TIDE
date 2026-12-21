@@ -12,7 +12,6 @@ export function createCollision(
   interface CollisionWorkspace {
     pairs: Soldier[];
     minimum: number[];
-    neighbors: Soldier[];
   }
 
   // Reused only within a battle. Weak ownership releases the high-water buffers
@@ -28,10 +27,10 @@ export function createCollision(
   ): void {
     let workspace = workspaces.get(store);
     if (!workspace) {
-      workspace = { pairs: [], minimum: [], neighbors: [] };
+      workspace = { pairs: [], minimum: [] };
       workspaces.set(store, workspace);
     }
-    const { pairs, minimum, neighbors } = workspace;
+    const { pairs, minimum } = workspace;
     let pairCount = 0;
     const openTerrain =
       !terrain.highland && terrain.definition.obstacles.length === 0;
@@ -42,12 +41,11 @@ export function createCollision(
       for (const u of store.units) {
         if (u.hp <= 0) continue;
         for (const team of [0, 1] as const) {
-          for (const v of index.nearby(
+          for (const {unit:v} of index.nearbyEntries(
             u.x,
             u.y,
             B.collisionBroadphaseRadius,
             team,
-            neighbors,
           )) {
             if (v.id <= u.id || v.hp <= 0) continue;
             pairs[pairCount * 2] = u;
@@ -60,9 +58,10 @@ export function createCollision(
       }
     };
     collect();
-    // Reuse a conservative broadphase; retain all three physical separation passes.
+    // Reuse a conservative broadphase; retain the configured separation limit.
     for (let pass = 0; pass < B.collisionIterations; pass++) {
       let maxPush = 0;
+      let contact = false;
       for (let i = 0; i < pairCount; i++) {
         const u = pairs[i * 2],
           v = pairs[i * 2 + 1];
@@ -71,6 +70,7 @@ export function createCollision(
           dy = v.y - u.y;
         const d2 = dx * dx + dy * dy;
         if (d2 >= min * min) continue;
+        contact = true;
         let distance = Math.sqrt(d2);
         if (distance < 0.001) {
           dx = ((u.id + v.id) % 2 ? 1 : -1) * 0.01;
@@ -101,6 +101,9 @@ export function createCollision(
         if (!openTerrain || !terrain.isFree(v, v.stats.radius))
           terrain.constrain(v, fromV);
       }
+      // An entire pass with no contacts writes no positions. Repeating
+      // that same pair list would give exactly the same empty pass.
+      if (!contact) break;
       if (maxPush > B.collisionRebuildPush && pass < B.collisionIterations - 1)
         collect();
     }

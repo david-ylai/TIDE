@@ -37,33 +37,46 @@ export function scoutPressure(unit: Soldier, foes: readonly Soldier[], forward: 
   const initialGap = distance(unit, target);
   const offsetFromOpening = opening ? Math.abs(dot(unit, side) - dot(opening, side)) : 0;
   const radius=terrain.friendlyRadius(unit);
+  // All probes lie inside the projected grid. Drop only reservations
+  // whose entire exclusion interval misses it, even on a rotated wing.
+  const width=shoulder?.edgeAt ? 5 : 4;
+  const spanX=stride*(width*Math.abs(side.x)+4*Math.abs(forward.x))+1e-6;
+  const spanY=stride*(width*Math.abs(side.y)+4*Math.abs(forward.y))+1e-6;
+  const local=reserved.length<16 ? reserved : reserved.filter(c=>{
+    const pad=(c.radius+radius)*soft+.2;
+    return Math.abs(c.point.x-unit.x)<=spanX+pad && Math.abs(c.point.y-unit.y)<=spanY+pad;
+  });
   const claimed=(point:Point)=>{
-    for(const c of reserved){
+    for(const c of local){
       const limit=(c.radius+radius)*soft+.2;
       if(Math.abs(c.point.x-point.x)<limit && Math.abs(c.point.y-point.y)<limit &&
         distance(c.point,point)<limit)return true;
     }
     return false;
   };
-  const open = (from: Point, point: Point, leaving: boolean) => accepts(point) &&
+  const open = (from: Point, point: Point, leaving: boolean) =>
     (!leaving || !claimed(point)) && pressureLegClear(unit, from, point, terrain, index, soft, leaving);
   const offsets = [[0, 1], [-1, 1], [1, 1], [-1, 0], [1, 0]] as const;
   const queue = [{ x: 0, y: 0, point: unit as Point, first: unit as Point, direction: 0, cost: 0 }];
-  const visited = new Set<number>([0]);
+  const visited=new Uint8Array(5*16);
+  visited[5]=1;
   let best: PressureRoute | undefined, bestScore = 0;
   const startingSide = dot(unit, side);
   for (let i = 0; i < queue.length; i++) {
     const cell = queue[i];
     for (const [sx, sy] of offsets) {
       const x = cell.x + sx, y = cell.y + sy;
-      const key = y * 16 + x;
-      if (y > 4 || Math.abs(x) > (shoulder?.edgeAt ? 5 : 4) || visited.has(key)) continue;
+      const key = y * 16 + x + 5;
+      if (y > 4 || Math.abs(x) > width || visited[key]) continue;
       const point = {
         x: unit.x + stride * (x * side.x + y * forward.x),
         y: unit.y + stride * (x * side.y + y * forward.y),
       };
+      // Geometry is independent of the incoming edge. A blocked leg or
+      // a first-step claim can still be approached from another cell.
+      if(!accepts(point)){visited[key]=1;continue;}
       if (!open(cell.point, point, i === 0)) continue;
-      visited.add(key);
+      visited[key]=1;
       const first = i === 0 ? point : cell.first;
       const direction = i === 0 ? sx : cell.direction;
       const cost = cell.cost + (sx && sy ? Math.SQRT2 : 1);

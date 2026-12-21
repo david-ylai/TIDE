@@ -26,6 +26,17 @@ export class FrontSpace {
     return items;
   }
 
+  // Clearance is existential. Read the tile once for both teams and stop
+  // at the first obstruction. Keep the original snapshot rectangle.
+  someBody(x:number,y:number,r:number,test:(u:Soldier)=>boolean){
+    const left=x-r,right=x+r,top=y-r,bottom=y+r;
+    for(const item of this.localBodies(x,y,r)){
+      if(item.maxX>=left && item.minX<=right && item.maxY>=top && item.minY<=bottom &&
+         test(item.unit))return true;
+    }
+    return false;
+  }
+
   nearby(x:number,y:number,r:number,team:Team){
     const result:Soldier[]=[];
     const left=x-r,right=x+r,top=y-r,bottom=y+r;

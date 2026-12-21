@@ -2,7 +2,7 @@ import type { WindowClaims } from "./front-space";
 import type { Point, Soldier } from "./domain";
 import type { BattleTerrain } from "./terrain";
 import type { SpatialIndex } from "./spatial-index";
-import { bodyPathClear } from "./contact-space";
+import { bodyPathClear,hasBody } from "./contact-space";
 
 export const frontageDistance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 export const projection = (a: Point, axis: Point) => a.x * axis.x + a.y * axis.y;
@@ -62,10 +62,9 @@ export function attackWindows(radius: number, range: number, enemy: readonly Sol
 
 function clearPosition(point: Point, radius: number, friendlyRadius: number, index: Pick<SpatialIndex,"nearby">,
   ally: 0 | 1, soft: number, terrain: BattleTerrain, ignore?: number): boolean {
-  return ([0, 1] as const).every(team => index.nearby(point.x, point.y, radius, team)
-    .every(u => u.hp <= 0 || u.id === ignore ||
-      frontageDistance(u, point) >= (team === ally ? (friendlyRadius + terrain.friendlyRadius(u)) * soft :
-        (radius + u.stats.radius) * terrain.opposingPathScale) + 0.15));
+  return !hasBody(index,point.x,point.y,radius,u=>u.hp>0 && u.id!==ignore &&
+    frontageDistance(u,point)<(u.team===ally ? (friendlyRadius+terrain.friendlyRadius(u))*soft :
+      (radius+u.stats.radius)*terrain.opposingPathScale)+.15);
 }
 
 export interface WindowRoute {
@@ -86,13 +85,13 @@ export function reachWindow(unit: Soldier, windows: readonly Window[], reserved:
   const available:{point:Point;target:Soldier;cost:number}[]=[];
   for(const {point,target} of windows){
     if(Math.abs(unit.x-point.x)>maxApproach || Math.abs(unit.y-point.y)>maxApproach)continue;
-    const d=frontageDistance(unit,point);
-    if(d>maxApproach || frontageDistance(point,target)>range+target.stats.radius)continue;
     if(claims ? claims.blocked(point,friendlyRadius) : reserved.some(r=>{
       const separation=(r.radius+friendlyRadius)*soft+.3;
       return Math.abs(r.point.x-point.x)<separation && Math.abs(r.point.y-point.y)<separation &&
         frontageDistance(r.point,point)<separation;
     }))continue;
+    const d=frontageDistance(unit,point);
+    if(d>maxApproach || frontageDistance(point,target)>range+target.stats.radius)continue;
     available.push({point,target,cost:d+(previous?Math.min(5,frontageDistance(previous,point)*.4):0)});
   }
   available.sort((a,b)=>a.cost-b.cost || a.target.id-b.target.id);
