@@ -61,6 +61,7 @@ class Watch {
 }
 export const routeBudget=12;
 export class BattleRecovery {
+  constructor(private readonly mountedRecovery=false){}
   private watches=new Map<number,Watch>();
   private hits=new Set<number>();
   private pushed=new Set<number>();
@@ -165,6 +166,7 @@ export class BattleRecovery {
     let progress=this.outcome;
     const jobs=new Map<number,Soldier[]>();
     const live=new Set(groups.filter(p=>p.living.length).map(p=>p.squad.id));
+    const teams=this.mountedRecovery?new Map(groups.map(p=>[p.squad.id,p.squad.team])):undefined;
     for(const [id] of this.watches)if((store.get(id)?.hp??0)<=0)this.watches.delete(id);
     for(const p of groups)for(const u of p.living){
       perf.unitChecks++;
@@ -215,6 +217,15 @@ export class BattleRecovery {
       }else if(!w.wait)w.idle++;
       const [first,second,last]=limits(u,p.living.length);
       w.relaxation=Math.max(loosen(p.living.length,p.squad.members.length),this.quiet>=60?2:0);
+      // Count stalled steps even while the regiment owns the correction.
+      // Expired orders and the seventh stalled step go through full review.
+      if(this.mountedRecovery && !w.wait && !near && !u.followThrough && !u.coast &&
+          u.kind==="cavalry" && !u.chargeSpent && front && cmd?.targetSquad!==undefined &&
+          teams?.get(cmd.targetSquad)!==u.team && w.idle<last && w.until<=tick &&
+          (cmd.flankManeuver?.mountedApproach && cmd.flankManeuver.phase==="march" ||
+           cmd.mountedContact?.retainMarch && cmd.mountedContact.until>time)){
+        w.wait="mounted-approach";
+      }
       const protectedOrder=w.wait || near || u.coast || u.followThrough || p.squad.holdArea ||
         u.garrison || !u.stats.speed || terrain.passages?.squads.has(u.squad);
       const foe=w.foe===undefined?undefined:store.get(w.foe);

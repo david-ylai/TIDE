@@ -16,6 +16,32 @@ const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const average = (units: readonly Soldier[]): Point => units.reduce((p, u) =>
   ({ x: p.x + u.x / units.length, y: p.y + u.y / units.length }), { x: 0, y: 0 });
 
+// One attempt after four blocked ticks, another at the handoff deadline.
+// A new crossing hazard still wakes the planner between those deadlines.
+export function recheckCorridor(blocked:number,risk:number,dt:number,coordinated:boolean){
+  const due=(seconds:number,threshold:number)=>seconds>=threshold-1e-8 && seconds-dt<threshold-1e-8;
+  return coordinated ? due(blocked,.2) || blocked>=.35-1e-8 || due(risk,.2)
+    : blocked>=.2-1e-8 || Math.abs(risk-.2)<1e-8;
+}
+
+class SearchFrame {
+  readonly centers:Map<SquadPosition,Point>;
+  readonly sorted:Soldier[];
+  constructor(groups:readonly SquadPosition[]){
+    this.centers=new Map(groups.map(g=>[g,average(g.living)]));
+    this.sorted=groups.flatMap(g=>g.living).sort((a,b)=>a.x-b.x);
+  }
+  start(x:number){
+    let lo=0,hi=this.sorted.length;
+    while(lo<hi){
+      const mid=(lo+hi)>>>1;
+      if(this.sorted[mid].x<x-1e-6)lo=mid+1;
+      else hi=mid;
+    }
+    return lo;
+  }
+}
+
 function corridor(origin: Point, offsets: ReadonlyMap<number, Point>, group: readonly Soldier[], path: readonly Point[],
   blockers: readonly Soldier[], terrain: BattleTerrain, predict=false): boolean {
   let elapsed=0;
@@ -57,13 +83,16 @@ export class CavalryApproach {
   private readonly lanes?:MountedLanes;
   private nextPlan = 0;
   constructor(private readonly rules: CavalryTrialRules, private readonly intercept = false,
-    private readonly integrated = false, private readonly movingIntercept = false, lanes=false, private readonly runup=58, private readonly recovery=false) {
+    private readonly integrated = false, private readonly movingIntercept = false, lanes=false, private readonly runup=58, private readonly recovery=false, private readonly coordinated=false) {
     if(lanes)this.lanes=new MountedLanes();
   }
 
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>, terrain: BattleTerrain, time: number, dt: number, mark?:MovementMark) {
     if (terrain.highland) return;
     this.lanes?.prune(new Set(positions.map(p=>p.squad.regimentId??"")),new Set(positions.map(p=>p.squad.id)),time);
+    // No soldiers move during this update. Share only immutable geometry
+    // across formations. Live claims and route costs remain per formation.
+    let frame:SearchFrame|undefined;
     const refresh = time >= this.nextPlan;
     if (refresh) this.nextPlan = time + aiTiming.cavalryRefresh;
     for (const group of positions) {
@@ -129,6 +158,16 @@ export class CavalryApproach {
         }
       }
       const bodies = positions.filter(p => p !== group).flatMap(p => p.living);
+      let evaluated=false,answer:Approach|undefined;
+      const search=(targets:readonly SquadPosition[])=>{
+        const all=targets===enemy;
+        if(this.coordinated && all && evaluated)return answer;
+        if(this.coordinated)frame??=new SearchFrame(positions);
+        const result=this.find(group,center,targets,bodies,terrain,time,
+          cmd.chaseOwner??cmd.reliefTarget??cmd.armyTarget,mark,frame);
+        if(all){evaluated=true;answer=result;}
+        return result;
+      };
       let plan = this.routes.get(id);
       let invalidated = false;
       let incoming:Point|undefined;
@@ -154,8 +193,8 @@ export class CavalryApproach {
           terrain.friendlyRadius(u)+terrain.friendlyRadius(v))));
         plan.risk=risk ? (plan.risk??0)+dt : 0;
         plan.blocked=stopped ? (plan.blocked??0)+dt : 0;
-        if(plan.blocked>=.2-1e-8 || Math.abs(plan.risk-.2)<1e-8){
-          const revised=this.find(group,center,enemy,bodies,terrain,time,cmd.chaseOwner??cmd.reliefTarget??cmd.armyTarget,mark);
+        if(recheckCorridor(plan.blocked,plan.risk,dt,this.coordinated)){
+          const revised=search(enemy);
           const alternate=revised && (revised.enemy!==plan.enemy || gap(revised.path[0],plan.path[0])>living[0].stats.radius*2);
           if(alternate && (stopped || revised.enemy===plan.enemy && revised.path.length<plan.path.length)){
             revised.blocked=plan.blocked;
@@ -180,7 +219,7 @@ export class CavalryApproach {
         const stale = plan.misses >= aiTiming.staleChecks;
         // A shorter path through the front can cancel a working flank.
         const revised = stale || (!this.integrated && plan.path.length>1)
-          ? this.find(group,center,enemy,bodies,terrain,time,cmd.chaseOwner??cmd.reliefTarget??cmd.armyTarget,mark) : undefined;
+          ? search(enemy) : undefined;
         if (revised) {
           const cost = revised.path.reduce((sum,p,i) => sum + gap(i ? revised.path[i-1] : center,p),0);
           const nearer = revised.enemy !== plan.enemy && cost + lead < remaining &&
@@ -237,7 +276,7 @@ export class CavalryApproach {
       if (!plan && (refresh || invalidated)) {
         const heading=incoming;
         const ahead=heading ? enemy.filter(e=>(e.x-center.x)*heading.x+(e.y-center.y)*heading.y>0) : enemy;
-        plan = this.find(group, center, ahead, bodies, terrain, time,cmd.chaseOwner??cmd.reliefTarget??cmd.armyTarget,mark);
+        plan = search(ahead);
         if(!plan && heading){handoff(true);continue;}
         if(plan && heading && living.some(u=>u.chargeArmed))plan.turning=heading;
         if (plan) this.routes.set(id, plan);
@@ -381,7 +420,7 @@ export class CavalryApproach {
   }
 
   private find(group: SquadPosition, origin: Point, enemy: readonly SquadPosition[], bodies: readonly Soldier[],
-    terrain: BattleTerrain, time: number, allocation?:number,mark?:MovementMark): Approach | undefined {
+    terrain: BattleTerrain, time: number, allocation?:number,mark?:MovementMark,frame?:SearchFrame): Approach | undefined {
     mark?.("mountedSearch");
     const offsets = new Map(group.living.map(u => [u.id, { x: u.x - origin.x, y: u.y - origin.y }]));
     const extent = Math.max(...group.living.map(u => Math.abs(u.x - origin.x) + u.stats.radius));
@@ -395,16 +434,16 @@ export class CavalryApproach {
     }
     const blockers=local.concat(distant);
     // Stable x ordering preserves equal-coordinate opening choices.
-    const sortedBodies=this.lanes?bodies.slice().sort((a,b)=>a.x-b.x):bodies;
+    const sortedBodies=this.lanes?(frame?.sorted??bodies.slice().sort((a,b)=>a.x-b.x)):bodies;
     const claims=new Map<number,number>();
     if(this.lanes)for(const u of bodies)if(u.team===group.squad.team && u.target>=0)
       claims.set(u.target,(claims.get(u.target)??0)+1);
-    const archers = enemy.filter(p => p.squad.kind === "archer").sort((a,b)=>gap(a,origin)-gap(b,origin)).slice(0,3);
+    const archers = this.lanes?[]:enemy.filter(p => p.squad.kind === "archer").sort((a,b)=>gap(a,origin)-gap(b,origin)).slice(0,3);
     let best: Approach | undefined, score = Infinity;
-    const closest=this.rules.wedge ? enemy.slice().sort((a,b)=>gap(a,origin)-gap(b,origin))[0] : undefined;
+    const closest=!this.lanes && this.rules.wedge ? enemy.slice().sort((a,b)=>gap(a,origin)-gap(b,origin))[0] : undefined;
     for (const candidate of this.lanes ? enemy : [...new Set(closest?[...archers,closest]:archers)]) {
       if (!this.lanes && best && candidate.squad.kind!=="archer") continue;
-      const goal = average(candidate.living);
+      const goal = frame?.centers.get(candidate)??average(candidate.living);
       const direction = group.squad.team === 0 ? -1 : 1;
       const initial = gap(origin, goal);
       if (initial <= 1) continue;
@@ -422,7 +461,10 @@ export class CavalryApproach {
       let left=-goal.x,right=goal.x,previous:Soldier|undefined;
       const openings:Point[]=[];
       const minimum=Math.max(2*extent,2*r*openingRules.gallop[0]);
-      for(const u of sortedBodies){
+      for(let i=frame?frame.start(goal.x-300):0;i<sortedBodies.length;i++){
+        const u=sortedBodies[i];
+        if(frame && u.x>goal.x+300+1e-6)break;
+        if(frame && u.squad===group.squad.id)continue;
         if(Math.abs(u.x-goal.x)>=300 || (u.y-origin.y)*direction<=-40 || (goal.y-u.y)*direction<=-50)continue;
         left=Math.max(left,-u.x+u.stats.radius);
         right=Math.max(right,u.x+u.stats.radius);

@@ -3,7 +3,7 @@ import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { prototypeArmy,type PrototypePlacement } from "../src/idlearmy/data/c1-scenarios";
 import { cavalryScenario } from "../src/idlearmy/data/c3-scenarios";
 import { scenarioSetup } from "../src/idlearmy/battle/scenario";
-import { step0810HTrial } from "../src/idlearmy/data/v43-tactics";
+import { step0811CTrial,step0810HTrial } from "../src/idlearmy/data/v43-tactics";
 
 export function stressBattle(n:number){
   const side=(blue:boolean)=>{
@@ -15,7 +15,7 @@ export function stressBattle(n:number){
     }
     return prototypeArmy(blue?"blue":"red",slots);
   };
-  const b=new ArmyBattle({...scenarioSetup(cavalryScenario("K4")),configuration:step0810HTrial,
+  const b=new ArmyBattle({...scenarioSetup(cavalryScenario("K4")),configuration:process.env.MOUNTED_RECOVERY?step0811CTrial:step0810HTrial,
     armies:[side(true),side(false)],seed:43});
   assert.equal(b.store.units.length,2*n);
   const units=b.store.units;
