@@ -48,6 +48,20 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   private readonly decisions?: DecisionSchedule;
   private readonly arbiter?: MovementArbiter;
   describeMovement() { return this.arbiter?.inspect(); }
+  exportAI(format:"json"|"csv"){return this.arbiter?.recovery?.export(format,this.store.units,this.hz);}
+  observeSoldier(id?:number){
+    if(id===undefined || !this.arbiter?.recovery)return;
+    const u=this.store.get(id);
+    if(!u)return;
+    const cmd=u.regimentId?this.regimentalFormation.commands.get(u.regimentId):undefined;
+    return structuredClone({id,tick:this.tick,team:u.team,radius:u.stats.radius,squad:u.squad,target:u.target,position:{x:u.x,y:u.y},
+      destination:cmd?.destination,route:cmd?.pursuit?.get(id)??u.avoidance,charge:u.chargeDistance,
+      heading:u.chargeHeading,collision:u.stuck,line:this.contactLine?.get(id),
+      maneuver:this.describeManeuvers()?.find(row=>row.id===id),
+      fill:this.describeFrontRank()?.filter(row=>row.owner===id || row.backup===id),
+      chargeGoal:u.chargeGoal,round:u.chargeRound,armed:u.chargeArmed,blockedBy:u.avoidance,
+      movement:this.arbiter.inspect().find(row=>row.id===id),recovery:this.arbiter.recovery.inspect(id)});
+  }
   private readonly contactLine?: ContactPlanner;
   readonly hz: number;
 
@@ -91,6 +105,8 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
     );
     this.index = new kernel.spatialIndex.SpatialIndex();
     this.events.subscribeCore((event) => this.statistics.consume(event));
+    const recovery=this.arbiter?.recovery;
+    if(recovery)this.events.subscribeCore(event=>recovery.record(event,this.store));
     this.terrain = new kernel.terrain.BattleTerrain(
       scene.terrain,
       scene.world,
@@ -133,7 +149,10 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
     if (this.result) return;
     this.stepping = true;
     try {
+      const timer=measureAI?this.arbiter?.recovery:undefined;
+      const start=timer?performance.now():0;
       this.fixedTick(measureAI, observer);
+      timer?.measure(performance.now()-start);
     } catch (error) {
       this.failure = Object.freeze({
         tick: this.tick, message: error instanceof Error ? error.message : String(error),

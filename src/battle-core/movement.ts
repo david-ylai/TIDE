@@ -1,3 +1,4 @@
+import { BattleRecovery } from "./soldier-ai/battle-recovery";
 import { coastStep } from "./soldier-ai/charge-waves";
 import { liveTail } from "./soldier-ai/mounted-lanes";
 import type { Point, Soldier, Squad, Team } from "./domain";
@@ -313,6 +314,8 @@ export function createMovement(
       );
     if (regiments) contactLine?.update(positions, regiments.commands, terrain, index, terrain.passages?.squads, time, lethal);
     if (arbiter) {
+      arbiter.recovery?.update(positions,regiments?.commands,contactLine,store,terrain,Math.round(time*B.hz),time,lethal,
+        u=>isControlled(u,time) || time<(u.castUntil??0), (u,v)=>canStrike(u,v,terrain,terrain.attackRange(u)));
       // Reserve explicit orders only. Projected window routes are transient planner hints.
       for (const u of store.units) {
         if (u.hp<=0) continue;
@@ -340,7 +343,7 @@ export function createMovement(
               {kind:task,point:line.reservation??line.point,route:line.lineSquad,target:line.approachTarget??line.guard} as const;
             options.push({task,claim});
           }
-          if(cmd?.reinforcements?.has(u.id) && !cmd.flankManeuver && !cmd.bracing)
+          if(arbiter.recovery?.goal(u.id) || cmd?.reinforcements?.has(u.id) && !cmd.flankManeuver && !cmd.bracing)
             options.push({task:"reinforce"});
           if (!options.some(o=>o.task==="march")) options.push({task:"march"});
         }
@@ -498,7 +501,7 @@ export function createMovement(
       }
       const squad = squads[unit.squad];
       const pursuit = command?.pursuit?.get(unit.id) ??
-        (arbiter?.task(unit.id)==="reinforce" ? command?.reinforcements?.get(unit.id) : undefined);
+        (arbiter?.task(unit.id)==="reinforce" ? arbiter.recovery?.goal(unit.id) ?? command?.reinforcements?.get(unit.id) : undefined);
       if(rules.soldierAI?.chargeWaves && unit.kind==="cavalry" && unit.chargeSpent &&
           !terrain.highland && !squad?.holdArea && !command?.standby && !command?.waiting){
         const front=bySquad.get(command?.targetSquad??-1);
@@ -1004,7 +1007,7 @@ export function createMovement(
     return count ? { x: x / count, y: y / count } : null;
   }
 
-  return { moveArmy, createArbiter: () => rules.soldierAI?.arbitration ? new MovementArbiter() : undefined,
+  return { moveArmy, createArbiter: () => rules.soldierAI?.arbitration ? new MovementArbiter(rules.soldierAI.battleRecovery?new BattleRecovery():undefined) : undefined,
     createContactLine: () => experimentalFrontage ?
     new EffectiveFrontage(B.softCollision, pressure, twoRanks, contactWrap, rules.sharedFrontage, rules.dynamicFrontage,
       rules.meleeBehaviors, rules.cavalryTrial?.stableMeleeRoute, rules.soldierAI) : rules.frontline ?

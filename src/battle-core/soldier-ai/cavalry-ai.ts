@@ -50,7 +50,7 @@ export class CavalryApproach {
   private readonly lanes?:MountedLanes;
   private nextPlan = 0;
   constructor(private readonly rules: CavalryTrialRules, private readonly intercept = false,
-    private readonly integrated = false, private readonly movingIntercept = false, lanes=false, private readonly runup=58) {
+    private readonly integrated = false, private readonly movingIntercept = false, lanes=false, private readonly runup=58, private readonly recovery=false) {
     if(lanes)this.lanes=new MountedLanes();
   }
 
@@ -426,7 +426,7 @@ export class CavalryApproach {
             cost=length*.08-value+Math.max(0,ratio-1.25)*25+focus*3-(pair?3:0)-(run>=this.runup?4:0)+
               this.lanes.cost(group.squad.regimentId!,group.living[0],origin,path[0],last,time,extent);
             if(allocation!==undefined && allocation!==candidate.squad.id)
-              cost+=candidate.living.length<=2?100:8;
+              cost+=candidate.living.length<=2?100:this.recovery?0:8;
           } else if(length>initial*this.rules.detourRatio)continue;
           if(cost>=score || !corridor(origin,offsets,group.living,path,bodies,terrain,!!this.lanes))continue;
           score=cost;

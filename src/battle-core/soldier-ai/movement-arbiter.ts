@@ -1,3 +1,4 @@
+import type { BattleRecovery } from "./battle-recovery";
 import type { Point, Soldier } from "../domain";
 import type { SoldierStore } from "../soldier-store";
 import type { BattleTerrain } from "../terrain";
@@ -35,6 +36,8 @@ const same = (a: Request,b: Request) => a.kind===b.kind && a.task===b.task &&
 /** One per simulation. Proposals are collected before any front moves.
  * Only actual, exclusive destinations participate, never a shared march anchor. */
 export class MovementArbiter {
+  constructor(readonly recovery?:BattleRecovery){}
+  private yields=new Map<number,{winner:number;until:number}>();
   private tick=0;
   private decisions=new Map<number,Decision>();
   private leases=new Map<number,Lease>();
@@ -65,7 +68,19 @@ export class MovementArbiter {
       const old=previous.get(a.owner);
       return old && old.until>this.tick && same(a,old) ? old : undefined;
     };
+    const yielding=new Set<number>();
+    if(this.recovery){
+      const active=new Map(this.pending.map(r=>[r.owner,r]));
+      for(const [id,y] of this.yields){
+        const a=active.get(id),b=active.get(y.winner);
+        if(!a || !b || this.tick>=y.until || !retained(b) || a.task!==b.task ||
+            distance(a.point,b.point)>=a.radius+b.radius)this.yields.delete(id);
+        else yielding.add(id);
+      }
+    }
     this.pending.sort((a,b)=>taskPriority[a.task]-taskPriority[b.task] ||
+      Number(yielding.has(a.owner))-Number(yielding.has(b.owner)) ||
+      (this.recovery ? (retained(b)?.progress??0)-(retained(a)?.progress??0) : 0) ||
       Number(!!retained(b))-Number(!!retained(a)) || a.distance-b.distance || a.owner-b.owner);
     for(const request of this.pending) {
       const {owner,point,target,radius,kind}=request;
@@ -73,11 +88,13 @@ export class MovementArbiter {
       const d=this.decisions.get(owner)!;
       if (u.hp<=0 || (target!==undefined && (store.get(target)?.hp??0)<=0) ||
           !terrain.isFree(point,u.stats.radius)) d.reason="invalid";
+      else if(this.recovery?.reject(owner,point,this.tick) || this.recovery && this.recovery.stale(owner) && !!retained(request))d.reason="replan";
       else if(old && old.until<=this.tick && same(old,request)) d.reason="expired";
       else for(const other of next.values()) {
         if(other.team!==u.team || mounted(other.kind)!==mounted(kind)) continue;
         if(distance(point,other.point)<radius+other.radius) {
           d.blocker=other.owner;
+          if(this.recovery && !yielding.has(owner))this.yields.set(owner,{winner:other.owner,until:this.tick+6});
           d.reason="occupied";
           break;
         }
