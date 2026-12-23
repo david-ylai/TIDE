@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
 import { b1ReviewScenario } from "../src/idlearmy/data/v43-b1-review";
-import { soldierAIProfiles,step07Trial,step0811FContactTrial,step0811FFastTrial,step0811FTrial,step0811ETrial,step0811CTrial,step0810HTrial,step0810GTrial,step0810FTrial,step0810ETrial,step0810DTrial,step0810CTrial,step0810BTrial,step089Trial, step088Trial, step087Trial,step086Trial,step08Trial,v43B1Trial } from "../src/idlearmy/data/v43-tactics";
+import { soldierAIProfiles,step07Trial,step0811GTrial,step0811FContactTrial,step0811FFastTrial,step0811FTrial,step0811ETrial,step0811CTrial,step0810HTrial,step0810GTrial,step0810FTrial,step0810ETrial,step0810DTrial,step0810CTrial,step0810BTrial,step089Trial, step088Trial, step087Trial,step086Trial,step08Trial,v43B1Trial } from "../src/idlearmy/data/v43-tactics";
 import { cavalryScenario,type CavalryCase } from "../src/idlearmy/data/c3-scenarios";
 import { withBattleRules } from "../src/idlearmy/data/support-scenarios";
 import { ScenarioBattle } from "../src/idlearmy/battle/scenario-battle";
@@ -11,7 +11,7 @@ import { beginFollow,followStep,nextContact } from "../src/battle-core/charge-fo
 import { createCharge } from "../src/battle-core/charge";
 import { createTiming } from "../src/battle-core/timing";
 
-const testedTrial=process.env.PAIRED_FRONT==="contact" ? step0811FContactTrial : process.env.PAIRED_FRONT==="fast" ? step0811FFastTrial : process.env.PAIRED_FRONT==="standard" ? step0811FTrial : process.env.FRONT_SCHEDULE ? step0811ETrial : process.env.MOUNTED_RECOVERY ? step0811CTrial : process.env.RECOVERY ? step0810HTrial : process.env.ALLOCATE ? step0810GTrial : process.env.WAVES ? step0810FTrial : process.env.LANES ? step0810ETrial : process.env.ENVELOP ? step0810DTrial : process.env.FRONT_RANK ? step0810CTrial : process.env.ARBITRATE ? step0810BTrial : process.env.DISTRIBUTE ? step089Trial : process.env.RETARGET ? step088Trial : process.env.PURSUIT ? step087Trial : process.env.TRACK ? step086Trial : process.env.STEP08 ? step08Trial : step07Trial;
+const testedTrial=process.env.PAIRED_FRONT==="sync" ? step0811GTrial : process.env.PAIRED_FRONT==="contact" ? step0811FContactTrial : process.env.PAIRED_FRONT==="fast" ? step0811FFastTrial : process.env.PAIRED_FRONT==="standard" ? step0811FTrial : process.env.FRONT_SCHEDULE ? step0811ETrial : process.env.MOUNTED_RECOVERY ? step0811CTrial : process.env.RECOVERY ? step0810HTrial : process.env.ALLOCATE ? step0810GTrial : process.env.WAVES ? step0810FTrial : process.env.LANES ? step0810ETrial : process.env.ENVELOP ? step0810DTrial : process.env.FRONT_RANK ? step0810CTrial : process.env.ARBITRATE ? step0810BTrial : process.env.DISTRIBUTE ? step089Trial : process.env.RETARGET ? step088Trial : process.env.PURSUIT ? step087Trial : process.env.TRACK ? step086Trial : process.env.STEP08 ? step08Trial : step07Trial;
 
 function testScene(key:string,profile=testedTrial) {
   const scene = key==="T1"||key==="T2"||key==="T3"||key==="T4"||key==="T5"

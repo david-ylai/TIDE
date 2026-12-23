@@ -5,10 +5,10 @@ import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { cavalryScenario } from "../src/idlearmy/data/c3-scenarios";
 import { prototypeArmy } from "../src/idlearmy/data/c1-scenarios";
 import { scenarioSetup } from "../src/idlearmy/battle/scenario";
-import { step08Trial, step0811FContactTrial,step0811FFastTrial,step0811FTrial,step0811ETrial,step0811CTrial,step0810HTrial,step0810FTrial,step0810ETrial, step086Trial, step089Trial, step088Trial, step087Trial } from "../src/idlearmy/data/v43-tactics";
+import { step08Trial, step0811GTrial,step0811FContactTrial,step0811FFastTrial,step0811FTrial,step0811ETrial,step0811CTrial,step0810HTrial,step0810FTrial,step0810ETrial, step086Trial, step089Trial, step088Trial, step087Trial } from "../src/idlearmy/data/v43-tactics";
 import { snapshotBattleConfiguration } from "../src/idlearmy/battle/runtime";
 
-const tested=process.env.PAIRED_FRONT==="contact" ? step0811FContactTrial : process.env.PAIRED_FRONT==="fast" ? step0811FFastTrial : process.env.PAIRED_FRONT==="standard" ? step0811FTrial : process.env.FRONT_SCHEDULE ? step0811ETrial : process.env.MOUNTED_RECOVERY ? step0811CTrial : process.env.RECOVERY ? step0810HTrial : process.env.WAVES ? step0810FTrial : process.env.LANES ? step0810ETrial : process.env.DISTRIBUTE ? step089Trial : process.env.RETARGET ? step088Trial : process.env.PURSUIT ? step087Trial : step086Trial;
+const tested=process.env.PAIRED_FRONT==="sync" ? step0811GTrial : process.env.PAIRED_FRONT==="contact" ? step0811FContactTrial : process.env.PAIRED_FRONT==="fast" ? step0811FFastTrial : process.env.PAIRED_FRONT==="standard" ? step0811FTrial : process.env.FRONT_SCHEDULE ? step0811ETrial : process.env.MOUNTED_RECOVERY ? step0811CTrial : process.env.RECOVERY ? step0810HTrial : process.env.WAVES ? step0810FTrial : process.env.LANES ? step0810ETrial : process.env.DISTRIBUTE ? step089Trial : process.env.RETARGET ? step088Trial : process.env.PURSUIT ? step087Trial : step086Trial;
 
 function cross(configuration: typeof step08Trial, speed:number, start:number, reverse=false) {
   const b=new ArmyBattle({...scenarioSetup(cavalryScenario("K2")),configuration});

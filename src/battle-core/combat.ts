@@ -112,6 +112,7 @@ export function createCombat(
       attackOrigin: Point = source,
       attackId?: number,
       impactId?: number,
+      deferred?: (()=>void)[],
     ): number {
       if (
         target.hp <= 0 ||
@@ -141,10 +142,18 @@ export function createCombat(
       if (defense && beforeShield > dealt)
         this.journal.publish({type:"shieldBlocked",amount:0,attackId:attackId??null,impactId:impactId??null,
           factor,prevented:beforeShield-dealt,sector:defense.sector,heading:target.heading,origin:defense.origin},time,source.id,target.id,target);
+      if(deferred){
+        const origin={...source};
+        deferred.push(()=>this.react(source,target,origin,actual,time,charge,knockbackAmount));
+      }else this.react(source,target,source,actual,time,charge,knockbackAmount);
+      return actual;
+    }
+
+    private react(source:Soldier,target:Soldier,origin:Soldier,actual:number,time:number,charge:boolean,knockbackAmount?:number){
       const knockback =
         knockbackAmount ?? (charge ? B.chargeKnockback : B.meleeKnockback);
       const distance = strictEngagement && target.hp <= 0 ? 0 : displaceFrom(
-        source,
+        origin,
         target,
         knockback,
         this.terrain,
@@ -159,13 +168,13 @@ export function createCombat(
       );
       this.journal.present(
         charge ? "charge" : target.stats.armor >= 0.3 ? "block" : "hit",
-        previousHp - target.hp,
+        actual,
         time,
         source.id,
         target.id,
         target,
       );
-      return actual;
+
     }
     private schedule(
       impact: Omit<Impact, "sessionId" | "createdTick" | "dueTick">,
@@ -191,6 +200,127 @@ export function createCombat(
         impact,
       );
     }
+    private stoppingPike(u:Soldier,time:number){
+      return this.index
+        .nearby(
+          u.x,
+          u.y,
+          B.pikeStopDistance +
+            (u.team === 1 && this.runEffects.get("braceRule", "steady")
+              ? rewardRules.frontalBraceExtensionCap
+              : 0),
+          u.team === 0 ? 1 : 0,
+        )
+        .find(
+          (v) =>
+            Math.hypot(v.x - u.x, v.y - u.y) <=
+              B.pikeStopDistance + braceExtension(v, this.runEffects) &&
+            this.terrain.canAttack(v, u, false) &&
+            isBracedAgainst(v, u, time, braceExtension(v, this.runEffects)),
+        );
+    }
+
+    private blockCharge(u:Soldier,pike:Soldier,time:number){
+      u.followThrough = undefined;
+      this.damage(
+        pike,
+        u,
+        pike.stats.damage * B.pikeCounterMultiplier,
+        time,
+      );
+      const retaliation = this.runEffects.get("braceRule", "retaliate");
+      if (
+        retaliation &&
+        pike.team === 0 &&
+        !pike.hero &&
+        u.hp > 0 &&
+        time >= (this.retaliationReady.get(pike.id) ?? 0)
+      ) {
+        this.retaliationReady.set(pike.id, time + retaliation.cooldown);
+        this.damage(pike, u, pike.stats.damage * retaliation.amount, time);
+      }
+      resetChargeDistance(u);
+      if (rules.cavalryTrial) u.chargeSpent = true;
+      u.chargeReadyAt = rules.soldierAI?.chargeWaves ? 0 : time + B.chargeCooldown;
+      u.attackAt = -1;
+      this.attackFacts?.interrupt(u, time);
+      stagger(pike, u, R.pikeStopSeconds, time, this.journal);
+      finishRaidImpact(u, time);
+      this.journal.publish(
+        { type: "chargeBlocked", amount: 1, team: u.team },
+        time,
+        pike.id,
+        u.id,
+        u,
+      );
+      this.journal.present(
+        "brace",
+        B.pikeStopDistance,
+        time,
+        pike.id,
+        u.id,
+        pike,
+      );
+    }
+
+    // Only reciprocal first strikes due in this tick can form a pair.
+    // Stage every qualified hit before death observers can cancel its attack ID.
+    private resolveMutual(time:number,tick:number){
+      const hit=rules.soldierAI!.impact!;
+      const resolved=new Set<Soldier>();
+      const due=(u:Soldier)=>u.kind==="cavalry" && u.attackAt>=0 && u.attackAt<=time &&
+        !u.recharge && !u.followThrough && !u.coastingStep && (u.castUntil??0)<=time &&
+        canCharge(u,time,this.terrain);
+      const valid=(u:Soldier,v:Soldier)=>{
+        const d=Math.hypot(u.x-v.x,u.y-v.y);
+        if(d>u.stats.range+B.meleeImpactTolerance+v.stats.radius)return false;
+        const style=behaviorOf(rules,u);
+        if((style?.weapon==="reach" || style?.attackDot!==undefined) &&
+          (d>this.terrain.attackRange(u)+v.stats.radius || !legalThrust(style,u,v,this.index)))return false;
+        if(u.attackSupportForward && (!forwardOf(u,v,u.attackSupportForward) ||
+          d>this.terrain.attackRange(u)+v.stats.radius))return false;
+        return chargeTargets(u,v,this.index,this.terrain,chargeOptions(u,this.runEffects)).length>0;
+      };
+      const strikes:{u:Soldier;v:Soldier;attackId?:number;x:number;y:number}[]=[];
+      const commit=(u:Soldier,v:Soldier)=>{
+        strikes.push({u,v,attackId:this.attackFacts?.take(u.id),x:v.x,y:v.y});
+        resolved.add(u);
+        u.attackAt=-1;
+        if(u.raid)u.raid.phase="impact";
+      };
+      for(const a of this.store.units){
+        if(a.team!==0 || !due(a))continue;
+        const b=this.store.get(a.attackTarget);
+        if(!b || b.team===a.team || b.attackTarget!==a.id || !due(b) || !valid(a,b) || !valid(b,a))continue;
+        const pa=this.stoppingPike(a,time),pb=this.stoppingPike(b,time);
+        if(pa || pb){
+          if(pa){this.blockCharge(a,pa,time);resolved.add(a);}
+          if(pb){this.blockCharge(b,pb,time);resolved.add(b);}
+          continue;
+        }
+        commit(a,b);
+        commit(b,a);
+      }
+      const reactions:(()=>void)[]=[];
+      for(const {u,v,attackId} of strikes)
+        this.damage(u,v,u.stats.damage+hit.bonus,time,true,undefined,u,attackId,undefined,reactions);
+      for(const apply of reactions)apply();
+      for(const {u,v,attackId,x,y} of strikes){
+        stagger(u,v,hit.stun/B.hz,time,this.journal,hit.stun);
+        u.chargeRound=(u.chargeRound??0)+1;
+        if(u.hp>0){
+          beginFollow(u,v,tick,rules,attackId);
+          afterImpact(u,v,Math.hypot(v.x-x,v.y-y)>0,this.index,rules);
+        }
+        this.journal.publish({type:"chargeImpact",amount:1,team:u.team},time,u.id,v.id,u);
+        resetChargeDistance(u);
+        u.chargeSpent=true;
+        u.chargeReadyAt=0;
+        finishRaidImpact(u,time);
+      }
+      return resolved;
+    }
+
     private finished = false;
     finish(time: number): void {
       this.journal.assertWritable();
@@ -215,11 +345,14 @@ export function createCombat(
       this.store.setTime(time);
       this.guards.tick(time);
       this.budget?.begin(this.store, this.impacts, this.terrain, v => this.guards.reduction(v, time));
+      const resolved=rules.soldierAI?.simultaneousCharge && this.store.units.length>=500 ?
+        this.resolveMutual(time,simulationTick??tickAtTime(time)) : undefined;
       const units=this.store.units;
       const order=this.priority && units.length>=500 ? this.priority.order(units,time,simulationTick??tickAtTime(time),
         id=>this.store.get(id),(u,v)=>canCharge(u,time,this.terrain) && closeForCharge(u,v) &&
           chargeTargets(u,v,this.index,this.terrain,chargeOptions(u,this.runEffects)).length>0) : units;
       for (const u of order) {
+        if(resolved?.has(u))continue;
         if (this.attackFacts && (u.hp <= 0 || u.attackAt < 0))
           this.attackFacts.interrupt(u, time);
         if (u.hp <= 0) continue;
@@ -240,64 +373,9 @@ export function createCombat(
         if (u.followThrough && (tick > u.followThrough.until || !u.moving ||
             !this.terrain.sample(u.x,u.y).charge)) u.followThrough = undefined;
         if (u.followThrough || canCharge(u, time, this.terrain)) {
-          const pike = this.index
-            .nearby(
-              u.x,
-              u.y,
-              B.pikeStopDistance +
-                (u.team === 1 && this.runEffects.get("braceRule", "steady")
-                  ? rewardRules.frontalBraceExtensionCap
-                  : 0),
-              u.team === 0 ? 1 : 0,
-            )
-            .find(
-              (v) =>
-                Math.hypot(v.x - u.x, v.y - u.y) <=
-                  B.pikeStopDistance + braceExtension(v, this.runEffects) &&
-                this.terrain.canAttack(v, u, false) &&
-                isBracedAgainst(v, u, time, braceExtension(v, this.runEffects)),
-            );
-          if (pike) {
-            u.followThrough = undefined;
-            this.damage(
-              pike,
-              u,
-              pike.stats.damage * B.pikeCounterMultiplier,
-              time,
-            );
-            const retaliation = this.runEffects.get("braceRule", "retaliate");
-            if (
-              retaliation &&
-              pike.team === 0 &&
-              !pike.hero &&
-              u.hp > 0 &&
-              time >= (this.retaliationReady.get(pike.id) ?? 0)
-            ) {
-              this.retaliationReady.set(pike.id, time + retaliation.cooldown);
-              this.damage(pike, u, pike.stats.damage * retaliation.amount, time);
-            }
-            resetChargeDistance(u);
-            if (rules.cavalryTrial) u.chargeSpent = true;
-            u.chargeReadyAt = rules.soldierAI?.chargeWaves ? 0 : time + B.chargeCooldown;
-            u.attackAt = -1;
-            this.attackFacts?.interrupt(u, time);
-            stagger(pike, u, R.pikeStopSeconds, time, this.journal);
-            finishRaidImpact(u, time);
-            this.journal.publish(
-              { type: "chargeBlocked", amount: 1, team: u.team },
-              time,
-              pike.id,
-              u.id,
-              u,
-            );
-            this.journal.present(
-              "brace",
-              B.pikeStopDistance,
-              time,
-              pike.id,
-              u.id,
-              pike,
-            );
+          const pike=this.stoppingPike(u,time);
+          if(pike){
+            this.blockCharge(u,pike,time);
             continue;
           }
         }
