@@ -405,7 +405,8 @@ export function createMovement(
         unit.coastingStep=false;
         unit.chargeGoal=undefined;
         if(unit.coast){
-          if(unit.attackAt<0 && !isControlled(unit,time) && time>=(unit.castUntil??0) &&
+          if((unit.coast.until===undefined || Math.round(time*B.hz)<=unit.coast.until) &&
+            unit.attackAt<0 && !isControlled(unit,time) && time>=(unit.castUntil??0) &&
             !fileGoals?.has(unit.id) && !terrain.passages?.squads.has(unit.squad) &&
             coastStep(unit,terrain,index,rules,dt,()=>!arbiter || arbiter.commit(unit.id))){
             index.changeTarget(unit,-1);

@@ -31,7 +31,7 @@ function snapshot(u:Soldier,hz:number) {
   const travel=step && length ? clamp(((u.x-u.prevX)*step.x+(u.y-u.prevY)*step.y)/length,length) : 0;
   const heading=step && travel ? Math.atan2(step.x,-step.y) : u.facing??u.heading;
   const body:Body=u.kind==="infantry"?(u.meleeStyle==="shield"?"shield":"sword"):u.kind;
-  return {heading,body,speed:travel*hz,axis:u.followThrough?.heading??u.chargeHeading??u.heading,
+  return {heading,body,windup:u.attackAt>=0,speed:travel*hz,axis:u.followThrough?.heading??u.chargeHeading??u.heading,
     armed:u.kind==="cavalry" && u.chargeArmed && !u.followThrough,nominal:u.stats.speed};
 }
 
@@ -39,7 +39,11 @@ type State = { runup:number; residual:number; first?:number; until:number };
 type Sample = { tick:number; rider:number; target:number; contact:Contact; before:number; after:number;
   body:Body; angle:number; speedRatio:number; killed:boolean; eligible:boolean; stun?:number };
 
-// Per battle and opt-in. No unit writes, RNG draws, journal events or decision inputs.
+export function penetrationLimit(energy:number,diameter:number) {
+  return diameter*(energy>=90?3:energy>=75?2.5:energy>=50?2:energy>=25?1:0);
+}
+
+// One authority per battle. Earlier profiles may opt in for observation only.
 export class ChargeMomentum {
   private readonly frames=new Map<number,ReturnType<typeof snapshot>>();
   private readonly riders=new Map<number,State>();
@@ -68,6 +72,10 @@ export class ChargeMomentum {
       this.riders.set(u.id,{runup,residual:0,until:0});
     }
   }
+  canFollow(id:number,first:number) {
+    const s=this.riders.get(id);
+    return s?.first===first && s.residual>=25 && this.tick<=s.until;
+  }
   record(u:Soldier,v:Soldier,contact:Contact) {
     const a=this.frames.get(u.id), b=this.frames.get(v.id), state=this.riders.get(u.id);
     if(!a || !b || !state)return;
@@ -76,8 +84,9 @@ export class ChargeMomentum {
     const before=second || (brace && state.first!==undefined)?state.residual:100;
     const eligible=!brace && (!second || (state.first!==undefined && state.first!==v.id &&
       this.tick<=state.until && before>=25));
-    const angle=(b.armed?b.axis:b.heading)-a.axis;
-    const ratio=b.armed?1:clamp(b.speed/Math.max(1,a.speed,a.nominal),1);
+    const committed=b.armed && (!this.rules.soldierAI?.momentumImpact || b.windup);
+    const angle=(committed?b.axis:b.heading)-a.axis;
+    const ratio=committed?1:clamp(b.speed/Math.max(1,a.speed,a.nominal),1);
     const killed=!brace && v.hp<=0;
     const after=eligible?impactEnergy(before,b.body,angle,ratio,killed):0;
     const sample={tick:this.tick,rider:u.id,target:v.id,contact,body:b.body,angle,speedRatio:ratio,before,after,killed,eligible,
@@ -90,6 +99,7 @@ export class ChargeMomentum {
     const follow=!second && after>=25 && u.hp>0;
     this.riders.set(u.id,follow?{runup:0,residual:after,first:v.id,
       until:this.tick+(this.rules.soldierAI?.impact?.ticks??0)}:{runup:0,residual:0,until:0});
+    return this.rules.soldierAI?.momentumImpact ? after : undefined;
   }
   end(units:readonly Soldier[]) {
     for(const u of units){

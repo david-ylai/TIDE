@@ -69,7 +69,7 @@ export function createCombat(
     get events(): readonly BattleEvent[] {
       return this.journal.presentation;
     }
-    private momentum?: ChargeMomentum;
+    private momentum=rules.soldierAI?.momentumImpact?new ChargeMomentum(rules):undefined;
     observeChargeMomentum() {
       return this.momentum ??= new ChargeMomentum(rules);
     }
@@ -312,12 +312,12 @@ export function createCombat(
         this.damage(u,v,u.stats.damage+hit.bonus,time,true,undefined,u,attackId,undefined,reactions);
       for(const apply of reactions)apply();
       for(const {u,v,attackId,x,y} of strikes){
-        this.momentum?.record(u,v,"mutual");
+        const energy=this.momentum?.record(u,v,"mutual");
         stagger(u,v,hit.stun/B.hz,time,this.journal,hit.stun);
         u.chargeRound=(u.chargeRound??0)+1;
         if(u.hp>0){
           beginFollow(u,v,tick,rules,attackId);
-          afterImpact(u,v,Math.hypot(v.x-x,v.y-y)>0,this.index,rules);
+          afterImpact(u,v,Math.hypot(v.x-x,v.y-y)>0,this.index,rules,energy);
         }
         this.journal.publish({type:"chargeImpact",amount:1,team:u.team},time,u.id,v.id,u);
         resetChargeDistance(u);
@@ -379,7 +379,8 @@ export function createCombat(
         // Pikes must face the rider: a flank hit is not magically countered.
         const hit = rules.soldierAI?.impact;
         const tick = simulationTick ?? tickAtTime(time);
-        if (u.followThrough && (tick > u.followThrough.until || !u.moving ||
+        if (u.followThrough && ((rules.soldierAI?.momentumImpact && !this.momentum?.canFollow(u.id,u.followThrough.first)) ||
+            tick > u.followThrough.until || !u.moving ||
             !this.terrain.sample(u.x,u.y).charge)) u.followThrough = undefined;
         if (u.followThrough || canCharge(u, time, this.terrain)) {
           const pike=this.stoppingPike(u,time);
@@ -395,9 +396,9 @@ export function createCombat(
             u.followThrough = undefined;
             const oldX=victim.x,oldY=victim.y;
             this.damage(u,victim,(u.stats.damage+hit.bonus)*hit.second,time,true,undefined,u,run.attackId);
-            this.momentum?.record(u,victim,"second");
+            const energy=this.momentum?.record(u,victim,"second");
             if(rules.soldierAI?.chargeWaves)
-              afterImpact(u,victim,Math.hypot(victim.x-oldX,victim.y-oldY)>0,this.index,rules);
+              afterImpact(u,victim,Math.hypot(victim.x-oldX,victim.y-oldY)>0,this.index,rules,energy,run);
             stagger(u,victim,hit.stun/B.hz,time,this.journal,hit.stun);
             this.journal.publish({type:"chargeImpact",amount:1,team:u.team},time,u.id,victim.id,u);
           }
@@ -537,11 +538,11 @@ export function createCombat(
                   attackId,
                 );
                 stagger(u, victim, hit ? hit.stun/B.hz : R.staggerSeconds, time, this.journal, hit?.stun);
-                if (hit) this.momentum?.record(u,victim,"first");
+                const energy=hit?this.momentum?.record(u,victim,"first"):undefined;
                 if (hit) beginFollow(u,victim,tick,rules,attackId);
                 if(rules.soldierAI?.chargeWaves){
                   u.chargeRound=(u.chargeRound??0)+1;
-                  afterImpact(u,victim,Math.hypot(victim.x-oldX,victim.y-oldY)>0,this.index,rules);
+                  afterImpact(u,victim,Math.hypot(victim.x-oldX,victim.y-oldY)>0,this.index,rules,energy);
                 }
               }
               this.journal.publish(

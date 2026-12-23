@@ -2,6 +2,7 @@ import type { Soldier } from "../domain";
 import type { BattleRules } from "../rules";
 import type { SpatialIndex } from "../spatial-index";
 import type { BattleTerrain } from "../terrain";
+import { penetrationLimit } from "./charge-momentum";
 import { angleDelta } from "../movement-policy";
 import { bodyPathClear } from "../contact-space";
 
@@ -27,12 +28,25 @@ export function coastLength(diameter:number,killed:boolean,pushed:boolean,nearby
 
 // A reachable second body keeps the six-tick follow-through. Otherwise the
 // last hit starts non-damaging deceleration. Both use the actual impact axis.
-export function afterImpact(u:Soldier,v:Soldier,pushed:boolean,index:SpatialIndex,rules:BattleRules) {
+export function afterImpact(u:Soldier,v:Soldier,pushed:boolean,index:SpatialIndex,rules:BattleRules,
+  energy?:number,previous?:Soldier["followThrough"]) {
   const run=u.followThrough;
-  const heading=run?.heading??u.heading;
+  const budget=run??previous;
+  if(rules.soldierAI?.momentumImpact){
+    // The second hit consumes the same time and travel budget, never a new ray.
+    const cap=penetrationLimit(energy??0,2*u.stats.radius);
+    if(!budget || !cap || u.hp<=0){
+      u.followThrough=u.coast=undefined;
+      return;
+    }
+    budget.remaining=Math.min(budget.remaining,cap);
+  }
+  const heading=run?.heading??(rules.soldierAI?.momentumImpact?previous?.heading:undefined)??u.heading;
   const dx=Math.sin(heading),dy=-Math.cos(heading),diameter=2*u.stats.radius;
   const range=(run?.remaining??0)+diameter*2;
   let nearby=0;
+  let approach: {turn:number;distance:number;id:number}|undefined;
+  let possible=false;
   for(const team of [0,1] as const)for(const other of index.nearby(u.x,u.y,range,team)){
     if(other===u || other.hp<=0 || other===v)continue;
     const x=other.x-u.x,y=other.y-u.y;
@@ -41,11 +55,28 @@ export function afterImpact(u:Soldier,v:Soldier,pushed:boolean,index:SpatialInde
     const reach=u.stats.radius+other.stats.radius+rules.cavalryTrial!.contactMargin;
     const lead=other.stats.speed*rules.soldierAI!.impact!.ticks/rules.balance.hz;
     const along=x*dx+y*dy;
-    if(along>0 && along<=run.remaining+reach+lead && Math.abs(x*dy-y*dx)<=reach+lead)return;
+    if(along<=0 || along>run.remaining+reach+lead || Math.abs(x*dy-y*dx)>reach+lead)continue;
+    if(!rules.soldierAI?.momentumImpact)return;
+    possible=true;
+    // Correct once from the original impact axis. Never home in on a target.
+    const turn=angleDelta(Math.atan2(x,-y),heading);
+    const distance=Math.hypot(x,y);
+    if(distance>run.remaining+reach || Math.abs(turn)>(v.hp<=0 && (energy??0)>=90?Math.PI/6:Math.PI/9))continue;
+    if(!approach || distance<approach.distance || distance===approach.distance && other.id<approach.id)
+      approach={turn,distance,id:other.id};
+  }
+  if(run && possible){
+    // Stay on axis in a packed foot line. Mounted opponents can separate rapidly.
+    if(approach && (nearby<3 || v.hp<=0 || v.kind==="cavalry"))run.heading+=approach.turn;
+    return;
   }
   u.followThrough=undefined;
   const total=coastLength(diameter,v.hp<=0,pushed,nearby);
-  u.coast={heading,total,remaining:total};
+  if(rules.soldierAI?.momentumImpact && budget){
+    const distance=Math.min(total,budget.remaining);
+    u.coast=distance>=rules.balance.motionThreshold?
+      {heading,total:distance,remaining:distance,until:budget.until}:undefined;
+  }else u.coast={heading,total,remaining:total};
 }
 
 export function coastStep(u:Soldier,terrain:BattleTerrain,index:SpatialIndex,rules:BattleRules,dt:number,

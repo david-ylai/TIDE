@@ -15,7 +15,7 @@ export const v43B1Trial=snapshotBattleConfiguration({...v43TacticsTrial,
 // Explicit test profiles only. No change to the campaign's B.1 default.
 export function soldierTrial(ai: SoldierAI) {
   const key = [ai.flank, ai.recovery, ai.intercept, !!ai.impact, ai.coordination, ai.relief].map(Number).join("");
-  const version = (ai.momentumRunup ? "v43-soldiers-20-" : ai.simultaneousCharge ? "v43-soldiers-19-" : ai.pairedCharge ? "v43-soldiers-18-" : ai.pairedFront==="fast" ? "v43-soldiers-17-" : ai.pairedFront==="standard" ? "v43-soldiers-16-" : ai.frontSchedule ? "v43-soldiers-15-" : ai.mountedRecovery ? "v43-soldiers-14-" : ai.battleRecovery ? "v43-soldiers-13-" : ai.armyAllocation ? "v43-soldiers-12-" : ai.chargeWaves ? "v43-soldiers-11-" : ai.cavalryLanes ? "v43-soldiers-10-" : ai.envelopment ? "v43-soldiers-9-" : ai.frontRank ? "v43-soldiers-8-" : ai.arbitration ? "v43-soldiers-7-" : ai.distribution ? "v43-soldiers-6-" : ai.dynamicTargeting ? "v43-soldiers-5-" : ai.globalPursuit ? "v43-soldiers-4-" : ai.movingIntercept ? "v43-soldiers-3-" : ai.integrated ? "v43-soldiers-2-" : "v43-soldiers-1-") + key;
+  const version = (ai.momentumImpact ? "v43-soldiers-21-" : ai.momentumRunup ? "v43-soldiers-20-" : ai.simultaneousCharge ? "v43-soldiers-19-" : ai.pairedCharge ? "v43-soldiers-18-" : ai.pairedFront==="fast" ? "v43-soldiers-17-" : ai.pairedFront==="standard" ? "v43-soldiers-16-" : ai.frontSchedule ? "v43-soldiers-15-" : ai.mountedRecovery ? "v43-soldiers-14-" : ai.battleRecovery ? "v43-soldiers-13-" : ai.armyAllocation ? "v43-soldiers-12-" : ai.chargeWaves ? "v43-soldiers-11-" : ai.cavalryLanes ? "v43-soldiers-10-" : ai.envelopment ? "v43-soldiers-9-" : ai.frontRank ? "v43-soldiers-8-" : ai.arbitration ? "v43-soldiers-7-" : ai.distribution ? "v43-soldiers-6-" : ai.dynamicTargeting ? "v43-soldiers-5-" : ai.globalPursuit ? "v43-soldiers-4-" : ai.movingIntercept ? "v43-soldiers-3-" : ai.integrated ? "v43-soldiers-2-" : "v43-soldiers-1-") + key;
   return snapshotBattleConfiguration({
     ...v43B1Trial, version, rulesVersion: version,
     rules: { ...v43B1Trial.rules, soldierAI: ai },
@@ -42,3 +42,4 @@ export const step0811FFastTrial = soldierTrial({ ...step0811ETrial.rules.soldier
 export const step0811FContactTrial = soldierTrial({ ...step0811FTrial.rules.soldierAI!, pairedCharge: true });
 export const step0811GTrial = soldierTrial({ ...step0811FTrial.rules.soldierAI!, simultaneousCharge: true });
 export const step0811HBTrial = soldierTrial({ ...step0811GTrial.rules.soldierAI!, momentumRunup:true });
+export const step0811HCTrial = soldierTrial({ ...step0811HBTrial.rules.soldierAI!, momentumImpact:true });

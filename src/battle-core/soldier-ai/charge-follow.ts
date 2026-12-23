@@ -51,7 +51,10 @@ export function followStep(u: Soldier, tick: number, rules: BattleRules, terrain
 // actual forward travel, never by the entire unused continuation budget.
 export function nextContact(u: Soldier, index: SpatialIndex, terrain: BattleTerrain, rules: BattleRules) {
   const run=u.followThrough!, dx=Math.sin(run.heading),dy=-Math.cos(run.heading);
-  const travel=(u.x-u.prevX)*dx+(u.y-u.prevY)*dy;
+  const actual=(u.x-u.prevX)*dx+(u.y-u.prevY)*dy;
+  const intent=u.intendedTravel;
+  const travel=rules.soldierAI?.momentumImpact ?
+    Math.min(actual,intent?intent.x*dx+intent.y*dy:0) : actual;
   if (!u.moving || travel <= 0 || !terrain.sample(u.x,u.y).charge) {
     u.followThrough=undefined;
     return;
@@ -59,6 +62,9 @@ export function nextContact(u: Soldier, index: SpatialIndex, terrain: BattleTerr
   let best: Soldier|undefined, at=Infinity;
   const margin=rules.cavalryTrial!.contactMargin;
   for (const v of index.nearby(u.x,u.y,u.stats.radius+margin+rules.balance.collisionBroadphaseRadius,u.team===0?1:0)) {
+    // The first victim still blocks the physical sweep in followStep, but
+    // its larger attack margin must not conceal a distinct second contact.
+    if(rules.soldierAI?.momentumImpact && v.id===run.first)continue;
     const x=v.x-u.prevX,y=v.y-u.prevY, along=x*dx+y*dy;
     const radius=u.stats.radius+v.stats.radius+margin;
     const disc=radius*radius-(x*dy-y*dx)**2;
