@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { stressBattle } from "./soldier-stress";
+import { step0811HHTrial as trial } from "../src/idlearmy/data/v43-tactics";
+import { sandboxConfiguration } from "../src/idlearmy/data/sandbox-configurations";
+import { validateConfiguration } from "../src/idlearmy/battle/validation";
+import { breachAxis,entryScore } from "../src/battle-core/soldier-ai/breakthrough-plan";
+
+assert.equal(trial.version,"v43-soldiers-24-111111");
+assert.equal(sandboxConfiguration(trial.version,trial.rulesVersion).configuration,trial);
+assert.throws(()=>validateConfiguration({...trial,rules:{...trial.rules,
+  soldierAI:{...trial.rules.soldierAI!,contactBatch:undefined}}}));
+const zero={contacts:0,eta:0,defense:0,rear:0,wedge:0,traffic:0,exit:0};
+assert.deepEqual(Object.keys(zero).map(k=>entryScore({...zero,[k]:1})),[25,20,15,15,10,10,5]);
+const b=stressBattle(125,trial);
+const rider=b.store.units.find(u=>!u.team && u.kind==="cavalry")!;
+const pike=b.store.units.find(u=>u.team && u.kind==="spearman")!;
+const [left,right]=b.store.units.filter(u=>u.team && u.kind==="archer");
+const counter=b.store.units.find(u=>u.team && u.kind==="cavalry")!;
+const center={x:450,y:500},goal={x:450,y:400},straight={x:0,y:-1};
+Object.assign(rider,center);
+Object.assign(pike,{x:450,y:410,heading:Math.PI,brace:{heading:Math.PI,readyAt:0}});
+Object.assign(left,{x:425,y:400});
+Object.assign(right,{x:475,y:400});
+Object.assign(counter,{x:450,y:440});
+const bodies=[pike,left,right];
+const prior=structuredClone(bodies);
+const aim=(units:typeof bodies,avoidLeft=false)=>breachAxis([rider],center,straight,goal,units,
+  b.terrain,1,58,p=>avoidLeft && p.x<450?45:0);
+assert(aim([pike,right]).x>0);
+assert(aim([pike,left]).x<0);
+assert(aim(bodies,true).x>0);
+assert.deepEqual(aim([...bodies].reverse(),true),aim(bodies,true));
+assert.deepEqual(aim([...bodies,counter]),straight);
+assert.deepEqual(aim([]),straight);
+assert.deepEqual(bodies,prior);
+right.x=505;
+assert.deepEqual(aim([pike,right]),straight);
+Object.assign(right,{moving:true,intendedTravel:{x:-2,y:0}});
+const predicted=aim([pike,right]);
+assert(predicted.x>0 && Math.atan2(predicted.x,-predicted.y)<=Math.PI/9);
+console.log("H-H scoring, projected flanks, traffic, countercharge and safe fallback passed");

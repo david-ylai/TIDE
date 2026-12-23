@@ -6,14 +6,14 @@ import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { prototypeArmy,type PrototypePlacement } from "../src/idlearmy/data/c1-scenarios";
 import { cavalryScenario } from "../src/idlearmy/data/c3-scenarios";
 import { scenarioSetup } from "../src/idlearmy/battle/scenario";
-import { step0811GTrial,step0811FContactTrial,step0811ETrial,step0811FTrial,step0811FFastTrial } from "../src/idlearmy/data/v43-tactics";
+import { step0811HHTrial,step0811GTrial,step0811FContactTrial,step0811ETrial,step0811FTrial,step0811FFastTrial } from "../src/idlearmy/data/v43-tactics";
 import { SeededRng } from "../src/battle-core/seeded-rng";
 import { pairedPhases,reuseFront,type FrontPlan } from "../src/battle-core/front-schedule";
 import { validateConfiguration } from "../src/idlearmy/battle/validation";
 import { sandboxConfiguration } from "../src/idlearmy/data/sandbox-configurations";
 import type { SquadPosition } from "../src/battle-core/squad-tactics";
 
-const profiles={E:step0811ETrial,F:step0811FTrial,fast:step0811FFastTrial,contact:step0811FContactTrial,G:step0811GTrial};
+const profiles={HH:step0811HHTrial,E:step0811ETrial,F:step0811FTrial,fast:step0811FFastTrial,contact:step0811FContactTrial,G:step0811GTrial};
 type Mode=keyof typeof profiles;
 function fixture(mode:Mode,seed:number,swap:boolean){
   const rng=new SeededRng(seed);

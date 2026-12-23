@@ -1,3 +1,4 @@
+import { breachAxis } from "./breakthrough-plan";
 import type { MovementMark } from "../observation";
 import { coneLine, crossing, entryValue, liveTail, MountedLanes } from "./mounted-lanes";
 import { trackFront, type FrontTrack } from "./moving-intercept";
@@ -83,7 +84,7 @@ export class CavalryApproach {
   private readonly lanes?:MountedLanes;
   private nextPlan = 0;
   constructor(private readonly rules: CavalryTrialRules, private readonly intercept = false,
-    private readonly integrated = false, private readonly movingIntercept = false, lanes=false, private readonly runup=58, private readonly recovery=false, private readonly coordinated=false) {
+    private readonly integrated = false, private readonly movingIntercept = false, lanes=false, private readonly runup=58, private readonly recovery=false, private readonly coordinated=false, private readonly breakthrough=false) {
     if(lanes)this.lanes=new MountedLanes();
   }
 
@@ -322,7 +323,13 @@ export class CavalryApproach {
         const advanceSeconds=target.squad.kind==="archer"?2.2:2;
         if(edge>radius*3 && edge<living[0].stats.speed*advanceSeconds+radius*3) {
           plan.concentrated = !this.lanes && this.rules.conditionalLine && crowdedChargeFront(living,center,forward,enemy,edge,terrain);
-          if(this.lanes)line=coneLine(living,center,forward,terrain,bodies,time,target.squad.kind==="archer");
+          if(this.lanes){
+            const entry=this.breakthrough && !this.tails.has(id) && !living.some(u=>u.attackAt>=0 || u.followThrough)
+              ? breachAxis(living,center,forward,target,bodies,terrain,time,this.runup,
+                landing=>this.lanes!.cost(id,living[0],center,landing,landing,time,radius*3))
+              : forward;
+            line=coneLine(living,center,entry,terrain,bodies,time,target.squad.kind==="archer");
+          }
           else if (!plan.concentrated) line=lineFor(living,center,forward,available,terrain,time);
           if(line) {
             this.lines.set(id,line);
