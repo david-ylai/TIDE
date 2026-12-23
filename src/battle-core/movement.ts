@@ -418,7 +418,9 @@ export function createMovement(
       }
       if (unit.preparingPike) unit.preparingPike = false;
       if (arbiter?.task(unit.id)==="safety") {
-        unit.followThrough=unit.stuck=undefined;
+        if(!rules.soldierAI?.momentumControl || !isControlled(unit,time) ||
+            (unit.followThrough?.until??0)<=Math.round(time*B.hz))unit.followThrough=undefined;
+        unit.stuck=undefined;
         continue;
       }
       if (arbiter?.task(unit.id)==="windup") {

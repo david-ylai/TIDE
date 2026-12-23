@@ -19,7 +19,7 @@ import type { RunGuards as BattleGuards } from "./run-guards";
 import type { createRunProjectiles } from "./run-projectiles";
 import type { createRunTactics } from "./run-tactics";
 import { beginFollow, nextContact, DynamicTargeting, AttackBudget } from "./soldier-ai/soldier-ai";
-import { ChargeMomentum } from "./soldier-ai/charge-momentum";
+import { ChargeMomentum, stunTicks } from "./soldier-ai/charge-momentum";
 import { ChargePriority } from "./soldier-ai/charge-priority";
 import { afterImpact } from "./soldier-ai/charge-waves";
 import type { createCharge } from "./charge";
@@ -102,6 +102,10 @@ export function createCombat(
       store.observeHealth((change) => {
         this.targeting?.hurt(change);
         this.journal.recordHealth(change, store, heroKind);
+        if(change.killed && rules.soldierAI?.momentumControl && change.unit.kind==="cavalry"){
+          change.unit.followThrough=change.unit.coast=undefined;
+          resetChargeDistance(change.unit);
+        }
         if (change.killed) this.attackFacts?.interrupt(change.unit, change.time);
       });
       if (observeDamage)
@@ -205,6 +209,11 @@ export function createCombat(
         impact,
       );
     }
+    private hitStun(v:Soldier,base:number){
+      if(!rules.soldierAI?.momentumControl || v.kind!=="cavalry")return base;
+      return stunTicks(this.momentum?.state(v.id)?.residual??0);
+    }
+
     private stoppingPike(u:Soldier,time:number){
       return this.index
         .nearby(
@@ -287,9 +296,9 @@ export function createCombat(
           d>this.terrain.attackRange(u)+v.stats.radius))return false;
         return chargeTargets(u,v,this.index,this.terrain,chargeOptions(u,this.runEffects)).length>0;
       };
-      const strikes:{u:Soldier;v:Soldier;attackId?:number;x:number;y:number}[]=[];
+      const strikes:{u:Soldier;v:Soldier;attackId?:number;x:number;y:number;startX:number;startY:number}[]=[];
       const commit=(u:Soldier,v:Soldier)=>{
-        strikes.push({u,v,attackId:this.attackFacts?.take(u.id),x:v.x,y:v.y});
+        strikes.push({u,v,startX:u.x,startY:u.y,attackId:this.attackFacts?.take(u.id),x:v.x,y:v.y});
         resolved.add(u);
         u.attackAt=-1;
         if(u.raid)u.raid.phase="impact";
@@ -311,12 +320,19 @@ export function createCombat(
       for(const {u,v,attackId} of strikes)
         this.damage(u,v,u.stats.damage+hit.bonus,time,true,undefined,u,attackId,undefined,reactions);
       for(const apply of reactions)apply();
-      for(const {u,v,attackId,x,y} of strikes){
-        const energy=this.momentum?.record(u,v,"mutual");
-        stagger(u,v,hit.stun/B.hz,time,this.journal,hit.stun);
+      const energies=new Map<number,number>();
+      if(rules.soldierAI?.momentumControl)for(const {u,v} of strikes)
+        energies.set(u.id,this.momentum!.record(u,v,"mutual")??0);
+      for(const {u,v,attackId,x,y,startX,startY} of strikes){
+        const energy=energies.get(u.id)??this.momentum?.record(u,v,"mutual");
+        const duration=energies.has(v.id)?stunTicks(energies.get(v.id)!):hit.stun;
+        stagger(u,v,duration/B.hz,time,this.journal,duration);
         u.chargeRound=(u.chargeRound??0)+1;
         if(u.hp>0){
-          beginFollow(u,v,tick,rules,attackId);
+          const reverse=(u.x-startX)*Math.sin(u.heading)-
+            (u.y-startY)*Math.cos(u.heading);
+          if(!rules.soldierAI?.momentumControl || reverse > -R.interruptKnockback)
+            beginFollow(u,v,tick,rules,attackId);
           afterImpact(u,v,Math.hypot(v.x-x,v.y-y)>0,this.index,rules,energy);
         }
         this.journal.publish({type:"chargeImpact",amount:1,team:u.team},time,u.id,v.id,u);
@@ -366,7 +382,8 @@ export function createCombat(
           this.attackFacts.interrupt(u, time);
         if (u.hp <= 0) continue;
         if (isControlled(u, time)) {
-          u.followThrough = undefined;
+          if(!rules.soldierAI?.momentumControl || (u.followThrough?.until??0)<=(simulationTick??tickAtTime(time)))
+            u.followThrough = undefined;
           if (strictEngagement && u.attackAt >= 0) {
             u.attackAt = -1;
             this.attackFacts?.interrupt(u, time);
@@ -399,7 +416,8 @@ export function createCombat(
             const energy=this.momentum?.record(u,victim,"second");
             if(rules.soldierAI?.chargeWaves)
               afterImpact(u,victim,Math.hypot(victim.x-oldX,victim.y-oldY)>0,this.index,rules,energy,run);
-            stagger(u,victim,hit.stun/B.hz,time,this.journal,hit.stun);
+            const duration=this.hitStun(victim,hit.stun);
+            stagger(u,victim,duration/B.hz,time,this.journal,duration);
             this.journal.publish({type:"chargeImpact",amount:1,team:u.team},time,u.id,victim.id,u);
           }
           if (tick >= run.until || run.remaining <= 0) u.followThrough = undefined;
@@ -537,7 +555,8 @@ export function createCombat(
                   u,
                   attackId,
                 );
-                stagger(u, victim, hit ? hit.stun/B.hz : R.staggerSeconds, time, this.journal, hit?.stun);
+                const duration=hit?this.hitStun(victim,hit.stun):undefined;
+                stagger(u,victim,duration===undefined?R.staggerSeconds:duration/B.hz,time,this.journal,duration);
                 const energy=hit?this.momentum?.record(u,victim,"first"):undefined;
                 if (hit) beginFollow(u,victim,tick,rules,attackId);
                 if(rules.soldierAI?.chargeWaves){

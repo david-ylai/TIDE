@@ -73,7 +73,13 @@ export function createMotion(
     const moved = Math.hypot(target.x - x, target.y - y);
     if (target.kind === "cavalry" && moved >= R.interruptKnockback) {
       resetChargeDistance(target);
-      if(rules.soldierAI?.chargeWaves)target.coast=target.followThrough=undefined;
+      if(rules.soldierAI?.chargeWaves){
+        target.coast=undefined;
+        const axis=target.followThrough?.heading;
+        if(!rules.soldierAI.momentumControl || axis===undefined ||
+            (target.x-x)*Math.sin(axis)-(target.y-y)*Math.cos(axis)<=-R.interruptKnockback)
+          target.followThrough=undefined;
+      }
     }
     return moved;
   }
