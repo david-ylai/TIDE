@@ -1,3 +1,4 @@
+import { angleDelta } from "../movement-policy";
 import type { Soldier } from "../domain";
 import type { BattleRules } from "../rules";
 
@@ -102,4 +103,52 @@ export class ChargeMomentum {
     this.frames.clear();
     this.riders.clear();
   }
+}
+
+const turnCurve=[[0,1],[15,1],[30,.95],[45,.85],[60,.7],[90,.4],[120,.15],[150,0]];
+const stopCurve=[[0,1],[.1,1],[.15,.9],[.2,.75],[.25,.55],[.3,.3],[.35,0]];
+function retention(curve:number[][],x:number) {
+  for(let i=1;i<curve.length;i++){
+    const [b,y]=curve[i], [a,z]=curve[i-1];
+    if(x<=b+1e-9)return Math.abs(x-b)<1e-9?y:z+(y-z)*clamp((x-a)/(b-a),1);
+  }
+  return 0;
+}
+export const turnRetention=(degrees:number)=>retention(turnCurve,Math.abs(degrees));
+export const stopRetention=(seconds:number)=>retention(stopCurve,seconds);
+
+// Pay only the change in retention since the preceding step.
+export function advanceRunup(u:Soldier,credit:number,rules:BattleRules,dt:number) {
+  const {chargeRunup:limit,motionThreshold}=rules.balance;
+  if(u.attackAt>=0)return false;
+  const wasArmed=u.chargeArmed;
+  const travel=u.moving && u.intendedTravel ? Math.min(credit,
+    Math.hypot(u.intendedTravel.x,u.intendedTravel.y),u.stats.speed*(1+rules.cavalryTrial!.speedGain)*dt) : 0;
+  if(travel>=Math.max(motionThreshold,u.stats.speed*dt*.25)){
+    const heading=u.facing??u.heading;
+    if(!u.chargeDistance || u.chargeAxis===undefined)u.chargeAxis=heading;
+    // A series of steering corrections pays only for new angular extent.
+    // A backward step also loses momentum relative to the last travel axis.
+    const previous=u.chargeDistance>0?u.chargeTurn??0:0;
+    const turn=Math.max(previous,Math.abs(angleDelta(heading,u.chargeAxis))*180/Math.PI);
+    const direct=Math.abs(angleDelta(heading,u.chargeHeading??heading))*180/Math.PI;
+    const keep=Math.min(direct>90?turnRetention(direct):1,turnRetention(turn)/turnRetention(previous));
+    const carried=u.chargeDistance*keep;
+    u.chargeDistance=Math.min(limit,carried+travel);
+    u.chargeTurn=keep?turn:0;
+    if(!keep)u.chargeAxis=heading;
+    u.chargeHeading=heading;
+    u.chargeStoppedSeconds=0;
+  }else{
+    const stopped=u.chargeStoppedSeconds??0;
+    u.chargeStoppedSeconds=stopped+dt;
+    const keep=stopRetention(stopped+dt);
+    u.chargeDistance=keep?u.chargeDistance*(keep/stopRetention(stopped)):0;
+    if(!keep){
+      u.chargeHeading=u.chargeAxis=undefined;
+      u.chargeTurn=0;
+    }
+  }
+  u.chargeArmed=u.chargeDistance>=limit;
+  return !wasArmed && u.chargeArmed;
 }

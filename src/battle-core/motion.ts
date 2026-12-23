@@ -1,3 +1,4 @@
+import { advanceRunup } from "./soldier-ai/charge-momentum";
 import { forwardTravel } from "./soldier-ai/charge-waves";
 import type { Soldier } from "./domain";
 import type { BattleTerrain } from "./terrain";
@@ -18,6 +19,10 @@ export function createMotion(
     unit.chargeDistance = 0;
     unit.chargeArmed = false;
     unit.chargeHeading = undefined;
+    if(rules.soldierAI?.momentumRunup){
+      unit.chargeTurn=0;
+      unit.chargeAxis=undefined;
+    }
     unit.chargeStoppedSeconds = 0;
   }
 
@@ -108,7 +113,12 @@ export function createMotion(
       if (u.kind === "cavalry" && (!rules.cavalryTrial || !u.chargeSpent || repeat)) {
         const credit=repeat ? forwardTravel(u,distance,rules,dt) : distance;
         const surface = terrain.sample(u.x, u.y).charge;
-        if (!surface || isControlled(u, time) || (repeat && (u.coastingStep || u.followThrough ||
+        if(rules.soldierAI?.momentumRunup){
+          if(!surface || isControlled(u,time) || u.coastingStep || u.coast || u.followThrough ||
+              u.recharge || terrain.passages?.squads.has(u.squad))resetChargeDistance(u);
+          else if(advanceRunup(u,credit,rules,dt))
+            events?.publish({type:"chargeReady",amount:u.chargeDistance,team:u.team},time,u.id,null,u);
+        } else if (!surface || isControlled(u, time) || (repeat && (u.coastingStep || u.followThrough ||
           terrain.passages?.squads.has(u.squad) || (u.moving && credit<B.motionThreshold)))) resetChargeDistance(u);
         else if (u.moving) {
           const heading = u.facing!;

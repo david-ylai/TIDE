@@ -96,7 +96,7 @@ export function createMovement(
     let step = Math.min(
       distance,
       speed * terrain.sample(unit.x, unit.y).speed * dt *
-        (!inFile && rules.cavalryTrial && unit.kind === "cavalry" && !unit.chargeSpent &&
+        (!inFile && rules.cavalryTrial && unit.kind === "cavalry" && (!unit.chargeSpent || rules.soldierAI?.momentumRunup && unit.chargeGoal) &&
           terrain.sample(unit.x, unit.y).charge ? 1 + rules.cavalryTrial.speedGain *
           Math.min(1, unit.chargeDistance / B.chargeRunup) : 1),
     );
@@ -450,10 +450,13 @@ export function createMovement(
             !contact.activeTail && !contact.dynamic && unit.chargeDistance + (contact.until-time)*unit.stats.speed*(1+rules.cavalryTrial!.speedGain) < B.chargeRunup ||
             terrain.passages?.squads.has(unit.squad))) {
         unit.chargeSpent = true;
-        unit.chargeArmed = false;
-        unit.chargeDistance = 0;
-        unit.chargeHeading = undefined;
-        unit.chargeStoppedSeconds = 0;
+        // Route handoff alone is not a physical stop.
+        if(!rules.soldierAI?.momentumRunup){
+          unit.chargeArmed = false;
+          unit.chargeDistance = 0;
+          unit.chargeHeading = undefined;
+          unit.chargeStoppedSeconds = 0;
+        }
       }
       const file = fileGoals?.get(unit.id);
       if (file) {
