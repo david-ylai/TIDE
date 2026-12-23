@@ -19,6 +19,7 @@ import type { RunGuards as BattleGuards } from "./run-guards";
 import type { createRunProjectiles } from "./run-projectiles";
 import type { createRunTactics } from "./run-tactics";
 import { beginFollow, nextContact, DynamicTargeting, AttackBudget } from "./soldier-ai/soldier-ai";
+import { ChargePriority } from "./soldier-ai/charge-priority";
 import { afterImpact } from "./soldier-ai/charge-waves";
 import type { createCharge } from "./charge";
 import type { BattleRules } from "./rules";
@@ -49,6 +50,7 @@ export function createCombat(
   const { canCharge, closeForCharge, chargeTargets, finishRaidImpact, isBracedAgainst, isControlled, stagger } = charge;
 
   class CombatSystem {
+    private readonly priority=rules.soldierAI?.pairedCharge ? new ChargePriority() : undefined;
     private readonly targeting = rules.soldierAI?.dynamicTargeting ? new DynamicTargeting(rules) : undefined;
     private readonly budget = rules.soldierAI?.distribution ? new AttackBudget(rules) : undefined;
     frontThreats(time:number) {
@@ -213,7 +215,11 @@ export function createCombat(
       this.store.setTime(time);
       this.guards.tick(time);
       this.budget?.begin(this.store, this.impacts, this.terrain, v => this.guards.reduction(v, time));
-      for (const u of this.store.units) {
+      const units=this.store.units;
+      const order=this.priority && units.length>=500 ? this.priority.order(units,time,simulationTick??tickAtTime(time),
+        id=>this.store.get(id),(u,v)=>canCharge(u,time,this.terrain) && closeForCharge(u,v) &&
+          chargeTargets(u,v,this.index,this.terrain,chargeOptions(u,this.runEffects)).length>0) : units;
+      for (const u of order) {
         if (this.attackFacts && (u.hp <= 0 || u.attackAt < 0))
           this.attackFacts.interrupt(u, time);
         if (u.hp <= 0) continue;

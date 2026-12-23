@@ -1,4 +1,4 @@
-import { reuseFront,type FrontPlan } from "./front-schedule";
+import { pairedPhases,reuseFront,type FrontPlan } from "./front-schedule";
 import { FrontSpace,WindowClaims } from "./front-space";
 import type { MovementMark } from "./observation";
 import type { ContactPlanner, LineOrder } from "./contact-line";
@@ -45,6 +45,7 @@ export class EffectiveFrontage implements ContactPlanner {
   private readonly openings = new Map<number, { point: Point; expires: number }[]>();
   private readonly planned = new Map<number, { expires: number; topology: string; plan?: FrontPlan; orders: Map<number, LineOrder> }>();
   private axis?: ReturnType<typeof basis>;
+  private phases?:Map<number,number>;
   private largeBattle?:boolean;
   private terrainRevision = -1;
   private readonly shared?: SharedFrontage;
@@ -92,6 +93,7 @@ export class EffectiveFrontage implements ContactPlanner {
     // Fix the workload tier at deployment. Casualties must not switch the
     // scheduling policy back and forth during contact.
     this.largeBattle??=!!this.ai?.frontSchedule && positions.reduce((n,p)=>n+p.living.length,0)>=500;
+    if(this.largeBattle && this.ai?.pairedFront)this.phases??=pairedPhases(positions);
     const space=new FrontSpace(index);
     const sides = [0, 1].map(team => positions.filter(p => p.squad.team === team));
     const bySquad = this.shared && new Map(positions.map(p => [p.squad.id, p]));
@@ -305,7 +307,8 @@ export class EffectiveFrontage implements ContactPlanner {
     });
     const obstructedLeg = !stagger && this.contactWrap && p.living.some(u => saved?.orders.get(u.id)?.pressure &&
       u.movementWait === "body" && !ready.has(u.id));
-    const reuse=stagger ? saved?.plan && reuseFront(saved.plan,id,tick,stage,followThrough,p.living,ready,foes,stale)
+    const reuse=stagger ? saved?.plan && reuseFront(saved.plan,this.phases ? this.phases.get(id)??0 : id,
+      tick,stage,followThrough,p.living,ready,foes,stale,this.ai?.pairedFront==="fast")
       : saved && !saved.plan && saved.expires > time && saved.topology === topology && !reachedLeg && !obstructedLeg;
     if (saved && reuse) {
       for (const u of p.living) {

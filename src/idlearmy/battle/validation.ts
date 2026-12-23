@@ -165,7 +165,10 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     invalid("rules.highlandBowAscent");
   if (rules.soldierAI !== undefined) {
     const ai = rules.soldierAI;
-    if (!ai || (ai.frontSchedule !== undefined && (ai.frontSchedule !== true || !ai.mountedRecovery)) ||
+    if (!ai || (ai.pairedCharge !== undefined && (ai.pairedCharge !== true || ai.pairedFront!=="standard")) ||
+        (ai.pairedFront !== undefined && (!ai.frontSchedule ||
+        (ai.pairedFront !== "standard" && ai.pairedFront !== "fast"))) ||
+        (ai.frontSchedule !== undefined && (ai.frontSchedule !== true || !ai.mountedRecovery)) ||
         (ai.mountedRecovery !== undefined && (ai.mountedRecovery !== true || !ai.battleRecovery)) ||
         (ai.battleRecovery !== undefined && (ai.battleRecovery !== true || !ai.armyAllocation)) ||
         (ai.armyAllocation !== undefined && (ai.armyAllocation !== true || !ai.chargeWaves)) ||
