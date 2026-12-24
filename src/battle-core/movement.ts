@@ -1,3 +1,7 @@
+import type { MovementMark } from "./observation";
+import { BattleRecovery } from "./soldier-ai/battle-recovery";
+import { coastStep } from "./soldier-ai/charge-waves";
+import { liveTail } from "./soldier-ai/mounted-lanes";
 import type { Point, Soldier, Squad, Team } from "./domain";
 import type { SoldierStore } from "./soldier-store";
 import type { SpatialIndex } from "./spatial-index";
@@ -13,7 +17,7 @@ import type { createHighlandTactics } from "./highland-tactics";
 import type { BattleRules } from "./rules";
 import type { DecisionSchedule } from "./decision-schedule";
 import {
-  createSoldierAI, followStep, type createMovementRecovery, type createRangedSupport,
+  MovementArbiter, createSoldierAI, followStep, type createMovementRecovery, type createRangedSupport,
   type createPikeSupport, type createRangedDistance, type createLocalTargeting,
 } from "./soldier-ai/soldier-ai";
 import { angleDelta } from "./movement-policy";
@@ -56,7 +60,7 @@ export function createMovement(
   const experimentalFrontage = rules.frontline === "experiment" || pressure;
   const { planHighlandRoutes, highlandIntent } = highlandTactics;
 
-  function advance(
+  function moveStep(
     unit: Soldier,
     destination: Point,
     speed: number,
@@ -92,7 +96,7 @@ export function createMovement(
     let step = Math.min(
       distance,
       speed * terrain.sample(unit.x, unit.y).speed * dt *
-        (!inFile && rules.cavalryTrial && unit.kind === "cavalry" && !unit.chargeSpent &&
+        (!inFile && rules.cavalryTrial && unit.kind === "cavalry" && (!unit.chargeSpent || rules.soldierAI?.momentumRunup && unit.chargeGoal) &&
           terrain.sample(unit.x, unit.y).charge ? 1 + rules.cavalryTrial.speedGain *
           Math.min(1, unit.chargeDistance / B.chargeRunup) : 1),
     );
@@ -173,12 +177,23 @@ export function createMovement(
     unit.intendedTravel = { x: unit.x - unit.prevX, y: unit.y - unit.prevY };
   }
 
+  function finishRun(unit:Soldier,target:Soldier){
+    if(!rules.soldierAI?.chargeWaves || !unit.chargeSpent || unit.chargeDistance<=0)return false;
+    const room=Math.hypot(target.x-unit.x,target.y-unit.y)-unit.stats.radius-target.stats.radius;
+    return room>0 && unit.chargeDistance+room>=B.chargeRunup;
+  }
+
   function closeMounted(unit: Soldier, target: Soldier, terrain: BattleTerrain, index: SpatialIndex, dt: number, time: number,
-    travel?: Point) {
-    if (!rules.cavalryTrial || !canCharge(unit, time, terrain) || closeForCharge(unit, target)) return;
+    travel?: Point, arbiter?: MovementArbiter, mark?:MovementMark) {
+    if (!rules.cavalryTrial || (!canCharge(unit, time, terrain) && !finishRun(unit,target)) || closeForCharge(unit, target)) return;
+    if(rules.soldierAI?.chargeWaves && unit.chargeSpent)unit.chargeGoal={x:target.x,y:target.y};
     unit.movementIntent = "engaging";
-    advance(unit, meleeApproach(unit, target, 0), unit.stats.speed, dt, terrain, index, time,
+    arbiter?.replace(unit.id,"impact");
+    if (arbiter && !arbiter.commit(unit.id)) return;
+    mark?.("step");
+    moveStep(unit, meleeApproach(unit, target, 0), unit.stats.speed, dt, terrain, index, time,
       true, undefined, false, true, true, travel);
+    mark?.("units");
   }
 
   function moveArmy(
@@ -194,7 +209,16 @@ export function createMovement(
     decisions?: DecisionSchedule,
     marchPace?: FormationPacePolicy,
     contactLine?: ContactPlanner,
+    arbiter?: MovementArbiter,
+    lethal?: ReadonlySet<number>,
+    mark?: MovementMark,
   ): void {
+    const advance: typeof moveStep = arbiter || mark ? (...args) => {
+      if (arbiter && !arbiter.commit(args[0].id)) return;
+      mark?.("step");
+      moveStep(...args);
+      mark?.("units");
+    } : moveStep;
     store.setTime(time);
     index.prepareTargetClaims(store.units);
     const center = hero ? teamCenter(squads, store, 0) : null;
@@ -207,7 +231,9 @@ export function createMovement(
       }
     }
     const positions = locateSquads(squads, store);
-    regiments?.update(positions, terrain, dt, decisions, index);
+    mark?.("orders");
+    regiments?.update(positions, terrain, dt, decisions, index, mark);
+    mark?.("routes");
     if (regiments) terrain.passages?.update(positions, regiments.commands, index, time, dt);
     const fileGoals = terrain.passages?.goals.size ? terrain.passages.goals : undefined;
     const assaultRoutes = planHighlandRoutes(
@@ -222,6 +248,7 @@ export function createMovement(
     const routes = terrain.highland
       ? new Map<number, Point>()
       : planSquadRoutes(positions, terrain, time, regiments?.commands, decisions);
+    mark?.("march");
     const bySquad = new Map(positions.map((p) => [p.squad.id, p]));
     // Snapshot contact before any soldier moves, independent of iteration order.
     const firing = rules.rangedLine?.coordinated && !terrain.highland
@@ -295,7 +322,50 @@ export function createMovement(
         decisions,
         terrain.passages?.squads,
       );
-    if (regiments) contactLine?.update(positions, regiments.commands, terrain, index, terrain.passages?.squads, time);
+    mark?.("front");
+    if (regiments) contactLine?.update(positions, regiments.commands, terrain, index, terrain.passages?.squads, time, lethal, mark);
+    if (arbiter) {
+      mark?.("recovery");
+      arbiter.recovery?.update(positions,regiments?.commands,contactLine,store,terrain,Math.round(time*B.hz),time,lethal,
+        u=>isControlled(u,time) || time<(u.castUntil??0), (u,v)=>canStrike(u,v,terrain,terrain.attackRange(u)));
+      mark?.("claims");
+      // Reserve explicit orders only. Projected window routes are transient planner hints.
+      for (const u of store.units) {
+        if (u.hp<=0) continue;
+        const cmd=u.regimentId ? regiments?.commands.get(u.regimentId) : undefined;
+        const line=contactLine?.get(u.id);
+        const options: Parameters<MovementArbiter["propose"]>[2]=[];
+        if (isControlled(u,time) || time<(u.castUntil??0)) options.push({task:"safety"});
+        if (u.attackAt>=0 && (store.get(u.attackTarget)?.hp??0)>0) options.push({task:"windup"});
+        if (fileGoals?.has(u.id) && !options.length) options.push({task:"passage"});
+        if ((u.followThrough || u.coast) && !options.length) options.push({task:"impact"});
+        if (cmd?.standby || cmd?.chaseReserve?.has(u.id)) options.push({task:"reserve"});
+        // GlobalPursuit has already checked loss/stall, transit and local engagement.
+        // Its replacement order invalidates slots on the abandoned line.
+        else if (cmd?.pursuit?.has(u.id)) options.push({task:"reinforce"});
+        else {
+          const mounted=cmd?.mountedContact && !u.chargeSpent;
+          const flank=cmd?.flankManeuver;
+          if (mounted || (flank?.phase==="march" && !u.chargeSpent && u.kind==="cavalry"))
+            options.push({task:"charge"});
+          else if (flank?.phase==="march" && !line) options.push({task:"flank"});
+          if (line && !mounted && !line.reason && contactLine?.shouldMove(u,line)) {
+            const task: "gap"|"fill"|"flank"|"attack"|"march"=line.maneuver==="gap" ? "gap" : line.role==="fill" ? "fill" : line.role==="outer" || line.role==="extension" ?
+              "flank" : line.stage==="engage" || line.reservation ? "attack" : "march";
+            const claim=task==="march" || (!line.reservation && task!=="fill") ? undefined :
+              {kind:task,point:line.reservation??line.point,route:line.lineSquad,target:line.approachTarget??line.guard} as const;
+            options.push({task,claim});
+          }
+          if(arbiter.recovery?.goal(u.id) || cmd?.reinforcements?.has(u.id) && !cmd.flankManeuver && !cmd.bracing)
+            options.push({task:"reinforce"});
+          if (!options.some(o=>o.task==="march")) options.push({task:"march"});
+        }
+        arbiter.propose(u,terrain.friendlyRadius(u)*B.softCollision,options);
+      }
+      mark?.("resolve");
+      arbiter.resolve(store,terrain);
+    }
+    mark?.("units");
     const front = hero ? store.units.filter(
       (u) =>
         u.team === 0 &&
@@ -331,14 +401,41 @@ export function createMovement(
       if (experimentalFrontage) unit.movementWait = undefined;
       unit.movementIntent = "holding";
       if (unit.hp <= 0) continue;
+      if(rules.soldierAI?.chargeWaves && unit.kind==="cavalry"){
+        unit.coastingStep=false;
+        unit.chargeGoal=undefined;
+        if(unit.coast){
+          if((unit.coast.until===undefined || Math.round(time*B.hz)<=unit.coast.until) &&
+            unit.attackAt<0 && !isControlled(unit,time) && time>=(unit.castUntil??0) &&
+            !fileGoals?.has(unit.id) && !terrain.passages?.squads.has(unit.squad) &&
+            coastStep(unit,terrain,index,rules,dt,()=>!arbiter || arbiter.commit(unit.id))){
+            index.changeTarget(unit,-1);
+            continue;
+          }
+          unit.coast=undefined;
+          if(arbiter?.task(unit.id)==="impact")arbiter.replace(unit.id,"march");
+        }
+      }
       if (unit.preparingPike) unit.preparingPike = false;
+      if (arbiter?.task(unit.id)==="safety") {
+        if(!rules.soldierAI?.momentumControl || !isControlled(unit,time) ||
+            (unit.followThrough?.until??0)<=Math.round(time*B.hz))unit.followThrough=undefined;
+        unit.stuck=undefined;
+        continue;
+      }
+      if (arbiter?.task(unit.id)==="windup") {
+        unit.followThrough=undefined;
+        continue;
+      }
       if (unit.followThrough) {
         if (!isControlled(unit,time) && !fileGoals?.has(unit.id) &&
-            followStep(unit,Math.round(time*B.hz),rules,terrain,index)) {
+            followStep(unit,Math.round(time*B.hz),rules,terrain,index,
+              arbiter ? () => arbiter.commit(unit.id) : undefined)) {
           index.changeTarget(unit,-1);
           continue;
         }
         unit.followThrough=undefined;
+        if (arbiter?.task(unit.id)==="impact") arbiter.replace(unit.id,"march");
       }
       if (isControlled(unit, time) || time < (unit.castUntil ?? 0)) {
         unit.stuck = undefined;
@@ -349,15 +446,20 @@ export function createMovement(
       // Arrival of the lead rank releases the march route, not every rider's
       // momentum. Only an existing run-up may finish during the tail window.
       if (contact && !unit.chargeSpent && unit.attackAt < 0 &&
-          (time >= contact.until || unit.chargeDistance <= 0 ||
+          ((contact.activeTail ? !contact.activeTail.has(unit.id) :
+            contact.dynamic ? !liveTail(unit,contact.forward,store.units,terrain,dt) : time >= contact.until) ||
+            unit.chargeDistance <= 0 ||
             (unit.chargeStoppedSeconds ?? 0) >= dt*(contact.retainMarch?3:1) ||
-            unit.chargeDistance + (contact.until-time)*unit.stats.speed*(1+rules.cavalryTrial!.speedGain) < B.chargeRunup ||
+            !contact.activeTail && !contact.dynamic && unit.chargeDistance + (contact.until-time)*unit.stats.speed*(1+rules.cavalryTrial!.speedGain) < B.chargeRunup ||
             terrain.passages?.squads.has(unit.squad))) {
         unit.chargeSpent = true;
-        unit.chargeArmed = false;
-        unit.chargeDistance = 0;
-        unit.chargeHeading = undefined;
-        unit.chargeStoppedSeconds = 0;
+        // Route handoff alone is not a physical stop.
+        if(!rules.soldierAI?.momentumRunup){
+          unit.chargeArmed = false;
+          unit.chargeDistance = 0;
+          unit.chargeHeading = undefined;
+          unit.chargeStoppedSeconds = 0;
+        }
       }
       const file = fileGoals?.get(unit.id);
       if (file) {
@@ -377,6 +479,7 @@ export function createMovement(
         }
         if (file.phase !== "evacuate" && target && Math.hypot(target.x - unit.x, target.y - unit.y) <= reach + target.stats.radius &&
             terrain.canAttack(unit, target, unit.kind === "archer")) {
+          arbiter?.replace(unit.id,"attack");
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
         } else {
@@ -386,7 +489,10 @@ export function createMovement(
         }
         continue;
       }
-      if (decideSoldier(unit, store, terrain, index, time, command?.standby)) continue;
+      if (decideSoldier(unit, store, terrain, index, time, command?.standby || command?.chaseReserve?.has(unit.id))) {
+        arbiter?.replace(unit.id,unit.target<0 && (command?.standby || command?.chaseReserve?.has(unit.id)) ? "reserve" : "defense");
+        continue;
+      }
       if (unit.recharge) {
         if (time < unit.recharge.until) continue;
         if (
@@ -415,6 +521,25 @@ export function createMovement(
         if (unit.raid) unit.raid.phase = "runup";
       }
       const squad = squads[unit.squad];
+      const pursuit = command?.pursuit?.get(unit.id) ??
+        (arbiter?.task(unit.id)==="reinforce" ? arbiter.recovery?.goal(unit.id) ?? command?.reinforcements?.get(unit.id) : undefined);
+      if(rules.soldierAI?.chargeWaves && unit.kind==="cavalry" && unit.chargeSpent &&
+          !terrain.highland && !squad?.holdArea && !command?.standby && !command?.waiting){
+        const front=bySquad.get(command?.targetSquad??-1);
+        const goal=pursuit??(front && front.squad.team!==unit.team ? front : undefined);
+        if(goal)unit.chargeGoal={x:goal.x,y:goal.y};
+      }
+      if (pursuit !== undefined && unit.attackAt < 0 && (!arbiter || arbiter.task(unit.id)==="reinforce")) {
+        const style = behaviorOf(rules, unit);
+        if (!nearestAttackTarget(unit, terrain, index, terrain.attackRange(unit),
+          v => legalThrust(style, unit, v, index))) {
+          index.changeTarget(unit, -1);
+          unit.movementIntent = "marching";
+          advance(unit, pursuit, unit.stats.speed, dt, terrain, index, time, true, undefined,
+            false, true, false, previousTravel);
+          continue;
+        }
+      }
       const flank = command?.flankManeuver;
       if (command && flank?.phase === "march" && (!(flank.impactLine ||
           flank.mountedApproach && rules.cavalryTrial?.individualMelee) || !unit.chargeSpent) &&
@@ -430,7 +555,7 @@ export function createMovement(
           if (threat && (!runup || canCharge(unit,time,terrain))) {
             index.changeTarget(unit, threat.id);
             unit.facing = Math.atan2(threat.x - unit.x, unit.y - threat.y);
-            closeMounted(unit, threat, terrain, index, dt, time, previousTravel);
+            closeMounted(unit, threat, terrain, index, dt, time, previousTravel, arbiter, mark);
             continue;
           }
         }
@@ -440,10 +565,13 @@ export function createMovement(
         const dx = command.destination.x - flank.center.x, dy = command.destination.y - flank.center.y;
         const lead = Math.min(1, (flank.slotLead??B.anchorLead) / (Math.hypot(dx, dy) || 1));
         const next = { x: flank.center.x + dx * lead + offset.x, y: flank.center.y + dy * lead + offset.y };
-        let speed=unit.stats.speed;
+        let speed=flank.braking ? unit.stats.speed*.7 : unit.stats.speed;
         if(flank.slotLead!==undefined) {
           const d=Math.hypot(dx,dy)||1;
-          const forward=(dx*(next.x-unit.x)+dy*(next.y-unit.y))/d;
+          const slotAdvance=(dx*(next.x-unit.x)+dy*(next.y-unit.y))/d;
+          // Stay in motion while a rotating cone catches up with its leading riders.
+          const forward=rules.soldierAI?.cavalryLanes && flank.impactLine ?
+            Math.max(slotAdvance,flank.slotLead*.25) : slotAdvance;
           if(forward<0) continue;
           const lateral=(dy*(next.x-unit.x)-dx*(next.y-unit.y))/d;
           const correction=Math.max(0,Math.abs(lateral)-unit.stats.radius*(flank.mountedApproach ? .4 : .15));
@@ -527,9 +655,14 @@ export function createMovement(
         const keepFormation = !!line.stage && line.stage !== "engage" && !line.pressure && approaching;
         if (target && (radial || !keepFormation && (!approaching || line.role === "rank" || (contactLine?.stable && line.role !== "fill" && !keepMarching)) ||
           Math.hypot(unit.x - target.x, unit.y - target.y) < unit.stats.radius + target.stats.radius + 1)) {
+          arbiter?.replace(unit.id,"attack");
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
           if (contactLine?.stable) unit.avoidance = unit.stuck = undefined;
+          if(rules.soldierAI?.chargeWaves && unit.chargeSpent && (canCharge(unit,time,terrain) || finishRun(unit,target))){
+            closeMounted(unit,target,terrain,index,dt,time,previousTravel,arbiter,mark);
+            continue;
+          }
           const contact = rules.meleeContact;
           if (contact && (unit.kind === "infantry" || style) && unit.cooldown - time >= dt) {
             const dx = target.x - unit.x, dy = target.y - unit.y;
@@ -568,7 +701,7 @@ export function createMovement(
         if (target) {
           index.changeTarget(unit, target.id);
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
-          closeMounted(unit, target, terrain, index, dt, time, previousTravel);
+          closeMounted(unit, target, terrain, index, dt, time, previousTravel, arbiter, mark);
           continue;
         }
         if (contact && !unit.chargeSpent) {
@@ -895,7 +1028,8 @@ export function createMovement(
     return count ? { x: x / count, y: y / count } : null;
   }
 
-  return { moveArmy, createContactLine: () => experimentalFrontage ?
+  return { moveArmy, createArbiter: () => rules.soldierAI?.arbitration ? new MovementArbiter(rules.soldierAI.battleRecovery?new BattleRecovery(rules.soldierAI.mountedRecovery,rules.soldierAI.coordinatedPursuit):undefined) : undefined,
+    createContactLine: () => experimentalFrontage ?
     new EffectiveFrontage(B.softCollision, pressure, twoRanks, contactWrap, rules.sharedFrontage, rules.dynamicFrontage,
       rules.meleeBehaviors, rules.cavalryTrial?.stableMeleeRoute, rules.soldierAI) : rules.frontline ?
     new ContactLine(B.meleeHoldRange, rules.frontline !== "v1", rules.frontline === "v3") : undefined };

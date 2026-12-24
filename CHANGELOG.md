@@ -1,5 +1,9 @@
 # Changelog
 
+## 2612241550 · STEP 08.11 獨立整合候選，未發布
+
+- 遠征及重挑使用 v43-soldiers-27-111111。保留舊版設定與試玩資料。第九關原通關回歸未過，見 [整合紀錄](docs/dev-control/V43_STEP0811_INTEGRATION.md)。
+
 ## 2612181504 · V4.3 草原王國 STEP 08.5
 
 - 快轉至 f1bdec8，十關實戰及重挑使用 v43-soldiers-2-111111，保留非遠征舊規則。未變更敵軍、經濟、存檔或部署。見 [驗證紀錄](docs/dev-control/V43_SOLDIER_INTEGRATION.md)。

@@ -165,7 +165,34 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     invalid("rules.highlandBowAscent");
   if (rules.soldierAI !== undefined) {
     const ai = rules.soldierAI;
-    if (!ai || (ai.integrated !== undefined && ai.integrated !== true) || !rules.cavalryTrial || rules.balance.hz !== soldierTickRate || !config.tactics ||
+    if (!ai || (ai.coordinatedPursuit !== undefined && (ai.coordinatedPursuit !== true || !ai.shieldSupport)) ||
+        (ai.shieldSupport !== undefined && (ai.shieldSupport !== true || !ai.pikeInterception)) ||
+        (ai.pikeInterception !== undefined && (ai.pikeInterception !== true || !ai.breakthrough)) ||
+        (ai.breakthrough !== undefined && (ai.breakthrough !== true || !ai.contactBatch)) ||
+        (ai.contactBatch !== undefined && (ai.contactBatch !== true || !ai.momentumControl)) ||
+        (ai.momentumControl !== undefined && (ai.momentumControl !== true || !ai.momentumImpact)) ||
+        (ai.momentumImpact !== undefined && (ai.momentumImpact !== true || !ai.momentumRunup)) ||
+        (ai.momentumRunup !== undefined && (ai.momentumRunup !== true ||
+        !ai.simultaneousCharge || !ai.chargeWaves || !rules.cavalryTrial)) ||
+        (ai.simultaneousCharge !== undefined && (ai.simultaneousCharge !== true ||
+        ai.pairedFront!=="standard" || ai.pairedCharge || !ai.impact)) ||
+        (ai.pairedCharge !== undefined && (ai.pairedCharge !== true || ai.pairedFront!=="standard")) ||
+        (ai.pairedFront !== undefined && (!ai.frontSchedule ||
+        (ai.pairedFront !== "standard" && ai.pairedFront !== "fast"))) ||
+        (ai.frontSchedule !== undefined && (ai.frontSchedule !== true || !ai.mountedRecovery)) ||
+        (ai.mountedRecovery !== undefined && (ai.mountedRecovery !== true || !ai.battleRecovery)) ||
+        (ai.battleRecovery !== undefined && (ai.battleRecovery !== true || !ai.armyAllocation)) ||
+        (ai.armyAllocation !== undefined && (ai.armyAllocation !== true || !ai.chargeWaves)) ||
+        (ai.chargeWaves !== undefined && (ai.chargeWaves !== true || !ai.cavalryLanes)) ||
+        (ai.cavalryLanes !== undefined && (ai.cavalryLanes !== true || !ai.envelopment)) ||
+        (ai.envelopment !== undefined && (ai.envelopment !== true || !ai.frontRank)) ||
+        (ai.frontRank !== undefined && (ai.frontRank !== true || !ai.arbitration)) ||
+        (ai.arbitration !== undefined && (ai.arbitration !== true || !ai.distribution)) ||
+        (ai.distribution !== undefined && (ai.distribution !== true || !ai.dynamicTargeting)) ||
+        (ai.dynamicTargeting !== undefined && (ai.dynamicTargeting !== true || !ai.globalPursuit)) ||
+        (ai.globalPursuit !== undefined && (ai.globalPursuit !== true || !ai.movingIntercept || !ai.relief)) ||
+        (ai.movingIntercept !== undefined && (ai.movingIntercept !== true || !ai.integrated || !ai.intercept)) ||
+        (ai.integrated !== undefined && ai.integrated !== true) || !rules.cavalryTrial || rules.balance.hz !== soldierTickRate || !config.tactics ||
         [ai.flank,ai.recovery,ai.intercept,ai.coordination,ai.relief].some(v => typeof v !== "boolean"))
       invalid("rules.soldierAI");
     const hit = ai.impact;

@@ -4,6 +4,30 @@ import type { BattleRules } from "../rules";
 // Data only. Never keep formation routes, target locks or timers in these defaults.
 export interface SoldierAI {
   readonly integrated?: true;
+  readonly movingIntercept?: true;
+  readonly globalPursuit?: true;
+  readonly dynamicTargeting?: true;
+  readonly distribution?: true;
+  readonly arbitration?: true;
+  readonly frontRank?: true;
+  readonly envelopment?: true;
+  readonly cavalryLanes?: true;
+  readonly chargeWaves?: true;
+  readonly armyAllocation?: true;
+  readonly battleRecovery?: true;
+  readonly coordinatedPursuit?: true;
+  readonly shieldSupport?: true;
+  readonly pikeInterception?: true;
+  readonly breakthrough?: true;
+  readonly contactBatch?: true;
+  readonly momentumControl?: true;
+  readonly momentumImpact?: true;
+  readonly momentumRunup?: true;
+  readonly simultaneousCharge?: true;
+  readonly pairedCharge?: true;
+  readonly pairedFront?: "standard" | "fast";
+  readonly frontSchedule?: true;
+  readonly mountedRecovery?: true;
   readonly flank: boolean;
   readonly recovery: boolean;
   readonly intercept: boolean;
@@ -30,6 +54,9 @@ export interface CavalryTrialRules {
 
 export const aiTiming = Object.freeze({
   cavalryRefresh: .35,
+  leadSeconds: .75,
+  counterSeconds: 1.8,
+  steerRadiansPerSecond: 2.4,
   staleChecks: 2,
   flankRefresh: .2,
   firstRetryDivisor: 3,
@@ -121,3 +148,22 @@ export const tacticalParameters: TacticalParameters = Object.freeze({
   supportBenefit: 32,
   roleBenefit: 35,
 });
+
+export const reservationTicks = Object.freeze({
+  move: 4, attack: 12, fill: 8, flank: 8, gap: 6, landing: 6, lane: 12,
+});
+export const taskPriority = Object.freeze({
+  safety: 0, passage: 0, windup: 1, impact: 1, defense: 2, attack: 3,
+  charge: 4, fill: 4, gap: 5, flank: 5, reinforce: 6, march: 7, reserve: 8,
+});
+
+// Lateral, advance and voluntary retreat in body diameters, then idle ticks.
+export const frontLimits = Object.freeze({
+  shield: [0.75,1,0.5,12], sword: [2,2,1,6], pike: [1,1,1,8], mounted: [3,3,1.5,4],
+} as const);
+
+export const openingRules = Object.freeze({
+  // Minimum clear width, unsupported and supported depth in body diameters.
+  sword: [1.15,3,6], shield: [1.35,1,2], pike: [1.30,1.5,3], mounted: [1.40,4,8],
+  gallop: [1.60,4,8],
+} as const);

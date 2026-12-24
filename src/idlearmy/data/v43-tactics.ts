@@ -12,10 +12,10 @@ export const v43B1Trial=snapshotBattleConfiguration({...v43TacticsTrial,
   version:"playtest-v43-tactics-b1-140",rulesVersion:"v4-role-tactics-reengage-1",
   tactics:{...tacticalParameters,mountedNeighbourBearing:true}});
 
-// Versioned profiles; the campaign selects the integrated STEP 08 preset.
+// The campaign selects step0811CoordTrial; older profiles remain replayable.
 export function soldierTrial(ai: SoldierAI) {
   const key = [ai.flank, ai.recovery, ai.intercept, !!ai.impact, ai.coordination, ai.relief].map(Number).join("");
-  const version = (ai.integrated ? "v43-soldiers-2-" : "v43-soldiers-1-") + key;
+  const version = (ai.coordinatedPursuit ? "v43-soldiers-27-" : ai.shieldSupport ? "v43-soldiers-26-" : ai.pikeInterception ? "v43-soldiers-25-" : ai.breakthrough ? "v43-soldiers-24-" : ai.contactBatch ? "v43-soldiers-23-" : ai.momentumControl ? "v43-soldiers-22-" : ai.momentumImpact ? "v43-soldiers-21-" : ai.momentumRunup ? "v43-soldiers-20-" : ai.simultaneousCharge ? "v43-soldiers-19-" : ai.pairedCharge ? "v43-soldiers-18-" : ai.pairedFront==="fast" ? "v43-soldiers-17-" : ai.pairedFront==="standard" ? "v43-soldiers-16-" : ai.frontSchedule ? "v43-soldiers-15-" : ai.mountedRecovery ? "v43-soldiers-14-" : ai.battleRecovery ? "v43-soldiers-13-" : ai.armyAllocation ? "v43-soldiers-12-" : ai.chargeWaves ? "v43-soldiers-11-" : ai.cavalryLanes ? "v43-soldiers-10-" : ai.envelopment ? "v43-soldiers-9-" : ai.frontRank ? "v43-soldiers-8-" : ai.arbitration ? "v43-soldiers-7-" : ai.distribution ? "v43-soldiers-6-" : ai.dynamicTargeting ? "v43-soldiers-5-" : ai.globalPursuit ? "v43-soldiers-4-" : ai.movingIntercept ? "v43-soldiers-3-" : ai.integrated ? "v43-soldiers-2-" : "v43-soldiers-1-") + key;
   return snapshotBattleConfiguration({
     ...v43B1Trial, version, rulesVersion: version,
     rules: { ...v43B1Trial.rules, soldierAI: ai },
@@ -24,3 +24,28 @@ export function soldierTrial(ai: SoldierAI) {
 export const soldierAIProfiles = soldierPresets.map(soldierTrial);
 export const step07Trial = soldierAIProfiles[5];
 export const step08Trial = soldierTrial(integratedPreset);
+export const step086Trial = soldierTrial({ ...integratedPreset, movingIntercept: true });
+export const step087Trial = soldierTrial({ ...integratedPreset, movingIntercept: true, globalPursuit: true });
+export const step088Trial = soldierTrial({ ...integratedPreset, movingIntercept: true, globalPursuit: true, dynamicTargeting: true });
+export const step089Trial = soldierTrial({ ...step088Trial.rules.soldierAI!, distribution: true });
+export const step0810BTrial = soldierTrial({ ...step089Trial.rules.soldierAI!, arbitration: true });
+export const step0810CTrial = soldierTrial({ ...step0810BTrial.rules.soldierAI!, frontRank: true });
+export const step0810DTrial = soldierTrial({ ...step0810CTrial.rules.soldierAI!, envelopment: true });
+export const step0810ETrial = soldierTrial({ ...step0810DTrial.rules.soldierAI!, cavalryLanes: true });
+export const step0810FTrial = soldierTrial({ ...step0810ETrial.rules.soldierAI!, chargeWaves: true });
+export const step0810GTrial = soldierTrial({ ...step0810FTrial.rules.soldierAI!, armyAllocation: true });
+export const step0810HTrial = soldierTrial({ ...step0810GTrial.rules.soldierAI!, battleRecovery: true });
+export const step0811CTrial = soldierTrial({ ...step0810HTrial.rules.soldierAI!, mountedRecovery: true });
+export const step0811ETrial = soldierTrial({ ...step0811CTrial.rules.soldierAI!, frontSchedule: true });
+export const step0811FTrial = soldierTrial({ ...step0811ETrial.rules.soldierAI!, pairedFront: "standard" });
+export const step0811FFastTrial = soldierTrial({ ...step0811ETrial.rules.soldierAI!, pairedFront: "fast" });
+export const step0811FContactTrial = soldierTrial({ ...step0811FTrial.rules.soldierAI!, pairedCharge: true });
+export const step0811GTrial = soldierTrial({ ...step0811FTrial.rules.soldierAI!, simultaneousCharge: true });
+export const step0811HBTrial = soldierTrial({ ...step0811GTrial.rules.soldierAI!, momentumRunup:true });
+export const step0811HCTrial = soldierTrial({ ...step0811HBTrial.rules.soldierAI!, momentumImpact:true });
+export const step0811HDTrial = soldierTrial({ ...step0811HCTrial.rules.soldierAI!, momentumControl:true });
+export const step0811HETrial = soldierTrial({ ...step0811HDTrial.rules.soldierAI!, contactBatch:true });
+export const step0811HHTrial = soldierTrial({ ...step0811HETrial.rules.soldierAI!, breakthrough:true });
+export const step0811HFTrial = soldierTrial({ ...step0811HHTrial.rules.soldierAI!, pikeInterception:true });
+export const step0811HGTrial = soldierTrial({ ...step0811HFTrial.rules.soldierAI!, shieldSupport:true });
+export const step0811CoordTrial = soldierTrial({ ...step0811HGTrial.rules.soldierAI!, coordinatedPursuit:true });

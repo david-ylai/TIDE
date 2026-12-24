@@ -13,6 +13,7 @@ import type { CombatEffectSource } from "./combat-effects";
 import type { FormationCommandPlanner } from "./regiment-formation";
 import { DecisionSchedule, type DecisionIntervals } from "./decision-schedule";
 import type { BattleMovementPolicy } from "./movement-policy";
+import type { MovementArbiter } from "./soldier-ai/soldier-ai";
 import type { ContactPlanner } from "./contact-line";
 
 export interface BattleRuntime {
@@ -45,6 +46,22 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   private stepping = false;
   private failure?: Readonly<{ tick: number; message: string }>;
   private readonly decisions?: DecisionSchedule;
+  private readonly arbiter?: MovementArbiter;
+  describeMovement() { return this.arbiter?.inspect(); }
+  exportAI(format:"json"|"csv"){return this.arbiter?.recovery?.export(format,this.store.units,this.hz);}
+  observeSoldier(id?:number){
+    if(id===undefined || !this.arbiter?.recovery)return;
+    const u=this.store.get(id);
+    if(!u)return;
+    const cmd=u.regimentId?this.regimentalFormation.commands.get(u.regimentId):undefined;
+    return structuredClone({id,tick:this.tick,team:u.team,radius:u.stats.radius,squad:u.squad,target:u.target,position:{x:u.x,y:u.y},
+      destination:cmd?.destination,route:cmd?.pursuit?.get(id)??u.avoidance,charge:u.chargeDistance,
+      heading:u.chargeHeading,collision:u.stuck,line:this.contactLine?.get(id),
+      maneuver:this.describeManeuvers()?.find(row=>row.id===id),
+      fill:this.describeFrontRank()?.filter(row=>row.owner===id || row.backup===id),
+      chargeGoal:u.chargeGoal,round:u.chargeRound,armed:u.chargeArmed,blockedBy:u.avoidance,
+      movement:this.arbiter.inspect().find(row=>row.id===id),recovery:this.arbiter.recovery.inspect(id)});
+  }
   private readonly contactLine?: ContactPlanner;
   readonly hz: number;
 
@@ -53,6 +70,8 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   }
   get fault() { return this.failure; }
   get acceptsCommands(): boolean { return this.result === null && !this.failure; }
+  describeFrontRank() { return this.contactLine?.inspectFront?.(); }
+  describeManeuvers() { return this.contactLine?.inspectManeuvers?.(); }
   describeContactLine() { return this.contactLine?.inspect(); }
 
   protected constructor(
@@ -73,6 +92,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
   ) {
     const { kernel } = runtime;
     this.hz = kernel.hz;
+    this.arbiter = kernel.movement.createArbiter();
     this.contactLine = kernel.movement.createContactLine();
     if (options.decisionIntervals)
       this.decisions = new DecisionSchedule(options.decisionIntervals);
@@ -85,6 +105,8 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
     );
     this.index = new kernel.spatialIndex.SpatialIndex();
     this.events.subscribeCore((event) => this.statistics.consume(event));
+    const recovery=this.arbiter?.recovery;
+    if(recovery)this.events.subscribeCore(event=>recovery.record(event,this.store));
     this.terrain = new kernel.terrain.BattleTerrain(
       scene.terrain,
       scene.world,
@@ -127,7 +149,10 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
     if (this.result) return;
     this.stepping = true;
     try {
+      const timer=measureAI?this.arbiter?.recovery:undefined;
+      const start=timer?performance.now():0;
       this.fixedTick(measureAI, observer);
+      timer?.measure(performance.now()-start);
     } catch (error) {
       this.failure = Object.freeze({
         tick: this.tick, message: error instanceof Error ? error.message : String(error),
@@ -151,6 +176,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
     this.index.rebuild(this.store.units);
     observer?.begin("movement");
     const aiStarted = measureAI ? performance.now() : 0;
+    this.arbiter?.begin(this.tick);
     kernel.movement.moveArmy(
       this.store,
       this.squads,
@@ -164,6 +190,9 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       this.decisions,
       this.options.marchPace,
       this.contactLine,
+      this.arbiter,
+      this.combat.frontThreats(this.time),
+      observer?.movement?.bind(observer),
     );
     if (measureAI) this.measuredAI = performance.now() - aiStarted;
     observer?.begin("collision");
@@ -172,13 +201,16 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       this.index,
       this.terrain,
       this.options.opposingContactScale,
+      this.contactLine,
     );
+    this.arbiter?.settle(this.store);
     observer?.begin("motion");
     kernel.motion.settleMotion(this.store.units, this.terrain, dt, this.time, this.events);
     observer?.begin("spatial");
     this.index.rebuild(this.store.units);
     observer?.begin("combat");
     this.combat.tick(this.time, this.tick);
+    this.arbiter?.afterCombat(this.store, u => kernel.charge.isControlled(u,this.time) || this.time<(u.castUntil??0));
     observer?.begin("result");
     this.result = this.resolveResult();
     if (this.result !== null) this.onSettled?.(this.result);

@@ -11,7 +11,9 @@ const prototypeRemainingPower: RemainingUnitPower = ({ basePower, hp, maxHp }) =
 
 export function remainingPower(army: BattleArmy, evaluate = prototypeRemainingPower): number {
   let power = 0;
-  for (const formation of army.formations)
+  // Accumulate in deployment order even when the public roster is reordered.
+  const formations = [...army.formations].sort((a,b) => a.officer.id - b.officer.id);
+  for (const formation of formations)
     for (const unit of formation.units)
       if (unit.hp > 0) {
         const value = evaluate({ basePower: unit.basePower, hp: unit.hp, maxHp: unit.stats.hp });

@@ -6,7 +6,7 @@ import { defaults,deploy } from "../src/idlearmy/trial/plain";
 import { stages } from "../src/idlearmy/trial/campaign";
 import { trial } from "../src/idlearmy/trial/settings";
 import { prototypeArmy } from "../src/idlearmy/data/c1-scenarios";
-import { step08Trial,step07Trial,v43B1Trial } from "../src/idlearmy/data/v43-tactics";
+import { step0811CoordTrial,step0811HGTrial,step0811HFTrial,step0811HHTrial,step0811HETrial,step0811HDTrial,step0811HCTrial,step0811HBTrial,step0811GTrial,step0811FContactTrial,step0811FFastTrial,step0811FTrial,step0811ETrial,step0811CTrial,step0810HTrial,step0810GTrial,step0810FTrial,step0810ETrial,step0810DTrial,step0810CTrial,step0810BTrial,step089Trial, step088Trial, step087Trial,step086Trial,step08Trial,step07Trial,v43B1Trial } from "../src/idlearmy/data/v43-tactics";
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { b1ReviewScenario } from "../src/idlearmy/data/v43-b1-review";
@@ -15,7 +15,7 @@ import { unitReviewScenario } from "../src/idlearmy/data/v43-review";
 import { scenarioSetup, type BattleScenario } from "../src/idlearmy/battle/scenario";
 import { prototypeWorld } from "../src/idlearmy/data/prototype-terrain";
 
-const configuration=process.env.BASE?v43B1Trial:process.env.PREVIOUS?step07Trial:step08Trial;
+const configuration=process.env.BASE?v43B1Trial:process.env.PREVIOUS?step07Trial:process.env.PAIRED_FRONT==="coord" ? step0811CoordTrial : process.env.PAIRED_FRONT==="wall" ? step0811HGTrial : process.env.PAIRED_FRONT==="pikes" ? step0811HFTrial : process.env.PAIRED_FRONT==="breach" ? step0811HHTrial : process.env.PAIRED_FRONT==="batch" ? step0811HETrial : process.env.PAIRED_FRONT==="control" ? step0811HDTrial : process.env.PAIRED_FRONT==="impact" ? step0811HCTrial : process.env.PAIRED_FRONT==="runup" ? step0811HBTrial : process.env.PAIRED_FRONT==="sync" ? step0811GTrial : process.env.PAIRED_FRONT==="contact" ? step0811FContactTrial : process.env.PAIRED_FRONT==="fast" ? step0811FFastTrial : process.env.PAIRED_FRONT==="standard" ? step0811FTrial : process.env.FRONT_SCHEDULE ? step0811ETrial : process.env.MOUNTED_RECOVERY ? step0811CTrial : process.env.RECOVERY ? step0810HTrial : process.env.ALLOCATE ? step0810GTrial : process.env.WAVES ? step0810FTrial : process.env.LANES ? step0810ETrial : process.env.ENVELOP ? step0810DTrial : process.env.FRONT_RANK ? step0810CTrial : process.env.ARBITRATE ? step0810BTrial : process.env.DISTRIBUTE ? step089Trial : process.env.RETARGET ? step088Trial : process.env.PURSUIT ? step087Trial : process.env.TRACK?step086Trial:step08Trial;
 function setup(key:string, seed:number) {
   if (!key.startsWith("G")) {
     const k=key.slice(0,2);
@@ -64,7 +64,11 @@ function run(name:string) {
   const [key,override]=name.split(":");
   const seed=override?Number(override):key.startsWith("G")?43:0;
   const b=setup(key,seed), units=b.store.units;
+  const waits=process.env.RUNUP_WAITS?new Map<number,number>():undefined;
+  let longest=0,pauses=0;
   const timings:number[]=[],digest=createHash("sha256"),first=new Map<number,number>();
+  const rounds=new Map<number,number>(),secondInRound=new Set<number>();
+  let repeat=0,secondHits=0;
   const firstImpact=new Map<number,{id:number;tick:number}>();
   const riders=units.filter(u=>u.kind==="cavalry"),hits=new Set<number>(),doubles=new Set<number>();
   const start=new Map(riders.map(u=>[u.id,u.x]));
@@ -80,11 +84,22 @@ function run(name:string) {
     if(e.sourceId===null || e.targetId===null)return;
     const u=units[e.sourceId],v=units[e.targetId];
     if(e.type==="chargeImpact"){
-      assert(!doubles.has(u.id));
+      if((configuration===step0810FTrial || configuration===step0810GTrial || configuration===step0810HTrial || configuration.rules.soldierAI?.mountedRecovery)){
+        const round=u.chargeRound!;
+        assert(round>=1);
+        if(round!==rounds.get(u.id)){
+          assert.equal(round,(rounds.get(u.id)??0)+1);
+          if(round>1)repeat++;
+          rounds.set(u.id,round);
+          firstImpact.delete(u.id);
+          secondInRound.delete(u.id);
+        }
+      }
+      assert(!secondInRound.has(u.id));
       const prior=firstImpact.get(u.id);
       if(prior){
         assert(prior.id!==v.id && e.tick>=prior.tick && e.tick-prior.tick<=6);
-        doubles.add(u.id);
+        doubles.add(u.id);secondInRound.add(u.id);secondHits++;
       } else firstImpact.set(u.id,{id:v.id,tick:e.tick});
       hits.add(u.id);
     }
@@ -99,6 +114,19 @@ function run(name:string) {
   while (b.acceptsCommands && b.tick<2400) {
     const t=performance.now();
     b.step();
+    if(waits)for(const u of riders){
+      const free=u.hp>0 && !first.has(u.id) && !u.moving && u.attackAt<0 &&
+        !u.recharge && (u.control?.untilTick??0)<=b.tick && u.cooldown<=b.time;
+      const count=free?(waits.get(u.id)??0)+1:0;
+      waits.set(u.id,count);
+      longest=Math.max(longest,count);
+      if(count===b.hz){
+        pauses++;
+        console.error(name,JSON.stringify(b.observeSoldier(u.id)));
+      }
+    }
+    if(process.env.MANEUVER_TRACE) for(const r of b.describeManeuvers()??[])
+      console.error(name,r.id,r.kind,r.phase,r.tick);
     timings.push(performance.now()-t);
     digest.update(JSON.stringify(units.map(u=>[u.hp,u.x,u.y,u.target,u.attackAt])));
     if(detail) {
@@ -145,8 +173,8 @@ function run(name:string) {
   if(trace)writeFileSync(process.env.TRACE+"-"+name+".json",JSON.stringify({key,frames,events,
     width:b.terrain.world.width,height:b.terrain.world.height,units:units.map(u=>[u.team,u.archetypeId,u.squad])}));
   timings.sort((a,b)=>a-b);
-  return {name,seed,ticks:b.tick,win:b.result.winnerArmyId,hitCount,bowHits,firstBow,firstRider,
-    mounted:first.size,charge:hits.size,twice:doubles.size,blocks,peak,shared,advancePeak,advanceShared,freePeak,freeShared,
+  return {name,...(waits?{longest,pauses}:{}),seed,ticks:b.tick,win:b.result.winnerArmyId,hitCount,bowHits,firstBow,firstRider,
+    ...((configuration===step0810FTrial || configuration===step0810GTrial || configuration===step0810HTrial || configuration.rules.soldierAI?.mountedRecovery)?{repeat,secondHits}:{}),mounted:first.size,charge:hits.size,twice:doubles.size,blocks,peak,shared,advancePeak,advanceShared,freePeak,freeShared,
     maxX:Math.round(maxX),edge:edge.size,outer,p95:+timings[Math.ceil(.95*timings.length)-1].toFixed(3),
     ms:+timings.reduce((a,v)=>a+v,0).toFixed(1),digest:digest.digest("hex"),...(detail ? {detail:detail.digest("hex")} : {})};
 }
@@ -166,7 +194,7 @@ function edgeProbe(key:string) {
     b.index.rebuild(b.store.units);
     b.step();
     assert(!b.fault && rider.chargeSpent);
-    if(configuration===step08Trial) {
+    if(configuration===step08Trial || configuration===step086Trial || configuration===step087Trial || configuration===step088Trial || configuration===step089Trial || configuration===step0810BTrial || configuration===step0810CTrial || configuration===step0810DTrial || configuration===step0810ETrial || (configuration===step0810FTrial || configuration===step0810GTrial || configuration===step0810HTrial || configuration.rules.soldierAI?.mountedRecovery)) {
       assert(!cmd.flankManeuver && cmd.mountedContact?.rejoin && !cmd.mountedContact.retainMarch);
       assert(cmd.mountedContact.until<=b.time+1e-8);
     } else assert(cmd.mountedContact?.retainMarch);
@@ -182,7 +210,7 @@ const cases=args.length?args:["K4","T4","G6","K3","K4out","K4m","K3m","T4m","K1"
   "T1","T2","T3","T5","U3","U4","U7","K4:17","T4:17","G1","G2","G3","G4","G5","G7","G8","G9","G10","E1","E1m"];
 for(const name of cases) {
   const result=run(name);
-  if(configuration===step08Trial) {
+  if(configuration===step08Trial || configuration===step086Trial || configuration===step087Trial || configuration===step088Trial || configuration===step089Trial || configuration===step0810BTrial || configuration===step0810CTrial || configuration===step0810DTrial || configuration===step0810ETrial || (configuration===step0810FTrial || configuration===step0810GTrial || configuration===step0810HTrial || configuration.rules.soldierAI?.mountedRecovery)) {
     // Regression bounds refer only to the fixed deployments above.
     if(!args.length || name==="E1" || name==="E1m")assert.equal(result.edge,0,name);
     if(name==="K4")assert(result.firstBow>0 && result.firstBow<88 && result.bowHits>=24);
@@ -192,6 +220,10 @@ for(const name of cases) {
     if(name==="K6")assert.equal(result.charge,0);
     if(name==="T4")assert(result.ticks<495);
     if(name==="G6")assert(result.advanceShared<16);
+    if(configuration===step0811CoordTrial && (name==="G6" || name==="G9")){
+      assert(result.advanceShared<8 && !result.freeShared);
+    }
+    if(configuration.rules.soldierAI?.mountedRecovery && name==="G9")assert(result.charge>=15 && result.twice>=7);
   }
   console.log(JSON.stringify(result));
 }

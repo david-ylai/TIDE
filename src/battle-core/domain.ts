@@ -122,9 +122,15 @@ export interface Soldier extends Point {
   chargeDistance: number;
   chargeReadyAt: number;
   chargeHeading?: number;
+  chargeTurn?: number;
+  chargeAxis?: number;
   chargeStoppedSeconds?: number;
   chargeArmed?: boolean;
   chargeSpent?: boolean;
+  chargeRound?: number;
+  chargeGoal?: Point;
+  coast?: { heading: number; remaining: number; total: number; until?: number };
+  coastingStep?: boolean;
   followThrough?: { first: number; heading: number; until: number; attackId?: number; remaining: number };
   preparingPike?: boolean;
   screenLost?: boolean;

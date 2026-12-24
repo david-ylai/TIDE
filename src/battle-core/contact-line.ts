@@ -1,3 +1,4 @@
+import type { MovementMark } from "./observation";
 import type { Point, Soldier } from "./domain";
 import type { RegimentCommand } from "./regiment-formation";
 import type { SpatialIndex } from "./spatial-index";
@@ -30,16 +31,20 @@ export interface LineOrder {
   readonly reengaging?: boolean;
   readonly idleSeconds?: number;
   readonly approachTarget?: number;
+  readonly maneuver?: "gap" | "flank";
 }
 
 export interface ContactPlanner {
+  inspectFront?(): import("./soldier-ai/soldier-ai").FrontRecord[];
+  inspectManeuvers?(): import("./soldier-ai/soldier-ai").ManeuverRecord[];
+  protectedFront?(id:number):boolean;
   readonly stable: boolean;
   readonly activeFronts: boolean;
   get(id: number): LineOrder | undefined;
   inspect(): (LineOrder & { id: number })[];
   shouldMove(unit: Soldier, order: LineOrder): boolean;
   update(positions: readonly SquadPosition[], commands: ReadonlyMap<string, RegimentCommand>,
-    terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time?: number): void;
+    terrain: BattleTerrain, index: SpatialIndex, transit?: ReadonlySet<number>, time?: number, lethal?:ReadonlySet<number>, mark?:MovementMark): void;
 }
 
 const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;

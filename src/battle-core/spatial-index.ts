@@ -62,14 +62,18 @@ export function createSpatialIndex(
       output: Soldier[] = [],
     ): Soldier[] {
       output.length = 0;
-      for (const item of this.trees[team].search({
-        minX: x - radius,
-        maxX: x + radius,
-        minY: y - radius,
-        maxY: y + radius,
-      }))
-        output.push(item.unit);
+      for (const item of this.nearbyEntries(x,y,radius,team)) output.push(item.unit);
       return output;
+    }
+    // Preserve RBush result order for physical separation. Bounds belong to
+    // the last rebuild, while the referenced soldier may already have moved.
+    nearbyEntries(x:number,y:number,r:number,team:Team) {
+      return this.trees[team].search({minX:x-r,maxX:x+r,minY:y-r,maxY:y+r});
+    }
+    someBody(x:number,y:number,r:number,test:(u:Soldier)=>boolean){
+      for(const team of [0,1] as const)
+        for(const item of this.nearbyEntries(x,y,r,team))if(test(item.unit))return true;
+      return false;
     }
     // For a batch of tightly clustered probes, search each tree once.
     // Keep the index snapshot bounds, even if a soldier has since moved.

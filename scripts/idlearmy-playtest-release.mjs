@@ -3,7 +3,7 @@ import { fileURLToPath, URL } from "node:url";
 import { argv, env } from "node:process";
 
 const record = new URL("../docs/dev-control/playtest-release.json", import.meta.url);
-const branch = "nightly/idlearmy-v4-v01";
+const branch = env.SOURCE_BRANCH ?? "nightly/idlearmy-v4-v01";
 
 export function formatPlaytestCompletion(date) {
   const local = new Date(date.getTime() + 8 * 60 * 60 * 1000).toISOString().slice(0, 19);
@@ -21,7 +21,7 @@ export function readPlaytestRelease() {
   const stamp = formatPlaytestCompletion(new Date(data.completedAt));
   if (stamp.playtestVersion !== data.playtestVersion || stamp.completedAt !== data.completedAt ||
       typeof data.rulesVersion !== "string" ||
-      !(data.rulesVersion.startsWith("v4-") || data.rulesVersion === "v43-soldiers-2-111111") ||
+      !(data.rulesVersion.startsWith("v4-") || ["v43-soldiers-2-111111","v43-soldiers-27-111111"].includes(data.rulesVersion)) ||
       typeof data.summary !== "string" || !data.summary.trim()) throw new Error("Invalid IDLEARMY playtest release");
   return data;
 }

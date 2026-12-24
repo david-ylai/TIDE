@@ -2,7 +2,7 @@ import type { BattleUnitView, Point } from "../../battle-core/domain";
 import { ArmyBattle } from "../battle/army-battle";
 import type { ArmyDeployment } from "../battle/contracts";
 import { prototypeWorld } from "../data/prototype-terrain";
-import { step08Trial, v43B1Trial } from "../data/v43-tactics";
+import { step0811CoordTrial, v43B1Trial } from "../data/v43-tactics";
 import { initialFormation } from "../progression";
 import { kinds, type Appearance, type Cell, type EventSink, type Formation, type TrialMap } from "./contracts";
 import { trial } from "./settings";
@@ -53,10 +53,10 @@ export function deploy(roster:readonly Formation[],side:Cell["side"],map=plain,l
   return {progress:{id,formations},positions};
 }
 
-export const fieldRules=step08Trial.rulesVersion;
+export const fieldRules=step0811CoordTrial.rulesVersion;
 export function challenge(roster:readonly Formation[],sink?:EventSink,map=plain,layout?:Readonly<Record<string,string>>,stage?:Stage) {
   const battle=new ArmyBattle({
-    configuration:stage ? step08Trial : {
+    configuration:stage ? step0811CoordTrial : {
       ...v43B1Trial,version:trial.version,rulesVersion:layout?"v4-army-deployment-1":trial.rulesVersion
     },
     scene:{terrain:"plains"},seed:43,
