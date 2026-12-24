@@ -36,3 +36,16 @@ it("keeps the procedural path available on failed loads",async()=>{
   expect((await atlas.loadAll()).failed).toBe(10);
   expect(atlas.getSprite("swordsman",0,"player")).toBeNull();
 });
+
+it("levels each spear before contact and holds its full reach for two frames",async()=>{
+  const {thrustKey}=await import("../src/idlearmy/trial/thrust");
+  for(const mounted of [false,true]){
+    const key=(i:number)=>thrustKey(mounted,i);
+    expect(Math.abs(key(3).angle)).toBeLessThan(.06);
+    expect(key(5).tip-key(3).tip).toBeGreaterThan(mounted?14:10);
+    expect(key(5)).toEqual(key(6));
+    expect(key(5).tip).toBeLessThan(mounted?104:88);
+    expect(key(8).tip).toBeLessThan(key(5).tip);
+    expect(key(11)).toEqual(key(0));
+  }
+});

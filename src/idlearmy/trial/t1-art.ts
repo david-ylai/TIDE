@@ -1,3 +1,4 @@
+import { thrustStrip } from "./thrust";
 import type { BattleUnitView } from "../../battle-core/domain";
 import { t1TrialArt, trialVisuals } from "../../data/unit-visuals";
 import { SpriteAtlas } from "../../rendering/sprite-atlas";
@@ -50,6 +51,14 @@ export class TrialSprites {
     if (state==="death")ctx.globalAlpha*=Math.min(1,Math.max(0,(1.75-time+u.deathAt)/.58));
     ctx.fillStyle="#1a19234d";
     ctx.beginPath();ctx.ellipse(.8,.35,kind==="cavalry"?10:4.6,2.1,0,0,Math.PI*2);ctx.fill();
+    if(state==="attack" && (kind==="spearman"||kind==="cavalry")){
+      const strip=thrustStrip(sprite,kind==="cavalry",enemy);
+      if(strip){
+        const w=strip.width/12, extra=size*(w-r)/r;
+        ctx.drawImage(strip,frame*w,0,w,r,-size/2-(enemy?extra:0),-size*anchorY,size+extra,size);
+        return true;
+      }
+    }
     ctx.drawImage(sprite.image,frame*r,animations[state].row*r,r,r,-size/2,-size*anchorY,size,size);
     return true;
   }
