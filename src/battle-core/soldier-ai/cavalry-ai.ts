@@ -95,6 +95,9 @@ export class CavalryApproach {
     this.lanes?.prune(new Set(positions.map(p=>p.squad.regimentId??"")),new Set(positions.map(p=>p.squad.id)),time);
     // No soldiers move during this update. Share only immutable geometry
     // across formations. Live claims and route costs remain per formation.
+    const coordinate=this.defenses?.soldierAI?.coordinatedPursuit;
+    const reserved=new Set<number>();
+    if(coordinate)for(const c of commands.values())if(c.chaseOwner!==undefined)reserved.add(c.chaseOwner);
     let frame:SearchFrame|undefined;
     const refresh = time >= this.nextPlan;
     if (refresh) this.nextPlan = time + aiTiming.cavalryRefresh;
@@ -103,6 +106,12 @@ export class CavalryApproach {
       if (!id || squad.holdArea || squad.kind !== "cavalry" || this.finished.has(id)) continue;
       const cmd = commands.get(id);
       if (!cmd) continue;
+      if(coordinate && cmd.standby){
+        this.routes.delete(id);
+        this.lanes?.release(id);
+        this.wedges.delete(id);
+        continue;
+      }
       const passage = terrain.passages?.squads.has(squad.id);
       if (passage && !this.rules.handoff) { this.routes.delete(id); continue; }
       const center = average(living);
@@ -160,13 +169,18 @@ export class CavalryApproach {
           if(time>=until || living.every(u=>u.chargeSpent)) { handoff(true); continue; }
         }
       }
+      const priority=cmd.chaseOwner??cmd.reliefTarget??cmd.armyTarget;
+      const objectives=coordinate && enemy.some(p=>p.living.length<=3) && enemy.length>1
+        ? enemy.filter(p=>cmd.chaseOwner!==undefined ? p.squad.id===cmd.chaseOwner :
+            p.living.length>3 || !reserved.has(p.squad.id) && p.squad.id===priority) : enemy;
       const bodies = positions.filter(p => p !== group).flatMap(p => p.living);
       let evaluated=false,answer:Approach|undefined;
       const search=(targets:readonly SquadPosition[])=>{
         const all=targets===enemy;
         if(this.coordinated && all && evaluated)return answer;
         if(this.coordinated)frame??=new SearchFrame(positions);
-        const result=this.find(group,center,targets,bodies,terrain,time,
+        const allowed=objectives===enemy?targets:targets.filter(p=>objectives.includes(p));
+        const result=this.find(group,center,allowed,bodies,terrain,time,
           cmd.chaseOwner??cmd.reliefTarget??cmd.armyTarget,mark,frame);
         if(all){evaluated=true;answer=result;}
         return result;
@@ -174,6 +188,18 @@ export class CavalryApproach {
       let plan = this.routes.get(id);
       let invalidated = false;
       let incoming:Point|undefined;
+      // Retarget only a distant, uncommitted approach. The impact line
+      // and any running tail keep their geometry until contact is settled.
+      if(plan && objectives!==enemy && objectives.length && !objectives.some(e=>e.squad.id===plan!.enemy) &&
+          !this.lines.has(id) && !this.tails.has(id) && !living.some(u=>u.chargeArmed || u.attackAt>=0 || u.followThrough)){
+        const replacement=search(enemy);
+        if(replacement){
+          this.lanes?.release(id);
+          this.wedges.delete(id);
+          this.routes.set(id,replacement);
+          plan=replacement;
+        }
+      }
       if (plan && (!enemy.some(e => e.squad.id === plan!.enemy) || plan.revision !== terrain.navigation.revision)) {
         if(this.tails.has(id)) { handoff(true); continue; }
         if(this.lanes)incoming=this.lines.get(id)?.forward??this.wedges.get(id)?.axis;
@@ -328,7 +354,8 @@ export class CavalryApproach {
           if(this.lanes){
             const entry=this.breakthrough && !this.tails.has(id) && !living.some(u=>u.attackAt>=0 || u.followThrough)
               ? breachAxis(living,center,forward,target,bodies,terrain,time,this.runup,
-                landing=>this.lanes!.cost(id,living[0],center,landing,landing,time,radius*3),this.defenses)
+                landing=>this.lanes!.cost(id,living[0],center,landing,landing,time,radius*3),this.defenses,
+                coordinate && cmd.chaseOwner===undefined ? reserved : undefined)
               : forward;
             line=coneLine(living,center,entry,terrain,bodies,time,target.squad.kind==="archer");
           }
@@ -372,7 +399,9 @@ export class CavalryApproach {
       }
       if(this.lanes){
         const extent=Math.max(...living.map(u=>Math.abs(u.x-center.x)+u.stats.radius));
-        this.lanes.reserve(id,living[0],center,point,plan.path[plan.path.length-1],plan.enemy,time,extent);
+        const landing=coordinate && line ? {x:center.x+line.forward.x*distance,y:center.y+line.forward.y*distance}
+          : plan.path[plan.path.length-1];
+        this.lanes.reserve(id,living[0],center,point,landing,plan.enemy,time,extent);
         if((plan.blocked??0)>=.1-1e-8){
           const next=new Map(offsets);
           for(const u of living){

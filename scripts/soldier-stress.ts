@@ -6,7 +6,7 @@ import { scenarioSetup } from "../src/idlearmy/battle/scenario";
 import { step0811ETrial,step0811CTrial,step0810HTrial } from "../src/idlearmy/data/v43-tactics";
 
 export function stressBattle(n:number,configuration=process.env.FRONT_SCHEDULE ? step0811ETrial :
-  process.env.MOUNTED_RECOVERY ? step0811CTrial : step0810HTrial){
+  process.env.MOUNTED_RECOVERY ? step0811CTrial : step0810HTrial, reverse=false){
   const side=(blue:boolean)=>{
     const slots:PrototypePlacement[]=[];
     for(let i=0;i<n/25;i++){
@@ -14,7 +14,7 @@ export function stressBattle(n:number,configuration=process.env.FRONT_SCHEDULE ?
       slots.push([(["shield","swordsman","spearman","archer","cavalry"] as const)[i%5],24,
         60+i%8*120,blue?640+y:465-y]);
     }
-    return prototypeArmy(blue?"blue":"red",slots);
+    return prototypeArmy(blue?"blue":"red",reverse?slots.reverse():slots);
   };
   const b=new ArmyBattle({...scenarioSetup(cavalryScenario("K4")),configuration,
     armies:[side(true),side(false)],seed:43});

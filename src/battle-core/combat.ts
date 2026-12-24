@@ -23,7 +23,7 @@ import { frontalShield, shieldWall, transferPush, type Wall } from "./soldier-ai
 import { assignPikes } from "./soldier-ai/pike-interception";
 import { ChargeMomentum, stunTicks } from "./soldier-ai/charge-momentum";
 import { firstBody, combinedPush, type ContactStrike } from "./soldier-ai/charge-contact";
-import { ChargePriority } from "./soldier-ai/charge-priority";
+import { balancedTurns, ChargePriority } from "./soldier-ai/charge-priority";
 import { afterImpact } from "./soldier-ai/charge-waves";
 import type { createCharge } from "./charge";
 import type { BattleRules } from "./rules";
@@ -502,7 +502,9 @@ export function createCombat(
         rules.soldierAI?.simultaneousCharge && this.store.units.length>=500 ?
         this.resolveMutual(time,simulationTick??tickAtTime(time)) : undefined;
       const units=this.store.units;
-      const order=this.priority && units.length>=500 ? this.priority.order(units,time,simulationTick??tickAtTime(time),
+      const order=rules.soldierAI?.coordinatedPursuit && units.length>=500 ?
+        balancedTurns(units,simulationTick??tickAtTime(time)) :
+        this.priority && units.length>=500 ? this.priority.order(units,time,simulationTick??tickAtTime(time),
         id=>this.store.get(id),(u,v)=>canCharge(u,time,this.terrain) && closeForCharge(u,v) &&
           chargeTargets(u,v,this.index,this.terrain,chargeOptions(u,this.runEffects)).length>0) : units;
       for (const u of order) {

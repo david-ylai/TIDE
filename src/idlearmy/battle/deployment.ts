@@ -43,7 +43,16 @@ export function deployArmies(
     if (side === 0 && progress.formations.length > rules.playerFormationLimit)
       throw new Error("Player formation limit exceeded");
     const ids = new Set<string>();
-    const formations = progress.formations.map((input) => {
+    // Unique legal centres give the two armies the same front-to-back
+    // schedule, independent of roster order, labels or generated line IDs.
+    const stable = configuration.rules.soldierAI?.coordinatedPursuit;
+    const roster = [...progress.formations];
+    if (stable) roster.sort((a, b) => {
+      const p = positions[a.id], q = positions[b.id];
+      if (!p || !q) return 0; // Invalid deployments are rejected below.
+      return (side === 0 ? p.y - q.y : q.y - p.y) || p.x - q.x;
+    });
+    const formations = roster.map((input) => {
       const formation = Object.freeze({ ...input });
       const kind = coreUnitKind(formation.kind);
       const style = formationMeleeStyle(formation.kind);
@@ -151,6 +160,11 @@ export function deployArmies(
       squads.push(squad);
       return new BattleFormation(formation, leader, soldiers, squad);
     });
+    // Keep the public roster in caller order for UI, skills and reports.
+    if (stable) {
+      const order = new Map(progress.formations.map((f,i) => [f.id,i]));
+      formations.sort((a,b) => order.get(a.progress.id)! - order.get(b.progress.id)!);
+    }
     return Object.freeze({
       id: progress.id,
       side,

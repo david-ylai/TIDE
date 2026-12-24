@@ -15,6 +15,7 @@ export interface SoldierAI {
   readonly chargeWaves?: true;
   readonly armyAllocation?: true;
   readonly battleRecovery?: true;
+  readonly coordinatedPursuit?: true;
   readonly shieldSupport?: true;
   readonly pikeInterception?: true;
   readonly breakthrough?: true;

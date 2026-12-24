@@ -22,7 +22,7 @@ function predict(u:Soldier,t:number){
 // Only refine the final approach. The tactical objective and lane owners stay intact.
 export function breachAxis(riders:readonly Soldier[],center:Point,forward:Point,goal:Point,
   bodies:readonly Soldier[],terrain:BattleTerrain,time:number,runup:number,
-  laneCost:(landing:Point)=>number,defenses?:BattleRules){
+  laneCost:(landing:Point)=>number,defenses?:BattleRules,reserved?:ReadonlySet<number>){
   const leader=riders[0],r=leader.stats.radius,speed=leader.stats.speed;
   const range=gap(center,goal);
   if(range<=r*4 || speed<=0)return forward;
@@ -31,7 +31,7 @@ export function breachAxis(riders:readonly Soldier[],center:Point,forward:Point,
     .map(u=>({u,p:predict(u,lead)}));
   const friends=bodies.filter(v=>v.team===leader.team && v.hp>0 && gap(v,center)<range+6*r);
   // A clear, unopposed approach already has a verified route.
-  if(!front.length || !friends.length && !front.some(({u})=>u.meleeStyle==="shield" || u.kind==="spearman"))
+  if(!front.length || !reserved?.size && !friends.length && !front.some(({u})=>u.meleeStyle==="shield" || u.kind==="spearman"))
     return forward;
   const width=Math.max(...riders.map(u=>Math.abs((u.x-center.x)*forward.y-(u.y-center.y)*forward.x)))+r;
   // Keep the existing intercept when mounted opponents are already crossing it.
@@ -58,7 +58,7 @@ export function breachAxis(riders:readonly Soldier[],center:Point,forward:Point,
       .sort((a,b)=>a.depth-b.depth || a.u.id-b.u.id);
     if(!targets.length)continue;
     const depth=targets[0].depth;
-    let clear=0,contacts=0,defense=0,rear=0,exits=0;
+    let clear=0,contacts=0,defense=0,rear=0,exits=0,claimed=0;
     const claims=new Set<number>();
     for(const u of riders){
       const x=across(u),y=along(u);
@@ -71,6 +71,9 @@ export function breachAxis(riders:readonly Soldier[],center:Point,forward:Point,
       if(claims.has(target.u.id))continue;
       claims.add(target.u.id);
       contacts++;
+      // Still a real obstacle. Lower only the steering reward when another
+      // formation is already closing on that remnant.
+      if(reserved?.has(target.u.squad))claimed++;
       let value=entryValue(target.u,center,time);
       if(defenses){
         // Estimate the first reachable pike at the point of contact.
@@ -105,7 +108,7 @@ export function breachAxis(riders:readonly Soldier[],center:Point,forward:Point,
       const p=predict(u,Math.min(lead,Math.max(0,along(u)/speed)));
       return along(p)>0 && along(p)<depth && Math.abs(across(p))<width+u.stats.radius;
     }).length;
-    const value=entryScore({contacts:contacts/riders.length,eta:1/(1+depth/speed),
+    const value=entryScore({contacts:(contacts-claimed)/riders.length,eta:1/(1+depth/speed),
       defense:defense/contacts,rear:rear/contacts,wedge:clear/riders.length*Math.cos(angle),
       traffic:1/(1+blocked+laneCost(landing)/15),exit:exits/contacts});
     if(value>score){score=value;best=axis;}

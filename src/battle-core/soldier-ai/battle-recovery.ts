@@ -61,7 +61,7 @@ class Watch {
 }
 export const routeBudget=12;
 export class BattleRecovery {
-  constructor(private readonly mountedRecovery=false){}
+  constructor(private readonly mountedRecovery=false,private readonly coordinatedPursuit=false){}
   private watches=new Map<number,Watch>();
   private hits=new Set<number>();
   private pushed=new Set<number>();
@@ -280,7 +280,8 @@ export class BattleRecovery {
       perf.maxDelay=Math.max(perf.maxDelay,tick-since);
       perf.plans++;
       const units=jobs.get(id)!,lead=units[0],r=lead.stats.radius;
-      const assigned=lead.regimentId?commands?.get(lead.regimentId)?.chaseOwner:undefined;
+      const command=lead.regimentId?commands?.get(lead.regimentId):undefined;
+      const assigned=command?.chaseOwner??(this.coordinatedPursuit?command?.reliefTarget:undefined);
       const enemies=groups.filter(p=>p.squad.team!==lead.team && p.living.length)
         .sort((a,b)=>Number(b.squad.id===assigned)-Number(a.squad.id===assigned)||dist(lead,a)-dist(lead,b)||a.squad.id-b.squad.id);
       for(const u of units){

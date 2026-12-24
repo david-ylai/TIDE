@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { ChargePriority } from "../src/battle-core/soldier-ai/charge-priority";
 import type { Soldier } from "../src/battle-core/domain";
 import { stressBattle } from "./soldier-stress";
@@ -6,14 +7,14 @@ import { ArmyBattle } from "../src/idlearmy/battle/army-battle";
 import { prototypeArmy,type PrototypePlacement } from "../src/idlearmy/data/c1-scenarios";
 import { cavalryScenario } from "../src/idlearmy/data/c3-scenarios";
 import { scenarioSetup } from "../src/idlearmy/battle/scenario";
-import { step0811HGTrial,step0811HHTrial,step0811GTrial,step0811FContactTrial,step0811ETrial,step0811FTrial,step0811FFastTrial } from "../src/idlearmy/data/v43-tactics";
+import { step0811CoordTrial,step0811HGTrial,step0811HHTrial,step0811GTrial,step0811FContactTrial,step0811ETrial,step0811FTrial,step0811FFastTrial } from "../src/idlearmy/data/v43-tactics";
 import { SeededRng } from "../src/battle-core/seeded-rng";
 import { pairedPhases,reuseFront,type FrontPlan } from "../src/battle-core/front-schedule";
 import { validateConfiguration } from "../src/idlearmy/battle/validation";
 import { sandboxConfiguration } from "../src/idlearmy/data/sandbox-configurations";
 import type { SquadPosition } from "../src/battle-core/squad-tactics";
 
-const profiles={HG:step0811HGTrial,HH:step0811HHTrial,E:step0811ETrial,F:step0811FTrial,fast:step0811FFastTrial,contact:step0811FContactTrial,G:step0811GTrial};
+const profiles={coord:step0811CoordTrial,HG:step0811HGTrial,HH:step0811HHTrial,E:step0811ETrial,F:step0811FTrial,fast:step0811FFastTrial,contact:step0811FContactTrial,G:step0811GTrial};
 type Mode=keyof typeof profiles;
 function fixture(mode:Mode,seed:number,swap:boolean){
   const rng=new SeededRng(seed);
@@ -50,11 +51,13 @@ function fixture(mode:Mode,seed:number,swap:boolean){
 
 function match(mode:Mode,seed:number,swap:boolean){
   const b=fixture(mode,seed,swap);
+  const digest=mode==="coord"?createHash("sha256"):undefined;
   const open=new Map<number,number>(),waiting=new Map<number,number>(),assigned=new Set<number>();
   const delays:number[]=[],attacks:number[]=[],impact=[0,0],second=[0,0];
   const rounds=new Map<string,Set<number>>();
   let ms=0;
   b.events.subscribe(e=>{
+    digest?.update(JSON.stringify([e.tick,e.type,e.sourceId,e.targetId,e.amount]));
     if(e.sourceId===null)return;
     const u=b.store.units[e.sourceId];
     if(e.type==="attackStarted" && waiting.has(u.id)){
@@ -74,6 +77,10 @@ function match(mode:Mode,seed:number,swap:boolean){
     const start=performance.now();
     b.step();
     ms+=performance.now()-start;
+    digest?.update(JSON.stringify(b.store.units.map(u=>[u.hp,u.x,u.y,u.target,u.attackAt,u.attackTarget,
+      u.chargeRound,u.chargeSpent,u.heading,u.control])));
+    digest?.update(JSON.stringify([...b.regimentalFormation.commands.values()].map(c=>[
+      c.targetSquad,c.chaseOwner,c.reliefTarget,c.standby,c.destination])));
     assert(!b.fault && !b.events.diagnostics.failures);
     const active=new Set<number>();
     for(const r of b.describeFrontRank()??[]){
@@ -91,7 +98,7 @@ function match(mode:Mode,seed:number,swap:boolean){
   }
   assert.equal(b.result?.reason,"elimination");
   return {mode,seed,swap,ticks:b.tick,winner:b.result!.winnerArmyId,alive:b.store.units.filter(u=>u.hp>0).length,
-    assigned:assigned.size,delays,attacks,impact,second,ms:ms/b.tick};
+    assigned:assigned.size,delays,attacks,impact,second,ms:ms/b.tick,digest:digest?.digest("hex")};
 }
 
 function verifyPriority(){
@@ -183,6 +190,15 @@ if(process.argv[2]==="bench"){
   const mode=process.argv[2] as Mode;
   assert(Object.hasOwn(profiles,mode));
   assert(process.argv.length>3);
-  for(const seed of process.argv.slice(3).map(Number))for(const swap of [false,true])
-    console.log(JSON.stringify(match(mode,seed,swap)));
+  for(const seed of process.argv.slice(3).map(Number)){
+    const first=match(mode,seed,false);
+    console.log(JSON.stringify(first));
+    const reversed=match(mode,seed,true);
+    console.log(JSON.stringify(reversed));
+    if(mode==="coord"){
+      assert.equal(first.digest,reversed.digest,"roster permutation changed the battle");
+      assert.equal(first.winner,reversed.winner);
+      assert.equal(first.ticks,reversed.ticks);
+    }
+  }
 }

@@ -1028,7 +1028,7 @@ export function createMovement(
     return count ? { x: x / count, y: y / count } : null;
   }
 
-  return { moveArmy, createArbiter: () => rules.soldierAI?.arbitration ? new MovementArbiter(rules.soldierAI.battleRecovery?new BattleRecovery(rules.soldierAI.mountedRecovery):undefined) : undefined,
+  return { moveArmy, createArbiter: () => rules.soldierAI?.arbitration ? new MovementArbiter(rules.soldierAI.battleRecovery?new BattleRecovery(rules.soldierAI.mountedRecovery,rules.soldierAI.coordinatedPursuit):undefined) : undefined,
     createContactLine: () => experimentalFrontage ?
     new EffectiveFrontage(B.softCollision, pressure, twoRanks, contactWrap, rules.sharedFrontage, rules.dynamicFrontage,
       rules.meleeBehaviors, rules.cavalryTrial?.stableMeleeRoute, rules.soldierAI) : rules.frontline ?

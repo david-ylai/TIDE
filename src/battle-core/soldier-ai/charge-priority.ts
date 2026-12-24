@@ -36,3 +36,21 @@ export class ChargePriority {
     });
   }
 }
+
+// Charge contact batches have already been settled. Interleave the remaining
+// turns by living rank, rotating the first side both by pair and by tick.
+export function balancedTurns(units:readonly Soldier[],tick:number){
+  const sides:Soldier[][]=[[],[]], order:Soldier[]=[];
+  for(const u of units){
+    if(u.hp>0)sides[u.team].push(u);
+    else order.push(u); // Keep the interruption bookkeeping for casualties.
+  }
+  const n=Math.max(sides[0].length,sides[1].length);
+  for(let i=0;i<n;i++){
+    const first=(tick+i)%2;
+    const a=sides[first][i],b=sides[1-first][i];
+    if(a)order.push(a);
+    if(b)order.push(b);
+  }
+  return order;
+}

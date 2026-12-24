@@ -1,3 +1,4 @@
+import { PursuitPlan } from "./pursuit-plan";
 import type { SquadPosition } from "../squad-tactics";
 import type { RegimentCommand } from "../regiment-formation";
 import type { BattleTerrain } from "../terrain";
@@ -13,6 +14,7 @@ type Choice = { p:SquadPosition; eta:number; remaining:number; engaged:boolean; 
 // Keep assignment state on the battle's planner. Reuse ordinary formation
 // commands, including their route, collision and specialist controllers.
 export class Relief {
+  private readonly plan=new PursuitPlan();
   private lastChase?: { target:number; best:number; improved:number };
   private readonly reassigned = new Map<number,{target:number; until:number}>();
   private readonly pursuits = new Map<number,Pursuit>();
@@ -24,7 +26,8 @@ export class Relief {
     for (const side of [0,1]) {
       const friends=positions.filter(p=>p.squad.team===side && !p.squad.holdArea && p.squad.regimentId);
       const enemies=positions.filter(p=>p.squad.team!==side);
-      const small=enemies.filter(e=>e.living.length<=2);
+      const coordinated=this.rules.soldierAI?.coordinatedPursuit && !terrain.highland && enemies.length>1;
+      const small=enemies.filter(e=>e.living.length<=(coordinated?3:2));
       if (!small.length || !friends.length) continue;
       const cmd=(p:SquadPosition)=>commands.get(p.squad.regimentId!)!;
       const busy=new Set<number>();
@@ -45,6 +48,16 @@ export class Relief {
       };
       const speed=(p:SquadPosition)=>Math.max(1,Math.min(...p.living.map(u=>u.stats.speed)));
       const hp=(p:SquadPosition)=>p.living.reduce((n,u)=>n+u.hp,0);
+      if(coordinated){
+        this.plan.update(friends,enemies,cmd,route,speed,contact,p=>{
+          const c=cmd(p);
+          return !c.bracing && !terrain.passages?.squads.has(p.squad.id) &&
+            !c.mountedContact?.retainMarch && !c.flankManeuver?.mountedApproach &&
+            !p.living.some(u=>u.coast || u.followThrough || u.garrison || u.hero) &&
+            p.living.some(u=>(u.control?.untilTick??0)<=tick && u.stats.speed>0 && (u.castUntil??0)<=time);
+        },time,this.rules.balance.stuckSeconds,this.rules.balance.stuckProgress,this.rules.balance.localEngage);
+        continue;
+      }
       const enemyTeam=side===0?1:0;
       for (const p of friends) {
         const c=cmd(p);
