@@ -1,3 +1,4 @@
+import {trialSprites} from "./t1-art";
 import type {BattleView,BattleUnitView,Point} from "../../battle-core/domain";
 import type {Cell,Formation} from "./contracts";
 import type {SandboxRenderer} from "../sandbox/renderer-port";
@@ -60,16 +61,23 @@ export class Board {
       ctx.fillText(at(hover)?"交換":"部署",p.x,p.y-h/2-7);
     }
   }
-  fight(v:BattleView,opening:number){
+  fight(v:BattleView,opening:number,step:number){
     this.start();
     const {ctx,cam}=this;
-    let count=0;
+    let count=0,rendered=0;
+    const sprites=trialSprites();
     for(const u of v.store.units){
-      if(u.hp<=0)continue;
-      count++;
+      if(u.hp<=0 && (u.visualTier!==1||u.deathAt<0||v.time-u.deathAt>=1.75))continue;
+      if(u.hp>0)count++;
       const p=cam.project(u);
       ctx.globalAlpha=u.leader?1:opening;
-      this.figure(u,p,cam.scale,v.time);
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.scale(cam.scale,cam.scale);
+      const drawn=sprites.draw(ctx,u,v.time,step);
+      ctx.restore();
+      if(drawn&&u.hp>0)rendered++;
+      if(!drawn&&u.hp>0)this.figure(u,p,cam.scale,v.time);
     }
     ctx.globalAlpha=1;
     for(const arrow of v.combat.impacts){
@@ -80,6 +88,7 @@ export class Board {
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-(b.x-a.x)*.05,y-(b.y-a.y)*.05);
       ctx.strokeStyle="#fff4bd";ctx.stroke();
     }
+    this.canvas.dataset.t1=String(rendered);
     this.canvas.dataset.tick=String(v.tick);
     this.canvas.dataset.live=String(v.store.alive[0]+v.store.alive[1]);
     this.canvas.dataset.drawn=String(count);

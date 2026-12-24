@@ -89,3 +89,32 @@ export const unitVisuals: readonly UnitVisualDefinition[] = [
     }
   }
 ] as const;
+
+// V4.3 trial only. STEP23/24 V02 baked sprites, separate from legacy definitions.
+export const t1TrialArt = {
+  shield:    { template: 0, id: "infantry", width: 40, anchor: .678 },
+  swordsman: { template: 0, id: "swordsman", width: 51, anchor: .639 },
+  spearman:  { template: 1, id: "spearman", width: 63, anchor: .612 },
+  archer:    { template: 2, id: "archer", width: 51, anchor: .639 },
+  cavalry:   { template: 3, id: "cavalry", width: 56, anchor: .676 },
+} as const;
+
+export function trialVisuals(role: "officer" | "soldier"): UnitVisualDefinition[] {
+  return (Object.keys(t1TrialArt) as (keyof typeof t1TrialArt)[]).map(kind => {
+    const art = t1TrialArt[kind];
+    const lods = structuredClone(expeditionLods);
+    const cell = kind === "cavalry" ? 88 : 72;
+    const clip = (row: number, fps: number, loop = false) => ({ row, startFrame: 0, frameCount: 12, fps, loop });
+    const sheet = (side: string) => ({
+      kind: "sprite-sheet" as const,
+      src: import.meta.env.BASE_URL + "idlearmy/t1/" + kind + "/" + side + "-" + role + ".webp",
+      frameWidth: cell, frameHeight: cell, anchorX: .5, anchorY: art.anchor,
+      animations: {
+        idle: clip(0, 6, true), walk: clip(1, kind === "cavalry" ? 18 : 16, true),
+        attack: clip(2, 12), hit: clip(3, 36), death: clip(4, 10),
+      },
+    });
+    lods[0].sprite = { player: sheet("blue"), enemy: sheet("red") };
+    return { ...expeditionUnitVisuals[art.template], troopTypeId: art.id, lods };
+  });
+}

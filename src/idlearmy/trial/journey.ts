@@ -1,3 +1,4 @@
+import {trialSprites} from "./t1-art";
 import "./journey.css";
 import {FixedStepClock} from "../../battle-core/clock";
 import type {CreateSandboxRenderer} from "../sandbox/renderer-port";
@@ -57,6 +58,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
     const host=root,canvas=root.querySelector<HTMLCanvasElement>("#map")!,ui=root.querySelector<HTMLElement>(".runtime")!;
     const el=(id:string)=>host.querySelector<HTMLElement>("#"+id)!;
     const renderer=create(canvas);
+    const sprites=trialSprites();
     const board=new Board(canvas,cam,renderer);
     let selected:string|undefined,hover:Cell|undefined;
     let layout=g.placements(id);
@@ -150,7 +152,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
       const paint=()=>{
         if(phase!=="plan")return;
         board.deployment(at,new Map(),selected,hover);
-        const key=[cam.width,cam.height,cam.zoom,cam.x,cam.y].join();
+        const key=[sprites.loaded,cam.width,cam.height,cam.zoom,cam.x,cam.y].join();
         if(lastPaint!==key){
           lastPaint=key;art.syncDockNav();
           tokens.innerHTML=defs+map.cells.map(c=>{
@@ -158,6 +160,18 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
             const p=cam.project(c.frontCenter),enemy=c.side==="right";
             return '<g transform="translate('+p.x+' '+(p.y+9*cam.scale)+') scale('+cam.scale+' '+cam.scale*.573576+')">'+art.officerToken(model(f,enemy?red.indexOf(f):own.indexOf(f)),0,0,enemy?"red":"blue",enemy)+'</g>';
           }).join("");
+          if(sprites.loaded){
+            const occupied=map.cells.filter(c=>at(c));
+            tokens.querySelectorAll<SVGGElement>(".officer-token").forEach((node,i)=>{
+              const c=occupied[i],f=c&&at(c);
+              if(!f||f.quality!==1)return;
+              const art=sprites.token(f.kind,c.side==="right");
+              const slot=node.querySelector(":scope > .contact-shadow + g");
+              if(!art||!slot)return;
+              slot.innerHTML=art;
+              node.setAttribute("aria-label",label[f.kind]+" T1 · "+f.soldierCount);
+            });
+          }
         }
         frame=requestAnimationFrame(paint);
       };
@@ -193,7 +207,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
           last=now;
           ui.querySelector("strong")!.textContent=view.time.toFixed(1)+"s · "+view.store.alive.join(" : ");
         }
-        board.fight(view,phase==="intro"?t:1);
+        board.fight(view,phase==="intro"?t:1,1/g.hz);
         if(g.result){finish();return}
         frame=requestAnimationFrame(draw);
       }
