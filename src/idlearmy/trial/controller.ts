@@ -1,9 +1,10 @@
 import { kinds, type Formation, type Kind, type FutureAction } from "./contracts";
 import { challenge, defaults } from "./plain";
-import {DeploymentPlan,field,titles,type FieldId,type Edit} from "./field";
+import {DeploymentPlan,field,titles,automatic,type FieldId,type Edit,type Layout} from "./field";
 import {Recorder,type Summary} from "./report";
 import { trial, cost, conversion } from "./settings";
 import {stages,saveKey,current,type Stage} from "./campaign";
+import {emptyMemory,readMemory,recall,validSlot,type FormationMemory} from "./deployment-memory";
 
 export type Action = FutureAction | ({requestId:string} & (
   | {type:"recruitFormation";kind:Kind}
@@ -15,6 +16,7 @@ export type Action = FutureAction | ({requestId:string} & (
   | {type:"startBattle"|"returnArmy"}
   | {type:"enterStage";no:number}
   | {type:"fieldEdit";mapId:FieldId;edit:Edit}
+  | {type:"deploymentMemory";mapId:FieldId;operation:"save"|"load"|"default"|"auto";slot?:number;overwrite?:boolean}
   | {type:"fight";mapId:FieldId}));
 interface Receipt {requestId:string;accepted:boolean;reason?:string;version:number}
 interface Reward {stage:string;gold:number;iron:number}
@@ -31,6 +33,7 @@ function initial(restore:boolean,rewards:Reward[],cleared:string[]):State {
 export class TrialController {
   private plans=new Map<string,DeploymentPlan>();
   private selectedStage?:Stage;
+  private memory:FormationMemory=emptyMemory();
   get stage(){return this.selectedStage}
   private recording?:Recorder;
   private reports:Summary[]=[];
@@ -40,11 +43,21 @@ export class TrialController {
     let p=this.plans.get(key);
     if(!p){
       p=new DeploymentPlan(field(id));
-      p.sync(this.state.active);this.plans.set(key,p);
+      const last=this.stage?this.memory.last:null;
+      p.sync(this.state.active,last===null);
+      if(last!==null){
+        const compatible=recall(last,p.map,this.state.active).layout;
+        p.load({layout:compatible,saved:compatible});
+      }
+      this.plans.set(key,p);
     }
     return p;
   }
   placements(id:FieldId){return this.plan(id).layout}
+  memoryStatus(id:FieldId){
+    const map=field(id),summary=(layout:Layout|null)=>layout===null?null:recall(layout,map,this.state.active);
+    return {last:summary(this.memory.last),slots:this.memory.slots.map(summary)};
+  }
   private state=initial(true,[],[]);
   private version=0;
   private battle?:ReturnType<typeof challenge>;
@@ -58,7 +71,7 @@ export class TrialController {
       if(this.last===null)return;
       const data=JSON.parse(this.last),s:State=data.state;
       const ids=new Set(s.formations.map(f=>f.formationId));
-      if(data.schema!==1||!Number.isSafeInteger(data.version)||data.version<0||
+      if(![1,2].includes(data.schema)||!Number.isSafeInteger(data.version)||data.version<0||
         ![s.gold,s.iron].every(n=>Number.isSafeInteger(n)&&n>=0)||
         s.formations.length>trial.owned||ids.size!==s.formations.length||
         s.formations.some(f=>!/^F\d+$|^blue-[a-z]+[12]$/.test(f.formationId)||f.armyId!=="blue"||!kinds.includes(f.kind)||
@@ -74,9 +87,16 @@ export class TrialController {
         plan.sync(s.active);plan.load(data.plans[key]);
         this.plans.set(key,plan);
       }
+      // Keep the original save key and economy. A v1 save had no global last-use
+      // timestamp; migrate its highest previously entered stage's current plan.
+      if(data.schema===2)this.memory=readMemory(data.memory);
+      else {
+        const last=[...stages].reverse().find(stage=>this.plans.has(String(stage.no)));
+        if(last)this.memory.last=this.plans.get(String(last.no))!.layout;
+      }
       this.state=s;this.version=data.version;
     }catch{
-      this.plans.clear();this.storage=undefined;
+      this.plans.clear();this.memory=emptyMemory();this.storage=undefined;
       this.saveWarning="無法讀取存檔，已保留原檔，本次進度不儲存";
     }
   }
@@ -87,7 +107,7 @@ export class TrialController {
         this.saveWarning="另一頁已更新存檔，請重新整理";return;
       }
       const plans=Object.fromEntries([...this.plans].map(([k,p])=>[k,p.snapshot()]));
-      const raw=JSON.stringify({schema:1,version:this.version,state:this.state,unlocked:current(this.state.cleared),plans});
+      const raw=JSON.stringify({schema:2,version:this.version,state:this.state,unlocked:current(this.state.cleared),plans,memory:this.memory});
       this.storage.setItem(saveKey,raw);
       this.last=raw;this.saveWarning="";
     }catch{this.saveWarning="儲存失敗，請檢查瀏覽器儲存空間"}
@@ -132,8 +152,11 @@ export class TrialController {
     const draft=structuredClone(this.state);
     const reason=this.change(draft,a);
     if(!reason){
-      if(a.type==="resetArmy")this.plans.clear();
-      if(a.type==="setActive")for(const p of this.plans.values())p.sync(draft.active);
+      if(a.type==="resetArmy"){this.plans.clear();this.memory=emptyMemory()}
+      if(a.type==="setActive"){
+        for(const p of this.plans.values())p.sync(draft.active,!this.stage&&this.memory.last===null);
+        if(this.memory.last!==null)this.memory.last=Object.freeze(Object.fromEntries(Object.entries(this.memory.last).filter(([id])=>draft.active.includes(id))));
+      }
       this.state=draft;this.version++;
       this.persist();
     }
@@ -157,14 +180,44 @@ export class TrialController {
       if(!Number.isInteger(a.no)||a.no<1||a.no>current(s.cleared))return "關卡尚未解鎖";
       if(!s.active.length)return "請先選入出戰方陣";
       this.selectedStage=stages[a.no-1];
-      this.plan(this.selectedStage.map);
+      // A new entry / retry from the world map recalls the latest default, not
+      // the old per-stage arrangement. Invalid locations remain in reserve.
+      this.plans.delete(String(a.no));
+      const plan=this.plan(this.selectedStage.map);
+      if(this.memory.last===null)this.memory.last=plan.layout;
       return;
     }
-    if(a.type==="fieldEdit"||a.type==="fight"){
+    if(a.type==="fieldEdit"||a.type==="fight"||a.type==="deploymentMemory"){
       if((this.storage&&!this.stage)||(this.stage&&a.mapId!==this.stage.map))return "請先選擇關卡";
       if(!Object.hasOwn(titles,a.mapId))return "戰場無效";
       if(a.type==="fight")return this.fight(a.mapId);
-      return this.plan(a.mapId).edit(a.edit)?undefined:"無法執行此布陣操作";
+      const plan=this.plan(a.mapId);
+      if(a.type==="deploymentMemory"){
+        if(a.operation==="save"){
+          if(!validSlot(a.slot)||!Object.keys(plan.layout).length)return "請先部署並選擇有效配置";
+          if(this.memory.slots[a.slot]&&a.overwrite!==true)return "請確認覆存";
+          this.memory.slots[a.slot]=Object.freeze({...plan.layout});
+          return;
+        }
+        if(a.operation==="auto"){
+          if(!s.active.length)return "尚無出戰方陣";
+          if(!plan.replace(automatic(plan.map,s.active,"left")))return "無法自動部署";
+          this.memory.last=plan.layout;return;
+        }
+        const item=a.operation==="default"?this.memory.last:
+          a.operation==="load"&&validSlot(a.slot)?this.memory.slots[a.slot]:null;
+        if(item===null)return "尚無可套用配置";
+        const compatible=recall(item,plan.map,s.active);
+        if(!compatible.count&&compatible.total)return "此配置無可用位置，原配置保留";
+        if(!plan.replace(compatible.layout))return "無法套用配置";
+        // Passive recall never overwrites a slot. Loading a manual slot is
+        // an explicit layout change and becomes the next-stage default.
+        if(a.operation==="load")this.memory.last=plan.layout;
+        return;
+      }
+      if(!plan.edit(a.edit))return "無法執行此布陣操作";
+      if(this.stage)this.memory.last=plan.layout;
+      return;
     }
     if(a.type==="startBattle"){
       if(!s.active.length)return "請先選入出戰方陣";

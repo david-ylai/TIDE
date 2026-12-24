@@ -49,6 +49,7 @@ export type Edit=
  | {type:"swapFormation";formationId:string;otherId:string}
  | {type:"withdrawFormation";formationId:string}
  | {type:"clear";confirmed:boolean}
+ | {type:"moveBatch";direction:"left"|"right"|"up"|"down";ids:readonly string[]}
  | {type:"undo"|"restore"};
 export class DeploymentPlan {
   private history:Layout[]=[];
@@ -57,12 +58,12 @@ export class DeploymentPlan {
   private current:Layout={};
   get layout(){return this.current}
   constructor(readonly map:Field){}
-  sync(ids:readonly string[]){
+  sync(ids:readonly string[],fill=true){
     const added=ids.filter(id=>!this.members.includes(id));
     if(!added.length&&ids.length===this.members.length)return;
     const keep=(a:Layout)=>Object.fromEntries(Object.entries(a).filter(([id])=>ids.includes(id)));
-    this.current=automatic(this.map,added,"left",keep(this.current));
-    this.saved=this.members.length?automatic(this.map,added,"left",keep(this.saved)):this.current;
+    this.current=fill?automatic(this.map,added,"left",keep(this.current)):Object.freeze(keep(this.current));
+    this.saved=this.members.length?(fill?automatic(this.map,added,"left",keep(this.saved)):Object.freeze(keep(this.saved))):this.current;
     this.members=[...ids];
     this.history=[];
   }
@@ -76,6 +77,12 @@ export class DeploymentPlan {
     }
     this.current=Object.freeze({...data.layout});
     this.saved=Object.freeze({...data.saved});
+  }
+  replace(layout:Layout):boolean{
+    const cells=Object.values(layout);
+    if(Object.keys(layout).some(id=>!this.members.includes(id))||new Set(cells).size!==cells.length||
+      cells.some(id=>!this.map.cells.some(c=>c.enabled&&c.side==="left"&&c.cellId===id)))return false;
+    this.history.push(this.current);this.current=Object.freeze({...layout});return true;
   }
   edit(a:Edit):boolean{
     const next={...this.current};
@@ -97,6 +104,19 @@ export class DeploymentPlan {
       case "swapFormation":
         if(!this.members.includes(a.otherId)||!next[a.formationId]||!next[a.otherId]||a.otherId===a.formationId)return false;
         [next[a.formationId],next[a.otherId]]=[next[a.otherId],next[a.formationId]];break;
+      case "moveBatch":{
+        const ids=[...new Set(a.ids)],delta={left:[0,1],right:[0,-1],up:[-1,0],down:[1,0]}[a.direction];
+        if(!ids.length||!delta||ids.some(id=>!next[id]||!this.members.includes(id)))return false;
+        const positions=ids.map(id=>[id,this.map.cells.find(c=>c.cellId===next[id])] as const);
+        for(const id of ids)delete next[id];
+        for(const [id,cell] of positions){
+          if(!cell)return false;
+          const target=this.map.cells.find(c=>c.enabled&&c.side==="left"&&c.row===cell.row+delta[0]&&c.depth===cell.depth+delta[1]);
+          if(!target||Object.values(next).includes(target.cellId))return false;
+          next[id]=target.cellId;
+        }
+        break;
+      }
       case "deployFormation":
         if(!this.map.cells.some(c=>c.enabled&&c.side==="left"&&c.cellId===a.cellId)||
           Object.values(next).includes(a.cellId))return false;

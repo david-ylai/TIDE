@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {"types":["vitest/globals","vite/client"]},
-  "include":["src/idlearmy/**/*.ts","src/battle-core/**/*.ts","tests/idlearmy-v43-field.test.ts","tests/idlearmy-v43-army.test.ts","tests/idlearmy-v43-campaign.test.ts"]
+  "include":["src/idlearmy/**/*.ts","src/battle-core/**/*.ts","tests/idlearmy-v43-field.test.ts","tests/idlearmy-v43-army.test.ts","tests/idlearmy-v43-campaign.test.ts","tests/idlearmy-v43-memory.test.ts"]
 }

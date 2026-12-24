@@ -118,3 +118,12 @@ export function trialVisuals(role: "officer" | "soldier"): UnitVisualDefinition[
     return { ...expeditionUnitVisuals[art.template], troopTypeId: art.id, lods };
   });
 }
+
+// Army-management concept illustration only; never used by the battle renderer.
+// The official T1 battle sprites continue to use trialVisuals/SpriteAtlas.
+export const armyManagementConcept={
+  portraits:import.meta.env.BASE_URL+"idlearmy/army-ui/portraits.webp",
+  officers:import.meta.env.BASE_URL+"idlearmy/army-ui/officers.webp",
+  camp:import.meta.env.BASE_URL+"idlearmy/army-ui/camp.webp",
+  order:["shield","swordsman","spearman","archer","cavalry"] as const,
+};

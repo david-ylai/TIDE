@@ -2,6 +2,7 @@ import {it,expect} from "vitest";
 import {TrialController,type Action} from "../src/idlearmy/trial/controller";
 import {stages,saveKey} from "../src/idlearmy/trial/campaign";
 import {trial} from "../src/idlearmy/trial/settings";
+import {automatic,field} from "../src/idlearmy/trial/field";
 
 it("does not overwrite an incompatible save or a newer campaign from another tab",()=>{
   let raw:string|null=null;
@@ -72,7 +73,12 @@ it("clears the ten stages through battle only, preserving purchases, placements 
     }
     send({type:"enterStage",no:stage.no});
     if(stage.no===1)send({type:"fieldEdit",mapId:stage.map,edit:{type:"deployFormation",formationId,cellId:"L03-02"}});
-    if(stage.no===3)expect(g.placements(stage.map)[formationId]).toBe("L05-01");
+    if(stage.no===2){
+      const before=g.placements(stage.map),added=g.view.active.filter(id=>!before[id]);
+      const fill=automatic(field(stage.map),added,"left",before);
+      for(const id of added)send({type:"fieldEdit",mapId:stage.map,edit:{type:"deployFormation",formationId:id,cellId:fill[id]}});
+    }
+    if(stage.no===3)expect(g.placements(stage.map)[formationId]).toBe("L03-02");
     play(true);
     if(stage.no===1)play(true,true);
     const saved=g.view;

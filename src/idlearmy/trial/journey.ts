@@ -4,8 +4,9 @@ import {FixedStepClock} from "../../battle-core/clock";
 import type {CreateSandboxRenderer} from "../sandbox/renderer-port";
 import {landscape} from "./battle-screen";
 import type {TrialController} from "./controller";
-import type {Cell} from "./contracts";
+import {kinds,type Cell,type Kind} from "./contracts";
 import {field,titles,automatic,type Edit,type FieldId} from "./field";
+import type {MemorySlot} from "./deployment-memory";
 import {defaults} from "./plain";
 import {Camera,ground} from "./projection";
 import {Board} from "./field-draw";
@@ -50,6 +51,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
     #dialog .r01-actions:has([data-act=world]){grid-template-columns:repeat(3,1fr) 1.28fr}
     #dialog .r01-footnote{color:#ffe3a3;font-size:13px}
     #dock{touch-action:none}
+    body[data-view=deploy] #panel4{width:min(340px,49vw);overflow:auto;touch-action:pan-y}
     #dialog.r01-screen{background:transparent}
     .runtime{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;background:#211d17db;color:white}
     .runtime:empty{display:none}
@@ -61,6 +63,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
     const sprites=trialSprites();
     const board=new Board(canvas,cam,renderer);
     let selected:string|undefined,hover:Cell|undefined;
+    let dockFilter:Kind|"all"="all";
     let layout=g.placements(id);
     const at=(cell:Cell)=>cell.side==="left"?own.find(f=>layout[f.formationId]===cell.cellId):
       red.find(f=>enemies[f.formationId]===cell.cellId);
@@ -95,8 +98,50 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
     function edit(action:Edit){
       const reply=g.dispatch({type:"fieldEdit",requestId:requestId(),mapId:id,edit:action});
       if(!reply.accepted){notice(reply.reason!);return}
-      layout=g.placements(id);selected=undefined;mark();
+      layout=g.placements(id);selected=undefined;mark();notice(g.saveWarning||"已更新布陣");
     }
+    const panel=el("panel4");
+    panel.insertAdjacentHTML("beforeend",`<section id="memoryTools" aria-label="布陣配置">
+      <div class="cap4"><strong>常用配置</strong><small>全關卡共用</small></div>
+      <p id="memoryStatus" role="status"></p>
+      <button id="autoMemory" class="gold">自動布陣</button>
+      <div id="memorySlots"></div>
+      <details id="batchTools"><summary>士官篩選與整批移動</summary>
+        <label>兵種 <select id="dockFilter"><option value="all">全部</option>${kinds.map(k=>`<option value="${k}">${label[k]}</option>`).join("")}</select></label>
+        <label>移動範圍 <select id="batchScope"><option value="all">全部出戰</option><option value="filter">篩選兵種</option></select></label>
+        <div class="memory-arrows">${(["up","left","down","right"] as const).map((d,i)=>`<button data-shift="${d}" aria-label="整批移動 ${["上","左","下","右"][i]}">${["↑","←","↓","→"][i]}</button>`).join("")}</div>
+      </details>
+      <button id="memoryDone">完成</button>
+    </section>`);
+    type Operation="save"|"load"|"default"|"auto";
+    function memory(operation:Operation,slot?:MemorySlot){
+      if(phase!=="plan")return;
+      const status=g.memoryStatus(id),saved=slot!==undefined?status.slots[slot]:null;
+      if(operation==="save"&&saved&&!window.confirm("覆存配置 "+(Number(slot)+1)+"？"))return;
+      const reply=g.dispatch({type:"deploymentMemory",requestId:requestId(),mapId:id,operation,slot,overwrite:operation==="save"&&!!saved});
+      if(!reply.accepted){notice(reply.reason!);return}
+      layout=g.placements(id);selected=undefined;mark();
+      const skipped=operation==="load"?saved?.skipped:operation==="default"?status.last?.skipped:0;
+      notice(g.saveWarning||(operation==="save"?"已儲存配置 "+(Number(slot)+1):"已套用布陣"+(skipped?" · "+skipped+" 陣留待部署":"")+"，可復原"));
+    }
+    function memoryPanel(){
+      const m=g.memoryStatus(id);
+      el("memoryStatus").textContent=g.saveWarning||(!stage?"配置僅供本機驗證":m.last?.skipped?`已沿用合法位置 · ${m.last.skipped} 陣留待部署`:"自動記憶中 · 每次調整即儲存");
+      button("restorePlan").disabled=!m.last;
+      el("memorySlots").innerHTML=m.slots.map((slot,i)=>`<div class="memory-slot"><span><strong>配置 ${i+1}</strong><small>${slot?slot.count+"/"+slot.total+" 陣"+(slot.skipped?" · "+slot.skipped+" 待部署":""):"尚未儲存"}</small></span><button data-load-memory="${i}" ${!slot||!slot.count?"disabled":""}>套用</button><button data-save-memory="${i}" ${Object.keys(layout).length?"":"disabled"}>${slot?"覆存":"儲存"}</button></div>`).join("");
+      panel.querySelectorAll<HTMLButtonElement>("[data-load-memory]").forEach(b=>b.onclick=()=>memory("load",Number(b.dataset.loadMemory) as MemorySlot));
+      panel.querySelectorAll<HTMLButtonElement>("[data-save-memory]").forEach(b=>b.onclick=()=>memory("save",Number(b.dataset.saveMemory) as MemorySlot));
+    }
+    button("autoMemory").onclick=()=>memory("auto");
+    button("memoryDone").onclick=()=>{panel.hidden=true};
+    panel.querySelector<HTMLSelectElement>("#dockFilter")!.onchange=e=>{
+      dockFilter=(e.target as HTMLSelectElement).value as Kind|"all";selected=undefined;mark();dock.scrollLeft=0;art.syncDockNav();
+    };
+    panel.querySelectorAll<HTMLButtonElement>("[data-shift]").forEach(b=>b.onclick=()=>{
+      const scope=panel.querySelector<HTMLSelectElement>("#batchScope")!.value;
+      const ids=own.filter(f=>layout[f.formationId]&&(scope==="all"||dockFilter==="all"||f.kind===dockFilter)).map(f=>f.formationId);
+      edit({type:"moveBatch",ids,direction:b.dataset.shift as "left"|"right"|"up"|"down"});
+    });
     const dock=el("dock"),tokens=el("tokens");
     const model=(f:typeof own[number],i:number)=>({id:i+1,kind:f.kind,tier:f.quality,n:f.soldierCount});
     const cards=own.map(model);
@@ -105,10 +150,11 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
       const placed=own.filter(f=>layout[f.formationId]);
       art.state.placements.plain=Object.fromEntries(own.flatMap((f,i)=>layout[f.formationId]?[[layout[f.formationId],i+1]]:[]));
       const x=dock.scrollLeft;
-      dock.innerHTML=cards.map(f=>art.officerCard(f)).join("");
+      const shown=cards.filter(f=>dockFilter==="all"||f.kind===dockFilter);
+      dock.innerHTML=shown.map(f=>art.officerCard(f)).join("");
       Array.from(dock.children).forEach((node,i)=>{
         const b=node as HTMLElement;
-        b.dataset.unit=own[i].formationId;b.dataset.cell=layout[b.dataset.unit]??"";
+        b.dataset.unit=own[shown[i].id-1].formationId;b.dataset.cell=layout[b.dataset.unit]??"";
       });
       dock.scrollLeft=x;art.syncDockNav();
       el("roster-count").textContent=own.length+"/12 方陣";
@@ -117,7 +163,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
       el("selected-short").textContent=selected?label[own.find(f=>f.formationId===selected)!.kind]:"";
       button("confirm").disabled=!placed.length;
       button("withdraw-selected").disabled=!selected||!layout[selected];
-      lastPaint="";
+      lastPaint="";memoryPanel();
     }
     const defs=art.defs();
     let lastPaint="";
@@ -137,7 +183,8 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
       button("withdraw-selected").onclick=()=>{if(selected)edit({type:"withdrawFormation",formationId:selected});el("panel4").hidden=true};
       button("undo-deployment").disabled=false;
       button("undo-deployment").onclick=()=>edit({type:"undo"});
-      button("restorePlan").onclick=()=>edit({type:"restore"});
+      button("restorePlan").textContent="套用預設";
+      button("restorePlan").onclick=()=>memory("default");
       button("clear-deployment").onclick=()=>{if(confirm("確定清空本戰場的部署？"))edit({type:"clear",confirmed:true});el("panel4").hidden=true};
       button("confirm").onclick=()=>begin();
       button("mute6").onclick=()=>art.sound();
@@ -149,6 +196,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
       button("history-button").onclick=()=>show(true);
       el("enemy-inspector").onclick=()=>{el("enemy-inspector").hidden=true};
       mark();listen();
+      const remembered=g.memoryStatus(id).last;if(remembered?.skipped)notice("已沿用 "+remembered.count+" 陣，"+remembered.skipped+" 陣留待部署");
       const paint=()=>{
         if(phase!=="plan")return;
         board.deployment(at,new Map(),selected,hover);
@@ -188,7 +236,8 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
       canvas.dataset.session=view.sessionId;
       let paused=false,last=0;
       const began=performance.now();
-      const intro={setup:{stageType:"normal"},duration6:800};
+      const final=stage?.no===stages.length;
+      const intro={setup:{stageType:final?"final":"normal"},duration6:final?2350:800};
       art.start6(intro);
       function start(){
         if(phase!=="intro")return;

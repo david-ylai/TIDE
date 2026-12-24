@@ -32,3 +32,18 @@
 .de-report th{position:sticky;top:0;background:#305648;color:#ffe9ab}
 .de-report tr:nth-child(even){background:#ffffff0a}
 @media(max-width:720px){.de,.de-report{font-size:12px}.de button{padding:4px 7px}.de-stats{gap:8px;padding:4px}.de-stats b{font-size:13px}.de-choose section button{font-size:14px}}
+
+/* Shared deployment memory and tools, scoped to the V4.3 deployment menu. */
+body[data-view="deploy"] #panel4{width:min(340px,49vw);overflow:auto;touch-action:pan-y}
+#memoryTools{border-top:1px solid #a48c605e;margin-top:7px;padding-top:7px;display:grid;gap:5px}
+#memoryTools .cap4{margin:0;align-items:center}
+#memoryStatus{font-size:11px;line-height:1.3;color:#edc88f;margin:0}
+#memoryTools #autoMemory,#memoryTools #memoryDone{background:var(--amber5);color:#352310;font-weight:bold}
+.memory-slot{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:5px;padding:4px 0;border-top:1px solid #ab986c40}
+.memory-slot strong,.memory-slot small{display:block}.memory-slot small{opacity:.82;font-size:10px}
+#memoryTools .memory-slot button{min-height:28px;padding:3px 8px;font-size:12px}
+#memoryTools details summary{padding:4px;cursor:pointer;color:#e4c998}
+#memoryTools details label{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin:4px 0}
+#memoryTools select{background:#172738;color:#ffecd0;border:1px solid #ad9669;padding:3px}
+.memory-arrows{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+@media(max-height:420px){body[data-view="deploy"] #panel4{padding:6px;max-height:calc(100dvh - 50px)}#panel4 #memoryTools button{min-height:26px;font-size:12px}#panel4 .map-switch,#panel4 .deployment-actions,#panel4 .cap4{margin-bottom:4px}}

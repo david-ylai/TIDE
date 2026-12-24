@@ -1,0 +1,55 @@
+.tc.tc-gallery{padding:0;gap:0;background:#101d2b;color:#f4e9d1;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden}
+.tc-gallery header{background:linear-gradient(90deg,#101b29,#25364a,#101b29);border-bottom:1px solid #bd9d65;padding:5px max(9px,env(safe-area-inset-right)) 5px max(9px,env(safe-area-inset-left));gap:9px;flex-wrap:nowrap}
+.tc-gallery h1{color:#ffdd91;font:bold clamp(16px,2.3vw,26px) Georgia,"Noto Serif TC",serif;white-space:nowrap;margin:0}
+.tc-gallery .tc-total{white-space:nowrap;color:#ffe5af;margin-right:auto;font-size:clamp(9px,1.45vw,13px)}
+.tc-gallery header b{white-space:nowrap;font-size:clamp(11px,1.65vw,16px);padding:4px 7px;border:1px solid #9c835b70;border-radius:4px;background:#081521}
+.tc-gallery header b svg{width:14px;height:14px}
+.tc-gallery button,.tc-gallery select,.tc-gallery input{background:linear-gradient(#2c4052,#192837);border-color:#98845e;color:#f9e6c4;min-height:28px;padding:4px 7px}
+.tc-gallery button:disabled{opacity:.48}
+.tc-gallery button.primary{background:linear-gradient(#ffe2a0,#b6813b);color:#32230b;border-color:#d9ba86;white-space:nowrap}
+.tc-gallery header #start{min-height:32px;font-size:clamp(10px,1.6vw,15px)}
+.tc-gallery .tc-layout{max-width:none;margin:0;grid-template-columns:52% 48%;gap:0}
+.tc-gallery .tc-roster{padding:clamp(5px,1.1vw,12px);background:radial-gradient(ellipse at 45% 0,#273a50,#101e2d 75%);overflow:hidden;gap:5px}
+.tc-gallery .tc-filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.tc-gallery .tc-filters button{font-size:clamp(9px,1.35vw,13px);white-space:nowrap;padding:3px 1px;min-height:26px}
+.tc-gallery .tc-filters button[aria-pressed=true]{background:linear-gradient(#8c6940,#54371e);border-color:#f6d597;color:#fff3cf}
+.tc-gallery .tc-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:calc((100% - 12px)/3);gap:6px;align-items:stretch;align-content:start;overflow:auto;touch-action:pan-y;min-height:0;scrollbar-width:thin}
+.tc-gallery .tc-list .tc-officer{--medal:#ba8e64;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 18px;justify-items:center;align-items:stretch;align-self:stretch;gap:2px;background:none;border:0;padding:0;box-shadow:none;text-align:center;border-radius:0}
+.tc-gallery .tc-list .tc-tier2{--medal:#c5d1de}.tc-gallery .tc-list .tc-tier3{--medal:#f4cd6f}
+.tc-gallery .tc-medal{display:block;position:relative;height:100%;aspect-ratio:1;max-width:95%;border:1.5px solid var(--medal);border-radius:50%;overflow:hidden;box-shadow:0 1px 4px #000b;background:radial-gradient(circle,#506c80,#122332)}
+.tc-gallery .tc-list button[aria-pressed=true] .tc-medal{border-color:#ffefb0;box-shadow:0 0 0 2px #edbe62,0 0 10px #f0c461b0}
+.tc-portrait,.tc-figure{display:none;background-repeat:no-repeat;background-size:500% 300%}
+.tc-portraits .tc-portrait{display:block;position:absolute;inset:0;background-image:var(--portraits)}
+.tc-gallery .tc-icon{position:absolute;inset:0;display:grid;place-items:center;color:#e6c58f}
+.tc-gallery .tc-icon svg{width:55%;height:55%}
+.tc-portraits .tc-medal .tc-icon,.tc-officers .tc-hero .tc-icon{display:none}
+.tc-gallery .tc-meta{display:flex;align-items:center;gap:3px;font-size:clamp(10px,1.5vw,14px);white-space:nowrap;color:#f8e8be}
+.tc-gallery .tc-meta b{color:var(--medal);font:bold 1em Georgia,serif}
+.tc-gallery .tc-meta svg{width:12px;height:12px}
+.tc-gallery .tc-meta small{font-size:9px;color:#afabb0}.tc-gallery .tc-meta small.on{color:#8bdfda}
+.tc-gallery .tc-recruit{display:flex;gap:5px;min-height:28px;margin-top:2px}
+.tc-gallery .tc-recruit select,.tc-gallery .tc-recruit button{min-width:0;min-height:28px;font-size:clamp(10px,1.45vw,14px)}
+.tc-gallery .tc-edit{background:var(--camp) 58% bottom/auto 139% no-repeat,#435346;padding:0;border-left:1px solid #b69b63;display:grid;grid-template-columns:47% 53%;overflow:hidden;align-items:end;position:relative}
+.tc-gallery .tc-edit::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#10213266,transparent 50%);pointer-events:none}
+.tc-gallery .tc-hero{height:100%;min-width:0;min-height:0;display:flex!important;justify-content:center;align-items:flex-end;position:relative;padding:0 2px 7px}
+.tc-officers .tc-figure{display:block;height:87%;max-width:100%;aspect-ratio:210/340;background-image:var(--officers);filter:drop-shadow(0 4px 3px #101b20a0)}
+.tc-gallery .tc-info{position:relative;display:flex!important;flex-direction:column;align-items:stretch!important;gap:4px!important;max-height:84%;min-height:0;overflow:auto;scrollbar-width:thin;touch-action:pan-y;background:linear-gradient(#192d40f5,#0d1a29f5);border:1px solid #c4a369;margin:0 6px 8px 0;padding:7px;color:#f8e8ce}
+.tc-gallery .tc-info h2{color:#ffdc96;font-size:clamp(14px,1.9vw,21px);white-space:nowrap}
+.tc-gallery .tc-info small{color:#d4c4a9;font-size:10px}
+.tc-gallery .tc-tier-label{border:1px solid #d9bd8a;padding:1px 4px;border-radius:3px;font-family:Georgia,serif}
+.tc-gallery .tc-info meter{height:9px;width:100%;accent-color:#efc66b}
+.tc-gallery .tc-info button{flex:none!important;min-height:28px;padding:3px;font-size:clamp(10px,1.5vw,14px);font-weight:700}
+.tc-gallery .tc-info #grow,.tc-gallery .tc-info #max{color:#ffdf95}
+.tc-gallery .tc-info #promote{background:linear-gradient(#405469,#203446)}
+.tc-gallery .tc-expansion,.tc-gallery .tc-change{display:flex;gap:3px}
+.tc-gallery .tc-info #count{width:42px;min-height:26px;padding:2px}
+.tc-gallery .tc-info #grow{flex:1!important}
+.tc-gallery .tc-info details{font-size:11px;line-height:1.5}
+.tc-gallery .tc-info details summary{cursor:pointer;padding:3px;color:#f1d7a7}
+.tc-gallery .tc-info details button{width:100%;margin-top:4px}
+.tc-gallery .tc-info .tc-change button{width:auto}
+.tc-gallery output:empty{display:none}.tc-gallery output{font-size:11px;color:#ffbf9b;min-height:0}
+.tc-gallery footer{padding:2px 9px;font-size:9px;color:#a6b4c6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#0a1421}
+.tc-gallery .tc-rotate{display:none}
+@media(max-height:375px){.tc-gallery .tc-info{padding:4px;gap:3px!important;max-height:88%}.tc-gallery .tc-info button{min-height:24px}.tc-gallery .tc-roster{padding:5px}.tc-gallery header{padding:3px 6px}.tc-gallery .tc-filters button{min-height:23px}.tc-gallery footer{font-size:8px}}
+@media(orientation:portrait){.tc-gallery .tc-rotate{position:fixed;inset:0;background:#101e2e;color:#f5dfaa;display:grid;place-items:center;z-index:100;font-size:20px;font-weight:bold}}

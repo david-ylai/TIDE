@@ -55,7 +55,7 @@ try {
         if(no>=3){
           for(const quality of [1,2])for(const f of (await save()).state.formations){
             if(f.quality===quality&&(await save()).state.iron>=(quality===1?100:200)){
-              await press("[data-id="+f.formationId+"]");await press("#promote");
+              await press("[data-id="+f.formationId+"]");trial.once("dialog",d=>d.accept());await press("#promote");
             }
           }
           for(const f of (await save()).state.formations){
@@ -68,6 +68,7 @@ try {
       }
       const select=()=>press('[data-stage="'+no+'"]');
       await select();
+      if(no===2){await press("#tools4");await press("#autoMemory");await press("#memoryDone");}
       if(no===1){
         await first.tap();await press("#tools4");await press("#withdraw-selected");
         assert.equal(await at(".deploy-card.placed").count(),9);
@@ -82,7 +83,7 @@ try {
           assert.equal(await battle(true),"loss");
           assert.equal((await save()).state.rewards.length,0);
           await act("world");await press("#army");
-          trial.once("dialog",d=>d.accept());await press("#restore");await press("#start");await select();
+          await press("#tc-more summary");trial.once("dialog",d=>d.accept());await press("#restore");await press("#start");await select();
         }
         if(width===844){
           await trial.mouse.move(347,160);await trial.mouse.down();
