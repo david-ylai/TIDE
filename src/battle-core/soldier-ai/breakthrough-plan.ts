@@ -1,6 +1,7 @@
 import type { Point, Soldier } from "../domain";
 import type { BattleTerrain } from "../terrain";
 import { aiTiming, soldierTickRate } from "./ai-config";
+import { frontalShield, shieldWall } from "./shield-wall";
 import { clearThrust, prepared } from "./pike-interception";
 import type { BattleRules } from "../rules";
 import { entryValue } from "./mounted-lanes";
@@ -39,6 +40,7 @@ export function breachAxis(riders:readonly Soldier[],center:Point,forward:Point,
     return d>0 && d<range+width && Math.abs(x*forward.y-y*forward.x)<width+r;
   };
   if(front.some(({u,p})=>u.kind==="cavalry" && (inLane(u) || inLane(p))))return forward;
+  const shields=new Map<Soldier,number>();
   let best=forward,score=-Infinity;
   const side={x:-forward.y,y:forward.x};
   for(const offset of [0,-2,2,-4,4]){
@@ -80,6 +82,15 @@ export function breachAxis(riders:readonly Soldier[],center:Point,forward:Point,
             (dx*Math.sin(p.heading)-dy*Math.cos(p.heading))/d>defenses.balance.pikeFrontalDot &&
             terrain.canAttack(p,touch,false) && clearThrust(p,touch,bodies,r);
         });
+        if(defenses.soldierAI?.shieldSupport && frontalShield(target.u,touch,defenses)){
+          let penalty=shields.get(target.u);
+          if(penalty===undefined){
+            const wall=shieldWall(target.u,bodies,terrain,time);
+            penalty=wall.extra+20*wall.reduction;
+            shields.set(target.u,penalty);
+          }
+          value=Math.max(0,value-penalty);
+        }
         if(covered)value=Math.min(value,5);
         else if(value===5)value=25;
       }

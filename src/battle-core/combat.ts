@@ -19,6 +19,7 @@ import type { RunGuards as BattleGuards } from "./run-guards";
 import type { createRunProjectiles } from "./run-projectiles";
 import type { createRunTactics } from "./run-tactics";
 import { beginFollow, nextContact, DynamicTargeting, AttackBudget } from "./soldier-ai/soldier-ai";
+import { frontalShield, shieldWall, transferPush, type Wall } from "./soldier-ai/shield-wall";
 import { assignPikes } from "./soldier-ai/pike-interception";
 import { ChargeMomentum, stunTicks } from "./soldier-ai/charge-momentum";
 import { firstBody, combinedPush, type ContactStrike } from "./soldier-ai/charge-contact";
@@ -348,6 +349,11 @@ export function createCombat(
         if(!groups.has(v))groups.set(v,[]);
         groups.get(v)!.push(s);
       }
+      const walls=new Map<Soldier,Wall>();
+      if(rules.soldierAI?.shieldSupport)for(const v of groups.keys()){
+        if(v.meleeStyle==="shield")
+          walls.set(v,shieldWall(v,this.index.nearby(v.x,v.y,7*v.stats.radius,v.team),this.terrain,time));
+      }
       for(const {u,pike} of blocks.sort((a,b)=>a.u.id-b.u.id))this.blockCharge(u,pike,time);
       const totals=new Map<Soldier,number>();
       for(const {u,v,run,attackId} of strikes){
@@ -363,14 +369,30 @@ export function createCombat(
       const energies=new Map<Soldier,number>();
       for(const {u,v,run} of strikes){
         const mutual=groups.get(u)?.some(s=>s.u===v);
-        energies.set(u,momentum.record(u,v,run?"second":mutual?"mutual":"first")??0);
+        const wall=walls.get(v);
+        const cost=wall && frontalShield(v,u,rules)?wall.extra:0;
+        energies.set(u,momentum.record(u,v,run?"second":mutual?"mutual":"first",cost)??0);
       }
-      const pushed=new Set<Soldier>();
+      const pushed=new Set<Soldier>(),transferred=new Set<Soldier>();
       for(const [v,list] of [...groups].sort(([a],[b])=>a.id-b.id)){
         const source=list[0].u;
         const push=combinedPush(list,v,B.chargeKnockback);
         const origin={...source,x:push.x,y:push.y};
         const x=v.x,y=v.y;
+        const wall=walls.get(v);
+        if(wall && v.hp>0 && frontalShield(v,origin,rules)){
+          push.distance*=1-wall.reduction;
+          transferPush(v,wall,origin,push.distance,
+            other=>!groups.has(other) && !transferred.has(other),
+            (other,axis,amount)=>{
+              const from={...source,x:other.x-axis.x,y:other.y-axis.y};
+              const moved=displaceFrom(from,other,amount,this.terrain,this.index);
+              if(moved>0){
+                transferred.add(other);
+                this.journal.publish({type:"knockback",amount:moved},time,source.id,other.id,other);
+              }
+            });
+        }
         this.react(source,v,origin,totals.get(v)??0,time,true,push.distance);
         if(x!==v.x || y!==v.y)pushed.add(v);
         const duration=energies.has(v)?stunTicks(energies.get(v)!):this.hitStun(v,hit.stun);

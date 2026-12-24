@@ -16,10 +16,11 @@ export function angleFactor(radians:number) {
 }
 
 // Closing velocity already includes angle. Never apply angleFactor twice.
-export function impactEnergy(before:number,body:Body,angle:number,speedRatio:number,killed:boolean,brace=false) {
+export function impactEnergy(before:number,body:Body,angle:number,speedRatio:number,killed:boolean,brace=false,wallCost=0) {
   if(brace)return 0;
   const closing=-Math.cos(angle)*clamp(speedRatio,1);
-  const loss=body==="cavalry" ? 45+closing*(closing>=0?45:20) : cost[body]*angleFactor(angle);
+  const loss=body==="cavalry" ? 45+closing*(closing>=0?45:20) : cost[body]*angleFactor(angle)+
+    (body==="shield"?clamp(wallCost,20):0);
   return Math.max(0,clamp(before,100)-loss*(killed?1-lethalDiscount[body]:1));
 }
 
@@ -37,7 +38,7 @@ function snapshot(u:Soldier,hz:number) {
 
 type State = { runup:number; residual:number; first?:number; until:number };
 type Sample = { tick:number; rider:number; target:number; contact:Contact; before:number; after:number;
-  body:Body; angle:number; speedRatio:number; killed:boolean; eligible:boolean; stun?:number };
+  body:Body; angle:number; speedRatio:number; wallCost?:number; killed:boolean; eligible:boolean; stun?:number };
 
 export function penetrationLimit(energy:number,diameter:number) {
   return diameter*(energy>=90?3:energy>=75?2.5:energy>=50?2:energy>=25?1:0);
@@ -76,7 +77,7 @@ export class ChargeMomentum {
     const s=this.riders.get(id);
     return s?.first===first && s.residual>=25 && this.tick<=s.until;
   }
-  record(u:Soldier,v:Soldier,contact:Contact) {
+  record(u:Soldier,v:Soldier,contact:Contact,wallCost=0) {
     const a=this.frames.get(u.id), b=this.frames.get(v.id), state=this.riders.get(u.id);
     if(!a || !b || !state)return;
     const second=contact==="second", brace=contact==="brace";
@@ -88,8 +89,9 @@ export class ChargeMomentum {
     const angle=(committed?b.axis:b.heading)-a.axis;
     const ratio=committed?1:clamp(b.speed/Math.max(1,a.speed,a.nominal),1);
     const killed=!brace && v.hp<=0;
-    const after=eligible?impactEnergy(before,b.body,angle,ratio,killed):0;
+    const after=eligible?impactEnergy(before,b.body,angle,ratio,killed,false,wallCost):0;
     const sample={tick:this.tick,rider:u.id,target:v.id,contact,body:b.body,angle,speedRatio:ratio,before,after,killed,eligible,
+      ...(wallCost?{wallCost}:{}),
       stun:b.body==="cavalry" && eligible?stunTicks(after):undefined};
     if(this.samples.length<256)this.samples.push(sample);
     else{
