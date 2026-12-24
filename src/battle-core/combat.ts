@@ -19,6 +19,7 @@ import type { RunGuards as BattleGuards } from "./run-guards";
 import type { createRunProjectiles } from "./run-projectiles";
 import type { createRunTactics } from "./run-tactics";
 import { beginFollow, nextContact, DynamicTargeting, AttackBudget } from "./soldier-ai/soldier-ai";
+import { assignPikes } from "./soldier-ai/pike-interception";
 import { ChargeMomentum, stunTicks } from "./soldier-ai/charge-momentum";
 import { firstBody, combinedPush, type ContactStrike } from "./soldier-ai/charge-contact";
 import { ChargePriority } from "./soldier-ai/charge-priority";
@@ -237,6 +238,8 @@ export function createCombat(
     }
 
     private blockCharge(u:Soldier,pike:Soldier,time:number){
+      if(rules.soldierAI?.pikeInterception)
+        pike.brace={heading:pike.heading,readyAt:time+R.pikePrepareSeconds};
       this.momentum?.record(u,pike,"brace");
       u.followThrough = undefined;
       this.damage(
@@ -296,13 +299,24 @@ export function createCombat(
       const resolved=new Set<Soldier>(),strikes:ContactStrike[]=[];
       const blocks:{u:Soldier;pike:Soldier}[]=[];
       const groups=new Map<Soldier,ContactStrike[]>();
+      // Reserve before damage, including riders still approaching or winding up.
+      const assigned=rules.soldierAI?.pikeInterception?assignPikes(this.store.units,this.index,
+        B.pikeStopDistance+rewardRules.frontalBraceExtensionCap,
+        u=>!u.coastingStep && !u.recharge && (u.castUntil??0)<=time && !isControlled(u,time) &&
+          (u.followThrough?u.moving && momentum.canFollow(u.id,u.followThrough.first) &&
+            this.terrain.sample(u.x,u.y).charge:canCharge(u,time,this.terrain)),
+        (p,u)=>isBracedAgainst(p,u,time,braceExtension(p,this.runEffects)) && this.terrain.canAttack(p,u,false))
+        :undefined;
+      if(assigned)for(const [u,pike] of assigned){
+        blocks.push({u,pike});resolved.add(u);
+      }
       for(const u of this.store.units){
-        if(u.kind!=="cavalry" || u.hp<=0 || u.coastingStep || u.recharge ||
+        if(resolved.has(u) || u.kind!=="cavalry" || u.hp<=0 || u.coastingStep || u.recharge ||
           (u.castUntil??0)>time || isControlled(u,time))continue;
         const run=u.followThrough;
         if(run ? !u.moving || !momentum.canFollow(u.id,run.first) || !this.terrain.sample(u.x,u.y).charge :
           u.attackAt<0 || u.attackAt>time || !canCharge(u,time,this.terrain))continue;
-        const pike=this.stoppingPike(u,time);
+        const pike=assigned?undefined:this.stoppingPike(u,time);
         if(pike){blocks.push({u,pike});resolved.add(u);continue;}
         const valid=(v:Soldier)=>this.validImpact(u,v);
         let v=run?nextContact(u,this.index,this.terrain,rules):
@@ -492,7 +506,7 @@ export function createCombat(
         if (u.followThrough && ((rules.soldierAI?.momentumImpact && !this.momentum?.canFollow(u.id,u.followThrough.first)) ||
             tick > u.followThrough.until || !u.moving ||
             !this.terrain.sample(u.x,u.y).charge)) u.followThrough = undefined;
-        if (u.followThrough || canCharge(u, time, this.terrain)) {
+        if (!rules.soldierAI?.pikeInterception && (u.followThrough || canCharge(u, time, this.terrain))) {
           const pike=this.stoppingPike(u,time);
           if(pike){
             this.blockCharge(u,pike,time);

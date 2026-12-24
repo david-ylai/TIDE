@@ -1,6 +1,8 @@
 import type { Point, Soldier } from "../domain";
 import type { BattleTerrain } from "../terrain";
 import { aiTiming, soldierTickRate } from "./ai-config";
+import { clearThrust, prepared } from "./pike-interception";
+import type { BattleRules } from "../rules";
 import { entryValue } from "./mounted-lanes";
 
 export type Entry = {contacts:number;eta:number;defense:number;rear:number;wedge:number;traffic:number;exit:number};
@@ -19,7 +21,7 @@ function predict(u:Soldier,t:number){
 // Only refine the final approach. The tactical objective and lane owners stay intact.
 export function breachAxis(riders:readonly Soldier[],center:Point,forward:Point,goal:Point,
   bodies:readonly Soldier[],terrain:BattleTerrain,time:number,runup:number,
-  laneCost:(landing:Point)=>number){
+  laneCost:(landing:Point)=>number,defenses?:BattleRules){
   const leader=riders[0],r=leader.stats.radius,speed=leader.stats.speed;
   const range=gap(center,goal);
   if(range<=r*4 || speed<=0)return forward;
@@ -67,7 +69,21 @@ export function breachAxis(riders:readonly Soldier[],center:Point,forward:Point,
       if(claims.has(target.u.id))continue;
       claims.add(target.u.id);
       contacts++;
-      defense+=entryValue(target.u,center,time)/100;
+      let value=entryValue(target.u,center,time);
+      if(defenses){
+        // Estimate the first reachable pike at the point of contact.
+        const touch=to(u,Math.max(0,target.depth-y-r-target.u.stats.radius));
+        const covered=targets.some(({u:p})=>{
+          if(!prepared(p,time))return false;
+          const dx=touch.x-p.x,dy=touch.y-p.y,d=Math.hypot(dx,dy);
+          return d>0 && d<=defenses.balance.pikeStopDistance &&
+            (dx*Math.sin(p.heading)-dy*Math.cos(p.heading))/d>defenses.balance.pikeFrontalDot &&
+            terrain.canAttack(p,touch,false) && clearThrust(p,touch,bodies,r);
+        });
+        if(covered)value=Math.min(value,5);
+        else if(value===5)value=25;
+      }
+      defense+=value/100;
       if(targets.some(v=>v.depth>=target.depth && v.u.kind==="archer" && Math.abs(v.side-x)<=r*2))rear++;
       const exit=to(u,target.depth-y+4*r);
       if(terrain.canMove(u,exit,r) && !targets.some(v=>v.depth>target.depth &&

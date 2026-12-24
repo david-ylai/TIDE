@@ -1,3 +1,4 @@
+import type { BattleRules } from "../rules";
 import { breachAxis } from "./breakthrough-plan";
 import type { MovementMark } from "../observation";
 import { coneLine, crossing, entryValue, liveTail, MountedLanes } from "./mounted-lanes";
@@ -84,7 +85,8 @@ export class CavalryApproach {
   private readonly lanes?:MountedLanes;
   private nextPlan = 0;
   constructor(private readonly rules: CavalryTrialRules, private readonly intercept = false,
-    private readonly integrated = false, private readonly movingIntercept = false, lanes=false, private readonly runup=58, private readonly recovery=false, private readonly coordinated=false, private readonly breakthrough=false) {
+    private readonly integrated = false, private readonly movingIntercept = false, lanes=false, private readonly runup=58, private readonly recovery=false, private readonly coordinated=false, private readonly breakthrough=false,
+    private readonly defenses?:BattleRules) {
     if(lanes)this.lanes=new MountedLanes();
   }
 
@@ -326,7 +328,7 @@ export class CavalryApproach {
           if(this.lanes){
             const entry=this.breakthrough && !this.tails.has(id) && !living.some(u=>u.attackAt>=0 || u.followThrough)
               ? breachAxis(living,center,forward,target,bodies,terrain,time,this.runup,
-                landing=>this.lanes!.cost(id,living[0],center,landing,landing,time,radius*3))
+                landing=>this.lanes!.cost(id,living[0],center,landing,landing,time,radius*3),this.defenses)
               : forward;
             line=coneLine(living,center,entry,terrain,bodies,time,target.squad.kind==="archer");
           }

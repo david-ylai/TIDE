@@ -60,7 +60,7 @@ export function createCharge(
       pike.hp <= 0 ||
       pike.moving ||
       !pike.brace ||
-      time < pike.brace.readyAt ||
+      time + (rules.soldierAI?.pikeInterception?1e-9:0) < pike.brace.readyAt ||
       isControlled(pike, time)
     )
       return false;
