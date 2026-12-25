@@ -2,6 +2,12 @@ import type {Point} from "../../battle-core/domain";
 import type {Field} from "./field";
 export const tilt=Math.sin(35*Math.PI/180);
 export class Camera {
+  planning=false;
+  readonly badges:{x:number;y:number;w:number;h:number;cell:Field["cells"][number]}[]=[];
+  badgeAt(p:Point){
+    return this.badges.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)?.cell;
+  }
+  get pitch(){return this.planning?this.width*.078*this.zoom:84*this.scale}
   zoom=1;
   x=0;y=0;
   width=0;height=0;
@@ -9,13 +15,16 @@ export class Camera {
   get scale(){return this.zoom*Math.min(this.width/this.map.bounds.width,(this.height-96)/(this.map.bounds.height*tilt))}
   project(p:Point){
     const {bounds,sample}=this.map;
-    return {x:this.width/2+this.x+(p.x-bounds.width/2)*this.scale,
+    const dx=p.x-bounds.width/2;
+    const offset=this.planning&&Math.abs(dx)>=140?
+      Math.sign(dx)*(this.width*.109*this.zoom+(Math.abs(dx)-140)*this.pitch/84):dx*this.scale;
+    return {x:this.width/2+this.x+offset,
       y:this.height/2-22+this.y+((p.y-bounds.height/2)*tilt-sample(p.x,p.y))*this.scale};
   }
   cellAt(p:Point){
     return this.map.cells.find(c=>{
       const q=this.project(c.frontCenter);
-      return Math.abs(q.x-p.x)<42*this.scale&&Math.abs(q.y-p.y)<40*tilt*this.scale;
+      return Math.abs(q.x-p.x)<this.pitch/2&&Math.abs(q.y-p.y)<40*tilt*this.scale;
     });
   }
   move(from:Point,to:Point,factor:number){

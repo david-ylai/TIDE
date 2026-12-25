@@ -61,7 +61,7 @@ export function gestures(surface:HTMLElement,canvas:HTMLCanvasElement,camera:Cam
       const p=point(e),cell=camera.cellAt(p);
       if(mode==="tap"&&distance(start,p)<=7){
         if(rail&&source)handlers.select(source);
-        else handlers.drop(undefined,cell);
+        else handlers.drop(undefined,camera.planning?camera.badgeAt(p)??cell:cell);
       }
       if(mode==="drag"&&p.x>=0&&p.x<camera.width&&p.y>0&&p.y<camera.height)handlers.drop(source,cell);
     }

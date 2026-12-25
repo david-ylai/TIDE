@@ -3,7 +3,7 @@ import type {BattleView,BattleUnitView,Point} from "../../battle-core/domain";
 import type {Cell,Formation} from "./contracts";
 import type {SandboxRenderer} from "../sandbox/renderer-port";
 import {Camera,ground,tilt} from "./projection";
-import {label} from "./report";
+import {muster} from "./muster";
 
 export class Board {
   private surface:HTMLImageElement;
@@ -12,6 +12,7 @@ export class Board {
     this.surface=ground(cam.map);
     this.ctx=canvas.getContext("2d")!;
   }
+  get ready(){return this.surface.naturalWidth>0}
   start(){
     const {canvas,cam,ctx}=this;
     const ratio=Math.min(devicePixelRatio,2);
@@ -19,6 +20,7 @@ export class Board {
     const w=Math.round(cam.width*ratio),h=Math.round(cam.height*ratio);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
     ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.fillStyle="#495831";ctx.fillRect(0,0,cam.width,cam.height);
     if(!this.surface.naturalWidth)return;
     const {width,height}=cam.map.bounds;
     const center=cam.project({x:width/2,y:height/2});
@@ -33,10 +35,10 @@ export class Board {
     this.renderer.drawFigure!(ctx,unit,time);
     ctx.restore();
   }
-  deployment(at:(c:Cell)=>Formation|undefined,portraits:Map<string,BattleUnitView>,selected?:string,hover?:Cell){
+  deployment(at:(c:Cell)=>Formation|undefined,selected?:string,hover?:Cell,inspect?:string){
     this.start();
     const {ctx,cam}=this;
-    const w=82*cam.scale,h=78*tilt*cam.scale;
+    const w=cam.pitch*.98,h=78*tilt*cam.scale;
     for(const c of cam.map.cells){
       const p=cam.project(c.frontCenter),u=at(c),active=!!u&&u.formationId===selected;
       const target=c.cellId===hover?.cellId&&c.side==="left";
@@ -46,14 +48,8 @@ export class Board {
         ctx.strokeStyle=active||target?"#ffe08e":"#ffffff55";
         ctx.strokeRect(p.x-w/2,p.y-h/2,w,h);
       }
-      if(!u||!portraits.size)continue;
-      this.figure(portraits.get(u.formationId)!,{x:p.x-w*.28,y:p.y},Math.min(w/47,h/29),0);
-      ctx.font=`bold ${Math.max(8,Math.min(15,w/5))}px system-ui`;
-      ctx.textAlign="center";ctx.fillStyle="#fff";
-      ctx.fillText(label[u.kind],p.x+w*.18,p.y-1,w*.59);
-      ctx.fillStyle="#ffe8a7";
-      ctx.fillText("T"+u.quality+" · "+u.soldierCount,p.x+w*.18,p.y+h*.39,w*.61);
     }
+    muster(ctx,cam,at,selected,hover,inspect);
     if(hover&&selected&&hover.side==="left"){
       const p=cam.project(hover.frontCenter);
       ctx.fillStyle="#172c26";ctx.fillRect(p.x-23,p.y-h/2-23,46,22);
@@ -70,7 +66,7 @@ export class Board {
       if(u.hp<=0 && (u.visualTier!==1||u.deathAt<0||v.time-u.deathAt>=1.75))continue;
       if(u.hp>0)count++;
       const p=cam.project(u);
-      ctx.globalAlpha=u.leader?1:opening;
+      ctx.globalAlpha=u.leader?1:.86+.14*opening;
       ctx.save();
       ctx.translate(p.x,p.y);
       ctx.scale(cam.scale,cam.scale);

@@ -29,6 +29,14 @@ export class TrialSprites {
   private sprite(kind: Kind, officer: boolean, enemy: boolean) {
     return (officer ? this.officer : this.soldier).getSprite(t1TrialArt[kind].id,0,enemy?"enemy":"player");
   }
+  parade(ctx:CanvasRenderingContext2D,kind:Kind,leader:boolean,enemy:boolean,height:number){
+    const sprite=this.sprite(kind,leader,enemy);
+    if(!sprite||!this.loaded)return false;
+    const {frameWidth:r,anchorY}=sprite.asset;
+    const size=height*t1TrialArt[kind].width/20;
+    ctx.drawImage(sprite.image,0,0,r,r,-size/2,-size*anchorY,size,size);
+    return true;
+  }
   token(kind: Kind, enemy: boolean): string | undefined {
     const sprite = this.sprite(kind,true,enemy);
     if (!sprite) return;

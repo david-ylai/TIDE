@@ -12,7 +12,7 @@ const cases=[
   ["T3","盾槍｜自動前後支援",58],["T4","正面後排側翼｜同步作戰",132],
   ["T5","局部突破｜鄰線支援",118],
 ];
-const browser=await chromium.launch({headless:true,channel:process.platform==="win32"?"msedge":undefined});
+const browser=await chromium.launch({headless:true,executablePath:process.env.IDLEARMY_CHROMIUM||undefined,channel:process.platform==="win32"?"msedge":undefined});
 try {
   for(const [width,height] of [[844,390],[1280,800]]){
     const trial=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<900});
@@ -70,6 +70,13 @@ try {
       await select();
       if(no===2){await press("#tools4");await press("#autoMemory");await press("#memoryDone");}
       if(no===1){
+        await at('#map[data-ranks="100:70"]').waitFor();
+        if(width===844){
+          await trial.touchscreen.tap(514,160);
+          await at("#enemy-inspector").waitFor();
+          assert.match(await at("#enemy-inspector").textContent(),/盾兵/);
+          await press("#enemy-inspector");
+        }
         await first.tap();await press("#tools4");await press("#withdraw-selected");
         assert.equal(await at(".deploy-card.placed").count(),9);
         await press("#undo-deployment");
@@ -95,7 +102,7 @@ try {
           await touch("touchStart",[347,160]);await touch("touchMove",[310,138]);
           await touch("touchStart",[310,138],[534,208]);await touch("touchMove",[274,138],[650,208]);
           await touch("touchEnd");assert.equal(await first.getAttribute("data-cell"),"L05-01");
-          await first.tap();await trial.touchscreen.tap(268,153);
+          await first.tap();await trial.touchscreen.tap(204,153); // centre of depth 2 after the tactical pinch
           assert.equal(await first.getAttribute("data-cell"),"L05-02");
           await press("#undo-deployment");
         }
