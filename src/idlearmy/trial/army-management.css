@@ -31,8 +31,8 @@
 .tc-gallery .tc-recruit select,.tc-gallery .tc-recruit button{min-width:0;min-height:28px;font-size:clamp(10px,1.45vw,14px)}
 .tc-gallery .tc-edit{background:var(--camp) 58% bottom/auto 139% no-repeat,#435346;padding:0;border-left:1px solid #b69b63;display:grid;grid-template-columns:47% 53%;overflow:hidden;align-items:end;position:relative}
 .tc-gallery .tc-edit::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#10213266,transparent 50%);pointer-events:none}
-.tc-gallery .tc-hero{height:100%;min-width:0;min-height:0;display:flex!important;justify-content:center;align-items:flex-end;position:relative;padding:0 2px 7px}
-.tc-officers .tc-figure{display:block;height:87%;max-width:100%;aspect-ratio:210/340;background-image:var(--officers);filter:drop-shadow(0 4px 3px #101b20a0)}
+.tc-gallery .tc-hero{height:100%;min-width:0;min-height:0;display:flex!important;justify-content:center;align-items:flex-end;position:relative;padding:0 2px 7px;container-type:size}
+.tc-officers .tc-figure{display:block;width:min(100cqw,87cqh);aspect-ratio:1;max-width:100%;background-image:var(--officers);filter:drop-shadow(0 4px 3px #101b20a0)}
 .tc-gallery .tc-info{position:relative;display:flex!important;flex-direction:column;align-items:stretch!important;gap:4px!important;max-height:84%;min-height:0;overflow:auto;scrollbar-width:thin;touch-action:pan-y;background:linear-gradient(#192d40f5,#0d1a29f5);border:1px solid #c4a369;margin:0 6px 8px 0;padding:7px;color:#f8e8ce}
 .tc-gallery .tc-info h2{color:#ffdc96;font-size:clamp(14px,1.9vw,21px);white-space:nowrap}
 .tc-gallery .tc-info small{color:#d4c4a9;font-size:10px}
