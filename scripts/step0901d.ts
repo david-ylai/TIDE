@@ -1,35 +1,52 @@
 import assert from "node:assert/strict";
-import { SiegeGate } from "../src/battle-core/soldier-ai/siege-gate";
-const base={tick:0,landed:0,remainingClimbers:10,passableBreach:false,gateDestroyed:false,
-  otherBreachPossible:false,emptyWallCounts:false,recheckLandedDuringDelay:true};
-for(const [size,n] of [["small",5],["normal",10],["large",20]] as const){
-  const g=new SiegeGate(size,[1,2,3,4,5,6]);
-  const facts={...base,landed:n,remainingClimbers:n};
-  for(const id of [1,2,3,3,99])g.recordAttackerKill(id);
-  assert.equal(g.update(facts).wallKills,3);
-  assert(!g.update({...facts,tick:20}).open);
-  g.recordAttackerKill(4);
-  assert(!g.update({...facts,tick:21,landed:n-1}).open);
-  assert(!g.update({...facts,tick:22}).open);
-  assert(!g.update({...facts,tick:41}).open);
-  assert.equal(g.update({...facts,tick:42}).reason,"climb");
-  assert(g.update({...base,tick:43}).open);
+import { SiegeGate, type GateFacts } from "../src/battle-core/soldier-ai/siege-gate";
+
+const walls = [{id:"a",length:12},{id:"b",length:18},{id:"c",length:70}];
+const frame = (tick: number): GateFacts => ({
+  tick, footOnWall: new Map(), defended: new Set(), collapsed: new Set(),
+  gateDestroyed:false, passableBreach:false, breakthroughPossible:true, combatPossible:false
+});
+const six = new Map([[1,"a"],[2,"a"],[3,"a"],[4,"b"],[5,"b"],[6,"b"]]);
+for (const [initial, required] of [[1,1],[10,4],[11,5],[16,7],[500,200]]) {
+  const gate = new SiegeGate(initial,walls);
+  assert.equal(gate.required,required);
+  const soldiers = new Map<number,string>();
+  for (let i=1; i<required; i++) soldiers.set(i,"a");
+  assert(!gate.update({...frame(0),footOnWall:soldiers}).open);
+  soldiers.set(required,"a");
+  assert.equal(gate.update({...frame(1),footOnWall:soldiers,defended:new Set(["a"])}).reason,"climb");
+  assert(gate.update(frame(2)).open);
 }
-const g=new SiegeGate("normal",[1]);
-g.recordAttackerKill(1);
-const few={...base,remainingClimbers:9};
-assert(!g.update(base).preparingSortie);
-assert(g.update({...few,tick:1}).preparingSortie);
-assert(!g.update({...few,tick:40,otherBreachPossible:true}).preparingSortie);
-assert(g.update({...few,tick:41}).preparingSortie);
-assert(!g.update({...few,tick:80}).open);
-assert(g.update({...few,tick:81}).sortie);
-assert.equal(g.defenderOrder("archer",true),"support");
-assert.equal(g.defenderOrder("archer",false),"follow");
-assert.equal(g.defenderOrder("spearman",true),"advance");
-assert(g.update({...base,tick:82}).releaseCavalry);
-const h=new SiegeGate("large",[]);
-const breach=h.update({...base,passableBreach:true});
-assert(breach.releaseCavalry && !breach.open && !breach.preparingSortie);
-assert.equal(h.update({...base,tick:1,gateDestroyed:true}).reason,"destroyed");
-console.log("09.01-D wall roster, thresholds, delay, interruption, sortie and breach passed");
+
+const g = new SiegeGate(100,walls);
+for (let tick=0;tick<=41;tick++) {
+  const defended = new Set(tick===20 ? ["b"] : []);
+  const r = g.update({...frame(tick),footOnWall:six,defended});
+  assert.equal(r.heldLength, tick<20 ? 0 : tick<41 ? 12 : 30);
+  assert.equal(r.open,tick===41);
+}
+const lost = g.update(frame(42));
+assert.equal(lost.reason,"control");
+assert.equal(lost.controlled.size,0);
+assert.throws(()=>g.update(frame(42)));
+
+const broken = new SiegeGate(100,walls);
+for (let t=0;t<=21;t++) {
+  const r = broken.update({...frame(t),footOnWall:six,collapsed:new Set(["b","c"]),passableBreach:true});
+  assert.equal(r.landed,3);
+  assert(!r.open && r.releaseCavalry && !r.preparingSortie);
+}
+assert.equal(broken.update({...frame(22),gateDestroyed:true}).reason,"destroyed");
+
+const h = new SiegeGate(50,[]);
+for (let tick=0;tick<=121;tick++) {
+  const r = h.update({...frame(tick), breakthroughPossible:tick===39, combatPossible:tick===80});
+  assert.equal(r.preparingSortie,tick!==39 && tick!==80 && tick<121);
+  assert.equal(r.sortie,tick===121);
+}
+assert.equal(h.defenderOrder("archer",true),"support");
+assert.equal(h.defenderOrder("archer",false),"follow");
+assert.equal(h.defenderOrder("spearman",true),"advance");
+assert(h.update(frame(122)).open);
+assert.throws(()=>new SiegeGate(20,[walls[0],walls[0]]));
+console.log("09.01-D/F.2 gate, control, breach, permanent opening and sortie passed");
