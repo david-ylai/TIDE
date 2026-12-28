@@ -77,7 +77,10 @@ export function advanceStreet(s: StreetStep, distance: number, travel: number, f
 const length3 = (a: StreetPoint,b: StreetPoint) => Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const compare = (a:string,b:string) => a < b ? -1 : a > b ? 1 : 0;
 
+type Enemy = CityActor["foes"][number];
 export class SiegeCity {
+  // Only repeated denials at a junction count. Moving, fighting or leaving clears the wait.
+  private waiting = new Map<number,{node:string; turns:number}>();
   private readonly nodes = new Map<string,StreetNode>();
   private readonly adjacent = new Map<string,StreetLink[]>();
   private readonly buildings: CityMap["buildings"];
@@ -171,7 +174,17 @@ export class SiegeCity {
     const noTraffic = new Map<string,number>();
     const reserved = new Map<number,number>();
     const pursuits = new Map<number,number>();
-    const sorted = [...actors].sort((a,b)=>Number(b.engaged!==undefined)-Number(a.engaged!==undefined)||a.id-b.id);
+    const waited = (u:CityActor) => {
+      const prior=this.waiting.get(u.id);
+      return prior?.node===u.node ? prior.turns : 0;
+    };
+    const waiting = new Map<number,{node:string; turns:number}>();
+    const candidates = new Map<CityActor["foes"],Map<string,Enemy[]>>();
+    const uses = new Map<CityActor["foes"],number>();
+    for (const a of actors) uses.set(a.foes,(uses.get(a.foes)??0)+1);
+    const detours = new Map<string,ReturnType<SiegeCity["paths"]>>();
+    const sorted = [...actors].sort((a,b)=>Number(b.engaged!==undefined)-Number(a.engaged!==undefined) ||
+      waited(b)-waited(a) || a.id-b.id);
     for (const u of sorted) {
       if (!(u.width>0) || !Number.isFinite(u.width)) throw new Error("Invalid city unit width");
       const source = this.node(u.node);
@@ -181,21 +194,79 @@ export class SiegeCity {
       }
       const neighbors = this.steps(u.node,u,state);
       const contacts = state.free.size ? this.steps(u.node,u,{...state,free:noTraffic}) : neighbors;
-      const enemies = u.foes.map(f=>({...f,p:this.node(f.node)}))
-        .filter(f=>!f.p.section || !state.collapsed.has(f.p.section))
-        .sort((a,b)=>Number(b.id===u.engaged)-Number(a.id===u.engaged) ||
-          (reserved.get(a.id)??0)-(reserved.get(b.id)??0) ||
-          length3(a.p,source)-length3(b.p,source) || a.id-b.id);
+      const enemies = u.foes;
+      // Building a node index for a single-use list costs more than one linear pass.
+      let index = candidates.get(enemies);
+      if (!index && (uses.get(enemies) ?? 0)>1) {
+        index = new Map();
+        candidates.set(enemies,index);
+        for (const f of enemies) {
+          let bucket = index.get(f.node);
+          if (!bucket) index.set(f.node,bucket=[]);
+          bucket.push(f);
+        }
+      }
+      const intact = (p:StreetNode) => !p.section || !state.collapsed.has(p.section);
+      // Rank only legal candidates. Commitments change after each actor, so cache geometry,
+      // not final rankings. The comparison is the same for shooting, melee and ties.
+      const better = (a:Enemy,b:Enemy) => {
+        if (a.id===u.engaged || b.id===u.engaged) return a.id===u.engaged;
+        const load = (reserved.get(a.id)??0)-(reserved.get(b.id)??0);
+        if (load) return load<0;
+        const distance = a.node===b.node ? 0 : length3(this.node(a.node),source)-length3(this.node(b.node),source);
+        return distance<0 || (distance===0 && a.id<b.id);
+      };
       const bow = u.kind === "archer";
-      const choose = ():CityOrder => {
-        if (u.kind !== "engine") {
+      const shot = (from:StreetNode) => {
+        let best: Enemy | undefined;
+        if (!index) {
           for (const f of enemies) {
-            if (length3(source,f.p)>u.range) continue;
-            if (bow && this.canShoot(source,f.p)) return {action:"shoot",target:f.id,speed:0};
-            const touching = contacts.find(n=>n.to.id===f.node);
-            if (!bow && (source.id===f.node || touching))
-              return {action:"melee",target:f.id,speed:touching?.stairs ? .6 : 1};
+            const p = this.node(f.node);
+            if ((!best || better(f,best)) && intact(p) && length3(from,p)<=u.range && this.canShoot(from,p))
+              best=f;
           }
+          return best;
+        }
+        for (const [node,targets] of index) {
+          const p = this.node(node);
+          if (!intact(p) || length3(from,p)>u.range || !this.canShoot(from,p)) continue;
+          for (const f of targets) if (!best || better(f,best)) best=f;
+        }
+        return best;
+      };
+      const choose = ():CityOrder => {
+        if (bow) {
+          const target = shot(source);
+          if (target) return {action:"shoot",target:target.id,speed:0};
+        } else if (u.kind!=="engine") {
+          let best: Enemy | undefined;
+          let speed=1;
+          const consider = (p:StreetNode,stairs:boolean) => {
+            const list = index?.get(p.id);
+            if (!list || length3(source,p)>u.range) return;
+            for (const f of list) if (!best || better(f,best)) {
+              best=f;
+              speed=stairs ? .6 : 1;
+            }
+          };
+          if (index) {
+            consider(source,false);
+            for (const step of contacts) consider(step.to,step.stairs);
+          } else {
+            for (const f of enemies) {
+              if (f.node===source.id) {
+                if (!best || better(f,best)) { best=f; speed=1; }
+                continue;
+              }
+              for (const step of contacts) {
+                if (step.to.id===f.node && step.length<=u.range) {
+                  if (!best || better(f,best)) { best=f; speed=step.stairs ? .6 : 1; }
+                  break;
+                }
+              }
+            }
+          }
+          if (best) return {action:"melee",target:best.id,speed};
         }
         const avoid = u.stuck ? u.avoidLink : undefined;
         const key = JSON.stringify([u.node,u.width,u.kind,u.defender,avoid]);
@@ -213,30 +284,44 @@ export class SiegeCity {
         if (bow) {
           // Try a short sidestep before moving to a distant firing position.
           for (const step of sortedSteps) {
-            const foe = enemies.find(f=>length3(step.to,f.p)<=u.range && this.canShoot(step.to,f.p));
+            const foe = shot(step.to);
             if (foe) { next=step; target=foe.id; break; }
           }
         }
         if (!next && u.goal) next = tree.first.get(u.goal);
         if (!next && u.goal !== u.node && u.kind !== "engine") {
           let best = Infinity;
+          let chosen:Enemy|undefined;
           for (const foe of enemies) {
             if ((pursuits.get(foe.id)??0)>=2) continue;
             const cost = tree.costs.get(foe.node);
             if (cost === undefined || !tree.first.has(foe.node)) continue;
             const score = cost * (1+(reserved.get(foe.id)??0));
-            if (score < best) {best=score; next=tree.first.get(foe.node); target=foe.id;}
+            if (score < best || (score===best && chosen && better(foe,chosen))) {
+              chosen=foe; best=score; next=tree.first.get(foe.node); target=foe.id;
+            }
           }
         }
         if (next && !room(next)) {
           const dest = target === undefined ? u.goal : enemies.find(e=>e.id===target)?.node;
-          if (dest) next = this.paths(u.node,u,{...state,free},avoid).first.get(dest);
+          if (dest) {
+            let alt = detours.get(key);
+            if (!alt) {
+              alt=this.paths(u.node,u,{...state,free},avoid);
+              detours.set(key,alt);
+            }
+            next=alt.first.get(dest);
+          }
           if (!next) return {action:"wait"};
         }
         if (!next && u.stuck) next=sortedSteps[0];
+        // A fully occupied link disappears from the path tree until the next vacancy.
+        if (!next && contacts.length>neighbors.length && (u.goal || enemies.length)) return {action:"wait"};
         if (!next) return {action:u.goal===u.node ? "wait" : "search"};
         const width = Math.min(next.width,free.get(next.link) ?? Infinity);
         free.set(next.link,width-u.width);
+        // Link capacity changed. Previously computed alternatives may no longer fit.
+        detours.clear();
         if (!state.loosenRanks) group.set(u.regiment,next.link);
         if (target !== undefined) pursuits.set(target,(pursuits.get(target)??0)+1);
         const dx=next.to.x-source.x, dy=next.to.y-source.y;
@@ -246,9 +331,12 @@ export class SiegeCity {
       };
       const order = choose();
       orders.set(u.id,order);
+      if (order.action==="wait" && u.goal!==u.node)
+        waiting.set(u.id,{node:u.node,turns:waited(u)+1});
       if ("target" in order && order.target !== undefined)
         reserved.set(order.target,(reserved.get(order.target)??0)+1);
     }
+    this.waiting=waiting;
     return orders;
   }
 }

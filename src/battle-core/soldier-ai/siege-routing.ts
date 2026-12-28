@@ -106,11 +106,17 @@ export class PassageRouter {
             congestion - (charge ? soldierTickRate : 0);
           return [{p,r,cost,charge}];
         });
-        const best = routes.filter(o=>o.p.legal).sort((a,b) => a.cost-b.cost ||
-          (a.p.id < b.p.id ? -1 : a.p.id > b.p.id ? 1 : 0))[0];
+        const legal = routes.filter(o=>o.p.legal).sort((a,b) => a.cost-b.cost ||
+          (a.p.id < b.p.id ? -1 : a.p.id > b.p.id ? 1 : 0));
+        let best = legal[0];
+        // At a full entrance another reachable strip may be free right now.
+        // Never move an actor across the map to fill an unused slot.
+        if (best && best.r.travelTicks===0 && best.p.free<u.width)
+          best = legal.find(o=>o.r.travelTicks===0 && o.p.free>=u.width) ?? best;
         if (!best) {
           const soon = routes.filter(o=>o.p.predictedBreak !== undefined)
-            .sort((a,b)=>Math.max(tick+a.cost,a.p.predictedBreak!) - Math.max(tick+b.cost,b.p.predictedBreak!))[0];
+            .sort((a,b)=>Math.max(tick+a.cost,a.p.predictedBreak!) - Math.max(tick+b.cost,b.p.predictedBreak!) ||
+              (a.p.id < b.p.id ? -1 : a.p.id > b.p.id ? 1 : 0))[0];
           if (soon) return {action:"stage",passage:soon.p.id};
           return {action:cavalry ? "wait" : "retask"};
         }

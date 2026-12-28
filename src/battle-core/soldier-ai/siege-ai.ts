@@ -94,6 +94,16 @@ export class SiegeAI {
       sortie:front.gate.sortie,reassign:recovery.reassign,inside:f.inside
     });
     const cityActors: CityActor[] = [];
+    // The spatial index can share one immutable candidate list among many soldiers.
+    // Keep both armies separate, and never carry stale targets across simulation steps.
+    type Foes = CityActor["foes"];
+    const lists = [new Map<Foes,Foes>(),new Map<Foes,Foes>()];
+    const last: (Foes|undefined)[] = [];
+    const same = (a:Foes,b:Foes) => {
+      if (a.length!==b.length) return false;
+      for (let i=0;i<a.length;i++) if (a[i].id!==b[i].id || a[i].node!==b[i].node) return false;
+      return true;
+    };
     for (const u of f.cityActors) {
       const alive = u.defender ? f.defendersAlive : f.alive;
       if (!alive.has(u.id) || front.busy.has(u.id) || front.landed.has(u.id) ||
@@ -103,7 +113,17 @@ export class SiegeAI {
       const route = front.routes.get(u.id);
       if (route && route.action !== "retask") continue;
       const enemies = u.defender ? attackers : f.defendersAlive;
-      const foes = u.foes.filter(v=>enemies.has(v.id));
+      const side = Number(u.defender);
+      const seen = lists[side];
+      let foes = seen.get(u.foes);
+      if (!foes) {
+        // Some adapters copy an entire team list per actor. Reuse only after exact comparison.
+        const prior = last[side];
+        if (prior && same(prior,u.foes)) foes=seen.get(prior);
+        foes ??= u.foes.filter(v=>enemies.has(v.id));
+        last[side]=u.foes;
+        seen.set(u.foes,foes);
+      }
       const task = tasks.get(u.regiment);
       const anchor = task?.action==="hold" || task?.action==="reserve";
       const goal = anchor ? u.node : task?.node ?? (recovery.reassign || front.gate.sortie ? undefined : u.goal);
