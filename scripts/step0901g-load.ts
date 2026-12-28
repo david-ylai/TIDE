@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
-import { step0811CourseTrial as trial } from "../src/idlearmy/data/v43-tactics";
+import { step0811CoordTrial as trial } from "../src/idlearmy/data/v43-tactics";
 import { SiegeAI, type SiegeSnapshot } from "../src/battle-core/soldier-ai/siege-ai";
 import type { CityActor, CityMap } from "../src/battle-core/soldier-ai/siege-city";
 import { soldierTickRate } from "../src/battle-core/soldier-ai/ai-config";

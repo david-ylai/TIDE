@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { step0811CourseTrial as trial } from "../src/idlearmy/data/v43-tactics";
+import { step0811CoordTrial as trial } from "../src/idlearmy/data/v43-tactics";
 import { SiegeCity, advanceStreet, type CityActor, type CityMap, type StreetState }
   from "../src/battle-core/soldier-ai/siege-city";
 import { SiegeRecovery, SiegeCommand, type Opportunity, type Force }

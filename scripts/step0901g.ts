@@ -2,7 +2,7 @@ import { SiegeAI, type SiegeSnapshot } from "../src/battle-core/soldier-ai/siege
 import type { SiegeSoldier } from "../src/battle-core/soldier-ai/siege-config";
 import type { Engine } from "../src/battle-core/soldier-ai/siege-engine";
 import assert from "node:assert/strict";
-import { step0811CourseTrial as trial } from "../src/idlearmy/data/v43-tactics";
+import { step0811CoordTrial as trial } from "../src/idlearmy/data/v43-tactics";
 import { SiegeCity, type CityActor, type CityMap } from "../src/battle-core/soldier-ai/siege-city";
 import { PassageRouter, type Entrant } from "../src/battle-core/soldier-ai/siege-routing";
 
