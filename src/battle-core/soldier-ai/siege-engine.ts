@@ -90,12 +90,14 @@ export class SiegeEngines {
     const damage = new Map<number,number>();
     const newlyBroken = new Set<string>();
     const newlyPassable = new Set<string>();
+    let structureDamage = 0;
     const wasDestroyed = this.destroyed;
     for (const shot of this.flying) {
       if (shot.due !== tick) continue;
       if (shot.structure !== undefined) {
         const s = this.objects.get(shot.structure)!;
         if (s.hp <= 0 || (this.gateOpen && s.kind === "gate")) continue;
+        structureDamage += Math.min(s.hp,shot.damage);
         s.hp = Math.max(0,s.hp-shot.damage);
         if (s.hp === 0) {
           if (s.kind === "gate") this.destroyed = true;
@@ -121,7 +123,7 @@ export class SiegeEngines {
       if (at <= tick) breaches.add(id);
       if (at === tick) newlyPassable.add(id);
     }
-    return { damage, collapsed:new Set(this.falls.keys()), breaches, newlyBroken, newlyPassable,
+    return { damage, structureDamage, inFlight:this.flying.length>0, collapsed:new Set(this.falls.keys()), breaches, newlyBroken, newlyPassable,
       gateDestroyed:this.destroyed, gateBrokenNow:!wasDestroyed && this.destroyed,
       collapsing:breaches.size < this.falls.size };
   }

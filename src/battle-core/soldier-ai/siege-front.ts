@@ -87,6 +87,6 @@ export class SiegeFront {
     // The router owns ground movement. A shoot order only holds position for the bow AI.
     for (const [id,route] of routes) if (route.action !== "shoot") wall.delete(id);
     this.pending = undefined;
-    return {...step,wall,fire,routes};
+    return {...step,wall,fire,routes,busy};
   }
 }

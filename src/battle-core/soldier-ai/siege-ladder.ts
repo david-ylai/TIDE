@@ -276,6 +276,6 @@ export class SiegeAssault {
       l.queue.sort((a,b) => rank(a)-rank(b));
       this.board(l, f.tick, arrived);
     }
-    return { gate, landed, dropAtBreach, assignments, builders };
+    return { gate, landed, dropAtBreach, assignments, builders, climbing };
   }
 }
