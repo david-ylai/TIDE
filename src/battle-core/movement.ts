@@ -102,6 +102,15 @@ export function createMovement(
     );
     const cavalrySweep = !!rules.cavalryTrial && unit.kind === "cavalry";
     const experimental = (protectBodies || cavalrySweep) && experimentalFrontage;
+    // A new objective behind a released rider or a firing line needs a
+    // turn in place. Bending the old leg by 60 degrees can trace a circle.
+    const steady=rules.soldierAI?.steadyCourse && !inFile && !terrain.highland &&
+      (unit.kind==="archer" || unit.kind==="cavalry" && unit.chargeSpent && !unit.chargeArmed);
+    if(steady && experimental && Math.abs(angleDelta(Math.atan2(dx,-dy),unit.heading))>Math.PI/2){
+      unit.facing=Math.atan2(dx,-dy);
+      unit.movementWait="turn";
+      return;
+    }
     if (experimental && terrain.traversal && !committedLeg) {
       const heading = Math.atan2(dx, -dy);
       const turn = angleDelta(heading, unit.heading), limit = B.facingTurnRate * dt * terrain.traversal.turnScale[unit.kind];
@@ -123,7 +132,7 @@ export function createMovement(
           bodyPathClear(unit, next, index, false, unit, true,
             experimental ? B.softCollision : 1, terrain.opposingPathScale, terrain.friendlyRadius);
       };
-      if (previousTravel && dx * previousTravel.x + dy * previousTravel.y < -.15 * distance *
+      if (!steady && previousTravel && dx * previousTravel.x + dy * previousTravel.y < -.15 * distance *
           Math.hypot(previousTravel.x, previousTravel.y)) {
         // An established leg can bend around traffic, but does not instantly
         // reverse into the following rank on a new short-waypoint decision.
@@ -784,8 +793,11 @@ export function createMovement(
           index, B.softCollision, rules.rangedLine);
         if (goal) {
           unit.movementIntent = "marching";
+          // Once the front fires, avoid a second steering pass around allies
+          // that reverses an already clear firing step or a short slot move.
+          const closing=!!rules.soldierAI?.steadyCourse && !!firing?.has(unit.squad) && !routed && !unit.garrison;
           advance(unit, goal, unit.stats.speed, dt, terrain, index, time, true, undefined,
-            false, false, true, previousTravel);
+            false, closing, true, previousTravel);
         }
         continue;
       }

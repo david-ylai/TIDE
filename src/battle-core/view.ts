@@ -55,7 +55,7 @@ class VisualSoldier implements BattleUnitView {
   get archetypeId() { return this.#source.archetypeId; }
   readonly #source: Soldier;
   readonly stats: Readonly<UnitStats>;
-  constructor(source: Soldier) {
+  constructor(source: Soldier, private readonly steadyCourse:boolean) {
     this.#source = source;
     this.stats = new VisualStats(source.stats);
     Object.freeze(this);
@@ -103,7 +103,14 @@ class VisualSoldier implements BattleUnitView {
     return this.#source.hp;
   }
   get heading() {
-    return this.#source.heading;
+    const u=this.#source;
+    // Display the marching spear along the intended step. Heading remains
+    // turn-limited in combat, including brace, thrust and interception.
+    if(this.steadyCourse && u.kind==="spearman" && u.moving && u.hp>0 && u.attackAt<0 && u.intendedTravel){
+      const {x,y}=u.intendedTravel;
+      if(Math.abs(y)>.15)return Math.atan2(x,-y);
+    }
+    return u.heading;
   }
   get hitUntil() {
     return this.#source.hitUntil;
@@ -165,9 +172,10 @@ const impactFields: readonly (keyof Omit<Impact, "projectilePath">)[] = [
 export function createBattleView(
   engine: Pick<BattleSimulation<SimulationDeployment, unknown>, "sessionId" | "time" | "tick" | "store" | "combat" | "events" | "result">,
   scene: BattleView["setup"],
+  steadyCourse=false,
 ): BattleView {
   const units: readonly BattleUnitView[] = Object.freeze(
-    engine.store.units.map((unit) => new VisualSoldier(unit)),
+    engine.store.units.map((unit) => new VisualSoldier(unit,steadyCourse)),
   );
   const impactViews = new WeakMap<Impact, BattleImpactView>();
   const alive = readonlyFields(engine.store.alive, [0, 1]);

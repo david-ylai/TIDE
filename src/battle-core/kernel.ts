@@ -56,6 +56,7 @@ export function createBattleKernel(rules: BattleRules, heroPolicy?: HeroCombatPo
   const terrainNavigation = createTerrainNavigation(rules);
   const terrain = createTerrain(rules, terrainNavigation, arrowTrajectory);
   return Object.freeze({
+    steadyCourse: !!rules.soldierAI?.steadyCourse,
     hz: rules.balance.hz,
     arrowTrajectory,
     timing,
