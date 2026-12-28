@@ -37,6 +37,7 @@ export class EffectiveFrontage implements ContactPlanner {
   private readonly orders = new Map<number, LineOrder>();
   private readonly zones = new Map<number, number>();
   private readonly frameAxes = new Map<number, Point>();
+  readonly firstMountedOpponent?: Map<number, number>;
   private readonly contacted = new Set<number>();
   private readonly firstContact = new Map<number, number>();
   private readonly routes = new Map<number, WindowRoute>();
@@ -63,6 +64,7 @@ export class EffectiveFrontage implements ContactPlanner {
     private readonly contactWrap = false, shared?: SharedFrontageRules, dynamic?: DynamicFrontageRules,
     readonly meleeBehaviors?: BattleRules["meleeBehaviors"], private readonly stableMountedRoute = false,
     private readonly ai?: BattleRules["soldierAI"]) {
+    if (ai?.mountedReentry) this.firstMountedOpponent = new Map();
     if (ai?.envelopment) this.maneuvers=[new Envelopment(),new Envelopment()];
     if (ai?.frontRank) this.ranks=[new FrontRank(),new FrontRank()];
     this.continuous = dynamic?.continuousSupport === true;
@@ -235,9 +237,12 @@ export class EffectiveFrontage implements ContactPlanner {
       if (this.regroup) for (const group of groups) {
         if (!this.contacted.has(group.squad.id)) continue;
         const actual = center(group.living);
+        const cmd = commands.get(group.squad.regimentId!);
+        const first = this.firstMountedOpponent?.get(group.squad.id);
+        const reenter = first !== undefined && !sides[other].some(p => p.squad.id === first);
         for (const u of group.living)
           this.applyRecovery(u, actual, index, terrain, claimed, time, ready.has(u.id), detachedStale.has(u.id),
-            !!commands.get(group.squad.regimentId!)?.mountedContact?.individualMelee);
+            !!cmd?.mountedContact?.individualMelee, reenter ? cmd?.targetSquad : undefined);
       }
       mark?.("fill");
       const expired=this.ranks?.[team].update(groups,commands,this.frameAxes,ready,this.orders,
@@ -254,10 +259,10 @@ export class EffectiveFrontage implements ContactPlanner {
   }
 
   private applyRecovery(u: Soldier, actual: Point, index: SpatialIndex, terrain: BattleTerrain,
-    claimed: Claim[], time: number, ready: boolean, stale: boolean, trackProgress = false) {
+    claimed: Claim[], time: number, ready: boolean, stale: boolean, trackProgress = false, reentryTarget?: number) {
     if (!this.recovery) return;
     const repair = this.recovery.order(u, actual, index, terrain, claimed, time, ready, stale,
-      behaviorOf(this, u)?.cohesionRadii, trackProgress || !!this.ai?.recovery && u.kind !== "cavalry", this.stableMountedRoute && trackProgress);
+      behaviorOf(this, u)?.cohesionRadii, trackProgress || !!this.ai?.recovery && u.kind !== "cavalry", this.stableMountedRoute && trackProgress, reentryTarget);
     if (repair.release || repair.leg) {
       this.releaseOrder(u);
       for (let i = claimed.length - 1; i >= 0; i--) if (claimed[i].owner === u.id) claimed.splice(i, 1);

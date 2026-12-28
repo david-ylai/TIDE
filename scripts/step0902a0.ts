@@ -1,16 +1,24 @@
 import { strict as assert } from "node:assert";
-import { step0811CoordTrial, step0811CourseTrial } from "../src/idlearmy/data/v43-tactics";
+import { step0811CoordTrial, step0811CourseTrial, step0902ReentryTrial } from "../src/idlearmy/data/v43-tactics";
 import { fixedBattle, fixedDeployments } from "./step08-scenes";
 
-function trace(name:string, version:27|28) {
+function trace(name:string, version:27|28|29) {
   const [key,override]=name.split(":");
   const seed=override?Number(override):key.startsWith("G")?43:0;
-  const b=fixedBattle(key,seed,version===27?step0811CoordTrial:step0811CourseTrial);
+  const b=fixedBattle(key,seed,version===27?step0811CoordTrial:version===28?step0811CourseTrial:step0902ReentryTrial);
   const units=b.store.units, riders=units.filter(u=>u.kind==="cavalry");
+  let repeats=0, secondHits=0;
+  const rounds=new Map<number,number>();
   const first=new Map<number,{tick:number;enemy:number}>();
   const wipe=new Map<number,number>();
   const hits=new Map<number,{tick:number;enemy:number;target:number}[]>();
   b.events.subscribe(e=>{
+    if(e.type==="chargeImpact" && e.sourceId!==null){
+      const u=units[e.sourceId], round=u.chargeRound!;
+      if(rounds.get(u.id)===round)secondHits++;
+      else if(round>1)repeats++;
+      rounds.set(u.id,round);
+    }
     if(e.type!=="damage" || e.amount<=0 || e.sourceId===null || e.targetId===null)return;
     const u=units[e.sourceId],v=units[e.targetId];
     if(u.kind!=="cavalry" || u.team===v.team || v.squad<0)return;
@@ -54,7 +62,7 @@ function trace(name:string, version:27|28) {
     const end=encounter && wipe.get(encounter.enemy);
     return {id:u.id,squad:u.squad,team:u.team,r:u.stats.radius,encounter,end,hits:hits.get(u.id)??[],frames:tracks[i]};
   });
-  return {name,version,hz:b.hz,ticks:b.tick,win:b.result.winnerArmyId,rows};
+  return {name,version,ridersHit:rounds.size,repeats,secondHits,hz:b.hz,ticks:b.tick,win:b.result.winnerArmyId,rows};
 }
 
 type Row=ReturnType<typeof trace>["rows"][number];
@@ -106,7 +114,13 @@ function measure(row:Row, ticks:number, hz:number){
       path:moves.reduce((sum,p)=>sum+distance(frames[p.t-2],p),0),
       net:distance(frames[from-1],frames[to-1])};
   });
-  return {id,squad,encounter,end,last,eligible,direct,mixed,order:after[0]?.order,
+  const delay=eligible && next!==undefined && next<=until ? next-wipe : undefined;
+  // W+1 to the step before the next hit. Exclude windup, control and charge tails from stationary counts.
+  const waiting=after.filter(p=>p.t<(next??Infinity));
+  const turnWait=waiting.filter(p=>p.wait==="turn").length;
+  const bodyWait=waiting.filter(p=>p.wait==="body").length;
+  const stationary=waiting.filter(p=>distance(p,frames[p.t-2])<.12 && free(p)).length;
+  return {delay,turnWait,bodyWait,stationary,id,squad,encounter,end,last,eligible,direct,mixed,order:after[0]?.order,
     observed:after.length>0,assigned:after[0]?.valid===true,lock,locked:lock!==undefined && lock<=until,next,
     hit:next!==undefined && next<=until,censored:last<until && next===undefined,
     windows,bouts};
@@ -120,6 +134,10 @@ function report(b:ReturnType<typeof trace>){
   const bouts=active.flatMap(u=>u.bouts);
   const sum=(k:keyof typeof rows[number]["windows"])=>rows.reduce((s,u)=>s+u.windows[k],0);
   const counts={
+    ridersHit:b.ridersHit,secondHits:b.secondHits,repeats:b.repeats,
+    hitDelay:active.reduce((n,u)=>n+(u.delay??0),0),
+    turnWait:active.reduce((n,u)=>n+u.turnWait,0),bodyWait:active.reduce((n,u)=>n+u.bodyWait,0),
+    stationary:active.reduce((n,u)=>n+u.stationary,0),
     before:sum("before"),crossing:sum("crossing"),after:sum("after"),late:sum("late"),
     squads:new Set(active.map(u=>u.squad)).size,eligible:active.length,
     observed:active.filter(u=>u.observed).length,assigned:active.filter(u=>u.assigned).length,
@@ -133,19 +151,30 @@ function report(b:ReturnType<typeof trace>){
   };
   assert(counts.assigned<=counts.observed && counts.observed<=counts.eligible);
   if(name==="K6")assert.equal(counts.eligible,0);
+  if(version===29 && name==="T1"){
+    const rider=active.find(u=>u.id===54);
+    assert(rider && !rider.bouts.length && rider.next!==undefined);
+  }
+  if(version===29 && name==="G7")assert(active.some(u=>u.id===271 && u.hit));
   return {name,version,hz,ticks,win,counts,
-    examples:rows.filter(u=>u.bouts.length || String(u.id)===process.env.RIDER)};
+    examples:rows.filter(u=>process.env.ALL_RIDERS==="1" || u.bouts.length || String(u.id)===process.env.RIDER)};
 }
 
 const args=process.argv.slice(2);
-for(const version of [27,28] as const){
+const versions=process.env.REENTRY==="1" ? [29] as const : [27,28] as const;
+for(const version of versions){
   const totals:Record<string,number>={};
   for(const name of args.length?args:fixedDeployments){
     const result=report(trace(name,version));
     console.log(JSON.stringify(result));
     for(const [key,value] of Object.entries(result.counts))totals[key]=(totals[key]??0)+value;
   }
-  if(!args.length){
+  if(!args.length && version===29){
+    // Compare to A.0 V28. Do not accept fewer loops at the cost of losing contacts.
+    assert.equal(totals.eligible,232);
+    assert(totals.bouts<7 && totals.hits>=145 && totals.repeats>=7);
+    assert.equal(totals.assigned,totals.observed);
+  } else if(!args.length){
     // Fixed reference only. A future ruleset must use a separate baseline.
     assert.equal(totals.before+totals.crossing+totals.after+totals.late,version===27?135:72);
     assert.deepEqual([totals.eligible,totals.after,totals.bouts,totals.cleanLoops],
