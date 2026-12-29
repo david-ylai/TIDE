@@ -1,3 +1,5 @@
+import { closingRange, closingStrike } from "./soldier-ai/closing-strike";
+import { pressureLegClear } from "./frontage-pressure";
 import { rollingTurn } from "./soldier-ai/rolling-turn";
 import type { MovementMark } from "./observation";
 import { BattleRecovery } from "./soldier-ai/battle-recovery";
@@ -675,6 +677,32 @@ export function createMovement(
         const forward = line.forward;
         const allowed = forward ? (target: Soldier) => forwardOf(unit, target, forward) && (!thrust || thrust(target)) : thrust;
         let target = lock && (!allowed || allowed(lock)) && canStrike(unit, lock, terrain, reach) ? lock : undefined;
+        // Once the original opponent is gone, a fully armed rider may
+        // finish its run through a clear opening in the assigned front.
+        if (rules.soldierAI?.closingStrike && unit.chargeGoal && unit.chargeArmed && !target &&
+            time >= unit.cooldown && line.stage === "engage" && !line.maneuver && !forward &&
+            !line.reservation && arbiter?.task(unit.id) !== "reserve" &&
+            !terrain.passages?.squads.has(unit.squad) && command?.targetSquad !== undefined) {
+          const first = contactLine?.firstMountedOpponent?.get(unit.squad);
+          const foes = first !== undefined && !bySquad.has(first) ? bySquad.get(command.targetSquad)?.living : undefined;
+          if (foes?.length) {
+            const claims = (id: number) => index.targetClaims(id);
+            const limit = closingRange(foes, claims);
+            if (limit && !nearestAttackTarget(unit, terrain, index, reach)) {
+              const plan = closingStrike(unit, foes, limit, rules.charge.maxTurn, claims,
+                foe => !lethal?.has(foe.id) && terrain.canAttack(unit, foe, false),
+                foe => meleeApproach(unit, foe, reach),
+                point => pressureLegClear(unit, unit, point, terrain, index, B.softCollision));
+              if (plan) {
+                index.changeTarget(unit, plan.foe.id);
+                unit.movementIntent = "engaging";
+                advance(unit, plan.point, unit.stats.speed, dt, terrain, index, time,
+                  true, undefined, false, true, false, previousTravel);
+                continue;
+              }
+            }
+          }
+        }
         const holdingLock = !line.pressure && contactLine?.stable && lock && lock.hp > 0 && (!allowed || allowed(lock)) &&
           Math.hypot(lock.x - unit.x, lock.y - unit.y) <= reach + lock.stats.radius + unit.stats.radius * 0.5 &&
           terrain.canAttack(unit, lock, false) && time < unit.thinkAt;

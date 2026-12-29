@@ -15,7 +15,7 @@ import type { step0811CoordTrial } from "../src/idlearmy/data/v43-tactics";
 export const fixedDeployments = ["K4","T4","G6","K3","K4out","K4m","K3m","T4m","K1","K2","K5","K6",
   "T1","T2","T3","T5","U3","U4","U7","K4:17","T4:17","G1","G2","G3","G4","G5","G7","G8","G9","G10","E1","E1m"];
 
-export function fixedBattle(key:string, seed:number, configuration:typeof step0811CoordTrial) {
+export function fixedBattle(key:string, seed:number, configuration:typeof step0811CoordTrial, reverseBlue = false) {
   if (!key.startsWith("G")) {
     const k=key.slice(0,2);
     if (k==="U3"||k==="U4"||k==="U7"){
@@ -45,7 +45,9 @@ export function fixedBattle(key:string, seed:number, configuration:typeof step08
   }
   const no=Number(key.slice(1));
   const stage=stages[no-1],map=field(stage.map),blue=defaults("blue");
-  const layout=automatic(map,blue.map(f=>f.formationId),"left");
+  // Perturb slot allocation without changing roster, unit IDs or update order.
+  const ids=blue.map(f=>f.formationId);
+  const layout=automatic(map,reverseBlue ? ids.reverse() : ids,"left");
   return new ArmyBattle({
     configuration, scene:{terrain:"plains"}, seed,
     armies:[deploy(blue,"left",map,layout),deploy(stage.army,"right",map,stage.positions)],
