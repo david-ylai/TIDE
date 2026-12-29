@@ -1,11 +1,11 @@
 import { strict as assert } from "node:assert";
-import { step0811CoordTrial, step0811CourseTrial, step0902ReentryTrial, step0902TurnTrial } from "../src/idlearmy/data/v43-tactics";
+import { step0811CoordTrial, step0811CourseTrial, step0902ReentryTrial, step0902TurnTrial, step0902RunupTrial } from "../src/idlearmy/data/v43-tactics";
 import { fixedBattle, fixedDeployments } from "./step08-scenes";
 
-function trace(name:string, version:27|28|29|30) {
+function trace(name:string, version:27|28|29|30|31) {
   const [key,override]=name.split(":");
   const seed=override?Number(override):key.startsWith("G")?43:0;
-  const b=fixedBattle(key,seed,version===27?step0811CoordTrial:version===28?step0811CourseTrial:version===29?step0902ReentryTrial:step0902TurnTrial);
+  const b=fixedBattle(key,seed,version===27?step0811CoordTrial:version===28?step0811CourseTrial:version===29?step0902ReentryTrial:version===30?step0902TurnTrial:step0902RunupTrial);
   const units=b.store.units, riders=units.filter(u=>u.kind==="cavalry");
   let repeats=0, secondHits=0;
   const rounds=new Map<number,number>();
@@ -166,7 +166,7 @@ function report(b:ReturnType<typeof trace>){
 }
 
 const args=process.argv.slice(2);
-const versions=process.env.ROLLING_TURN==="1" ? [30] as const : process.env.REENTRY==="1" ? [29] as const : [27,28] as const;
+const versions=process.env.RUNUP31==="1" ? [31] as const : process.env.ROLLING_TURN==="1" ? [30] as const : process.env.REENTRY==="1" ? [29] as const : [27,28] as const;
 for(const version of versions){
   const totals:Record<string,number>={};
   for(const name of args.length?args:fixedDeployments){
@@ -184,6 +184,12 @@ for(const version of versions){
     assert(totals.turnWait<1720 && totals.stationary<2888 && totals.hits>=149);
     assert.equal(totals.eligible,232);
     assert.equal(totals.assigned,totals.observed);
+  } else if(!args.length && version===31){
+    // V30 had 4 repeat rounds, 135 follow-through hits and 8 folded windows.
+    assert.equal(totals.eligible,232);
+    assert.equal(totals.assigned,totals.observed);
+    assert(totals.repeats>=7 && totals.secondHits>=135 && totals.hits>=158);
+    assert(totals.bouts<=4 && totals.after<8);
   } else if(!args.length){
     // Fixed reference only. A future ruleset must use a separate baseline.
     assert.equal(totals.before+totals.crossing+totals.after+totals.late,version===27?135:72);

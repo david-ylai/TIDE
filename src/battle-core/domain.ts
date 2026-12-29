@@ -128,7 +128,7 @@ export interface Soldier extends Point {
   chargeArmed?: boolean;
   chargeSpent?: boolean;
   chargeRound?: number;
-  chargeGoal?: Point;
+  chargeGoal?: Point & { approach?: Point };
   coast?: { heading: number; remaining: number; total: number; until?: number };
   coastingStep?: boolean;
   followThrough?: { first: number; heading: number; until: number; attackId?: number; remaining: number };

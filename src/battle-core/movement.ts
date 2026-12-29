@@ -108,7 +108,8 @@ export function createMovement(
     const steady=rules.soldierAI?.steadyCourse && !inFile && !terrain.highland &&
       (unit.kind==="archer" || unit.kind==="cavalry" && unit.chargeSpent && !unit.chargeArmed);
     const turnPlan = steady && experimental && unit.mountedTurn && terrain.traversal ?
-      rollingTurn(unit.mountedTurn, unit.heading, Math.atan2(dx, -dy), step, B.facingTurnRate * dt) : undefined;
+      rollingTurn(unit.mountedTurn, unit.heading, Math.atan2(dx, -dy), step, B.facingTurnRate * dt,
+        !!rules.soldierAI?.continuousRunup && unit.chargeDistance > 0) : undefined;
     if (turnPlan) {
       unit.facing = turnPlan.heading;
       if (!turnPlan.step) {
@@ -716,6 +717,21 @@ export function createMovement(
           index.changeTarget(unit, holdingLock ? lock.id : -1);
           if (approaching && (!holdingLock || keepFormation)) {
             unit.movementIntent = "repositioning";
+            // Only an established repeat run can borrow a local bearing. For
+            // slots with no foe ID, do not infer a target after a >90° bend.
+            if (rules.soldierAI?.continuousRunup && unit.chargeGoal && unit.chargeRound &&
+                unit.chargeDistance >= B.chargeRunup / 2 && !terrain.passages?.squads.has(unit.squad) &&
+                ((line.reengaging && line.approachTarget !== undefined) ||
+                  (line.stage === "engage" && line.role === "rank" && (unit.chargeTurn ?? 0) <= 90))) {
+              const first = contactLine?.firstMountedOpponent?.get(unit.squad);
+              if (first !== undefined && !bySquad.has(first)) {
+                const foe = line.approachTarget === undefined
+                  ? index.nearest(unit, B.chargeRunup / 2 + 2 * unit.stats.radius)
+                  : store.get(line.approachTarget);
+                if (foe && foe.hp > 0 && foe.team !== unit.team && terrain.canAttack(unit, foe, false))
+                  unit.chargeGoal.approach = { x: foe.x, y: foe.y };
+              }
+            }
             const detour = line.stage ? !contactWrap && !line.pressure && (line.stage === "engage" || line.stage === "breakthrough")
               : contactLine?.activeFronts ? line.role === "rank" || line.role === "fill"
               : !contactLine?.stable || line.role === "extension" || line.role === "fill";
