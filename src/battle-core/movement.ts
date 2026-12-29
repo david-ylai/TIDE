@@ -1,3 +1,4 @@
+import { rollingTurn } from "./soldier-ai/rolling-turn";
 import type { MovementMark } from "./observation";
 import { BattleRecovery } from "./soldier-ai/battle-recovery";
 import { coastStep } from "./soldier-ai/charge-waves";
@@ -106,12 +107,24 @@ export function createMovement(
     // turn in place. Bending the old leg by 60 degrees can trace a circle.
     const steady=rules.soldierAI?.steadyCourse && !inFile && !terrain.highland &&
       (unit.kind==="archer" || unit.kind==="cavalry" && unit.chargeSpent && !unit.chargeArmed);
-    if(steady && experimental && Math.abs(angleDelta(Math.atan2(dx,-dy),unit.heading))>Math.PI/2){
+    const turnPlan = steady && experimental && unit.mountedTurn && terrain.traversal ?
+      rollingTurn(unit.mountedTurn, unit.heading, Math.atan2(dx, -dy), step, B.facingTurnRate * dt) : undefined;
+    if (turnPlan) {
+      unit.facing = turnPlan.heading;
+      if (!turnPlan.step) {
+        unit.movementWait = "turn";
+        return;
+      }
+      dx = Math.sin(turnPlan.heading);
+      dy = -Math.cos(turnPlan.heading);
+      distance = 1;
+      step = turnPlan.step;
+    } else if(steady && experimental && Math.abs(angleDelta(Math.atan2(dx,-dy),unit.heading))>Math.PI/2){
       unit.facing=Math.atan2(dx,-dy);
       unit.movementWait="turn";
       return;
     }
-    if (experimental && terrain.traversal && !committedLeg) {
+    if (!turnPlan && experimental && terrain.traversal && !committedLeg) {
       const heading = Math.atan2(dx, -dy);
       const turn = angleDelta(heading, unit.heading), limit = B.facingTurnRate * dt * terrain.traversal.turnScale[unit.kind];
       if (Math.abs(turn) > limit) {
@@ -145,7 +158,7 @@ export function createMovement(
         dx = Math.cos(heading); dy = Math.sin(heading); distance = 1;
       }
       if (!legalStep(dx / distance * step, dy / distance * step)) {
-        if (!engaging) {
+        if (turnPlan || !engaging) {
           if (experimental) unit.movementWait = terrain.canMove(unit, {
             x: unit.x + dx / distance * step, y: unit.y + dy / distance * step,
           }, unit.stats.radius) ? "body" : "terrain";
@@ -401,6 +414,8 @@ export function createMovement(
     }
     for (const unit of store.units) {
       if (rules.soldierAI?.recovery && unit.attackAt>=0) unit.stuck=undefined;
+      const previousSide = unit.movementWait === "turn" ? unit.mountedTurn : undefined;
+      if (unit.mountedTurn) unit.mountedTurn = undefined;
       const previousTravel = contactWrap && unit.moving ? unit.intendedTravel : undefined;
       unit.prevX = unit.x;
       if (contactLine?.stable) unit.supportForward = undefined;
@@ -451,6 +466,16 @@ export function createMovement(
         continue;
       }
       const command = unit.regimentId ? regiments?.commands.get(unit.regimentId) : undefined;
+      if (rules.soldierAI?.rollingTurn && unit.kind === "cavalry" && unit.chargeSpent && !unit.chargeArmed &&
+          unit.attackAt < 0 && !unit.recharge && !unit.coastingStep && !terrain.highland &&
+          !terrain.passages?.squads.has(unit.squad) && command?.targetSquad !== undefined) {
+        const first = contactLine?.firstMountedOpponent?.get(unit.squad);
+        const next = bySquad.get(command.targetSquad);
+        if (first !== undefined && !bySquad.has(first) && next && next.squad.team !== unit.team) {
+          unit.mountedTurn = { squad: command.targetSquad, bearing: Math.atan2(next.x-unit.x, unit.y-next.y),
+            previous: previousSide?.squad === command.targetSquad ? previousSide.side : undefined };
+        }
+      }
       const contact = command?.mountedContact;
       // Arrival of the lead rank releases the march route, not every rider's
       // momentum. Only an existing run-up may finish during the tail window.

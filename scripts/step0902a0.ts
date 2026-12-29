@@ -1,11 +1,11 @@
 import { strict as assert } from "node:assert";
-import { step0811CoordTrial, step0811CourseTrial, step0902ReentryTrial } from "../src/idlearmy/data/v43-tactics";
+import { step0811CoordTrial, step0811CourseTrial, step0902ReentryTrial, step0902TurnTrial } from "../src/idlearmy/data/v43-tactics";
 import { fixedBattle, fixedDeployments } from "./step08-scenes";
 
-function trace(name:string, version:27|28|29) {
+function trace(name:string, version:27|28|29|30) {
   const [key,override]=name.split(":");
   const seed=override?Number(override):key.startsWith("G")?43:0;
-  const b=fixedBattle(key,seed,version===27?step0811CoordTrial:version===28?step0811CourseTrial:step0902ReentryTrial);
+  const b=fixedBattle(key,seed,version===27?step0811CoordTrial:version===28?step0811CourseTrial:version===29?step0902ReentryTrial:step0902TurnTrial);
   const units=b.store.units, riders=units.filter(u=>u.kind==="cavalry");
   let repeats=0, secondHits=0;
   const rounds=new Map<number,number>();
@@ -151,6 +151,11 @@ function report(b:ReturnType<typeof trace>){
   };
   assert(counts.assigned<=counts.observed && counts.observed<=counts.eligible);
   if(name==="K6")assert.equal(counts.eligible,0);
+  if(version===30){
+    if(name==="G2")assert(counts.turnWait<128 && counts.hits>=7);
+    if(name==="T1")assert(active.some(u=>u.id===54 && u.hit && !u.bouts.length));
+    if(name==="G7")assert([265,271].every(id=>active.some(u=>u.id===id && u.hit)));
+  }
   if(version===29 && name==="T1"){
     const rider=active.find(u=>u.id===54);
     assert(rider && !rider.bouts.length && rider.next!==undefined);
@@ -161,7 +166,7 @@ function report(b:ReturnType<typeof trace>){
 }
 
 const args=process.argv.slice(2);
-const versions=process.env.REENTRY==="1" ? [29] as const : [27,28] as const;
+const versions=process.env.ROLLING_TURN==="1" ? [30] as const : process.env.REENTRY==="1" ? [29] as const : [27,28] as const;
 for(const version of versions){
   const totals:Record<string,number>={};
   for(const name of args.length?args:fixedDeployments){
@@ -173,6 +178,11 @@ for(const version of versions){
     // Compare to A.0 V28. Do not accept fewer loops at the cost of losing contacts.
     assert.equal(totals.eligible,232);
     assert(totals.bouts<7 && totals.hits>=145 && totals.repeats>=7);
+    assert.equal(totals.assigned,totals.observed);
+  } else if(!args.length && version===30){
+    // V29 comparison. Waiting less must not cost follow-up hits.
+    assert(totals.turnWait<1720 && totals.stationary<2888 && totals.hits>=149);
+    assert.equal(totals.eligible,232);
     assert.equal(totals.assigned,totals.observed);
   } else if(!args.length){
     // Fixed reference only. A future ruleset must use a separate baseline.

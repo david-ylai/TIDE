@@ -163,7 +163,9 @@ export function createMotion(
       }
       if (u.facing !== undefined) {
         const delta = angleDelta(u.facing, u.heading);
-        const turn = B.facingTurnRate * dt * (terrain.traversal?.turnScale[u.kind] ?? 1);
+        // Only ordinary post-contact steering gets the full base yaw rate.
+        const rolling = u.mountedTurn?.active;
+        const turn = B.facingTurnRate * dt * (rolling ? 1 : terrain.traversal?.turnScale[u.kind] ?? 1);
         u.heading += Math.max(-turn, Math.min(turn, delta));
       }
       if (u.kind === "spearman") {
