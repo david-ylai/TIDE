@@ -3,7 +3,7 @@ import type { DynamicFrontageRules } from "./front-bearing";
 import type { SpatialIndex } from "./spatial-index";
 import type { BattleTerrain } from "./terrain";
 import { pressureLegClear } from "./frontage-pressure";
-import { mountedCourse, continueApproach, type MountedCourse } from "./soldier-ai/mounted-reentry";
+import { canSkipRearPoint, mountedCourse, continueApproach, type MountedCourse } from "./soldier-ai/mounted-reentry";
 import { rejoinRoute, type RejoinRules } from "./front-rejoin";
 
 type Claim = { point: Point; radius: number; owner?: number };
@@ -19,7 +19,7 @@ const angles = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6].map(a => a * Math.PI / 
 export class FrontRecovery {
   private readonly waiting = new Map<number, Idle>();
   constructor(private readonly timing: NonNullable<DynamicFrontageRules["recovery"]>, private readonly soft: number,
-    private readonly rejoin?: RejoinRules) {}
+    private readonly rejoin?: RejoinRules, private readonly stableApproach = false) {}
 
   reset(id: number) { this.waiting.delete(id); }
 
@@ -68,7 +68,13 @@ export class FrontRecovery {
     if (state.leg) {
       const leg = state.leg;
       const arrived = distance(leg.advance, unit) < unit.stats.radius * .34;
-      if (arrived) leg.advance = leg.following?.shift() ?? leg.space;
+      // Keep the entry into a long detour intact. Near the exit, consume
+      // at most one rear point and only with a clear, unclaimed next leg.
+      const next = leg.following && leg.following.length <= 2 ? leg.following[0] : undefined;
+      const skip = this.stableApproach && !arrived && next &&
+        canSkipRearPoint(unit, reentryTarget, leg.foe, leg.advance, next) &&
+        available(next) && clear(unit, next);
+      if (arrived || skip) leg.advance = leg.following?.shift() ?? leg.space;
       const useful = leg.following ? leg.foe.hp > 0 && distance(unit, leg.space) > unit.stats.radius * .34 : inReach(leg.space, leg.foe);
       if (stableLeg) {
         const remaining = distance(unit, leg.advance);

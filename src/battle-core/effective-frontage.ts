@@ -71,7 +71,7 @@ export class EffectiveFrontage implements ContactPlanner {
     this.regroup = dynamic?.rejoin !== undefined;
     if (shared) this.shared = new SharedFrontage(shared, softCollision, this.continuous);
     if (dynamic) this.bearing = new FrontBearing(dynamic);
-    if (dynamic?.recovery) this.recovery = new FrontRecovery(dynamic.recovery, softCollision, dynamic.rejoin);
+    if (dynamic?.recovery) this.recovery = new FrontRecovery(dynamic.recovery, softCollision, dynamic.rejoin, ai?.stableApproach);
   }
   get(id: number) { return this.orders.get(id); }
   inspect() {

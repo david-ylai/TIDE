@@ -732,6 +732,15 @@ export function createMovement(
                   unit.chargeGoal.approach = { x: foe.x, y: foe.y };
               }
             }
+            // Only ordinary close wing slots may brake earlier. Leave explicit
+            // gap and flank maneuvers to the existing planner.
+            if (rules.soldierAI?.stableApproach && unit.mountedTurn && line.stage === "engage" &&
+                line.role === "outer" && !line.maneuver && unit.chargeDistance >= unit.stats.radius) {
+              const dx = line.point.x - unit.x, dy = line.point.y - unit.y;
+              const bearing = unit.mountedTurn.bearing;
+              unit.mountedTurn.rearWing = Math.hypot(dx, dy) <= 2.5 * unit.stats.radius &&
+                dx * Math.sin(bearing) - dy * Math.cos(bearing) < 0;
+            }
             const detour = line.stage ? !contactWrap && !line.pressure && (line.stage === "engage" || line.stage === "breakthrough")
               : contactLine?.activeFronts ? line.role === "rank" || line.role === "fill"
               : !contactLine?.stable || line.role === "extension" || line.role === "fill";

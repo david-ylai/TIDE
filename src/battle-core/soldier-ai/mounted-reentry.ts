@@ -33,3 +33,23 @@ export function continueApproach(unit: Soldier, foe: Soldier, direction: Point, 
     if (legal(step)) return step;
   }
 }
+
+// Reuse the last step's formation bearing only under the same live order.
+// The caller checks occupancy and terrain before advancing the existing path.
+export function canSkipRearPoint(unit: Soldier, order: number | undefined, foe: Soldier,
+  point: Point, next: Point): boolean {
+  const turn = unit.mountedTurn, radius = unit.stats.radius;
+  if (!turn || turn.squad !== order || unit.kind !== "cavalry" || !unit.moving ||
+      !unit.chargeSpent || unit.chargeArmed || unit.chargeDistance >= 2 * radius ||
+      foe.hp <= 0 || foe.team === unit.team) return false;
+
+  const dx = point.x - unit.x, dy = point.y - unit.y;
+  if (Math.hypot(dx, dy) > radius || Math.cos(Math.atan2(dx, -dy) - turn.bearing) >= -.5)
+    return false;
+  // Outside local melee planning, trim a rear corner only when the waypoint
+  // leads away from the enemy and its successor turns back toward that enemy.
+  const gap = Math.hypot(foe.x - unit.x, foe.y - unit.y);
+  const detour = Math.hypot(foe.x - point.x, foe.y - point.y);
+  return gap > 14 * radius && detour > gap &&
+    Math.hypot(foe.x - next.x, foe.y - next.y) < detour;
+}

@@ -27,7 +27,8 @@ export function rollingTurn(state: NonNullable<Soldier["mountedTurn"]>, heading:
   // settleMotion applies the same angular limit to both moving and still riders.
   // While braking, a small rearward arc can take the rider back across
   // the same waypoint. Turn in place until the step is useful again.
-  const backward = braking && Math.cos(course - state.bearing) < 0 && gain < .5;
+  const threshold = state.rearWing ? Math.SQRT1_2 : .5;
+  const backward = braking && Math.cos(course - state.bearing) < 0 && gain < threshold;
   if (stride < .5 || backward) return { heading: heading + side * Math.PI / 2, step: 0 };
   return { heading: course, step: stride };
 }
