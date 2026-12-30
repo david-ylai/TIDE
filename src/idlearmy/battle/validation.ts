@@ -165,7 +165,8 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     invalid("rules.highlandBowAscent");
   if (rules.soldierAI !== undefined) {
     const ai = rules.soldierAI;
-    if (!ai || (ai.mountedHandoff !== undefined && (ai.mountedHandoff !== true || !ai.mountedRoutes)) ||
+    if (!ai || (ai.mountedFocus !== undefined && (ai.mountedFocus !== true || !ai.mountedHandoff)) ||
+        (ai.mountedHandoff !== undefined && (ai.mountedHandoff !== true || !ai.mountedRoutes)) ||
         (ai.mountedRoutes !== undefined && (ai.mountedRoutes !== true || !ai.mountedContinuity)) ||
         (ai.mountedContinuity !== undefined && (ai.mountedContinuity !== true || !ai.pursuitRecovery)) ||
         (ai.pursuitRecovery !== undefined && (ai.pursuitRecovery !== true || !ai.forwardTransit)) ||

@@ -1,6 +1,7 @@
 import { adjacentArcher, continueMarch } from "./soldier-ai/mounted-continuity";
 import { closingRange, closingStrike } from "./soldier-ai/closing-strike";
 import { pressureLegClear } from "./frontage-pressure";
+import { focusStep } from "./soldier-ai/mounted-focus";
 import { approachHandoff, resumeRun } from "./soldier-ai/mounted-handoff";
 import { openRoute } from "./soldier-ai/mounted-routes";
 import { recoveryStep, slotBearing } from "./soldier-ai/pursuit-recovery";
@@ -902,7 +903,13 @@ export function createMovement(
               approachHandoff(unit, unit.mountedTurn, lastTurn, line.point,
                 line.approachTarget === undefined ? undefined : store.get(line.approachTarget), blocked,
                 p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision)) : undefined;
-            advance(unit, handoff ?? line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false,
+            const focus = !handoff && rules.soldierAI?.mountedFocus && unit.mountedTurn &&
+              line.stage === "engage" && line.role === "rank" && !line.forward && !line.maneuver ?
+              focusStep(unit, unit.mountedTurn, lastTurn, line.point,
+                line.approachTarget === undefined ? undefined : store.get(line.approachTarget),
+                () => index.nearest(unit, 4 * unit.stats.radius),
+                p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision)) : undefined;
+            advance(unit, focus ?? handoff ?? line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false,
               !!line.forward || !!contactLine?.activeFronts,
               (!contact || !!rules.cavalryTrial?.stableMeleeRoute && !!unit.chargeSpent && !!line.reengaging) &&
                 pressure && !!line.stage && line.stage !== "prepare", previousTravel);
