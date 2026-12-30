@@ -27,8 +27,17 @@ export class DynamicTargeting {
       this.hits.set(change.unit.id,{id:change.sourceId,time:change.time,pending:true});
   }
 
-  update(u:Soldier,store:SoldierStore,index:SpatialIndex,terrain:BattleTerrain,time:number,tick:number,budget?:AttackBudget) {
-    if(u.hero || u.garrison || !u.regimentId || u.attackAt>=0 || u.preparingPike ||
+  canRecover(u:Soldier,terrain:BattleTerrain) {
+    return this.rules.soldierAI?.pursuitRecovery && u.kind==="cavalry" && u.chargeSpent && !u.chargeArmed &&
+      !u.hero && !u.garrison && !!u.regimentId && !terrain.highland && !terrain.passages?.squads.has(u.squad);
+  }
+
+  update(u:Soldier,store:SoldierStore,index:SpatialIndex,terrain:BattleTerrain,time:number,tick:number,budget?:AttackBudget,
+    retry=false) {
+    // Search immediately during a lost windup. Keep the pending attack and
+    // public target intact until combat cancels that specific attack ID.
+    const preview=u.attackAt>=0 && this.canRecover(u,terrain) && (store.get(u.attackTarget)?.hp ?? 0)<=0;
+    if(u.hero || u.garrison || !u.regimentId || (u.attackAt>=0 && !preview) || u.preparingPike ||
       u.followThrough || u.recharge || u.ranged?.mode==="retreating") return;
     const lock=this.locks.get(u.id);
     const hit=this.hits.get(u.id);
@@ -45,7 +54,7 @@ export class DynamicTargeting {
     // Respect released movement orders and ranged firing positions. A melee lock
     // that just became illegal can be replaced at contact without a new order.
     const released=u.kind==="archer" || !previous || previous.id!==u.target;
-    if(!valid(proposed) && released && !blocked && !hit?.pending) {
+    if(!preview && !retry && !valid(proposed) && released && !blocked && !hit?.pending) {
       this.locks.delete(u.id);
       return;
     }
@@ -59,7 +68,7 @@ export class DynamicTargeting {
     if(current && current===previous && lock && tick<lock.next && !urgent) {
       lock.front=front;
       lock.blocked=blocked;
-      if(time>=u.cooldown) this.bind(u,current,index);
+      if(!preview && (retry || time>=u.cooldown)) this.bind(u,current,index);
       return;
     }
     const attacker=hit && time-hit.time<=.5 ? hit.id : -1;
@@ -89,8 +98,8 @@ export class DynamicTargeting {
     const emergency=urgent && (best.id===attacker || (blocked && front.has(best.id)) || best.chargeArmed===true);
     if(current && !beatsLock(high,held,emergency)) best=current;
     this.locks.set(u.id,{id:best.id,next:tick+this.rules.balance.hz/4,front,blocked});
-    // Evaluate during cooldown, applying the decision only at attack readiness.
-    if(time>=u.cooldown) this.bind(u,best,index);
+    // A cancelled strike may bind during cooldown. Starting the next strike still requires readiness.
+    if(!preview && (retry || time>=u.cooldown)) this.bind(u,best,index);
   }
 
   private bind(u:Soldier,v:Soldier,index:SpatialIndex) {

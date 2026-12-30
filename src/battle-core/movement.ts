@@ -1,5 +1,6 @@
 import { closingRange, closingStrike } from "./soldier-ai/closing-strike";
 import { pressureLegClear } from "./frontage-pressure";
+import { recoveryStep, slotBearing } from "./soldier-ai/pursuit-recovery";
 import { transitBearing } from "./soldier-ai/forward-transit";
 import { rollingTurn } from "./soldier-ai/rolling-turn";
 import type { MovementMark } from "./observation";
@@ -126,6 +127,18 @@ export function createMovement(
           distance = 1;
         }
       }
+    }
+    if (steady && course?.vacantSlot && unit.target < 0 && distance <= 2 * unit.stats.radius) {
+      // While the formation waits, face the new front instead of shuffling
+      // between adjacent empty slots. Never hold an attack or reservation.
+      if (!unit.chargeGoal && course.redirected && (course.orderTicks ?? 0) < 6) {
+        unit.facing = course.bearing;
+        unit.movementWait = "turn";
+        return;
+      }
+      if (unit.chargeGoal) aim = slotBearing(unit, course.bearing, aim, unit.chargeGoal, B.localEngage,
+        radius => !!index.nearest(unit, radius),
+        p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision));
     }
     const turnPlan = steady && course ?
       rollingTurn(course, unit.heading, aim, step, B.facingTurnRate * dt,
@@ -435,7 +448,7 @@ export function createMovement(
     }
     for (const unit of store.units) {
       if (rules.soldierAI?.recovery && unit.attackAt>=0) unit.stuck=undefined;
-      const lastTurn = unit.mountedTurn;
+      const lastTurn = unit.mountedTurn, moved = unit.moving;
       const previousSide = unit.movementWait === "turn" ? lastTurn : undefined;
       if (unit.mountedTurn) unit.mountedTurn = undefined;
       const previousTravel = contactWrap && unit.moving ? unit.intendedTravel : undefined;
@@ -500,6 +513,19 @@ export function createMovement(
           unit.mountedTurn = { squad: command.targetSquad, bearing: Math.atan2(next.x-unit.x, unit.y-next.y),
             previous: previousSide?.squad === command.targetSquad ? previousSide.side : undefined };
           if (rules.soldierAI.forwardTransit) {
+            if (rules.soldierAI.pursuitRecovery) {
+              const prior = lastTurn?.squad === command.targetSquad ? lastTurn.recovery : undefined;
+              // A one-tick distant order was immediately replaced by a local one.
+              // Discard the old route only during this initial handoff.
+              if (lastTurn?.recovery) {
+                unit.mountedTurn.previousSlotAdjustment = !!prior && lastTurn.slotAdjusted;
+                unit.mountedTurn.redirected = prior ? lastTurn.redirected : lastTurn.orderTicks === 1 &&
+                  Math.hypot(lastTurn.recovery.x - unit.x, lastTurn.recovery.y - unit.y) > 32 * unit.stats.radius &&
+                  Math.hypot(next.x - unit.x, next.y - unit.y) <= B.localEngage;
+              }
+              unit.mountedTurn.recovery = { x: next.x, y: next.y, count: next.living.length,
+                idle: prior && !moved ? Math.min(5, prior.idle + 1) : 0, remaining: 0 };
+            }
             unit.mountedTurn.continuing = continuing;
             unit.mountedTurn.orderTicks = lastTurn?.squad === command.targetSquad
               ? Math.min(6, (lastTurn.orderTicks ?? 0) + 1) : 1;
@@ -690,6 +716,15 @@ export function createMovement(
         continue;
       }
       const line = contact && !unit.chargeSpent ? undefined : contactLine?.get(unit.id);
+      // A vacant, close rank slot far from combat is another return order.
+      if (unit.mountedTurn?.recovery && line?.stage === "engage" && !line.forward &&
+          !line.reservation && !line.maneuver && line.approachTarget === undefined &&
+          (line.role === "rank" || line.role === "outer")) {
+        unit.mountedTurn.vacantSlot = true;
+        if (unit.chargeGoal && line.role === "rank" &&
+            Math.hypot(unit.x - line.point.x, unit.y - line.point.y) < 2 * unit.stats.radius &&
+            !index.nearest(unit, 26 * unit.stats.radius)) unit.mountedTurn.returning = true;
+      }
       const style = behaviorOf(rules, unit);
       const thrust = style?.weapon === "reach" ? (target: Soldier) => legalThrust(style, unit, target, index) : undefined;
       const radial = !!rules.dynamicFrontage && (unit.kind === "infantry" || !!style ||
@@ -1107,6 +1142,19 @@ export function createMovement(
           true,
         );
         continue;
+      }
+      // Only a stalled fallback march can temporarily leave the slot.
+      const recovery = unit.mountedTurn?.recovery;
+      if (recovery && lastTurn?.recovery && lastTurn.squad === unit.mountedTurn?.squad &&
+          unit.chargeGoal && unit.target < 0 && !pursuit && arbiter?.task(unit.id) === "march") {
+        const point = recoveryStep(unit, lastTurn.recovery, recovery,
+          () => !!index.nearest(unit, B.localEngage),
+          p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision));
+        if (point) {
+          unit.movementIntent = "marching";
+          advance(unit, point, unit.stats.speed, dt, terrain, index, time, true, undefined, false, true, false, previousTravel);
+          continue;
+        }
       }
       const slotDistance = Math.hypot(unit.x - slot.x, unit.y - slot.y);
       if (

@@ -561,6 +561,11 @@ export function createCombat(
           u.attackAt = -1;
           if (!target || target.hp <= 0 || (strictEngagement && target.team === u.team)) {
             this.attackFacts?.cancel(u.id, u.attackTarget, u, time, attackId);
+            if ((!target || target.hp <= 0) && this.targeting?.canRecover(u, this.terrain)) {
+              this.index.changeTarget(u, -1);
+              u.thinkAt = time;
+              this.targeting.update(u, this.store, this.index, this.terrain, time, tick, this.budget, true);
+            }
             continue;
           }
           const d = Math.hypot(target.x - u.x, target.y - u.y);

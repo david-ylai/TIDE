@@ -158,6 +158,8 @@ export interface Soldier extends Point {
   walkDistance?: number;
   mountedTurn?: {
     squad: number; bearing: number; previous?: number; side?: number; active?: boolean; rearWing?: boolean;
+    vacantSlot?: boolean; redirected?: boolean; slotAdjusted?: boolean; previousSlotAdjustment?: boolean;
+    recovery?: { x: number; y: number; count: number; idle: number; remaining: number };
     orderTicks?: number; returning?: boolean; continuing?: boolean; corrected?: boolean;
   };
   movementWait?: "turn" | "body" | "terrain";

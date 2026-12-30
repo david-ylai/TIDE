@@ -1,11 +1,11 @@
 import { strict as assert } from "node:assert";
-import { step0811CoordTrial, step0811CourseTrial, step0902ReentryTrial, step0902TurnTrial, step0902RunupTrial, step0902ApproachTrial, step0902StrikeTrial, step0902TransitTrial } from "../src/idlearmy/data/v43-tactics";
+import { step0811CoordTrial, step0811CourseTrial, step0902ReentryTrial, step0902TurnTrial, step0902RunupTrial, step0902ApproachTrial, step0902StrikeTrial, step0902TransitTrial, step0902RecoveryTrial } from "../src/idlearmy/data/v43-tactics";
 import { fixedBattle, fixedDeployments } from "./step08-scenes";
 
-function trace(name:string, version:27|28|29|30|31|32|33|34) {
+function trace(name:string, version:27|28|29|30|31|32|33|34|35) {
   const [key,override]=name.split(":");
   const seed=override?Number(override):key.startsWith("G")?43:0;
-  const b=fixedBattle(key,seed,version===27?step0811CoordTrial:version===28?step0811CourseTrial:version===29?step0902ReentryTrial:version===30?step0902TurnTrial:version===31?step0902RunupTrial:version===32?step0902ApproachTrial:version===33?step0902StrikeTrial:step0902TransitTrial, reverseBlue);
+  const b=fixedBattle(key,seed,version===27?step0811CoordTrial:version===28?step0811CourseTrial:version===29?step0902ReentryTrial:version===30?step0902TurnTrial:version===31?step0902RunupTrial:version===32?step0902ApproachTrial:version===33?step0902StrikeTrial:version===34?step0902TransitTrial:step0902RecoveryTrial, reverseBlue);
   const units=b.store.units, riders=units.filter(u=>u.kind==="cavalry");
   let repeats=0, secondHits=0;
   const rounds=new Map<number,number>();
@@ -159,6 +159,13 @@ function report(b:ReturnType<typeof trace>){
     const watched = name==="G10" ? [301,318] : name==="G7" ? [267] : [115];
     for (const id of watched) assert(active.some(u => u.id===id && !u.bouts.length));
   }
+  if(version===35 && reverseBlue && /^G(?:[1-9]|10)$/.test(name)){
+    // All ten reversed G deployments, default seed. Keep the V34 hits
+    // in each affected deployment while removing post-wipe windows.
+    assert.equal(counts.after,0);
+    const floor:Record<string,number>={G7:6,G8:11,G9:2,G10:6};
+    assert(counts.hits >= (floor[name] ?? 0));
+  }
   if(version===30){
     if(name==="G2")assert(counts.turnWait<128 && counts.hits>=7);
     if(name==="T1")assert(active.some(u=>u.id===54 && u.hit && !u.bouts.length));
@@ -175,10 +182,10 @@ function report(b:ReturnType<typeof trace>){
 
 const args=process.argv.slice(2);
 const reverseBlue=process.env.REVERSE_BLUE==="1";
-const versions=process.env.TRANSIT34==="1" ? [34] as const : process.env.STRIKE33==="1" ? [33] as const : process.env.APPROACH32==="1" ? [32] as const : process.env.RUNUP31==="1" ? [31] as const : process.env.ROLLING_TURN==="1" ? [30] as const : process.env.REENTRY==="1" ? [29] as const : [27,28] as const;
+const versions=process.env.RECOVERY35==="1" ? [35] as const : process.env.TRANSIT34==="1" ? [34] as const : process.env.STRIKE33==="1" ? [33] as const : process.env.APPROACH32==="1" ? [32] as const : process.env.RUNUP31==="1" ? [31] as const : process.env.ROLLING_TURN==="1" ? [30] as const : process.env.REENTRY==="1" ? [29] as const : [27,28] as const;
 if (reverseBlue) {
   assert(args.length && args.every(name => /^G(?:[1-9]|10)(?::[0-9]+)?$/.test(name)), "Specify G scenes for reversed slots");
-  assert(versions.every(v => v === 32 || v === 33 || v === 34), "Select APPROACH32, STRIKE33 or TRANSIT34");
+  assert(versions.every(v => v === 32 || v === 33 || v === 34 || v === 35), "Select APPROACH32, STRIKE33, TRANSIT34 or RECOVERY35");
 }
 for(const version of versions){
   const totals:Record<string,number>={};
@@ -222,6 +229,12 @@ for(const version of versions){
     assert.equal(totals.after,0);
     assert(totals.hits>=161 && totals.repeats>=9 && totals.secondHits>=141);
     assert(totals.turnWait<=670 && totals.ridersHit>=260);
+  } else if(!args.length && version===35){
+    assert.equal(totals.eligible,232);
+    assert.equal(totals.assigned,totals.observed);
+    assert.equal(totals.after,0);
+    assert(totals.hits>=166 && totals.repeats>=9 && totals.secondHits>=141);
+    assert(totals.ridersHit>=260);
   } else if(!args.length){
     // Fixed reference only. A future ruleset must use a separate baseline.
     assert.equal(totals.before+totals.crossing+totals.after+totals.late,version===27?135:72);
