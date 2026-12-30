@@ -43,11 +43,14 @@ export function fixedBattle(key:string, seed:number, configuration:typeof step08
     }
     return battle;
   }
-  const no=Number(key.slice(1));
+  // G7+1 and G7-1 rotate deployment slots, keeping roster and unit update order.
+  const shift = key.endsWith("+1") ? 1 : key.endsWith("-1") ? -1 : 0;
+  const no=Number(shift ? key.slice(1,-2) : key.slice(1));
   const stage=stages[no-1],map=field(stage.map),blue=defaults("blue");
   // Perturb slot allocation without changing roster, unit IDs or update order.
   const ids=blue.map(f=>f.formationId);
-  const layout=automatic(map,reverseBlue ? ids.reverse() : ids,"left");
+  const slots = shift ? [...ids.slice(shift), ...ids.slice(0,shift)] : ids;
+  const layout=automatic(map,reverseBlue ? slots.reverse() : slots,"left");
   return new ArmyBattle({
     configuration, scene:{terrain:"plains"}, seed,
     armies:[deploy(blue,"left",map,layout),deploy(stage.army,"right",map,stage.positions)],

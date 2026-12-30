@@ -1,3 +1,4 @@
+import { adjacentArcher, continueMarch } from "./soldier-ai/mounted-continuity";
 import { closingRange, closingStrike } from "./soldier-ai/closing-strike";
 import { pressureLegClear } from "./frontage-pressure";
 import { recoveryStep, slotBearing } from "./soldier-ai/pursuit-recovery";
@@ -776,6 +777,38 @@ export function createMovement(
         // A replacement advances while not committed, but can defend itself at
         // the actual destination or against a body physically blocking its path.
         const approaching = contactLine!.shouldMove(unit, line);
+        if (rules.soldierAI?.mountedContinuity && unit.kind === "cavalry" && unit.chargeSpent &&
+            !terrain.highland && !terrain.passages?.squads.has(unit.squad) && command?.targetSquad !== undefined) {
+          const clear = (p: Point) => pressureLegClear(unit, unit, p, terrain, index, B.softCollision);
+          if (target && line.stage === "engage" && !forward && !line.maneuver && !line.reservation) {
+            const plan = adjacentArcher(unit, target, time, dt, reach, terrain, index, lethal,
+              foe => meleeApproach(unit, foe, reach), clear);
+            if (plan) {
+              if (!canStrike(unit, plan.foe, terrain, reach)) {
+                advance(unit, plan.point, unit.stats.speed, dt, terrain, index, time,
+                  true, undefined, false, true, false, previousTravel);
+                if (unit.moving) {
+                  index.changeTarget(unit, plan.foe.id);
+                  unit.movementIntent = "engaging";
+                  continue;
+                }
+              } else target = plan.foe;
+            }
+          } else if (!target && !approaching && line.role === "reserve" && unit.chargeGoal) {
+            const first = contactLine?.firstMountedOpponent?.get(unit.squad);
+            if (first !== undefined && !bySquad.has(first)) {
+              const point = continueMarch(unit, line, arbiter?.task(unit.id) === "march",
+                () => !!index.nearest(unit, B.localEngage), clear, bySquad.get(command.targetSquad)?.living.length ?? 0);
+              if (point) {
+                index.changeTarget(unit, -1);
+                unit.movementIntent = "marching";
+                advance(unit, point, unit.stats.speed, dt, terrain, index, time,
+                  true, undefined, false, true, false, previousTravel);
+                continue;
+              }
+            }
+          }
+        }
         const keepMarching = contactLine?.activeFronts && (line.role === "extension" || line.role === "fill");
         const keepFormation = !!line.stage && line.stage !== "engage" && !line.pressure && approaching;
         if (target && (radial || !keepFormation && (!approaching || line.role === "rank" || (contactLine?.stable && line.role !== "fill" && !keepMarching)) ||

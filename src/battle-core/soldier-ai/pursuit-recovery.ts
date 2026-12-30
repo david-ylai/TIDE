@@ -39,7 +39,7 @@ export function slotBearing(unit: Soldier, bearing: number, aim: number, goal: P
   return probe(unit, bearing, clear, false)?.angle ?? aim;
 }
 
-function probe(unit: Soldier, bearing: number, clear: (point: Point) => boolean, wide: boolean) {
+export function probe(unit: Soldier, bearing: number, clear: (point: Point) => boolean, wide: boolean) {
   const r = unit.stats.radius;
   const side = Math.sign(angleDelta(unit.heading, bearing)) || 1;
   for (const offset of offsets) {
