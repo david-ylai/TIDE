@@ -1,5 +1,6 @@
 import { closingRange, closingStrike } from "./soldier-ai/closing-strike";
 import { pressureLegClear } from "./frontage-pressure";
+import { transitBearing } from "./soldier-ai/forward-transit";
 import { rollingTurn } from "./soldier-ai/rolling-turn";
 import type { MovementMark } from "./observation";
 import { BattleRecovery } from "./soldier-ai/battle-recovery";
@@ -109,8 +110,25 @@ export function createMovement(
     // turn in place. Bending the old leg by 60 degrees can trace a circle.
     const steady=rules.soldierAI?.steadyCourse && !inFile && !terrain.highland &&
       (unit.kind==="archer" || unit.kind==="cavalry" && unit.chargeSpent && !unit.chargeArmed);
-    const turnPlan = steady && experimental && unit.mountedTurn && terrain.traversal ?
-      rollingTurn(unit.mountedTurn, unit.heading, Math.atan2(dx, -dy), step, B.facingTurnRate * dt,
+    const course = experimental && terrain.traversal ? unit.mountedTurn : undefined;
+    let aim = course ? Math.atan2(dx, -dy) : 0;
+    if (course?.returning && unit.chargeGoal && unit.target < 0) {
+      const heading = transitBearing(unit, course, unit.chargeGoal, aim, distance,
+        () => !!index.nearest(unit, B.localEngage),
+        p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision));
+      if (heading !== undefined) {
+        course.corrected = true;
+        aim = heading;
+        // An armed rider keeps the normal charge turn limit below.
+        if (!steady) {
+          dx = Math.sin(aim);
+          dy = -Math.cos(aim);
+          distance = 1;
+        }
+      }
+    }
+    const turnPlan = steady && course ?
+      rollingTurn(course, unit.heading, aim, step, B.facingTurnRate * dt,
         !!rules.soldierAI?.continuousRunup && unit.chargeDistance > 0) : undefined;
     if (turnPlan) {
       unit.facing = turnPlan.heading;
@@ -417,7 +435,8 @@ export function createMovement(
     }
     for (const unit of store.units) {
       if (rules.soldierAI?.recovery && unit.attackAt>=0) unit.stuck=undefined;
-      const previousSide = unit.movementWait === "turn" ? unit.mountedTurn : undefined;
+      const lastTurn = unit.mountedTurn;
+      const previousSide = unit.movementWait === "turn" ? lastTurn : undefined;
       if (unit.mountedTurn) unit.mountedTurn = undefined;
       const previousTravel = contactWrap && unit.moving ? unit.intendedTravel : undefined;
       unit.prevX = unit.x;
@@ -469,7 +488,10 @@ export function createMovement(
         continue;
       }
       const command = unit.regimentId ? regiments?.commands.get(unit.regimentId) : undefined;
-      if (rules.soldierAI?.rollingTurn && unit.kind === "cavalry" && unit.chargeSpent && !unit.chargeArmed &&
+      // Crossing the run-up threshold must not send a rider back to the
+      // discarded slot. Carry only a correction made on the preceding tick.
+      const continuing = lastTurn?.corrected && lastTurn.squad === command?.targetSquad;
+      if (rules.soldierAI?.rollingTurn && unit.kind === "cavalry" && unit.chargeSpent && (!unit.chargeArmed || continuing) &&
           unit.attackAt < 0 && !unit.recharge && !unit.coastingStep && !terrain.highland &&
           !terrain.passages?.squads.has(unit.squad) && command?.targetSquad !== undefined) {
         const first = contactLine?.firstMountedOpponent?.get(unit.squad);
@@ -477,6 +499,11 @@ export function createMovement(
         if (first !== undefined && !bySquad.has(first) && next && next.squad.team !== unit.team) {
           unit.mountedTurn = { squad: command.targetSquad, bearing: Math.atan2(next.x-unit.x, unit.y-next.y),
             previous: previousSide?.squad === command.targetSquad ? previousSide.side : undefined };
+          if (rules.soldierAI.forwardTransit) {
+            unit.mountedTurn.continuing = continuing;
+            unit.mountedTurn.orderTicks = lastTurn?.squad === command.targetSquad
+              ? Math.min(6, (lastTurn.orderTicks ?? 0) + 1) : 1;
+          }
         }
       }
       const contact = command?.mountedContact;
@@ -1093,6 +1120,10 @@ export function createMovement(
       }
       unit.settling = false;
       unit.movementIntent = squad?.advancing ? "marching" : "repositioning";
+      // Only the fallback return to a formation slot can be relaxed.
+      // Explicit orders, reserved paths and in-range attacks have priority.
+      if (rules.soldierAI?.forwardTransit && unit.mountedTurn && !line && !pursuit)
+        unit.mountedTurn.returning = true;
       advance(unit, marchSlot, unit.stats.speed, dt, terrain, index, time);
     }
   }
