@@ -1,6 +1,7 @@
 import { adjacentArcher, continueMarch } from "./soldier-ai/mounted-continuity";
 import { closingRange, closingStrike } from "./soldier-ai/closing-strike";
 import { pressureLegClear } from "./frontage-pressure";
+import { approachHandoff, resumeRun } from "./soldier-ai/mounted-handoff";
 import { openRoute } from "./soldier-ai/mounted-routes";
 import { recoveryStep, slotBearing } from "./soldier-ai/pursuit-recovery";
 import { transitBearing } from "./soldier-ai/forward-transit";
@@ -142,6 +143,9 @@ export function createMovement(
         radius => !!index.nearest(unit, radius),
         p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision));
     }
+    if (steady && course?.resumeRun && !committedLeg)
+      aim = resumeRun(unit, course.bearing, aim,
+        p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision)) ?? aim;
     const planTurn = (heading: number) => steady && course ?
       rollingTurn(course, unit.heading, heading, step, B.facingTurnRate * dt,
         !!rules.soldierAI?.continuousRunup && unit.chargeDistance > 0) : undefined;
@@ -460,6 +464,9 @@ export function createMovement(
     for (const unit of store.units) {
       if (rules.soldierAI?.recovery && unit.attackAt>=0) unit.stuck=undefined;
       const lastTurn = unit.mountedTurn, moved = unit.moving;
+      const blocked = unit.movementWait === "body";
+      const armedFront = unit.armedFront;
+      if (armedFront !== undefined) unit.armedFront = undefined;
       const previousSide = unit.movementWait === "turn" ? lastTurn : undefined;
       if (unit.mountedTurn) unit.mountedTurn = undefined;
       const previousTravel = contactWrap && unit.moving ? unit.intendedTravel : undefined;
@@ -514,6 +521,9 @@ export function createMovement(
       const command = unit.regimentId ? regiments?.commands.get(unit.regimentId) : undefined;
       // Crossing the run-up threshold must not send a rider back to the
       // discarded slot. Carry only a correction made on the preceding tick.
+      if (rules.soldierAI?.mountedHandoff && unit.kind === "cavalry" && unit.chargeArmed &&
+          unit.chargeSpent && unit.attackAt < 0)
+        unit.armedFront = command?.targetSquad;
       const continuing = lastTurn?.corrected && lastTurn.squad === command?.targetSquad;
       if (rules.soldierAI?.rollingTurn && unit.kind === "cavalry" && unit.chargeSpent && (!unit.chargeArmed || continuing) &&
           unit.attackAt < 0 && !unit.recharge && !unit.coastingStep && !terrain.highland &&
@@ -733,6 +743,9 @@ export function createMovement(
         continue;
       }
       const line = contact && !unit.chargeSpent ? undefined : contactLine?.get(unit.id);
+      if (rules.soldierAI?.mountedHandoff && blocked && !line && !pursuit && unit.mountedTurn &&
+          armedFront === unit.mountedTurn.squad && !index.nearest(unit, B.localEngage))
+        unit.mountedTurn.resumeRun = true;
       // A vacant, close rank slot far from combat is another return order.
       if (unit.mountedTurn?.recovery && line?.stage === "engage" && !line.forward &&
           !line.reservation && !line.maneuver && line.approachTarget === undefined &&
@@ -883,7 +896,13 @@ export function createMovement(
             const detour = line.stage ? !contactWrap && !line.pressure && (line.stage === "engage" || line.stage === "breakthrough")
               : contactLine?.activeFronts ? line.role === "rank" || line.role === "fill"
               : !contactLine?.stable || line.role === "extension" || line.role === "fill";
-            advance(unit, line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false,
+            const handoff = rules.soldierAI?.mountedHandoff && unit.mountedTurn &&
+              line.stage === "engage" && !line.forward && !line.maneuver &&
+              (line.role === "rank" || line.role === "outer") ?
+              approachHandoff(unit, unit.mountedTurn, lastTurn, line.point,
+                line.approachTarget === undefined ? undefined : store.get(line.approachTarget), blocked,
+                p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision)) : undefined;
+            advance(unit, handoff ?? line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false,
               !!line.forward || !!contactLine?.activeFronts,
               (!contact || !!rules.cavalryTrial?.stableMeleeRoute && !!unit.chargeSpent && !!line.reengaging) &&
                 pressure && !!line.stage && line.stage !== "prepare", previousTravel);

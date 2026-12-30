@@ -1,11 +1,11 @@
 import { strict as assert } from "node:assert";
-import { step0811CoordTrial, step0811CourseTrial, step0902ReentryTrial, step0902TurnTrial, step0902RunupTrial, step0902ApproachTrial, step0902StrikeTrial, step0902TransitTrial, step0902RecoveryTrial, step0902ContinuityTrial, step0902RoutesTrial } from "../src/idlearmy/data/v43-tactics";
+import { step0811CoordTrial, step0811CourseTrial, step0902ReentryTrial, step0902TurnTrial, step0902RunupTrial, step0902ApproachTrial, step0902StrikeTrial, step0902TransitTrial, step0902RecoveryTrial, step0902ContinuityTrial, step0902RoutesTrial, step0902HandoffTrial } from "../src/idlearmy/data/v43-tactics";
 import { fixedBattle, fixedDeployments } from "./step08-scenes";
 
-function trace(name:string, version:27|28|29|30|31|32|33|34|35|36|37) {
+function trace(name:string, version:27|28|29|30|31|32|33|34|35|36|37|38) {
   const [key,override]=name.split(":");
   const seed=override?Number(override):key.startsWith("G")?43:0;
-  const b=fixedBattle(key,seed,version===27?step0811CoordTrial:version===28?step0811CourseTrial:version===29?step0902ReentryTrial:version===30?step0902TurnTrial:version===31?step0902RunupTrial:version===32?step0902ApproachTrial:version===33?step0902StrikeTrial:version===34?step0902TransitTrial:version===35?step0902RecoveryTrial:version===36?step0902ContinuityTrial:step0902RoutesTrial, reverseBlue);
+  const b=fixedBattle(key,seed,version===27?step0811CoordTrial:version===28?step0811CourseTrial:version===29?step0902ReentryTrial:version===30?step0902TurnTrial:version===31?step0902RunupTrial:version===32?step0902ApproachTrial:version===33?step0902StrikeTrial:version===34?step0902TransitTrial:version===35?step0902RecoveryTrial:version===36?step0902ContinuityTrial:version===37?step0902RoutesTrial:step0902HandoffTrial, reverseBlue);
   const units=b.store.units, riders=units.filter(u=>u.kind==="cavalry");
   let repeats=0, secondHits=0;
   const rounds=new Map<number,number>();
@@ -186,10 +186,10 @@ function report(b:ReturnType<typeof trace>){
 
 const args=process.argv.slice(2);
 const reverseBlue=process.env.REVERSE_BLUE==="1";
-const versions=process.env.ROUTES37==="1" ? [37] as const : process.env.CONTINUITY36==="1" ? [36] as const : process.env.RECOVERY35==="1" ? [35] as const : process.env.TRANSIT34==="1" ? [34] as const : process.env.STRIKE33==="1" ? [33] as const : process.env.APPROACH32==="1" ? [32] as const : process.env.RUNUP31==="1" ? [31] as const : process.env.ROLLING_TURN==="1" ? [30] as const : process.env.REENTRY==="1" ? [29] as const : [27,28] as const;
+const versions=process.env.HANDOFF38==="1" ? [38] as const : process.env.ROUTES37==="1" ? [37] as const : process.env.CONTINUITY36==="1" ? [36] as const : process.env.RECOVERY35==="1" ? [35] as const : process.env.TRANSIT34==="1" ? [34] as const : process.env.STRIKE33==="1" ? [33] as const : process.env.APPROACH32==="1" ? [32] as const : process.env.RUNUP31==="1" ? [31] as const : process.env.ROLLING_TURN==="1" ? [30] as const : process.env.REENTRY==="1" ? [29] as const : [27,28] as const;
 if (reverseBlue) {
   assert(args.length && args.every(name => /^G(?:[1-9]|10)(?::[0-9]+)?$/.test(name)), "Specify G scenes for reversed slots");
-  assert(versions.every(v => v === 32 || v === 33 || v === 34 || v === 35 || v === 36 || v === 37), "Select a profile from APPROACH32 through ROUTES37");
+  assert(versions.every(v => v === 32 || v === 33 || v === 34 || v === 35 || v === 36 || v === 37 || v === 38), "Select a profile from APPROACH32 through HANDOFF38");
 }
 for(const version of versions){
   const totals:Record<string,number>={};
