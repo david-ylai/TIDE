@@ -1,6 +1,7 @@
 import { adjacentArcher, continueMarch } from "./soldier-ai/mounted-continuity";
 import { closingRange, closingStrike } from "./soldier-ai/closing-strike";
 import { pressureLegClear } from "./frontage-pressure";
+import { openRoute } from "./soldier-ai/mounted-routes";
 import { recoveryStep, slotBearing } from "./soldier-ai/pursuit-recovery";
 import { transitBearing } from "./soldier-ai/forward-transit";
 import { rollingTurn } from "./soldier-ai/rolling-turn";
@@ -141,9 +142,18 @@ export function createMovement(
         radius => !!index.nearest(unit, radius),
         p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision));
     }
-    const turnPlan = steady && course ?
-      rollingTurn(course, unit.heading, aim, step, B.facingTurnRate * dt,
+    const planTurn = (heading: number) => steady && course ?
+      rollingTurn(course, unit.heading, heading, step, B.facingTurnRate * dt,
         !!rules.soldierAI?.continuousRunup && unit.chargeDistance > 0) : undefined;
+    let turnPlan = planTurn(aim);
+    if (turnPlan?.step && course?.trail && unit.target < 0 && !committedLeg) {
+      const route = openRoute(unit, course.trail, turnPlan.heading, turnPlan.step, course.bearing,
+        p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision));
+      if (route !== undefined) {
+        course.side = undefined;
+        turnPlan = planTurn(route);
+      }
+    }
     if (turnPlan) {
       unit.facing = turnPlan.heading;
       if (!turnPlan.step) {
@@ -513,6 +523,12 @@ export function createMovement(
         if (first !== undefined && !bySquad.has(first) && next && next.squad.team !== unit.team) {
           unit.mountedTurn = { squad: command.targetSquad, bearing: Math.atan2(next.x-unit.x, unit.y-next.y),
             previous: previousSide?.squad === command.targetSquad ? previousSide.side : undefined };
+          if (rules.soldierAI.mountedRoutes && unit.target < 0) {
+            const trail = lastTurn?.trail ?? [];
+            if (trail.length >= 12) trail.shift();
+            trail.push({ x: unit.x, y: unit.y });
+            unit.mountedTurn.trail = trail;
+          }
           if (rules.soldierAI.forwardTransit) {
             if (rules.soldierAI.pursuitRecovery) {
               const prior = lastTurn?.squad === command.targetSquad ? lastTurn.recovery : undefined;
