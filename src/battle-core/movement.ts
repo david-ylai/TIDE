@@ -34,6 +34,7 @@ import { ContactLine, type ContactPlanner } from "./contact-line";
 import { EffectiveFrontage } from "./effective-frontage";
 import { bodyPathClear, forwardOf } from "./contact-space";
 import { behaviorOf, legalThrust } from "./melee-behavior";
+import { bowCorrection } from "./soldier-ai/bow-approach";
 import { firingApproach } from "./ranged-line";
 
 export function createMovement(
@@ -195,6 +196,21 @@ export function createMovement(
           bodyPathClear(unit, next, index, false, unit, true,
             experimental ? B.softCollision : 1, terrain.opposingPathScale, terrain.friendlyRadius);
       };
+      if (steady && unit.bowTrail) {
+        const correction = bowCorrection(unit, unit.bowTrail.points, dx / distance * step, dy / distance * step,
+          () => nearestAttackTarget(unit, terrain, index, terrain.attackRange(unit) + 2 * unit.stats.radius),
+          legalStep);
+        if (correction) {
+          if (!correction.travel) {
+            unit.facing = correction.heading;
+            unit.movementWait = "turn";
+            return;
+          }
+          dx = Math.sin(correction.heading);
+          dy = -Math.cos(correction.heading);
+          distance = 1;
+        }
+      }
       if (!steady && previousTravel && dx * previousTravel.x + dy * previousTravel.y < -.15 * distance *
           Math.hypot(previousTravel.x, previousTravel.y)) {
         // An established leg can bend around traffic, but does not instantly
@@ -464,6 +480,8 @@ export function createMovement(
     }
     for (const unit of store.units) {
       if (rules.soldierAI?.recovery && unit.attackAt>=0) unit.stuck=undefined;
+      const bowTrail = unit.bowTrail;
+      if (bowTrail) unit.bowTrail = undefined;
       const lastTurn = unit.mountedTurn, moved = unit.moving;
       const blocked = unit.movementWait === "body";
       const armedFront = unit.armedFront;
@@ -993,6 +1011,17 @@ export function createMovement(
         }
         const foe = bySquad.get(command?.targetSquad ?? -1);
         if (!foe) continue;
+        // Bridge a short pause between volleys, never a full march.
+        if (rules.soldierAI?.bowApproach && firing && !constrained && !unit.garrison) {
+          const active = firing.has(unit.squad);
+          if (active || (bowTrail && bowTrail.quiet < 2)) {
+            const trail = bowTrail ?? { points: [], quiet: 0 };
+            trail.quiet = active ? 0 : trail.quiet + 1;
+            if (trail.points.length >= 12) trail.points.shift();
+            trail.points.push({ x: unit.x, y: unit.y });
+            unit.bowTrail = trail;
+          }
+        }
         if (firing && !firing.has(unit.squad)) {
           unit.movementIntent = "marching";
           advance(unit, marchSlot, unit.stats.speed, dt, terrain, index, time, constrained, undefined,
