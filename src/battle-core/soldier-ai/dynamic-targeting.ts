@@ -64,7 +64,9 @@ export class DynamicTargeting {
     for(const v of index.nearby(u.x,u.y,near,side))
       if(gap(u,v)<=near+v.stats.radius && facing(u,v)>.45 && valid(v)) front.add(v.id);
     const entered=!!lock && [...front].some(id=>!lock.front.has(id));
-    const support=this.rules.soldierAI?.bowCover && u.kind==="archer" && time>=u.cooldown &&
+    const variant=this.rules.soldierAI?.bowVariant;
+    const support=(this.rules.soldierAI?.bowCover || variant==="assist" || variant==="both" ||
+      variant==="assistHold") && u.kind==="archer" && time>=u.cooldown &&
       !terrain.highland && !terrain.definition.obstacles.length;
     const assists=(v:Soldier)=>{
       if (!support || v.kind!=="cavalry" || !(v.chargeArmed || v.followThrough)) return false;

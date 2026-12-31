@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 · STEP 09.02-C.6 弓兵分項驗證
+
+[八組配置共 320 場](docs/dev-control/IDLEARMY_STEP0902_C6.md)選出 V46 hold 候選，未更換預設。
+
 ## 2026-12-31 · STEP 09.02-C.5 弓兵補位與近鄰協防
 
 新增 [V45 分支測試](docs/dev-control/IDLEARMY_STEP0902_C5.md)，補位前檢查後排接近路線，協防同隊近鄰，分列撞擊騎兵數與事件數。暫不整合。
