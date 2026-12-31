@@ -1,3 +1,4 @@
+import { bowGaps } from "./soldier-ai/bow-slots";
 import { adjacentArcher, continueMarch } from "./soldier-ai/mounted-continuity";
 import { closingRange, closingStrike } from "./soldier-ai/closing-strike";
 import { pressureLegClear } from "./frontage-pressure";
@@ -344,6 +345,10 @@ export function createMovement(
         p.living.some(u => nearestAttackTarget(u, terrain, index, terrain.attackRange(u)))).map(p => p.squad.id))
       : undefined;
     const constrained = terrain.definition.obstacles.length > 0;
+    const gaps = rules.soldierAI?.bowSlots && firing && !constrained
+      ? bowGaps(positions, firing, terrain, index, time, dt, B.softCollision,
+        (u, range) => nearestAttackTarget(u, terrain, index, range), id => store.get(id),
+        u => isControlled(u,time) || time < (u.castUntil ?? 0)) : undefined;
     const clearances = new Map(
       constrained ? positions.map((p) => [p.squad.id, squadClearance(p)]) : [],
     );
@@ -1033,8 +1038,10 @@ export function createMovement(
         const routed = !!sharedPath && !terrain.canMove(unit, slot, unit.stats.radius);
         const following = (routed || improves(marchSlot)) &&
           Math.hypot(unit.x - marchSlot.x, unit.y - marchSlot.y) > B.slotArrival;
-        const goal = following ? marchSlot : firingApproach(unit, foe, command?.center ?? squad, terrain,
-          index, B.softCollision, rules.rangedLine);
+        const gap = gaps?.get(unit.id);
+        if (gap && unit.bowTrail) unit.bowTrail.gap = gap;
+        const goal = gap ?? (following ? marchSlot : firingApproach(unit, foe, command?.center ?? squad, terrain,
+          index, B.softCollision, rules.rangedLine));
         if (goal) {
           unit.movementIntent = "marching";
           // Once the front fires, avoid a second steering pass around allies
