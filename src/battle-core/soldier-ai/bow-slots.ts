@@ -10,7 +10,7 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x-b.x, a.y-b.y);
 export function bowGaps(groups: readonly (Point & { squad: Squad; living: Soldier[] })[],
   firing: Set<number>, terrain: BattleTerrain, index: SpatialIndex, time: number, dt: number,
   soft: number, nearest: (u: Soldier, range: number) => Soldier | undefined,
-  get: (id: number) => Soldier | undefined, unavailable: (u: Soldier) => boolean) {
+  get: (id: number) => Soldier | undefined, unavailable: (u: Soldier) => boolean, preview = false) {
   const result = new Map<number, Gap>();
   for (const group of groups) {
     const { squad, living } = group;
@@ -33,7 +33,9 @@ export function bowGaps(groups: readonly (Point & { squad: Squad; living: Soldie
       const held = trail.gap;
       trail.gap = undefined;
       const small = living.length <= 3;
-      if (!held && wait + 1e-8 < (small ? dt : .15)) continue;
+      const stuck = wait + 1e-8 >= (small ? dt : .15);
+      const early = preview && !held && !small && unit.moving && trail.points.length >= 6;
+      if (!held && !stuck && !early) continue;
       const r = unit.stats.radius, reach = terrain.attackRange(unit);
       const wide = small || !!held || wait + 1e-8 >= .4;
       const foe = nearest(unit, reach + (wide ? 4 : 2)*r);
@@ -53,15 +55,31 @@ export function bowGaps(groups: readonly (Point & { squad: Squad; living: Soldie
       };
       if (held && held.until > time && held.enemy === foe.id && unit.movementWait !== "body")
         offer(held,-100,held.until);
-      if (wait + 1e-8 < (small ? dt : .15)) continue;
+      if (!stuck && !early) continue;
       // Only a nearby, forward, currently empty casualty position can be reused.
-      for (const id of squad.members) {
+      if (stuck) for (const id of squad.members) {
         const fallen = get(id);
         if (fallen && fallen.hp <= 0 && distance(unit,fallen) <= .3*stride/dt) offer(fallen,-30);
       }
       // A clear direct approach already belongs to the existing formation controller.
       const d = distance(unit,foe);
       const direct = { x:unit.x+Math.cos(bearing)*(d-limit+.05), y:unit.y+Math.sin(bearing)*(d-limit+.05) };
+      if (preview && !small) {
+        // Only route around a firing teammate projected onto the remaining
+        // approach. Transient traffic still uses normal formation movement.
+        const forward = { x:Math.cos(bearing), y:Math.sin(bearing) };
+        const travel = unit.intendedTravel;
+        if (early && (!travel || travel.x*forward.x + travel.y*forward.y <= 0)) continue;
+        if (!living.some(v => {
+          if (v===unit || v.moving || v.attackAt < 0 || v.attackTarget !== foe.id) return false;
+          const dx=v.x-unit.x, dy=v.y-unit.y;
+          const along=dx*forward.x+dy*forward.y;
+          const clearance=(r+v.stats.radius)*soft;
+          const across = dx*forward.y-dy*forward.x;
+          return along>0 &&
+            Math.hypot(across, Math.max(0,along-(d-limit+.05))) < clearance;
+        })) continue;
+      }
       if (pressureLegClear(unit,unit,direct,terrain,index,soft)) continue;
       for (const offset of wide ? [.45,-.45,.9,-.9,1.2,-1.2,1.35,-1.35] : [.45,-.45,.9,-.9,1.2,-1.2]) {
         const a = bearing+offset;
@@ -69,7 +87,7 @@ export function bowGaps(groups: readonly (Point & { squad: Squad; living: Soldie
         const cross = d*Math.sin(offset);
         if (Math.abs(cross) >= limit) continue;
         const length = Math.max(stride, d*Math.cos(offset) - Math.sqrt(limit*limit-cross*cross) + .05);
-        offer({ x:unit.x+length*Math.cos(a), y:unit.y+length*Math.sin(a) },0);
+        offer({ x:unit.x+length*Math.cos(a), y:unit.y+length*Math.sin(a) },early ? 10 : 0);
       }
     }
     const claimed: Gap[] = [];

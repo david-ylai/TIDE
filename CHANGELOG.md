@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 · STEP 09.02-C.3 後排提前分流
+
+新增 [V43 分支測試](docs/dev-control/IDLEARMY_STEP0902_C3.md)，檢查同目標射擊列及直線阻擋。40 場開弓增加 2 次，E1m 勝方改變，維持原預設。
+
 ## 2026-12-31 · STEP 09.02-C.2 弓兵空位預約
 
 新增 [V42 分支測試](docs/dev-control/IDLEARMY_STEP0902_C2.md)，受阻後檢查可達射擊位置及同隊短時預約。G3 等待未改善，保留原預設。

@@ -348,7 +348,7 @@ export function createMovement(
     const gaps = rules.soldierAI?.bowSlots && firing && !constrained
       ? bowGaps(positions, firing, terrain, index, time, dt, B.softCollision,
         (u, range) => nearestAttackTarget(u, terrain, index, range), id => store.get(id),
-        u => isControlled(u,time) || time < (u.castUntil ?? 0)) : undefined;
+        u => isControlled(u,time) || time < (u.castUntil ?? 0), rules.soldierAI.bowPreview) : undefined;
     const clearances = new Map(
       constrained ? positions.map((p) => [p.squad.id, squadClearance(p)]) : [],
     );
