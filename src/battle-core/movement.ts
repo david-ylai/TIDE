@@ -201,7 +201,7 @@ export function createMovement(
       if (steady && unit.bowTrail) {
         const correction = bowCorrection(unit, unit.bowTrail.points, dx / distance * step, dy / distance * step,
           () => nearestAttackTarget(unit, terrain, index, terrain.attackRange(unit) + (rules.soldierAI?.bowRanks ? 4 : 2) * unit.stats.radius),
-          legalStep);
+          legalStep, rules.soldierAI?.bowCover);
         if (correction) {
           if (!correction.travel) {
             unit.facing = correction.heading;
@@ -353,7 +353,7 @@ export function createMovement(
     const ranks = rules.soldierAI?.bowRanks && gaps && firing
       ? bowRanks(positions, firing, terrain, index, time, dt, B.softCollision, gaps,
         (u, range) => nearestAttackTarget(u, terrain, index, range), id => store.get(id),
-        u => isControlled(u,time) || time < (u.castUntil ?? 0)) : undefined;
+        u => isControlled(u,time) || time < (u.castUntil ?? 0), rules.soldierAI.bowCover) : undefined;
     const clearances = new Map(
       constrained ? positions.map((p) => [p.squad.id, squadClearance(p)]) : [],
     );

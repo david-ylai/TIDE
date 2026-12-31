@@ -64,8 +64,19 @@ export class DynamicTargeting {
     for(const v of index.nearby(u.x,u.y,near,side))
       if(gap(u,v)<=near+v.stats.radius && facing(u,v)>.45 && valid(v)) front.add(v.id);
     const entered=!!lock && [...front].some(id=>!lock.front.has(id));
+    const support=this.rules.soldierAI?.bowCover && u.kind==="archer" && time>=u.cooldown &&
+      !terrain.highland && !terrain.definition.obstacles.length;
+    const assists=(v:Soldier)=>{
+      if (!support || v.kind!=="cavalry" || !(v.chargeArmed || v.followThrough)) return false;
+      const victim=store.get(v.attackAt>=0?v.attackTarget:v.target);
+      return !!victim && victim!==u && victim.hp>0 && victim.team===u.team &&
+        victim.kind==="archer" && victim.squad===u.squad && gap(victim,u)<=3*u.stats.radius &&
+        gap(v,victim)<=reach*.5;
+    };
     const urgent=!!hit?.pending || entered || (blocked && !lock?.blocked);
-    if(current && current===previous && lock && tick<lock.next && !urgent) {
+    if(current && current===previous && lock && tick<lock.next && !urgent &&
+        !(support && index.nearby(u.x,u.y,reach*.5+3*u.stats.radius,side)
+          .some(v=>v!==current && assists(v) && valid(v) && open(v)))) {
       lock.front=front;
       lock.blocked=blocked;
       if(!preview && (retry || time>=u.cooldown)) this.bind(u,current,index);
@@ -79,12 +90,15 @@ export class DynamicTargeting {
       const victim=store.get(v.attackAt>=0?v.attackTarget:v.target);
       const backline=victim && victim.hp>0 && victim.team===u.team && victim.kind==="archer";
       const charging=v.kind==="cavalry" && (!!v.chargeArmed || !!v.followThrough);
+      // Only immediate formation neighbours support a threatened archer.
+      // Legality, pending windups and the arrow budget still take precedence.
+      const assist=assists(v);
       const flank=facing(v,u)<.25;
       const distance=gap(u,v)/(reach+v.stats.radius);
       let score=100+30*(1-distance)+(v.id===attacker?30:0)+(victim===u?12:0);
       if(front.has(v.id)) score+=blocked?38:8;
       if(u.kind==="spearman") score+=charging?95:front.has(v.id)?20:0;
-      else if(u.kind==="archer") score+=(charging && victim===u?48:0)+(v.attackAt>=0?10:0)+
+      else if(u.kind==="archer") score+=(charging && victim===u?48:assist?36:0)+(v.attackAt>=0?10:0)+
         (v.kind==="archer"?12:0)+Math.min(24,v.stats.damage*(1-v.stats.armor));
       else if(u.kind==="cavalry") score+=(v.kind==="archer"?55:0)+(flank?30:0);
       else if(u.meleeStyle==="shield") score+=backline?75:charging?25:0;
@@ -95,7 +109,7 @@ export class DynamicTargeting {
       if(score>high || score===high && v.id<(best?.id??Infinity)) { high=score; best=v; }
     }
     if(!best) { this.locks.delete(u.id); return; }
-    const emergency=urgent && (best.id===attacker || (blocked && front.has(best.id)) || best.chargeArmed===true);
+    const emergency=assists(best) || urgent && (best.id===attacker || (blocked && front.has(best.id)) || best.chargeArmed===true);
     if(current && !beatsLock(high,held,emergency)) best=current;
     this.locks.set(u.id,{id:best.id,next:tick+this.rules.balance.hz/4,front,blocked});
     // A cancelled strike may bind during cooldown. Starting the next strike still requires readiness.

@@ -3,7 +3,11 @@
 十關循環已進入試玩，等待使用者驗證養成節奏、通關時間及操作。待取得 World Map V1.0 後才可核對原始地貌及節點。見 [精簡紀錄](docs/dev-control/V43_KINGDOM_VERIFICATION.md)。
 不自動開發 B.2、其他世界、攻城或 V4.4。不變更 174 節點及既有待複驗結論。
 
-## AI 開發分支｜STEP 09.02-C.4
+## AI 開發分支｜STEP 09.02-C.5
+
+[V45 補位與協防](docs/dev-control/IDLEARMY_STEP0902_C5.md)僅分支試驗。G3 受阻減少，E1m 受阻及騎兵折返增加。後續分開檢查補位與協防，保留原預設，未部署。
+
+## AI 分支歷史｜STEP 09.02-C.4
 
 [V44 交錯射擊站位](docs/dev-control/IDLEARMY_STEP0902_C4.md)僅分支試驗。40 組開弓增加 63 次，弓兵折返維持 0。後續檢查 G3 全隊受阻增加及 E1、E1m 勝方變動。未切換預設或部署。
 

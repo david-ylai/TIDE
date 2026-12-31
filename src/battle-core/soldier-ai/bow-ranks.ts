@@ -1,3 +1,4 @@
+import { segmentDistance } from "../contact-space";
 import type { Point, Soldier, Squad } from "../domain";
 import { pressureLegClear } from "../frontage-pressure";
 import type { SpatialIndex } from "../spatial-index";
@@ -11,7 +12,7 @@ type Group = Point & { squad:Squad; living:Soldier[] };
 export function bowRanks(groups:readonly Group[], firing:Set<number>, terrain:BattleTerrain,
   index:SpatialIndex, time:number, dt:number, soft:number, gaps:ReadonlyMap<number,Point>,
   nearest:(u:Soldier,range:number)=>Soldier|undefined, get:(id:number)=>Soldier|undefined,
-  unavailable:(u:Soldier)=>boolean) {
+  unavailable:(u:Soldier)=>boolean, cover=false) {
   const moves = new Map<number,Point>();
   for (const group of groups) {
     const {squad,living} = group;
@@ -46,6 +47,20 @@ export function bowRanks(groups:readonly Group[], firing:Set<number>, terrain:Ba
       Math.max(width*.5,(Math.max(...spread)-Math.min(...spread))/2+pitch));
     const taken=living.flatMap(u=>gaps.has(u.id)?[gaps.get(u.id)!]:[]);
     const origin=side(focus);
+    // Compare the obstructed portion of each rear approach before and after
+    // a shift. A vacant endpoint alone does not guarantee an open approach.
+    const lanes:{unit:Soldier; end:Point}[]=[];
+    const opensLane=(u:Soldier,p:Point)=>{
+      let opens=false;
+      for (const {unit,end} of lanes) {
+        const clearance=(u.stats.radius+unit.stats.radius)*soft;
+        const before=segmentDistance(unit,end,u);
+        const after=segmentDistance(unit,end,p);
+        if (after<clearance && after<before) return false;
+        if (before<clearance && after>=clearance) opens=true;
+      }
+      return opens;
+    };
     const reserve=(u:Soldier,front:boolean)=>{
       const offset=front ? .5 : 0;
       const column=Math.round((side(u)-origin)/pitch-offset);
@@ -60,6 +75,7 @@ export function bowRanks(groups:readonly Group[], firing:Set<number>, terrain:Ba
         if (travel<.1 || travel>stride*budget/dt || distance(p,anchor)>reach+anchor.stats.radius ||
             (p.x-u.x)*x+(p.y-u.y)*y<=0 || taken.some(q=>distance(p,q)<pitch-.1) ||
             !pressureLegClear(u,u,p,terrain,index,soft)) continue;
+        if (cover && front && !opensLane(u,p)) continue;
         moves.set(u.id,p);
         taken.push(p);
         return;
@@ -67,6 +83,17 @@ export function bowRanks(groups:readonly Group[], firing:Set<number>, terrain:Ba
     };
     const waiting=rear.filter(u=>distance(u,foe)<=reach+2*r+foe.stats.radius && !nearest(u,reach));
     for (const u of waiting) reserve(u,false);
+    if (cover) {
+      for (const unit of living) {
+        const end=moves.get(unit.id)??gaps.get(unit.id);
+        if (end) lanes.push({unit,end});
+        else if (waiting.includes(unit)) {
+          const length=distance(unit,anchor);
+          const fraction=1-(reach+anchor.stats.radius-.25*r)/length;
+          lanes.push({unit,end:{x:unit.x+(anchor.x-unit.x)*fraction,y:unit.y+(anchor.y-unit.y)*fraction}});
+        }
+      }
+    }
     for (const u of [...living].sort((a,b)=>a.id-b.id)) {
       if (u.garrison || u.attackAt>=0 || u.cooldown<=time+dt || unavailable(u) ||
           gaps.has(u.id) || get(u.target)!==foe || distance(u,foe)>reach+foe.stats.radius) continue;
