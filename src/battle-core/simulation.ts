@@ -147,7 +147,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       options.effects,
       options.detailedAttackFacts,
     );
-    this.view = createBattleView(this, scene, kernel.steadyCourse);
+    this.view = createBattleView(this, scene, kernel.steadyCourse, kernel.spearFacing);
   }
 
   protected abstract resolveResult(): R | null;
