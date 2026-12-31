@@ -10,7 +10,7 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x-b.x, a.y-b.y);
 export function bowGaps(groups: readonly (Point & { squad: Squad; living: Soldier[] })[],
   firing: Set<number>, terrain: BattleTerrain, index: SpatialIndex, time: number, dt: number,
   soft: number, nearest: (u: Soldier, range: number) => Soldier | undefined,
-  get: (id: number) => Soldier | undefined, unavailable: (u: Soldier) => boolean, preview = false) {
+  get: (id: number) => Soldier | undefined, unavailable: (u: Soldier) => boolean, preview = false, ranks = false) {
   const result = new Map<number, Gap>();
   for (const group of groups) {
     const { squad, living } = group;
@@ -34,7 +34,7 @@ export function bowGaps(groups: readonly (Point & { squad: Squad; living: Soldie
       trail.gap = undefined;
       const small = living.length <= 3;
       const stuck = wait + 1e-8 >= (small ? dt : .15);
-      const early = preview && !held && !small && unit.moving && trail.points.length >= 6;
+      const early = preview && !ranks && !held && !small && unit.moving && trail.points.length >= 6;
       if (!held && !stuck && !early) continue;
       const r = unit.stats.radius, reach = terrain.attackRange(unit);
       const wide = small || !!held || wait + 1e-8 >= .4;
@@ -42,7 +42,7 @@ export function bowGaps(groups: readonly (Point & { squad: Squad; living: Soldie
       if (!foe || distance(unit,foe) <= reach + foe.stats.radius) continue;
       const bearing = Math.atan2(foe.y-unit.y,foe.x-unit.x);
       const lateral = (p: Point) => Math.abs((p.y-group.y)*Math.cos(bearing)-(p.x-group.x)*Math.sin(bearing));
-      const bound = Math.max(lateral(unit), (span+2*r)*(wide ? .75 : .5));
+      const bound = ranks && small ? Infinity : Math.max(lateral(unit), (span+2*r)*(wide ? .75 : .5));
       const stride = dt * unit.stats.speed * terrain.sample(unit.x,unit.y).speed;
       // Reserve a reachable firing position, not just the next clear stride.
       const limit = reach + foe.stats.radius;

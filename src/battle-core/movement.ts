@@ -1,3 +1,4 @@
+import { bowRanks } from "./soldier-ai/bow-ranks";
 import { bowGaps } from "./soldier-ai/bow-slots";
 import { adjacentArcher, continueMarch } from "./soldier-ai/mounted-continuity";
 import { closingRange, closingStrike } from "./soldier-ai/closing-strike";
@@ -199,7 +200,7 @@ export function createMovement(
       };
       if (steady && unit.bowTrail) {
         const correction = bowCorrection(unit, unit.bowTrail.points, dx / distance * step, dy / distance * step,
-          () => nearestAttackTarget(unit, terrain, index, terrain.attackRange(unit) + 2 * unit.stats.radius),
+          () => nearestAttackTarget(unit, terrain, index, terrain.attackRange(unit) + (rules.soldierAI?.bowRanks ? 4 : 2) * unit.stats.radius),
           legalStep);
         if (correction) {
           if (!correction.travel) {
@@ -348,7 +349,11 @@ export function createMovement(
     const gaps = rules.soldierAI?.bowSlots && firing && !constrained
       ? bowGaps(positions, firing, terrain, index, time, dt, B.softCollision,
         (u, range) => nearestAttackTarget(u, terrain, index, range), id => store.get(id),
-        u => isControlled(u,time) || time < (u.castUntil ?? 0), rules.soldierAI.bowPreview) : undefined;
+        u => isControlled(u,time) || time < (u.castUntil ?? 0), rules.soldierAI.bowPreview, rules.soldierAI.bowRanks) : undefined;
+    const ranks = rules.soldierAI?.bowRanks && gaps && firing
+      ? bowRanks(positions, firing, terrain, index, time, dt, B.softCollision, gaps,
+        (u, range) => nearestAttackTarget(u, terrain, index, range), id => store.get(id),
+        u => isControlled(u,time) || time < (u.castUntil ?? 0)) : undefined;
     const clearances = new Map(
       constrained ? positions.map((p) => [p.squad.id, squadClearance(p)]) : [],
     );
@@ -1008,8 +1013,14 @@ export function createMovement(
         const lock = store.get(unit.target);
         const target = lock && canStrike(unit, lock, terrain, range) ? lock :
           nearestAttackTarget(unit, terrain, index, range);
+        const rank = ranks?.get(unit.id);
+        const shift = rank && target && unit.target===target.id && time+dt<unit.cooldown;
         index.changeTarget(unit, target?.id ?? -1);
         if (target) {
+          if (shift && pressureLegClear(unit,unit,rank,terrain,index,B.softCollision)) {
+            unit.movementIntent = "repositioning";
+            advance(unit,rank,unit.stats.speed,dt,terrain,index,time,false,undefined,false,true,true);
+          }
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
           unit.stuck = unit.avoidance = undefined;
           continue;
@@ -1040,7 +1051,7 @@ export function createMovement(
           Math.hypot(unit.x - marchSlot.x, unit.y - marchSlot.y) > B.slotArrival;
         const gap = gaps?.get(unit.id);
         if (gap && unit.bowTrail) unit.bowTrail.gap = gap;
-        const goal = gap ?? (following ? marchSlot : firingApproach(unit, foe, command?.center ?? squad, terrain,
+        const goal = gap ?? rank ?? (following ? marchSlot : firingApproach(unit, foe, command?.center ?? squad, terrain,
           index, B.softCollision, rules.rangedLine));
         if (goal) {
           unit.movementIntent = "marching";

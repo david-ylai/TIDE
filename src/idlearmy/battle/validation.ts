@@ -165,7 +165,8 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     invalid("rules.highlandBowAscent");
   if (rules.soldierAI !== undefined) {
     const ai = rules.soldierAI;
-    if (!ai || (ai.bowPreview !== undefined && (ai.bowPreview !== true || !ai.bowSlots)) ||
+    if (!ai || (ai.bowRanks !== undefined && (ai.bowRanks !== true || !ai.bowPreview)) ||
+        (ai.bowPreview !== undefined && (ai.bowPreview !== true || !ai.bowSlots)) ||
         (ai.bowSlots !== undefined && (ai.bowSlots !== true || !ai.bowApproach)) ||
         (ai.bowApproach !== undefined && (ai.bowApproach !== true || !ai.spearFacing)) ||
         (ai.spearFacing !== undefined && (ai.spearFacing !== true || !ai.mountedFocus)) ||
