@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02 · STEP 09.03-A 運算順序診斷
+
+新增 250／500 人[對照測試與紀錄](docs/dev-control/IDLEARMY_STEP0903_A.md)，定位 91 號試走及 88 號鎖敵的座標讀取差異。保留 V46 候選。
+
 ## 2027-01-01 · STEP 09.02-D 三兵種聯合驗收
 
 新增 [V46 驗證及交接](docs/dev-control/IDLEARMY_STEP0902_D.md)。單步接觸正反序一致，完整混戰仍有差異。未修改戰鬥規則。
