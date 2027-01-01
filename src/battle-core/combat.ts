@@ -491,6 +491,91 @@ export function createCombat(
         }, time, impact.source, impact.target, impact);
       }
     }
+    private reserve(u: Soldier, target: Soldier, time: number) {
+      this.budget?.commit(u, target, this.terrain, this.guards.reduction(target,time));
+    }
+
+    private planAttack(u: Soldier, time: number, tick: number): Soldier | undefined {
+      if (this.targeting && !canCharge(u, time, this.terrain))
+        this.targeting.update(u, this.store, this.index, this.terrain, time, tick, this.budget);
+      if (
+        u.attackAt >= 0 || u.followThrough || u.preparingPike ||
+        time < u.cooldown ||
+        u.ranged?.mode === "retreating"
+      )
+        return;
+      const target = this.store.get(u.target);
+      if (!target || target.hp <= 0 || (strictEngagement && target.team === u.team)) return;
+      if (this.budget && u.kind === "archer" && !u.hero && !u.garrison && this.budget.covered(target)) return;
+      if (u.supportForward && !forwardOf(u, target, u.supportForward)) return;
+      if (rules.cavalryTrial && canCharge(u, time, this.terrain) && !closeForCharge(u, target)) return;
+      if (!legalThrust(behaviorOf(rules, u), u, target, this.index)) return;
+      if (!this.terrain.canAttack(u, target, u.kind === "archer")) return;
+      const range = this.terrain.attackRange(u);
+      if (
+        Math.hypot(target.x - u.x, target.y - u.y) >
+        range + target.stats.radius
+      )
+        return;
+      return target;
+    }
+
+    private startAttack(u: Soldier, target: Soldier, time: number) {
+      const range = this.terrain.attackRange(u);
+      u.attackStarted = time;
+      this.attackFacts?.start(u, target, time);
+      this.observeAttackStart?.(
+        u,
+        target,
+        Math.hypot(target.x - u.x, target.y - u.y),
+        range + target.stats.radius,
+      );
+      u.attackAt = time + u.stats.windup;
+      u.attackTarget = target.id;
+      if (!rules.soldierAI?.attackBatch) this.reserve(u, target, time);
+      if (rules.frontline === "v2" || rules.frontline === "v3") u.attackSupportForward = u.supportForward;
+      u.cooldown = time + u.stats.interval;
+      u.moving = false;
+    }
+
+    private allocateAttacks(batch: Set<Soldier>, time: number, tick: number) {
+      // Due attacks may have killed or stunned an actor, or turned a windup
+      // into a launched arrow. Rebuild once before planning new attacks.
+      this.budget!.begin(this.store, this.impacts, this.terrain, v => this.guards.reduction(v, time));
+      const units = this.store.units;
+      this.index.prepareTargetClaims(units);
+      const plans: {u: Soldier; target: Soldier; distance: number}[] = [];
+      for (const u of this.index.movementActors(units)) {
+        if (!batch.has(u) || u.hp <= 0 || isControlled(u, time)) continue;
+        const target = this.planAttack(u, time, tick);
+        if (target) plans.push({u, target, distance: Math.hypot(u.x-target.x, u.y-target.y)});
+      }
+
+      // All first choices see the same budget. Prefer the closer shooter
+      // for the last reservation; alternate exact ties across ticks.
+      plans.sort((a,b) => a.target.id-b.target.id || a.distance-b.distance ||
+        (tick % 2 ? a.u.id-b.u.id : b.u.id-a.u.id));
+      const accepted: {u: Soldier; target: Soldier}[] = [];
+      const overflow: Soldier[] = [];
+      for (const plan of plans) {
+        const {u, target} = plan;
+        if (u.kind === "archer" && !u.hero && !u.garrison && this.budget!.covered(target)) {
+          overflow.push(u);
+          continue;
+        }
+        this.reserve(u, target, time);
+        accepted.push(plan);
+      }
+      // Give displaced archers one same-tick search before any windups start.
+      for (const u of overflow) {
+        const target = this.planAttack(u, time, tick);
+        if (!target) continue;
+        this.reserve(u, target, time);
+        accepted.push({u, target});
+      }
+      for (const {u, target} of accepted) this.startAttack(u, target, time);
+    }
+
     tick(time: number, simulationTick?: number): void {
       this.journal.assertWritable();
       if (this.finished) return;
@@ -507,6 +592,9 @@ export function createCombat(
         this.priority && units.length>=500 ? this.priority.order(units,time,simulationTick??tickAtTime(time),
         id=>this.store.get(id),(u,v)=>canCharge(u,time,this.terrain) && closeForCharge(u,v) &&
           chargeTargets(u,v,this.index,this.terrain,chargeOptions(u,this.runEffects)).length>0) : units;
+      const batch = rules.soldierAI?.attackBatch ? new Set<Soldier>() : undefined;
+      const melee: {u: Soldier; target: Soldier; amount: number; attackId?: number}[] = [];
+      const oldImpacts = this.impacts.length;
       for (const u of order) {
         if(resolved?.has(u))continue;
         if (this.attackFacts && (u.hp <= 0 || u.attackAt < 0))
@@ -717,56 +805,36 @@ export function createCombat(
                 u.chargeSpent = true;
                 resetChargeDistance(u);
               }
-              this.damage(
-                u,
-                target,
-                u.stats.damage * this.guards.heldStrike(u, time),
-                time,
-                false,
-                undefined,
-                u,
-                attackId,
-              );
+              const amount = u.stats.damage * this.guards.heldStrike(u, time);
+              if (batch) melee.push({u, target, amount, attackId});
+              else this.damage(u, target, amount, time, false, undefined, u, attackId);
             }
           } else {
             this.attackFacts?.cancel(u.id, target.id, target, time, attackId);
           }
         }
-        if (this.targeting && !canCharge(u, time, this.terrain))
-          this.targeting.update(u, this.store, this.index, this.terrain, time, tick, this.budget);
-        if (
-          u.attackAt >= 0 || u.followThrough || u.preparingPike ||
-          time < u.cooldown ||
-          u.ranged?.mode === "retreating"
-        )
-          continue;
-        const target = this.store.get(u.target);
-        if (!target || target.hp <= 0 || (strictEngagement && target.team === u.team)) continue;
-        if (this.budget && u.kind === "archer" && !u.hero && !u.garrison && this.budget.covered(target)) continue;
-        if (u.supportForward && !forwardOf(u, target, u.supportForward)) continue;
-        if (rules.cavalryTrial && canCharge(u, time, this.terrain) && !closeForCharge(u, target)) continue;
-        if (!legalThrust(behaviorOf(rules, u), u, target, this.index)) continue;
-        if (!this.terrain.canAttack(u, target, u.kind === "archer")) continue;
-        const range = this.terrain.attackRange(u);
-        if (
-          Math.hypot(target.x - u.x, target.y - u.y) >
-          range + target.stats.radius
-        )
-          continue;
-        u.attackStarted = time;
-        this.attackFacts?.start(u, target, time);
-        this.observeAttackStart?.(
-          u,
-          target,
-          Math.hypot(target.x - u.x, target.y - u.y),
-          range + target.stats.radius,
-        );
-        u.attackAt = time + u.stats.windup;
-        u.attackTarget = target.id;
-        this.budget?.commit(u, target, this.terrain, this.guards.reduction(target,time));
-        if (rules.frontline === "v2" || rules.frontline === "v3") u.attackSupportForward = u.supportForward;
-        u.cooldown = time + u.stats.interval;
-        u.moving = false;
+        if (batch) batch.add(u);
+        else {
+          const target = this.planAttack(u, time, tick);
+          if (target) this.startAttack(u, target, time);
+        }
+      }
+      if (batch) {
+        // Every valid due strike survives the death of its source this tick.
+        // Delay displacement until all damage has been applied.
+        const reactions: (()=>void)[] = [];
+        melee.sort((a,b) => a.u.id-b.u.id);
+        for (const {u,target,amount,attackId} of melee)
+          this.damage(u,target,amount,time,false,undefined,u,attackId,undefined,reactions);
+        for (const react of reactions) react();
+        // Impacts are consumed backwards. Within the new volley resolve
+        // earlier arrivals first, regardless of shooter enumeration order.
+        if (this.impacts.length > oldImpacts+1) {
+          const shots = this.impacts.splice(oldImpacts);
+          shots.sort((a,b) => b.at-a.at || b.source-a.source);
+          this.impacts.push(...shots);
+        }
+        this.allocateAttacks(batch, time, simulationTick ?? tickAtTime(time));
       }
       for (let i = this.impacts.length - 1; i >= 0; i--) {
         const impact = this.impacts[i];

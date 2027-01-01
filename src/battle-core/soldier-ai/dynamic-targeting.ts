@@ -19,12 +19,17 @@ export function beatsLock(score:number,current:number,urgent:boolean) {
 // Only choose opponents in actual weapon reach. Squad routing remains separate.
 export class DynamicTargeting {
   private readonly locks=new Map<number,Lock>();
-  private readonly hits=new Map<number,{id:number;time:number;pending:boolean}>();
+  private readonly hits=new Map<number,{id:number;time:number;pending:boolean;damage:number}>();
   constructor(private readonly rules:BattleRules) {}
 
   hurt(change:HealthChange) {
-    if(change.damage>0 && !change.killed && change.sourceId!==null)
-      this.hits.set(change.unit.id,{id:change.sourceId,time:change.time,pending:true});
+    if(change.damage<=0 || change.killed || change.sourceId===null) return;
+    // Simultaneous hits must not make the last projectile in the array
+    // the retaliation target. Prefer the strongest hit, then a stable tie.
+    const prior=this.hits.get(change.unit.id);
+    if(this.rules.soldierAI?.attackBatch && prior?.time===change.time &&
+      (prior.damage>change.damage || prior.damage===change.damage && prior.id<change.sourceId)) return;
+    this.hits.set(change.unit.id,{id:change.sourceId,time:change.time,pending:true,damage:change.damage});
   }
 
   canRecover(u:Soldier,terrain:BattleTerrain) {

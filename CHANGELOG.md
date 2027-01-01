@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02 · STEP 09.03-C 同步攻擊決策
+
+新增 [V48 選用設定與測試](docs/dev-control/IDLEARMY_STEP0903_C.md)，統一第一輪鎖敵與射擊預算，處理同時受擊、弓兵轉射和近戰互擊，保留 V47。
+
 ## 2027-01-02 · STEP 09.03-B 移動快照
 
 新增 [V47 選用設定與順序測試](docs/dev-control/IDLEARMY_STEP0903_B.md)，統一移動階段的位置、鎖敵與移動狀態讀取，保留 V46 對照。
