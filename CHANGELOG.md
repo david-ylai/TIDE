@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 · STEP 09.02-D 三兵種聯合驗收
+
+新增 [V46 驗證及交接](docs/dev-control/IDLEARMY_STEP0902_D.md)。單步接觸正反序一致，完整混戰仍有差異。未修改戰鬥規則。
+
 ## 2026-12-31 · STEP 09.02-C.6 弓兵分項驗證
 
 [八組配置共 320 場](docs/dev-control/IDLEARMY_STEP0902_C6.md)選出 V46 hold 候選，未更換預設。

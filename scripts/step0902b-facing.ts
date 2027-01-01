@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { createCharge } from "../src/battle-core/charge";
 import { createTiming } from "../src/battle-core/timing";
-import { step0902SpearTrial as config } from "../src/idlearmy/data/v43-tactics";
+import { step0902SpearTrial, step0902StableTrial } from "../src/idlearmy/data/v43-tactics";
 import { stressBattle } from "./soldier-stress";
 
+const config = process.env.STABLE46==="1" ? step0902StableTrial : step0902SpearTrial;
 const charge = createCharge(config.rules, createTiming(config.rules));
 const battle = stressBattle(125, config);
 const units = battle.store.units;
@@ -47,4 +48,4 @@ for (const team of [0,1]) {
   enemy.y = 2 * p.y - enemy.y;
   assert(!charge.isBracedAgainst(p, enemy, .4));
 }
-console.log("V40 mirrored travel, approach, strike, control and brace passed");
+console.log(config.version,"mirrored travel, approach, strike, control and brace passed");

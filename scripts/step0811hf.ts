@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { stressBattle } from "./soldier-stress";
-import { step0811HFTrial as trial } from "../src/idlearmy/data/v43-tactics";
+import { step0811HFTrial, step0902StableTrial } from "../src/idlearmy/data/v43-tactics";
 import { sandboxConfiguration } from "../src/idlearmy/data/sandbox-configurations";
 import { validateConfiguration } from "../src/idlearmy/battle/validation";
 import { clearThrust,prepared } from "../src/battle-core/soldier-ai/pike-interception";
 
+const trial = process.env.STABLE46==="1" ? step0902StableTrial : step0811HFTrial;
 assert.equal(sandboxConfiguration(trial.version,trial.rulesVersion).configuration,trial);
 assert.throws(()=>validateConfiguration({...trial,rules:{...trial.rules,soldierAI:{
   ...trial.rules.soldierAI!,breakthrough:undefined}}}));
