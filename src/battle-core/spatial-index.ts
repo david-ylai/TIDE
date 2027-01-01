@@ -15,6 +15,28 @@ export function createSpatialIndex(
     unit: Soldier;
   }
 
+  type MovementState = Pick<Soldier,
+    "x" | "y" | "target" | "prevX" | "prevY" | "moving" | "intendedTravel" |
+    "facing" | "chargeGoal" | "mountedTurn" | "movementWait" | "movementIntent" |
+    "chargeSpent" | "chargeArmed">;
+
+  function copyMovement(to: MovementState, from: MovementState) {
+    to.x = from.x;
+    to.y = from.y;
+    to.target = from.target;
+    to.prevX = from.prevX;
+    to.prevY = from.prevY;
+    to.moving = from.moving;
+    to.intendedTravel = from.intendedTravel;
+    to.facing = from.facing;
+    to.chargeGoal = from.chargeGoal;
+    to.mountedTurn = from.mountedTurn;
+    to.movementWait = from.movementWait;
+    to.movementIntent = from.movementIntent;
+    to.chargeSpent = from.chargeSpent;
+    to.chargeArmed = from.chargeArmed;
+  }
+
   class SpatialIndex {
     private readonly claims = new Uint16Array(B.capacity * 2 + 1);
     prepareTargetClaims(units: readonly Soldier[]): void {
@@ -25,7 +47,38 @@ export function createSpatialIndex(
     targetClaims(id: number): number {
       return this.claims[id] ?? 0;
     }
+    private staging = false;
+    private readonly pending: MovementState[] = [];
+
+    // Keep the same Soldier references in the tree, store and squad lists.
+    // Each actor can update itself, but the next actor sees the original
+    // coordinates and lock. Publish the batch before physical separation.
+    *movementActors(units: readonly Soldier[]): Generator<Soldier> {
+      if (this.staging) throw new Error("Nested movement");
+      const before = {} as MovementState;
+      this.staging = true;
+      try {
+        for (const u of units) {
+          copyMovement(before, u);
+          try {
+            yield u;
+            copyMovement(this.pending[u.id] ??= {} as MovementState, u);
+          } finally {
+            copyMovement(u, before);
+          }
+        }
+        for (const u of units) copyMovement(u, this.pending[u.id]);
+        this.prepareTargetClaims(units);
+      } finally {
+        this.staging = false;
+      }
+    }
+
     changeTarget(unit: Soldier, target: number): void {
+      if (this.staging) {
+        unit.target = target;
+        return;
+      }
       if (unit.target === target) return;
       if (unit.target >= 0 && this.claims[unit.target] > 0)
         this.claims[unit.target]--;

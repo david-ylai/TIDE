@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02 · STEP 09.03-B 移動快照
+
+新增 [V47 選用設定與順序測試](docs/dev-control/IDLEARMY_STEP0903_B.md)，統一移動階段的位置、鎖敵與移動狀態讀取，保留 V46 對照。
+
 ## 2027-01-02 · STEP 09.03-A 運算順序診斷
 
 新增 250／500 人[對照測試與紀錄](docs/dev-control/IDLEARMY_STEP0903_A.md)，定位 91 號試走及 88 號鎖敵的座標讀取差異。保留 V46 候選。

@@ -491,7 +491,9 @@ export function createMovement(
             .hero[hero.heroKind ?? "warrior"].escortY,
       };
     }
-    for (const unit of store.units) {
+    const actors = rules.soldierAI?.movementSnapshot
+      ? index.movementActors(store.units) : store.units;
+    for (const unit of actors) {
       if (rules.soldierAI?.recovery && unit.attackAt>=0) unit.stuck=undefined;
       const bowTrail = unit.bowTrail;
       if (bowTrail) unit.bowTrail = undefined;
