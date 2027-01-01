@@ -7,24 +7,25 @@ export class Camera {
   badgeAt(p:Point){
     return this.badges.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)?.cell;
   }
-  get pitch(){return this.planning?this.width*.078*this.zoom:84*this.scale}
+  get pitch(){return 84*this.scale}
   zoom=1;
   x=0;y=0;
   width=0;height=0;
   constructor(readonly map:Field){}
-  get scale(){return this.zoom*Math.min(this.width/this.map.bounds.width,(this.height-96)/(this.map.bounds.height*tilt))}
+  get scale(){return this.zoom*Math.min(this.width/this.map.bounds.width,(this.height-66)/(this.map.bounds.height*tilt))}
   project(p:Point){
     const {bounds,sample}=this.map;
     const dx=p.x-bounds.width/2;
-    const offset=this.planning&&Math.abs(dx)>=140?
+    const offset=this.planning&&this.map.mapVersion!=="Trial20-0.81"&&Math.abs(dx)>=140?
       Math.sign(dx)*(this.width*.109*this.zoom+(Math.abs(dx)-140)*this.pitch/84):dx*this.scale;
     return {x:this.width/2+this.x+offset,
       y:this.height/2-22+this.y+((p.y-bounds.height/2)*tilt-sample(p.x,p.y))*this.scale};
   }
   cellAt(p:Point){
     return this.map.cells.find(c=>{
+      if(!c.enabled)return false;
       const q=this.project(c.frontCenter);
-      return Math.abs(q.x-p.x)<this.pitch/2&&Math.abs(q.y-p.y)<40*tilt*this.scale;
+      return Math.abs(q.x-p.x)<this.pitch/2&&Math.abs(q.y-p.y)<39*tilt*this.scale;
     });
   }
   move(from:Point,to:Point,factor:number){
@@ -39,9 +40,9 @@ export class Camera {
   }
 }
 
-const art=import.meta.glob<string>("./original/*.webp",{eager:true,import:"default",query:"?url"});
+const art=import.meta.glob<string>("./{original,grassland}/*.webp",{eager:true,import:"default",query:"?url"});
 export function ground(map:Field){
   const image=new Image();
-  image.src=art["./original/"+map.mapId+".webp"];
+  image.src=art["./"+map.visualAssetKey+".webp"];
   return image;
 }

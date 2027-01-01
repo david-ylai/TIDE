@@ -21,7 +21,7 @@ export function readPlaytestRelease() {
   const stamp = formatPlaytestCompletion(new Date(data.completedAt));
   if (stamp.playtestVersion !== data.playtestVersion || stamp.completedAt !== data.completedAt ||
       typeof data.rulesVersion !== "string" ||
-      !(data.rulesVersion.startsWith("v4-") || ["v43-soldiers-2-111111","v43-soldiers-27-111111"].includes(data.rulesVersion)) ||
+      !(data.rulesVersion.startsWith("v4-") || ["v43-soldiers-2-111111","v43-soldiers-27-111111","v43-soldiers-46-hold-111111"].includes(data.rulesVersion)) ||
       typeof data.summary !== "string" || !data.summary.trim()) throw new Error("Invalid IDLEARMY playtest release");
   return data;
 }

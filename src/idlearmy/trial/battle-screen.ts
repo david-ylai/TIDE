@@ -3,15 +3,17 @@ import type { BattleView } from "../../battle-core/domain";
 import { FixedStepClock } from "../../battle-core/clock";
 import type { CreateSandboxRenderer } from "../sandbox/renderer-port";
 import type { TrialController } from "./controller";
-import { appearance, plain, toMap } from "./plain";
+import { appearance, plain } from "./plain";
 import { prototypeWorld } from "../data/prototype-terrain";
 
 // Live facades preserve per-soldier identity. Rotate the entire plain, not the sprites.
 export function landscape(view:BattleView):BattleView {
+  const width=view.setup.world?.height??plain.bounds.width;
+  const toMap=({x,y}:{x:number;y:number})=>({x:width-y,y:x});
   const units=view.store.units.map(u=>{
     const visual=appearance(u,0);
     return new Proxy(u,{get(target,key){
-      if(key==="x")return plain.bounds.width-target.y;
+      if(key==="x")return width-target.y;
       if(key==="y")return target.x;
       if(key==="heading")return target.heading+Math.PI/2;
       if(key==="visualTier")return visual.quality;
@@ -21,11 +23,11 @@ export function landscape(view:BattleView):BattleView {
   return {
     projection:view.projection,sessionId:view.sessionId,
     get time(){return view.time},get tick(){return view.tick},
-    setup:{...view.setup,world:{...prototypeWorld,...plain.bounds}},
+    setup:{...view.setup,world:{...prototypeWorld,...plain.bounds,width}},
     get events(){return view.events.map(e=>({...e,position:toMap(e.position)}))},
     store:{units,get alive(){return view.store.alive}},
     combat:{
-      get impacts(){return view.combat.impacts.map(p=>({...p,...toMap(p),originX:plain.bounds.width-p.originY,originY:p.originX}))},
+      get impacts(){return view.combat.impacts.map(p=>({...p,...toMap(p),originX:width-p.originY,originY:p.originX}))},
       get events(){return view.combat.events.map(e=>({...e,...toMap(e),position:toMap(e.position)}))},
     },
   };

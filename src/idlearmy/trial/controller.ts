@@ -42,7 +42,7 @@ export class TrialController {
     const key=this.stage?String(this.stage.no):id;
     let p=this.plans.get(key);
     if(!p){
-      p=new DeploymentPlan(field(id));
+      p=new DeploymentPlan(field(id,this.stage?.no));
       const last=this.stage?this.memory.last:null;
       p.sync(this.state.active,last===null);
       if(last!==null){
@@ -55,7 +55,7 @@ export class TrialController {
   }
   placements(id:FieldId){return this.plan(id).layout}
   memoryStatus(id:FieldId){
-    const map=field(id),summary=(layout:Layout|null)=>layout===null?null:recall(layout,map,this.state.active);
+    const map=field(id,this.stage?.no),summary=(layout:Layout|null)=>layout===null?null:recall(layout,map,this.state.active);
     return {last:summary(this.memory.last),slots:this.memory.slots.map(summary)};
   }
   private state=initial(true,[],[]);
@@ -79,11 +79,11 @@ export class TrialController {
         s.active.length>trial.active||new Set(s.active).size!==s.active.length||s.active.some(k=>!ids.has(k))||
         !Array.isArray(s.fees)||s.cleared.length>stages.length||s.cleared.length!==s.rewards.length||
         s.cleared.some((k,i)=>k!==String(i+1)||s.rewards[i].stage!==k||s.rewards[i].gold!==stages[i].gold||s.rewards[i].iron!==stages[i].iron)||
-        data.unlocked!==current(s.cleared))throw Error("Invalid campaign");
+        data.unlocked!==current(s.cleared)&&!(s.cleared.length===10&&data.unlocked===10))throw Error("Invalid campaign");
       for(const stage of stages){
         const key=String(stage.no);
         if(!data.plans[key])continue;
-        const plan=new DeploymentPlan(field(stage.map));
+        const plan=new DeploymentPlan(field(stage.map,stage.no));
         plan.sync(s.active);plan.load(data.plans[key]);
         this.plans.set(key,plan);
       }

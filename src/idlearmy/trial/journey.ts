@@ -25,7 +25,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
     dispose();
     if(world){world();return}
     root.innerHTML=`<main class="de de-choose"><header><button id="army">返回軍團</button>
-      <b>選擇戰場</b><small>V0.9</small>
+      <b>選擇戰場</b><small>Trial20</small>
       </header><section></section></main>`;
     root.querySelector<HTMLButtonElement>("#army")!.onclick=back;
     for(const id of Object.keys(titles) as FieldId[]){
@@ -37,7 +37,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
     }
   }
   function open(id:FieldId){
-    const map=field(id),cam=cameras.get(id)??new Camera(map);
+    const map=field(id,g.stage?.no),cam=g.stage?new Camera(map):cameras.get(id)??new Camera(map);
     cameras.set(id,cam);
     const state=g.view;
     const own=state.active.map(k=>state.formations.find(f=>f.formationId===k)!);
@@ -51,6 +51,16 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
     #dialog .r01-actions:has([data-act=world]){grid-template-columns:repeat(3,1fr) 1.28fr}
     #dialog .r01-footnote{color:#ffe3a3;font-size:13px}
     #dock{touch-action:none}
+    body[data-view=deploy] #roster:not(.expanded)>:not(.rail-bottom){display:none}
+    body[data-view=deploy] #roster:not(.expanded){background:transparent;box-shadow:none;border:0;height:auto;pointer-events:none;position:absolute;inset:auto 0 0;width:100%}
+    body[data-view=deploy] #roster:not(.expanded) .rail-bottom{display:flex;justify-content:space-between;width:100%;background:none;padding:5px 12px;border:0;flex-direction:row!important;grid-column:1/-1;align-items:center}
+    #roster .rail-bottom button{pointer-events:auto}
+    body[data-view=deploy] #roster:not(.expanded){display:block!important;padding:0;max-height:54px}
+    body[data-view=deploy] #roster:not(.expanded) .rail-bottom button{width:auto!important;min-width:100px;flex:none!important;height:39px;position:static}
+    #reserve-toggle{color:#ffecbd;background:#392719;border:2px ridge #ebbd68;border-radius:6px;padding:8px 14px}
+    #roster:not(.expanded) .rail-meta,#roster:not(.expanded) .battle-count{display:none}
+    body[data-view=deploy] #confirm{background:linear-gradient(#bb4322,#721a0f);color:#ffe3a1;border:2px ridge #efc473}
+
     body[data-view=deploy] #panel4{width:min(340px,49vw);overflow:auto;touch-action:pan-y}
     #dialog.r01-screen{background:transparent}
     .runtime{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;background:#211d17db;color:white}
@@ -152,6 +162,14 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
       edit({type:"moveBatch",ids,direction:b.dataset.shift as "left"|"right"|"up"|"down"});
     });
     const dock=el("dock");
+    const reserve=document.createElement("button");
+    reserve.id="reserve-toggle";
+    reserve.onclick=()=>{
+      el("roster").classList.toggle("expanded");
+      mark();
+    };
+    el("roster").querySelector(".rail-bottom")!.prepend(reserve);
+
     const model=(f:typeof own[number],i:number)=>({id:i+1,kind:f.kind,tier:f.quality,n:f.soldierCount});
     const cards=own.map(model);
     function mark(){
@@ -169,6 +187,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
       el("roster-count").textContent=own.length+"/12 方陣";
       el("blue4").textContent=String(placed.reduce((n,f)=>n+f.soldierCount,0));
       el("deployed-stat").textContent=placed.length+"/12 陣 · "+placed.reduce((n,f)=>n+f.soldierCount,0)+" 兵";
+      reserve.textContent=el("roster").classList.contains("expanded")?"收起":"預備隊 "+(own.length-placed.length);
       el("reserve-stat").textContent="留守 "+(own.length-placed.length)+" 陣";
       el("selected-short").textContent=selected?label[own.find(f=>f.formationId===selected)!.kind]:"";
       button("confirm").disabled=!placed.length;
@@ -196,6 +215,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
       button("restorePlan").textContent="套用預設";
       button("restorePlan").onclick=()=>memory("default");
       button("clear-deployment").onclick=()=>{if(confirm("確定清空本戰場的部署？"))edit({type:"clear",confirmed:true});el("panel4").hidden=true};
+      button("confirm").textContent="出征";
       button("confirm").onclick=()=>begin();
       button("mute6").onclick=()=>art.sound();
       art.syncSound6();
@@ -204,7 +224,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
       button("tray-next").onclick=()=>art.scrollDock(1);
       button("history-button").disabled=!g.recent.length;
       button("history-button").onclick=()=>show(true);
-      el("enemy-inspector").onclick=()=>{inspect=undefined;el("enemy-inspector").hidden=true};
+      el("enemy-inspector").onclick=e=>{if((e.target as HTMLElement).closest("[data-act=closeEnemy]")){inspect=undefined;el("enemy-inspector").hidden=true}};
       mark();listen();
       let showcase=!!stage&&!!Object.keys(layout).length&&cam.zoom===1&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
       const remembered=g.memoryStatus(id).last;if(remembered?.skipped)notice("已沿用 "+remembered.count+" 陣，"+remembered.skipped+" 陣留待部署");
@@ -287,7 +307,7 @@ export function expedition(root:HTMLElement,g:TrialController,create:CreateSandb
         actions.querySelector(".r01-primary")?.classList.remove("r01-primary");
         actions.insertAdjacentHTML("beforeend",'<button class="r01-primary" data-act="world">返回世界地圖</button>');
         const note=host.querySelector<HTMLElement>(".r01-footnote")!;
-        note.textContent=(r.stageNo===10&&r.gold?"試玩完成 · ":"")+(r.gold?"首勝獎勵":"本場獲得")+"　金幣 +"+r.gold+"　鐵礦 +"+r.iron+"　"+g.saveWarning;
+        note.textContent=(r.stageNo===stages.length&&r.gold?"試玩完成 · ":"")+(r.gold?"首勝獎勵":"本場獲得")+"　金幣 +"+r.gold+"　鐵礦 +"+r.iron+"　"+g.saveWarning;
       };
       settlement();
       if(history){art.navigate("reportTab",{tab:"history"});release()}

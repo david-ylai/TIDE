@@ -38,8 +38,8 @@ it("recalls a manually adjusted global default across stages and reload while ke
   expect(f.g.placements("M02")[id]).toBe("L01-04");
   send({type:"deploymentMemory",mapId:"M02",operation:"load",slot:1});
   f.reload();send({type:"enterStage",no:3});
-  expect(f.g.placements("M01")[id]).toBe("L01-03");
-  expect(f.g.memoryStatus("M01").slots).toEqual(slots);
+  expect(f.g.placements("M03")[id]).toBe("L01-03");
+  expect(f.g.memoryStatus("M03").slots).toEqual(slots);
   expect(f.g.view.gold).toBe(state.gold);expect(f.g.view.iron).toBe(state.iron);
   expect(JSON.parse(f.raw).schema).toBe(2);
 });

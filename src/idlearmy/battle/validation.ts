@@ -165,7 +165,27 @@ export function validateConfiguration(config: ArmyBattleConfiguration): void {
     invalid("rules.highlandBowAscent");
   if (rules.soldierAI !== undefined) {
     const ai = rules.soldierAI;
-    if (!ai || (ai.coordinatedPursuit !== undefined && (ai.coordinatedPursuit !== true || !ai.shieldSupport)) ||
+    if (!ai || (ai.bowVariant !== undefined && (!ai.bowRanks || ai.bowCover ||
+        !["lane","assist","both","hold","laneHold","assistHold"].includes(ai.bowVariant))) ||
+        (ai.bowCover !== undefined && (ai.bowCover !== true || !ai.bowRanks)) ||
+        (ai.bowRanks !== undefined && (ai.bowRanks !== true || !ai.bowPreview)) ||
+        (ai.bowPreview !== undefined && (ai.bowPreview !== true || !ai.bowSlots)) ||
+        (ai.bowSlots !== undefined && (ai.bowSlots !== true || !ai.bowApproach)) ||
+        (ai.bowApproach !== undefined && (ai.bowApproach !== true || !ai.spearFacing)) ||
+        (ai.spearFacing !== undefined && (ai.spearFacing !== true || !ai.mountedFocus)) ||
+        (ai.mountedFocus !== undefined && (ai.mountedFocus !== true || !ai.mountedHandoff)) ||
+        (ai.mountedHandoff !== undefined && (ai.mountedHandoff !== true || !ai.mountedRoutes)) ||
+        (ai.mountedRoutes !== undefined && (ai.mountedRoutes !== true || !ai.mountedContinuity)) ||
+        (ai.mountedContinuity !== undefined && (ai.mountedContinuity !== true || !ai.pursuitRecovery)) ||
+        (ai.pursuitRecovery !== undefined && (ai.pursuitRecovery !== true || !ai.forwardTransit)) ||
+        (ai.forwardTransit !== undefined && (ai.forwardTransit !== true || !ai.closingStrike)) ||
+        (ai.closingStrike !== undefined && (ai.closingStrike !== true || !ai.stableApproach)) ||
+        (ai.stableApproach !== undefined && (ai.stableApproach !== true || !ai.continuousRunup)) ||
+        (ai.continuousRunup !== undefined && (ai.continuousRunup !== true || !ai.rollingTurn)) ||
+        (ai.rollingTurn !== undefined && (ai.rollingTurn !== true || !ai.mountedReentry)) ||
+        (ai.mountedReentry !== undefined && (ai.mountedReentry !== true || !ai.steadyCourse)) ||
+        (ai.steadyCourse !== undefined && (ai.steadyCourse !== true || !ai.coordinatedPursuit)) ||
+        (ai.coordinatedPursuit !== undefined && (ai.coordinatedPursuit !== true || !ai.shieldSupport)) ||
         (ai.shieldSupport !== undefined && (ai.shieldSupport !== true || !ai.pikeInterception)) ||
         (ai.pikeInterception !== undefined && (ai.pikeInterception !== true || !ai.breakthrough)) ||
         (ai.breakthrough !== undefined && (ai.breakthrough !== true || !ai.contactBatch)) ||

@@ -107,6 +107,16 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
     this.events.subscribeCore((event) => this.statistics.consume(event));
     const recovery=this.arbiter?.recovery;
     if(recovery)this.events.subscribeCore(event=>recovery.record(event,this.store));
+    // Only the opt-in profile tracks this. The first damage event,
+    // including charge impact damage, identifies the original enemy squad.
+    const opponents = this.contactLine?.firstMountedOpponent;
+    if (opponents) this.events.subscribeCore(event => {
+      if (event.type !== "damage" || event.amount <= 0 || event.sourceId === null || event.targetId === null) return;
+      const rider = this.store.get(event.sourceId);
+      if (rider?.kind !== "cavalry" || opponents.has(rider.squad)) return;
+      const foe = this.store.get(event.targetId);
+      if (foe && foe.team !== rider.team && foe.squad >= 0) opponents.set(rider.squad, foe.squad);
+    });
     this.terrain = new kernel.terrain.BattleTerrain(
       scene.terrain,
       scene.world,
@@ -137,7 +147,7 @@ export abstract class BattleSimulation<D extends SimulationDeployment, R> {
       options.effects,
       options.detailedAttackFacts,
     );
-    this.view = createBattleView(this, scene);
+    this.view = createBattleView(this, scene, kernel.steadyCourse, kernel.spearFacing);
   }
 
   protected abstract resolveResult(): R | null;

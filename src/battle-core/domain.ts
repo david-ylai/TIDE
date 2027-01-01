@@ -128,7 +128,7 @@ export interface Soldier extends Point {
   chargeArmed?: boolean;
   chargeSpent?: boolean;
   chargeRound?: number;
-  chargeGoal?: Point;
+  chargeGoal?: Point & { approach?: Point };
   coast?: { heading: number; remaining: number; total: number; until?: number };
   coastingStep?: boolean;
   followThrough?: { first: number; heading: number; until: number; attackId?: number; remaining: number };
@@ -156,6 +156,18 @@ export interface Soldier extends Point {
   slotIndex?: number;
   intendedTravel?: Point;
   walkDistance?: number;
+  bowTrail?: { points: Point[]; quiet: number; stalled?: number; gap?: Point & { until: number; enemy: number } };
+  armedFront?: number;
+  mountedTurn?: {
+    squad: number; bearing: number; previous?: number; side?: number; active?: boolean; rearWing?: boolean;
+    trail?: Point[];
+    diverging?: { id: number; distance: number; correcting?: boolean };
+    approach?: { id: number; aim: number; left: number };
+    resumeRun?: boolean;
+    vacantSlot?: boolean; redirected?: boolean; slotAdjusted?: boolean; previousSlotAdjustment?: boolean;
+    recovery?: { x: number; y: number; count: number; idle: number; remaining: number };
+    orderTicks?: number; returning?: boolean; continuing?: boolean; corrected?: boolean;
+  };
   movementWait?: "turn" | "body" | "terrain";
   stuck?: {
     x: number;

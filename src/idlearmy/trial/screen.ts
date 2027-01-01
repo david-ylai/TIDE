@@ -64,6 +64,7 @@ export function mountArmy(root:HTMLElement,create:CreateSandboxRenderer,icon:Tri
     const room=f?trial.maximum[f.quality]-f.soldierCount:0;
     const price=f?trial.prices[f.kind][1]:0;
     const top=root.querySelector(".tc-list")?.scrollTop??0;
+    const count=(kind:Kind|"all")=>s.formations.filter(u=>kind==="all"||u.kind===kind).length;
     const shown=[...s.formations].filter(u=>filter==="all"||u.kind===filter).sort((a,b)=>concept.order.indexOf(a.kind)-concept.order.indexOf(b.kind)||b.quality-a.quality);
     root.innerHTML=`<main class="tc tc-gallery ${ready.portraits?"tc-portraits":""} ${ready.officers?"tc-officers":""}" style="--camp:url('${concept.camp}');--portraits:url('${concept.portraits}');--officers:url('${concept.officers}')">
       <header><h1>軍團管理</h1><span class="tc-total">出戰 ${s.active.length}/${trial.active} · 持有 ${s.formations.length}/${trial.owned} · ${s.formations.reduce((n,u)=>n+u.soldierCount,0)} 兵</span>
@@ -71,7 +72,7 @@ export function mountArmy(root:HTMLElement,create:CreateSandboxRenderer,icon:Tri
         <button id="start" class="primary">${sandbox?"出征":"世界地圖 ›"}</button></header>
       <div class="tc-layout">
         <section class="tc-roster">
-          <div class="tc-filters">${(["all",...concept.order] as const).map(k=>`<button data-filter="${k}" aria-pressed="${filter===k}">${k==="all"?"全部":names[k]}</button>`).join("")}</div>
+          <div class="tc-filters">${(["all",...concept.order] as const).map(k=>`<button data-filter="${k}" aria-pressed="${filter===k}">${k==="all"?"全部":names[k]} ${count(k)}</button>`).join("")}</div>
           <div class="tc-list">${shown.map(u=>`
             <button data-id="${u.formationId}" aria-pressed="${f?.formationId===u.formationId}"
                 class="tc-officer tc-tier${u.quality}" aria-label="${names[u.kind]} T${u.quality} ${u.soldierCount} 名士兵 ${s.active.includes(u.formationId)?"出戰":"預備"}">

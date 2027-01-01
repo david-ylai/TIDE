@@ -6,10 +6,14 @@ import {Camera,ground,tilt} from "./projection";
 import {muster} from "./muster";
 
 export class Board {
+  private readonly backdrop=document.createElement("canvas");
   private surface:HTMLImageElement;
   private ctx:CanvasRenderingContext2D;
   constructor(private canvas:HTMLCanvasElement,readonly cam:Camera,private renderer:SandboxRenderer){
     this.surface=ground(cam.map);
+    canvas.dataset.terrain=cam.map.visualAssetKey;
+    canvas.dataset.mapId=cam.map.mapId;
+    canvas.dataset.mapVersion=cam.map.mapVersion;
     this.ctx=canvas.getContext("2d")!;
   }
   get ready(){return this.surface.naturalWidth>0}
@@ -24,8 +28,17 @@ export class Board {
     if(!this.surface.naturalWidth)return;
     const {width,height}=cam.map.bounds;
     const center=cam.project({x:width/2,y:height/2});
-    const sw=width*cam.scale*20/14,sh=height*tilt*cam.scale*20/14;
-    ctx.drawImage(this.surface,center.x-sw/2,center.y-sh/2,sw,sh);
+    const margin=cam.map.mapVersion==="Trial20-0.81"?1:20/14;
+    const sw=width*cam.scale*margin,sh=height*tilt*cam.scale*margin;
+    const left=center.x-sw/2,top=center.y-sh/2;
+    if(this.backdrop.width!==128){
+      this.backdrop.width=128;this.backdrop.height=72;
+      const backdrop=this.backdrop.getContext("2d")!;
+      backdrop.filter="blur(5px) brightness(.68)";
+      backdrop.drawImage(this.surface,-12,-8,152,88);
+    }
+    ctx.drawImage(this.backdrop,0,0,cam.width,cam.height);
+    ctx.drawImage(this.surface,left,top,sw,sh);
   }
   private figure(unit:BattleUnitView,point:Point,size:number,time:number){
     const ctx=this.ctx;

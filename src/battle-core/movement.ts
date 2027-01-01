@@ -1,3 +1,14 @@
+import { bowRanks } from "./soldier-ai/bow-ranks";
+import { bowGaps } from "./soldier-ai/bow-slots";
+import { adjacentArcher, continueMarch } from "./soldier-ai/mounted-continuity";
+import { closingRange, closingStrike } from "./soldier-ai/closing-strike";
+import { pressureLegClear } from "./frontage-pressure";
+import { focusStep } from "./soldier-ai/mounted-focus";
+import { approachHandoff, resumeRun } from "./soldier-ai/mounted-handoff";
+import { openRoute } from "./soldier-ai/mounted-routes";
+import { recoveryStep, slotBearing } from "./soldier-ai/pursuit-recovery";
+import { transitBearing } from "./soldier-ai/forward-transit";
+import { rollingTurn } from "./soldier-ai/rolling-turn";
 import type { MovementMark } from "./observation";
 import { BattleRecovery } from "./soldier-ai/battle-recovery";
 import { coastStep } from "./soldier-ai/charge-waves";
@@ -25,6 +36,7 @@ import { ContactLine, type ContactPlanner } from "./contact-line";
 import { EffectiveFrontage } from "./effective-frontage";
 import { bodyPathClear, forwardOf } from "./contact-space";
 import { behaviorOf, legalThrust } from "./melee-behavior";
+import { bowCorrection } from "./soldier-ai/bow-approach";
 import { firingApproach } from "./ranged-line";
 
 export function createMovement(
@@ -48,6 +60,9 @@ export function createMovement(
   const { advanceRegimentSquads } = formationMarch;
   const { recoverBlockedMovement } = movementRecovery;
   const { isControlled, canCharge, closeForCharge } = charge;
+  const variant = rules.soldierAI?.bowVariant;
+  const guardLane = rules.soldierAI?.bowCover || variant==="lane" || variant==="both" || variant==="laneHold";
+  const holdOnLoss = rules.soldierAI?.bowCover || variant==="hold" || variant==="laneHold" || variant==="assistHold";
   const decideSoldier = createSoldierAI(rules, localTargeting, charge);
   const { rangedSupportPositions } = rangedSupport;
   const { pikeSupportPositions } = pikeSupport;
@@ -102,7 +117,70 @@ export function createMovement(
     );
     const cavalrySweep = !!rules.cavalryTrial && unit.kind === "cavalry";
     const experimental = (protectBodies || cavalrySweep) && experimentalFrontage;
-    if (experimental && terrain.traversal && !committedLeg) {
+    // A new objective behind a released rider or a firing line needs a
+    // turn in place. Bending the old leg by 60 degrees can trace a circle.
+    const steady=rules.soldierAI?.steadyCourse && !inFile && !terrain.highland &&
+      (unit.kind==="archer" || unit.kind==="cavalry" && unit.chargeSpent && !unit.chargeArmed);
+    const course = experimental && terrain.traversal ? unit.mountedTurn : undefined;
+    let aim = course ? Math.atan2(dx, -dy) : 0;
+    if (course?.returning && unit.chargeGoal && unit.target < 0) {
+      const heading = transitBearing(unit, course, unit.chargeGoal, aim, distance,
+        () => !!index.nearest(unit, B.localEngage),
+        p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision));
+      if (heading !== undefined) {
+        course.corrected = true;
+        aim = heading;
+        // An armed rider keeps the normal charge turn limit below.
+        if (!steady) {
+          dx = Math.sin(aim);
+          dy = -Math.cos(aim);
+          distance = 1;
+        }
+      }
+    }
+    if (steady && course?.vacantSlot && unit.target < 0 && distance <= 2 * unit.stats.radius) {
+      // While the formation waits, face the new front instead of shuffling
+      // between adjacent empty slots. Never hold an attack or reservation.
+      if (!unit.chargeGoal && course.redirected && (course.orderTicks ?? 0) < 6) {
+        unit.facing = course.bearing;
+        unit.movementWait = "turn";
+        return;
+      }
+      if (unit.chargeGoal) aim = slotBearing(unit, course.bearing, aim, unit.chargeGoal, B.localEngage,
+        radius => !!index.nearest(unit, radius),
+        p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision));
+    }
+    if (steady && course?.resumeRun && !committedLeg)
+      aim = resumeRun(unit, course.bearing, aim,
+        p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision)) ?? aim;
+    const planTurn = (heading: number) => steady && course ?
+      rollingTurn(course, unit.heading, heading, step, B.facingTurnRate * dt,
+        !!rules.soldierAI?.continuousRunup && unit.chargeDistance > 0) : undefined;
+    let turnPlan = planTurn(aim);
+    if (turnPlan?.step && course?.trail && unit.target < 0 && !committedLeg) {
+      const route = openRoute(unit, course.trail, turnPlan.heading, turnPlan.step, course.bearing,
+        p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision));
+      if (route !== undefined) {
+        course.side = undefined;
+        turnPlan = planTurn(route);
+      }
+    }
+    if (turnPlan) {
+      unit.facing = turnPlan.heading;
+      if (!turnPlan.step) {
+        unit.movementWait = "turn";
+        return;
+      }
+      dx = Math.sin(turnPlan.heading);
+      dy = -Math.cos(turnPlan.heading);
+      distance = 1;
+      step = turnPlan.step;
+    } else if(steady && experimental && Math.abs(angleDelta(Math.atan2(dx,-dy),unit.heading))>Math.PI/2){
+      unit.facing=Math.atan2(dx,-dy);
+      unit.movementWait="turn";
+      return;
+    }
+    if (!turnPlan && experimental && terrain.traversal && !committedLeg) {
       const heading = Math.atan2(dx, -dy);
       const turn = angleDelta(heading, unit.heading), limit = B.facingTurnRate * dt * terrain.traversal.turnScale[unit.kind];
       if (Math.abs(turn) > limit) {
@@ -123,7 +201,22 @@ export function createMovement(
           bodyPathClear(unit, next, index, false, unit, true,
             experimental ? B.softCollision : 1, terrain.opposingPathScale, terrain.friendlyRadius);
       };
-      if (previousTravel && dx * previousTravel.x + dy * previousTravel.y < -.15 * distance *
+      if (steady && unit.bowTrail) {
+        const correction = bowCorrection(unit, unit.bowTrail.points, dx / distance * step, dy / distance * step,
+          () => nearestAttackTarget(unit, terrain, index, terrain.attackRange(unit) + (rules.soldierAI?.bowRanks ? 4 : 2) * unit.stats.radius),
+          legalStep, holdOnLoss);
+        if (correction) {
+          if (!correction.travel) {
+            unit.facing = correction.heading;
+            unit.movementWait = "turn";
+            return;
+          }
+          dx = Math.sin(correction.heading);
+          dy = -Math.cos(correction.heading);
+          distance = 1;
+        }
+      }
+      if (!steady && previousTravel && dx * previousTravel.x + dy * previousTravel.y < -.15 * distance *
           Math.hypot(previousTravel.x, previousTravel.y)) {
         // An established leg can bend around traffic, but does not instantly
         // reverse into the following rank on a new short-waypoint decision.
@@ -136,7 +229,7 @@ export function createMovement(
         dx = Math.cos(heading); dy = Math.sin(heading); distance = 1;
       }
       if (!legalStep(dx / distance * step, dy / distance * step)) {
-        if (!engaging) {
+        if (turnPlan || !engaging) {
           if (experimental) unit.movementWait = terrain.canMove(unit, {
             x: unit.x + dx / distance * step, y: unit.y + dy / distance * step,
           }, unit.stats.radius) ? "body" : "terrain";
@@ -256,6 +349,14 @@ export function createMovement(
         p.living.some(u => nearestAttackTarget(u, terrain, index, terrain.attackRange(u)))).map(p => p.squad.id))
       : undefined;
     const constrained = terrain.definition.obstacles.length > 0;
+    const gaps = rules.soldierAI?.bowSlots && firing && !constrained
+      ? bowGaps(positions, firing, terrain, index, time, dt, B.softCollision,
+        (u, range) => nearestAttackTarget(u, terrain, index, range), id => store.get(id),
+        u => isControlled(u,time) || time < (u.castUntil ?? 0), rules.soldierAI.bowPreview, rules.soldierAI.bowRanks) : undefined;
+    const ranks = rules.soldierAI?.bowRanks && gaps && firing
+      ? bowRanks(positions, firing, terrain, index, time, dt, B.softCollision, gaps,
+        (u, range) => nearestAttackTarget(u, terrain, index, range), id => store.get(id),
+        u => isControlled(u,time) || time < (u.castUntil ?? 0), guardLane) : undefined;
     const clearances = new Map(
       constrained ? positions.map((p) => [p.squad.id, squadClearance(p)]) : [],
     );
@@ -392,6 +493,14 @@ export function createMovement(
     }
     for (const unit of store.units) {
       if (rules.soldierAI?.recovery && unit.attackAt>=0) unit.stuck=undefined;
+      const bowTrail = unit.bowTrail;
+      if (bowTrail) unit.bowTrail = undefined;
+      const lastTurn = unit.mountedTurn, moved = unit.moving;
+      const blocked = unit.movementWait === "body";
+      const armedFront = unit.armedFront;
+      if (armedFront !== undefined) unit.armedFront = undefined;
+      const previousSide = unit.movementWait === "turn" ? lastTurn : undefined;
+      if (unit.mountedTurn) unit.mountedTurn = undefined;
       const previousTravel = contactWrap && unit.moving ? unit.intendedTravel : undefined;
       unit.prevX = unit.x;
       if (contactLine?.stable) unit.supportForward = undefined;
@@ -442,6 +551,46 @@ export function createMovement(
         continue;
       }
       const command = unit.regimentId ? regiments?.commands.get(unit.regimentId) : undefined;
+      // Crossing the run-up threshold must not send a rider back to the
+      // discarded slot. Carry only a correction made on the preceding tick.
+      if (rules.soldierAI?.mountedHandoff && unit.kind === "cavalry" && unit.chargeArmed &&
+          unit.chargeSpent && unit.attackAt < 0)
+        unit.armedFront = command?.targetSquad;
+      const continuing = lastTurn?.corrected && lastTurn.squad === command?.targetSquad;
+      if (rules.soldierAI?.rollingTurn && unit.kind === "cavalry" && unit.chargeSpent && (!unit.chargeArmed || continuing) &&
+          unit.attackAt < 0 && !unit.recharge && !unit.coastingStep && !terrain.highland &&
+          !terrain.passages?.squads.has(unit.squad) && command?.targetSquad !== undefined) {
+        const first = contactLine?.firstMountedOpponent?.get(unit.squad);
+        const next = bySquad.get(command.targetSquad);
+        if (first !== undefined && !bySquad.has(first) && next && next.squad.team !== unit.team) {
+          unit.mountedTurn = { squad: command.targetSquad, bearing: Math.atan2(next.x-unit.x, unit.y-next.y),
+            previous: previousSide?.squad === command.targetSquad ? previousSide.side : undefined };
+          if (rules.soldierAI.mountedRoutes && unit.target < 0) {
+            const trail = lastTurn?.trail ?? [];
+            if (trail.length >= 12) trail.shift();
+            trail.push({ x: unit.x, y: unit.y });
+            unit.mountedTurn.trail = trail;
+          }
+          if (rules.soldierAI.forwardTransit) {
+            if (rules.soldierAI.pursuitRecovery) {
+              const prior = lastTurn?.squad === command.targetSquad ? lastTurn.recovery : undefined;
+              // A one-tick distant order was immediately replaced by a local one.
+              // Discard the old route only during this initial handoff.
+              if (lastTurn?.recovery) {
+                unit.mountedTurn.previousSlotAdjustment = !!prior && lastTurn.slotAdjusted;
+                unit.mountedTurn.redirected = prior ? lastTurn.redirected : lastTurn.orderTicks === 1 &&
+                  Math.hypot(lastTurn.recovery.x - unit.x, lastTurn.recovery.y - unit.y) > 32 * unit.stats.radius &&
+                  Math.hypot(next.x - unit.x, next.y - unit.y) <= B.localEngage;
+              }
+              unit.mountedTurn.recovery = { x: next.x, y: next.y, count: next.living.length,
+                idle: prior && !moved ? Math.min(5, prior.idle + 1) : 0, remaining: 0 };
+            }
+            unit.mountedTurn.continuing = continuing;
+            unit.mountedTurn.orderTicks = lastTurn?.squad === command.targetSquad
+              ? Math.min(6, (lastTurn.orderTicks ?? 0) + 1) : 1;
+          }
+        }
+      }
       const contact = command?.mountedContact;
       // Arrival of the lead rank releases the march route, not every rider's
       // momentum. Only an existing run-up may finish during the tail window.
@@ -626,6 +775,18 @@ export function createMovement(
         continue;
       }
       const line = contact && !unit.chargeSpent ? undefined : contactLine?.get(unit.id);
+      if (rules.soldierAI?.mountedHandoff && blocked && !line && !pursuit && unit.mountedTurn &&
+          armedFront === unit.mountedTurn.squad && !index.nearest(unit, B.localEngage))
+        unit.mountedTurn.resumeRun = true;
+      // A vacant, close rank slot far from combat is another return order.
+      if (unit.mountedTurn?.recovery && line?.stage === "engage" && !line.forward &&
+          !line.reservation && !line.maneuver && line.approachTarget === undefined &&
+          (line.role === "rank" || line.role === "outer")) {
+        unit.mountedTurn.vacantSlot = true;
+        if (unit.chargeGoal && line.role === "rank" &&
+            Math.hypot(unit.x - line.point.x, unit.y - line.point.y) < 2 * unit.stats.radius &&
+            !index.nearest(unit, 26 * unit.stats.radius)) unit.mountedTurn.returning = true;
+      }
       const style = behaviorOf(rules, unit);
       const thrust = style?.weapon === "reach" ? (target: Soldier) => legalThrust(style, unit, target, index) : undefined;
       const radial = !!rules.dynamicFrontage && (unit.kind === "infantry" || !!style ||
@@ -640,6 +801,32 @@ export function createMovement(
         const forward = line.forward;
         const allowed = forward ? (target: Soldier) => forwardOf(unit, target, forward) && (!thrust || thrust(target)) : thrust;
         let target = lock && (!allowed || allowed(lock)) && canStrike(unit, lock, terrain, reach) ? lock : undefined;
+        // Once the original opponent is gone, a fully armed rider may
+        // finish its run through a clear opening in the assigned front.
+        if (rules.soldierAI?.closingStrike && unit.chargeGoal && unit.chargeArmed && !target &&
+            time >= unit.cooldown && line.stage === "engage" && !line.maneuver && !forward &&
+            !line.reservation && arbiter?.task(unit.id) !== "reserve" &&
+            !terrain.passages?.squads.has(unit.squad) && command?.targetSquad !== undefined) {
+          const first = contactLine?.firstMountedOpponent?.get(unit.squad);
+          const foes = first !== undefined && !bySquad.has(first) ? bySquad.get(command.targetSquad)?.living : undefined;
+          if (foes?.length) {
+            const claims = (id: number) => index.targetClaims(id);
+            const limit = closingRange(foes, claims);
+            if (limit && !nearestAttackTarget(unit, terrain, index, reach)) {
+              const plan = closingStrike(unit, foes, limit, rules.charge.maxTurn, claims,
+                foe => !lethal?.has(foe.id) && terrain.canAttack(unit, foe, false),
+                foe => meleeApproach(unit, foe, reach),
+                point => pressureLegClear(unit, unit, point, terrain, index, B.softCollision));
+              if (plan) {
+                index.changeTarget(unit, plan.foe.id);
+                unit.movementIntent = "engaging";
+                advance(unit, plan.point, unit.stats.speed, dt, terrain, index, time,
+                  true, undefined, false, true, false, previousTravel);
+                continue;
+              }
+            }
+          }
+        }
         const holdingLock = !line.pressure && contactLine?.stable && lock && lock.hp > 0 && (!allowed || allowed(lock)) &&
           Math.hypot(lock.x - unit.x, lock.y - unit.y) <= reach + lock.stats.radius + unit.stats.radius * 0.5 &&
           terrain.canAttack(unit, lock, false) && time < unit.thinkAt;
@@ -651,6 +838,38 @@ export function createMovement(
         // A replacement advances while not committed, but can defend itself at
         // the actual destination or against a body physically blocking its path.
         const approaching = contactLine!.shouldMove(unit, line);
+        if (rules.soldierAI?.mountedContinuity && unit.kind === "cavalry" && unit.chargeSpent &&
+            !terrain.highland && !terrain.passages?.squads.has(unit.squad) && command?.targetSquad !== undefined) {
+          const clear = (p: Point) => pressureLegClear(unit, unit, p, terrain, index, B.softCollision);
+          if (target && line.stage === "engage" && !forward && !line.maneuver && !line.reservation) {
+            const plan = adjacentArcher(unit, target, time, dt, reach, terrain, index, lethal,
+              foe => meleeApproach(unit, foe, reach), clear);
+            if (plan) {
+              if (!canStrike(unit, plan.foe, terrain, reach)) {
+                advance(unit, plan.point, unit.stats.speed, dt, terrain, index, time,
+                  true, undefined, false, true, false, previousTravel);
+                if (unit.moving) {
+                  index.changeTarget(unit, plan.foe.id);
+                  unit.movementIntent = "engaging";
+                  continue;
+                }
+              } else target = plan.foe;
+            }
+          } else if (!target && !approaching && line.role === "reserve" && unit.chargeGoal) {
+            const first = contactLine?.firstMountedOpponent?.get(unit.squad);
+            if (first !== undefined && !bySquad.has(first)) {
+              const point = continueMarch(unit, line, arbiter?.task(unit.id) === "march",
+                () => !!index.nearest(unit, B.localEngage), clear, bySquad.get(command.targetSquad)?.living.length ?? 0);
+              if (point) {
+                index.changeTarget(unit, -1);
+                unit.movementIntent = "marching";
+                advance(unit, point, unit.stats.speed, dt, terrain, index, time,
+                  true, undefined, false, true, false, previousTravel);
+                continue;
+              }
+            }
+          }
+        }
         const keepMarching = contactLine?.activeFronts && (line.role === "extension" || line.role === "fill");
         const keepFormation = !!line.stage && line.stage !== "engage" && !line.pressure && approaching;
         if (target && (radial || !keepFormation && (!approaching || line.role === "rank" || (contactLine?.stable && line.role !== "fill" && !keepMarching)) ||
@@ -682,10 +901,46 @@ export function createMovement(
           index.changeTarget(unit, holdingLock ? lock.id : -1);
           if (approaching && (!holdingLock || keepFormation)) {
             unit.movementIntent = "repositioning";
+            // Only an established repeat run can borrow a local bearing. For
+            // slots with no foe ID, do not infer a target after a >90° bend.
+            if (rules.soldierAI?.continuousRunup && unit.chargeGoal && unit.chargeRound &&
+                unit.chargeDistance >= B.chargeRunup / 2 && !terrain.passages?.squads.has(unit.squad) &&
+                ((line.reengaging && line.approachTarget !== undefined) ||
+                  (line.stage === "engage" && line.role === "rank" && (unit.chargeTurn ?? 0) <= 90))) {
+              const first = contactLine?.firstMountedOpponent?.get(unit.squad);
+              if (first !== undefined && !bySquad.has(first)) {
+                const foe = line.approachTarget === undefined
+                  ? index.nearest(unit, B.chargeRunup / 2 + 2 * unit.stats.radius)
+                  : store.get(line.approachTarget);
+                if (foe && foe.hp > 0 && foe.team !== unit.team && terrain.canAttack(unit, foe, false))
+                  unit.chargeGoal.approach = { x: foe.x, y: foe.y };
+              }
+            }
+            // Only ordinary close wing slots may brake earlier. Leave explicit
+            // gap and flank maneuvers to the existing planner.
+            if (rules.soldierAI?.stableApproach && unit.mountedTurn && line.stage === "engage" &&
+                line.role === "outer" && !line.maneuver && unit.chargeDistance >= unit.stats.radius) {
+              const dx = line.point.x - unit.x, dy = line.point.y - unit.y;
+              const bearing = unit.mountedTurn.bearing;
+              unit.mountedTurn.rearWing = Math.hypot(dx, dy) <= 2.5 * unit.stats.radius &&
+                dx * Math.sin(bearing) - dy * Math.cos(bearing) < 0;
+            }
             const detour = line.stage ? !contactWrap && !line.pressure && (line.stage === "engage" || line.stage === "breakthrough")
               : contactLine?.activeFronts ? line.role === "rank" || line.role === "fill"
               : !contactLine?.stable || line.role === "extension" || line.role === "fill";
-            advance(unit, line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false,
+            const handoff = rules.soldierAI?.mountedHandoff && unit.mountedTurn &&
+              line.stage === "engage" && !line.forward && !line.maneuver &&
+              (line.role === "rank" || line.role === "outer") ?
+              approachHandoff(unit, unit.mountedTurn, lastTurn, line.point,
+                line.approachTarget === undefined ? undefined : store.get(line.approachTarget), blocked,
+                p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision)) : undefined;
+            const focus = !handoff && rules.soldierAI?.mountedFocus && unit.mountedTurn &&
+              line.stage === "engage" && line.role === "rank" && !line.forward && !line.maneuver ?
+              focusStep(unit, unit.mountedTurn, lastTurn, line.point,
+                line.approachTarget === undefined ? undefined : store.get(line.approachTarget),
+                () => index.nearest(unit, 4 * unit.stats.radius),
+                p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision)) : undefined;
+            advance(unit, focus ?? handoff ?? line.point, unit.stats.speed, dt, terrain, index, time, detour, undefined, false,
               !!line.forward || !!contactLine?.activeFronts,
               (!contact || !!rules.cavalryTrial?.stableMeleeRoute && !!unit.chargeSpent && !!line.reengaging) &&
                 pressure && !!line.stage && line.stage !== "prepare", previousTravel);
@@ -761,14 +1016,31 @@ export function createMovement(
         const lock = store.get(unit.target);
         const target = lock && canStrike(unit, lock, terrain, range) ? lock :
           nearestAttackTarget(unit, terrain, index, range);
+        const rank = ranks?.get(unit.id);
+        const shift = rank && target && unit.target===target.id && time+dt<unit.cooldown;
         index.changeTarget(unit, target?.id ?? -1);
         if (target) {
+          if (shift && pressureLegClear(unit,unit,rank,terrain,index,B.softCollision)) {
+            unit.movementIntent = "repositioning";
+            advance(unit,rank,unit.stats.speed,dt,terrain,index,time,false,undefined,false,true,true);
+          }
           unit.facing = Math.atan2(target.x - unit.x, unit.y - target.y);
           unit.stuck = unit.avoidance = undefined;
           continue;
         }
         const foe = bySquad.get(command?.targetSquad ?? -1);
         if (!foe) continue;
+        // Bridge a short pause between volleys, never a full march.
+        if (rules.soldierAI?.bowApproach && firing && !constrained && !unit.garrison) {
+          const active = firing.has(unit.squad);
+          if (active || (bowTrail && bowTrail.quiet < 2)) {
+            const trail = bowTrail ?? { points: [], quiet: 0 };
+            trail.quiet = active ? 0 : trail.quiet + 1;
+            if (trail.points.length >= 12) trail.points.shift();
+            trail.points.push({ x: unit.x, y: unit.y });
+            unit.bowTrail = trail;
+          }
+        }
         if (firing && !firing.has(unit.squad)) {
           unit.movementIntent = "marching";
           advance(unit, marchSlot, unit.stats.speed, dt, terrain, index, time, constrained, undefined,
@@ -780,12 +1052,17 @@ export function createMovement(
         const routed = !!sharedPath && !terrain.canMove(unit, slot, unit.stats.radius);
         const following = (routed || improves(marchSlot)) &&
           Math.hypot(unit.x - marchSlot.x, unit.y - marchSlot.y) > B.slotArrival;
-        const goal = following ? marchSlot : firingApproach(unit, foe, command?.center ?? squad, terrain,
-          index, B.softCollision, rules.rangedLine);
+        const gap = gaps?.get(unit.id);
+        if (gap && unit.bowTrail) unit.bowTrail.gap = gap;
+        const goal = gap ?? rank ?? (following ? marchSlot : firingApproach(unit, foe, command?.center ?? squad, terrain,
+          index, B.softCollision, rules.rangedLine));
         if (goal) {
           unit.movementIntent = "marching";
+          // Once the front fires, avoid a second steering pass around allies
+          // that reverses an already clear firing step or a short slot move.
+          const closing=!!rules.soldierAI?.steadyCourse && !!firing?.has(unit.squad) && !routed && !unit.garrison;
           advance(unit, goal, unit.stats.speed, dt, terrain, index, time, true, undefined,
-            false, false, true, previousTravel);
+            false, closing, true, previousTravel);
         }
         continue;
       }
@@ -991,6 +1268,19 @@ export function createMovement(
         );
         continue;
       }
+      // Only a stalled fallback march can temporarily leave the slot.
+      const recovery = unit.mountedTurn?.recovery;
+      if (recovery && lastTurn?.recovery && lastTurn.squad === unit.mountedTurn?.squad &&
+          unit.chargeGoal && unit.target < 0 && !pursuit && arbiter?.task(unit.id) === "march") {
+        const point = recoveryStep(unit, lastTurn.recovery, recovery,
+          () => !!index.nearest(unit, B.localEngage),
+          p => pressureLegClear(unit, unit, p, terrain, index, B.softCollision));
+        if (point) {
+          unit.movementIntent = "marching";
+          advance(unit, point, unit.stats.speed, dt, terrain, index, time, true, undefined, false, true, false, previousTravel);
+          continue;
+        }
+      }
       const slotDistance = Math.hypot(unit.x - slot.x, unit.y - slot.y);
       if (
         !squad?.advancing &&
@@ -1003,6 +1293,10 @@ export function createMovement(
       }
       unit.settling = false;
       unit.movementIntent = squad?.advancing ? "marching" : "repositioning";
+      // Only the fallback return to a formation slot can be relaxed.
+      // Explicit orders, reserved paths and in-range attacks have priority.
+      if (rules.soldierAI?.forwardTransit && unit.mountedTurn && !line && !pursuit)
+        unit.mountedTurn.returning = true;
       advance(unit, marchSlot, unit.stats.speed, dt, terrain, index, time);
     }
   }

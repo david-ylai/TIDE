@@ -11,10 +11,20 @@ import { bodyPathClear } from "../contact-space";
 export function forwardTravel(u:Soldier,distance:number,rules:BattleRules,dt:number) {
   const goal=u.chargeGoal, step=u.intendedTravel;
   if(!goal || !step || !u.moving || u.followThrough || u.coastingStep || u.coast || u.attackAt>=0)return 0;
-  const x=goal.x-u.prevX,y=goal.y-u.prevY;
-  const d=Math.hypot(x,y),s=Math.hypot(step.x,step.y);
+  let x=goal.x-u.prevX,y=goal.y-u.prevY;
+  let d=Math.hypot(x,y);
+  const s=Math.hypot(step.x,step.y);
   if(d<=u.stats.radius*2 || s<Math.max(rules.balance.motionThreshold,u.stats.speed*dt*.25))return 0;
-  if((step.x*x+step.y*y)<s*d*Math.cos(rules.charge.maxTurn))return 0;
+  const alignment=Math.cos(rules.charge.maxTurn);
+  if(step.x*x+step.y*y<s*d*alignment){
+    // A formation retarget may disagree with the still-valid local approach.
+    // Credit at most one projection and keep the same forward cone on both.
+    if(!rules.soldierAI?.continuousRunup || !goal.approach)return 0;
+    x=goal.approach.x-u.prevX;
+    y=goal.approach.y-u.prevY;
+    d=Math.hypot(x,y);
+    if(d<=u.stats.radius*2 || step.x*x+step.y*y<s*d*alignment)return 0;
+  }
   const toward=((u.x-u.prevX)*x+(u.y-u.prevY)*y)/d;
   // Collision correction cannot create credit beyond the requested travel.
   return Math.max(0,Math.min(distance,toward,s,u.stats.speed*(1+rules.cavalryTrial!.speedGain)*dt));

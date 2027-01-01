@@ -1,16 +1,32 @@
 import type {TrialMap,Formation} from "./contracts";
 import {plain} from "./plain";
 
-export const titles={M01:"開闊草原",M02:"農田平原",M03:"丘陵"};
+export const titles={M01:"開闊草原",M02:"農田平原",M03:"丘陵",M04:"森林",M05:"石橋",M06:"多橋",M07:"高地",M08:"山谷",M09:"村落",M10:"城堡",M11:"雙重城塞",M12:"平原城池",M13:"城塞都市"};
 export type FieldId=keyof typeof titles;
 export type Layout=Readonly<Record<string,string>>;
 export type Field=TrialMap & {mapId:FieldId;sample:(x:number,y:number)=>number};
 
+import terrain from "./terrain81.json";
 import m1 from "./original/M01.json";
 import m2 from "./original/M02.json";
 import m3 from "./original/M03.json";
-export function field(mapId:FieldId):Field{
+export function field(mapId:FieldId,stageNo?:number):Field{
   if(!Object.hasOwn(titles,mapId))throw Error("Unknown field");
+  if(stageNo!==undefined||!(mapId==="M01"||mapId==="M02"||mapId==="M03")){
+    const no=stageNo??terrain.findIndex(t=>t.map===mapId)+1;
+    const level=terrain[no-1];
+    if(level?.map!==mapId)throw Error("Mismatched stage terrain");
+    // Split M13 defenders across both courtyards to avoid a column stuck behind the keep.
+    const defenderX=(depth:number)=>mapId==="M13"?(depth===1?885:1810):level.width-180+84*(depth-1);
+    const cells=plain.cells.map(c=>({...c,frontCenter:{
+      x:c.side==="left"?425-84*(c.depth-1):defenderX(c.depth),
+      y:480+(c.row-6.5)*78
+    }}));
+    for(const c of cells)if(c.side==="right"&&c.depth>2)c.enabled=false;
+    return {...plain,cells,mapId,mapVersion:"Trial20-0.81",bounds:{width:level.width,height:960},
+      visualAssetKey:"grassland/"+no,blockedAreas:level.blocks.map(([x,y,u,v])=>[[x,y],[u,y],[u,v],[x,v]]),
+      sample:()=>0};
+  }
   const {bounds,hills}={M01:m1,M02:m2,M03:m3}[mapId];
   const sx=plain.bounds.width/(bounds.maxX-bounds.minX),sz=plain.bounds.height/(bounds.maxZ-bounds.minZ);
   // 84 leaves 84 at depth five: four mounted pitches + radius + terrain margin.
@@ -34,7 +50,7 @@ export function field(mapId:FieldId):Field{
 
 export function automatic(map:TrialMap,ids:readonly string[],side:"left"|"right",existing:Layout={}){
   const slots=map.cells.filter(c=>c.side===side&&c.enabled).sort((a,b)=>a.depth-b.depth||
-    Math.abs(a.row-5.5)-Math.abs(b.row-5.5)||a.row-b.row);
+    Math.abs(a.row-6.5)-Math.abs(b.row-6.5)||a.row-b.row);
   const out:Record<string,string>={...existing};
   for(const id of ids){
     const free=slots.find(c=>!Object.values(out).includes(c.cellId));

@@ -28,11 +28,11 @@ it("keeps maps isolated; refuses enemy drops, preserves withdrawals and removes 
   g.dispatch({type:"setActive",formationId:a,active:false,requestId:"remove"});
   for(const id of ["M01","M02"] as const)expect(g.placements(id)[a]).toBeUndefined();
 });
-it("uses 50 reversible slots per side and sampled heights without tactics modifiers",()=>{
+it("uses 60 reversible slots per side and sampled heights without tactics modifiers",()=>{
   const map=field("M03"),cam=new Camera(map);
   cam.width=844;cam.height=390;
   cam.move({x:150,y:180},{x:215,y:165},1.8);
-  expect(map.cells.length).toBe(100);
+  expect(map.cells.length).toBe(120);
   for(const c of map.cells)expect(cam.cellAt(cam.project(c.frontCenter))?.cellId).toBe(c.cellId);
   expect(map.sample(672,182.4)).toBeCloseTo(.4*960/14*Math.cos(35*Math.PI/180));
   const army=Array.from({length:12},(_,i)=>({...defaults("blue")[i%10],kind:"cavalry" as const,formationId:String(i),soldierCount:20}));

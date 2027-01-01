@@ -20,7 +20,7 @@ it("does not overwrite an incompatible save or a newer campaign from another tab
   expect(raw).toBe('{"schema":99}');
 });
 
-it("clears the ten stages through battle only, preserving purchases, placements and first clears across reloads",async()=>{
+it("clears the twenty stages through battle only, preserving purchases, placements and first clears across reloads",async()=>{
   const data=new Map<string,string>();
   const storage={getItem:(k:string)=>data.get(k)??null,setItem:(k:string,s:string)=>{data.set(k,s)}};
   let g=new TrialController(storage),serial=0;
@@ -33,7 +33,7 @@ it("clears the ten stages through battle only, preserving purchases, placements 
     const {gold,iron,cleared}=g.view,stage=g.stage!;
     if(retry)send({type:"retryBattle",battleId:g.recent[0].battleId});
     else send({type:"fight",mapId:stage.map});
-    expect(g.rulesVersion).toBe("v43-soldiers-27-111111");
+    expect(g.rulesVersion).toBe("v43-soldiers-46-hold-111111");
     const started=performance.now();
     for(let i=0;i<2400&&!g.result;i++)g.step();
     if(stage.no===10)console.log("Stage 10 simulation ms",Math.round(performance.now()-started));
@@ -88,6 +88,33 @@ it("clears the ten stages through battle only, preserving purchases, placements 
   send({type:"enterStage",no:1});
   expect(g.placements("M01")[formationId]).toBe("L03-02");
   play(true);
-  expect(g.view.rewards.length).toBe(10);
+  expect(g.view.rewards.length).toBe(20);
   expect([...data.keys()]).toEqual([saveKey]);
-},240000);
+},800000);
+
+it("loads every Trial20 variant, including the tenth-clear save from the original trial",()=>{
+  expect(stages.map(s=>s.map)).toEqual("01 02 03 04 09 05 07 08 06 10 08 09 07 08 12 06 10 11 08 13".split(" ").map(n=>"M"+n));
+  let raw:string|null=null;
+  const storage={getItem:()=>raw,setItem:(_:string,s:string)=>{raw=s}};
+  const first=new TrialController(storage);
+  first.dispatch({type:"enterStage",no:1,requestId:"seed"});
+  const base=JSON.parse(raw!);
+  for(const s of stages){
+    const map=field(s.map,s.no);
+    expect(map.visualAssetKey).toBe("grassland/"+s.no);
+    expect(map.cells.filter(c=>c.enabled&&c.side==="left")).toHaveLength(60);
+    if(s.no>2)expect(map.blockedAreas.length).toBeGreaterThan(0);
+    const state=structuredClone(base);
+    state.state.cleared=stages.slice(0,s.no-1).map(x=>String(x.no));
+    state.state.rewards=stages.slice(0,s.no-1).map(x=>({stage:String(x.no),gold:x.gold,iron:x.iron}));
+    state.unlocked=s.no===11?10:s.no;
+    raw=JSON.stringify(state);
+    const g=new TrialController(storage);
+    expect(g.saveWarning).toBeFalsy();
+    expect(g.dispatch({type:"enterStage",no:s.no,requestId:"go"}).accepted).toBe(true);
+    expect(g.dispatch({type:"fight",mapId:s.map,requestId:"start"}).accepted).toBe(true);
+    expect(g.rulesVersion).toBe("v43-soldiers-46-hold-111111");
+    for(let i=0;i<3;i++)g.step();
+    expect(g.battlefield!.tick).toBe(3);
+  }
+},120000);

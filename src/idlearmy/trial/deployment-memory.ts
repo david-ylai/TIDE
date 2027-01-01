@@ -8,7 +8,7 @@ export function validSlot(value:unknown):value is MemorySlot{return value===0||v
 export function layoutRecord(value:unknown):value is Layout{
   if(!value||typeof value!=="object"||Array.isArray(value))return false;
   const entries=Object.entries(value);
-  return entries.length<=12&&entries.every(([id,cell])=>/^(F\d+|blue-[a-z]+[12])$/.test(id)&&typeof cell==="string"&&/^L(?:0[1-9]|10)-0[1-5]$/.test(cell))&&new Set(entries.map(([,cell])=>cell)).size===entries.length;
+  return entries.length<=12&&entries.every(([id,cell])=>/^(F\d+|blue-[a-z]+[12])$/.test(id)&&typeof cell==="string"&&/^L(?:0[1-9]|1[0-2])-0[1-5]$/.test(cell))&&new Set(entries.map(([,cell])=>cell)).size===entries.length;
 }
 export function readMemory(value:unknown):FormationMemory{
   if(!value||typeof value!=="object"||!("last" in value)||!("slots" in value))throw Error("Invalid formation memory");
